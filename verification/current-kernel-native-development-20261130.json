@@ -1,0 +1,202 @@
+{
+  "schema": "daemonarchy/scoped-development-evidence@1",
+  "date": "2026-11-30",
+  "work": [
+    "SYNC-001",
+    "ARM-003",
+    "MMCCAM-SDIO-001",
+    "SDHCI-COMPLETION-001"
+  ],
+  "status": "fresh-current-native-ARM-kernel-all-modules-and-original-UFS-suite-pass-release-pending",
+  "base_commit": "b321ba9f5f24411f621ec3eca56e0ceecdb2bec7",
+  "native_tested_commit": "22eb15f7ba99329457ef634304a491f223d32b83",
+  "native_tested_tree": "44f7f485a2f7d593c629cd0aa16a60e88772e906",
+  "original_reviews": [
+    101,
+    136,
+    138
+  ],
+  "all_original_review_histories_preserved": true,
+  "all_non_document_blobs_and_modes_equal_original_reviews": true,
+  "changed_paths": 17,
+  "documentation_conflicts": "Keep both disjoint additions; original index and queue lines all retained.",
+  "complete_source": {
+    "members": 115703,
+    "archive_bytes": 418905877,
+    "archive_SHA256": "aa6cf5a19346ca847c89021ef7e05d55527d9dbb24030d6b51730f3f2a6e6f51",
+    "member_manifest_SHA256": "0e6b42708083edfe61c1035b57fca37a17996b4a7a8e5c60ae37be58bce77c54",
+    "every_tracked_Git_blob_mode_and_literal_link_matches": true
+  },
+  "ARM_target": {
+    "OS": "FreeBSD 16.0-CURRENT",
+    "API": 1600032,
+    "architecture": "aarch64",
+    "compiler": "FreeBSD clang 21.1.8",
+    "host_OS": "macOS",
+    "accelerator": "HVF",
+    "CPUs": 4,
+    "RAM_GiB": 8,
+    "kernel_configuration": "GENERIC-MMCCAM"
+  },
+  "full_native_build": {
+    "target": "original buildkernel, complete configured module selection",
+    "exit": 0,
+    "elapsed_seconds": 238.01303563899998,
+    "original_bound_seconds": 3600,
+    "ordinary_private_installkernel_exit": 0,
+    "staged_records": 1573,
+    "staged_regular_files": 1571,
+    "staged_kernel_modules": 749,
+    "kernel_SHA256": "95c552d1dc6a8945f0c9ca6fab59bf574b4d457f684e6dd2661501dc0082c7e8",
+    "resulting_world_pkgbase_and_image_qualified": false
+  },
+  "production_excerpt_controls": {
+    "ARM64_current_positive": {
+      "SDHCI": 19,
+      "SDIO": 36
+    },
+    "Linux_sanitizers_positive": {
+      "SDHCI": 19,
+      "SDIO": 36
+    },
+    "AMD64_native": {
+      "API": 1600029,
+      "architecture": "amd64",
+      "compiler": "FreeBSD clang 21.1.8",
+      "steps": [
+        {
+          "kind": "sdhci_completion",
+          "variant": "baseline",
+          "exit": 1,
+          "passed": 9,
+          "failed": 10
+        },
+        {
+          "kind": "sdhci_completion",
+          "variant": "candidate",
+          "exit": 0,
+          "passed": 19,
+          "failed": 0
+        },
+        {
+          "kind": "mmccam_sdio_init",
+          "variant": "baseline",
+          "exit": 1,
+          "passed": 7,
+          "failed": 28
+        },
+        {
+          "kind": "mmccam_sdio_init",
+          "variant": "candidate",
+          "exit": 0,
+          "passed": 36,
+          "failed": 0
+        }
+      ],
+      "input_members_before_and_after": 16,
+      "scope": "Actual production functions/headers with explicit service stubs; no kernel ABI or hardware claim; this API1600029 worker is not a matching-current kernel build"
+    },
+    "AMD64_custody": {
+      "archive": "native-AMD64-controls-custody.tar.gz",
+      "bytes": 276480,
+      "SHA256": "226e01584b1deb00259968fc93cdb3b3d77f0be70dfc19ee8c43b9028312d08a",
+      "records": 56
+    }
+  },
+  "original_UFS": {
+    "complete_registered_cases": 81,
+    "original_sync_cases": 72,
+    "original_ctime_controls": 9,
+    "identical_native_test_SHA256": "35534e120ae5de17c19369e719d53ca118378690a381a4abd68957c410f0016d",
+    "baseline": {
+      "raw_database_SHA256": "5d98f75af9a66fd728fc0321897fdd81a99d774c1d75bb24d4aa070895f83064",
+      "rows": 81,
+      "categories": {
+        "failed": 4,
+        "passed": 77
+      }
+    },
+    "candidate": {
+      "raw_database_SHA256": "b2eee494ff442d75e8d193d4257f7e9379d8cf103efa45b1b98a904e03c4d6b4",
+      "rows": 81,
+      "categories": {
+        "passed": 81
+      }
+    },
+    "all_case_names_equal_on_independent_database_review": true,
+    "baseline_failed_names": [
+      "ctime_rename_su",
+      "ctime_rename_suj",
+      "ctime_unlink_su",
+      "ctime_unlink_suj"
+    ],
+    "candidate_skipped": 0,
+    "candidate_broken": 0,
+    "candidate_kernel_SHA256": "95c552d1dc6a8945f0c9ca6fab59bf574b4d457f684e6dd2661501dc0082c7e8",
+    "running_kernel_path": "/boot/kernel.da16-current/kernel",
+    "original_Kyua_case_requirements_and_deadlines_unchanged": true,
+    "mounts_and_memory_disks_restored": true
+  },
+  "source_and_base_guards": {
+    "all_source_members_checked_before_and_after_complete_native_build_baseline_stage_boot_preparation_and_successful_acceptance": true,
+    "global_base_files_and_package_database_unchanged": true,
+    "earlier_acceptance_setup_case_could_not_read_tmp_manifest_and_is_retained_failed": true
+  },
+  "custody": {
+    "producer": {
+      "archive": "complete-current-kernel-producer-custody-r1.tar.gz",
+      "bytes": 175421440,
+      "SHA256": "84349845acd37e82c4096b6271a739a9f4f81806f06c4a2d8f74e4a84d2edf30",
+      "records": 1623
+    },
+    "consumer": {
+      "archive": "complete-current-kernel-consumer-custody-r1.tar.gz",
+      "bytes": 8785920,
+      "SHA256": "6a303166b7bdb2fecba04f452d3c025217942bc11c622e1bf4ebc30e4fc2331e",
+      "records": 14
+    },
+    "all_record_bytes_modes_UID_GID_and_literal_links_checked_on_second_physical_host": true,
+    "both_original_closed_Kyua_databases_independently_reopened_and_integrity_checked": true
+  },
+  "worker_shutdowns": {
+    "producer": {
+      "QEMU_exit": 0,
+      "elapsed_seconds": 737.4094915409805,
+      "original_bound_seconds": 7200,
+      "source_and_ancestor_unchanged": true
+    },
+    "consumer": {
+      "QEMU_exit": 0,
+      "elapsed_seconds": 227.93429112504236,
+      "original_bound_seconds": 3600,
+      "producer_root_work_and_ancestor_unchanged": true
+    }
+  },
+  "portable_controls": {
+    "passed": 163,
+    "original_native_only_skips": 5,
+    "six_original_EFI_cases_run_after_restoring_original_sparse_fixture": true,
+    "initial_missing_fixture_failure_retained": true
+  },
+  "failed_preparation_records_retained": [
+    "Initial work-disk guard assumes a UFS root; stops before formatting. Corrected guard proves the actual ZFS root uses the other disk before formatting the separate blank owned work disk.",
+    "Acceptance first boot passes kernel identity but source guard finds reboot-cleared tmp manifest; no UFS case runs. Exact manifest is restored and retained on durable work storage for the unchanged suite."
+  ],
+  "literate_ai": {
+    "committed_locks_current": 5,
+    "documentation_authority_review": "stale, no marker fabricated",
+    "canonical_lifecycle_receipt": "unearned"
+  },
+  "remaining": [
+    "Matching-current AMD64 kernel build and UFS runtime qualification.",
+    "Renewed complete original SD controller/SDIO virtual runtime against this composed kernel and required physical native SD/Ethernet/Wi-Fi acceptance.",
+    "The separate original MMCCAM discovery allocation warning.",
+    "Original installed framework wheel qualification remains failed in its later HTML journey; prior source #101 evidence retains that failure, separate from the fixed UFS cause.",
+    "Resulting complete world/kernel/pkgbase and image closure, canonical SDK/TCB/per-unit package/lifecycle admission.",
+    "All seventeen original 1.6 release goals, final platform install/desktop/update/rollback/hardware acceptance and signing."
+  ],
+  "R14_modified": false,
+  "R14_stick_written": false,
+  "canonical_admitted": false,
+  "release_complete": false
+}
