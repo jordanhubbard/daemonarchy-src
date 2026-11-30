@@ -19,6 +19,7 @@ awaits the candidate's native and installed qualification; the version string
 alone does not establish that qualification.
 
 - [Initial unit boundaries and remaining qualification](user/source-units.md)
+- [Current locale, time and DTrace native development checkpoint](current-locale-dtrace-native-20261130.md)
 - [Authority and acceptance map](architecture/design-traceability.md)
 - [Active development queue](roadmap/active-work.md)
 - [Wired UEFI loader console and packet contract](user/loader-network-debug.md)
