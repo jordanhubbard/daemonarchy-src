@@ -1207,6 +1207,8 @@
         ..
         locale
         ..
+        localedef
+        ..
         lockf
         ..
         lorder
