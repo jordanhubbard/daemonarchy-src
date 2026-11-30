@@ -770,3 +770,15 @@ an SDK. Existing malformed AMD records and their strict refusal remain retained.
   - [ ] Review mmccam_start_discovery and SDHCI card-task locking and failure/retry ownership; retain original source and the current default policy until independently tested.
 - **Evidence:**
   - [ ] docs/mmccam-sdio-initialization.md; verification/mmccam-sdio-init-20261122.json
+
+### [ ] SDHCI-COMPLETION-001 — Prioritize transfer completion over SDMA boundary reload
+
+- **Priority:** P1
+- **Owner:** Native SDHCI and MMCCAM
+- **Direction:** Prevent a completed SDMA transfer from advancing and restarting its bounce buffer when DMA_END and DATA_END arrive together.
+- **Conclusion:** Minimal candidate fix passes nineteen focused cases on native FreeBSD ARM64 and AMD64 and Linux ASan/UBSan; original passes nine and fails ten. Fresh selected-module ARM64 kernel build and default-DMA virtual-card read/write renewal pass; physical SD/SDIO and release qualification remain open.
+- **Depends on:** none
+- **Implementation:**
+  - [ ] sys/dev/sdhci/sdhci.c
+- **Evidence:**
+  - [ ] docs/sdhci-combined-completion.md
