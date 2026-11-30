@@ -20,6 +20,7 @@ alone does not establish that qualification.
 
 - [Initial unit boundaries and remaining qualification](user/source-units.md)
 - [Current locale, time and DTrace native development checkpoint](current-locale-dtrace-native-20261130.md)
+- [Current UFS, SDIO and SDHCI kernel development checkpoint](current-kernel-native-20261130.md)
 - [Authority and acceptance map](architecture/design-traceability.md)
 - [Active development queue](roadmap/active-work.md)
 - [Wired UEFI loader console and packet contract](user/loader-network-debug.md)
@@ -51,6 +52,9 @@ the GitHub CLI may otherwise select the fork's FreeBSD upstream automatically.
 - [ACPI xHCI DMA reachability with full system RAM](pi4-acpi-xhci-dma.md)
 - [ARM64 direct-map lookup during mapping updates](arm64-dmap-lookup.md)
 - [PL011 receive overflow and interrupt progress](pl011-rx-overflow.md)
+- [Bounded SDIO initialization in MMC CAM](mmccam-sdio-initialization.md)
+
+- [SDHCI combined SDMA completion and regression controls](sdhci-combined-completion.md)
 
 - [Pinned FreeBSD CI bootstrap and asset custody](freebsd-vm-ci-bootstrap.md)
 

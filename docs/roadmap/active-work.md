@@ -546,6 +546,64 @@ resume and final source/compiler/product admission remain open.
 - **Evidence:**
   - [ ] Require exact native loader/kernel builds, real post-ExitBootServices pre-driver packets, deliberate VM reset/panic captures, failure/revocation controls and an exact MSI built-in-NIC capture.
 
+### [ ] UFS-CTIME-001 — Preserve retained regular-file ctime during deferred UFS link accounting
+
+**GitHub issue:** [#100](https://github.com/jordanhubbard/daemonarchy-src/issues/100).
+
+- **Priority:** P1
+- **Owner:** Original UFS/FFS implementation and native filesystem tests; SRC-G2/SRC-G5
+- **Direction:** Investigate source issue #100: an unchanged retained inode advances ctime after rename and fsync on soft-updates UFS, causing exact metadata custody to refuse.
+- **Conclusion:** Logical unlink already requests the user-visible timestamp update. Native kernel A/B testing supports marking later disk link-count bookkeeping modified without requesting a second timestamp. Genuine mutation timestamps, normal dependency ordering and all consumer custody guards remain enforced; whole-wheel and exact-head CI qualification remain separate gates.
+- **Depends on:** none
+- **Implementation:**
+  - [x] Add native retained-file timestamp regressions for rename and hardlink cleanup across plain UFS, soft updates and journaled soft updates, with genuine metadata mutation controls.
+  - [x] Prepare a narrowly scoped deferred regular-file link-accounting candidate; retain existing directory semantics and disk-update dependencies.
+  - [x] Build the exact candidate kernel on an allocated worker and boot only a separate diagnostic VM; preserve existing workers and signed artifacts.
+- **Evidence:**
+  - [x] Preserve the portable six-failure soft-updates baseline plus zero-change same-kernel plain-UFS and Linux controls; prove the original native regression fails on the unchanged kernel.
+  - [x] Require all new timestamp cases and existing original UFS sync cases on the candidate kernel; confirm genuine content, link and mode changes remain observable.
+  - [ ] Require the unmodified public refresh scenario and native installed-wheel gate, independent kernel review and exact-head CI before landing; no release or canonical lifecycle acceptance follows from a subset.
+
+- **Native baseline evidence:** The unchanged kernel runs all 81 selected
+  original UFS sync/timestamp cases: 77 pass, four fail, none skip or break.
+  All 72 existing sync cases, three genuine metadata-change controls and two
+  plain-UFS retained-inode controls pass. Rename and hardlink cleanup each
+  fail with soft updates and journaled soft updates. Independent review checks
+  every case and exact restoration of mounts and memory disks. Binary identity
+  `sha256:8192e86c10d99269e28edec36547d2ae7fb7ea66c0141c7893093a350c16db5f`.
+  The original Makefile uses explicit installed libufs/ATF-C bootstrap linkage
+  for the out-of-tree test build; two earlier unresolved-link refusals remain
+  retained.
+
+- **Candidate native evidence:** The full original five-phase aggregate at
+  `eb492c2a25fe0adcb4d269362a3466c5a99e1b40` completes buildworld,
+  GENERIC/all-modules buildkernel, packages, release objects and installer sets.
+  Independent review verifies all 538 artifact records, 524 package manifests,
+  1,082 package dependency edges, eight installer sets, every one of 115,624
+  source entries and 887 matching kernel/module payloads in pkgbase and sets.
+  These remain unsigned diagnostic products, not canonical per-unit admission.
+  The review branch's explicit ATF scaffolding differs from that frozen build;
+  its kernel implementation is byte-identical and its exact test source is
+  independently compiled with the original native Makefile.
+
+  Only a separate diagnostic VM boots the candidate kernel
+  `sha256:bb8b048de4285148f18efff67fe748c34ec126087d762861530dec5c5ac77b61`.
+  Its actual loaded kernel path/build identity is checked while the baseline
+  world, tools, packages and original boot payloads remain unchanged. Both
+  byte-identical, previously baseline-qualified test binaries now pass all 81
+  cases each with zero failures, skips or broken cases. Fresh discovery and
+  independent XML review match all case identities; all mounts and memory disks
+  are restored. This includes the four former soft-updates failures, all 72
+  original sync cases and all nine timestamp controls. The original portable
+  reproducer also completes all six trials without timestamp drift. Recovery
+  wrapper argument/path refusals remain recorded separately from actual tests.
+
+  The current framework's original whole-wheel refresh gate reproduces its
+  `orchestration.inputs_changed` failure on the unchanged kernel. The same
+  retained wheel and native dependency closure must also pass on the candidate
+  kernel. Whole-wheel success, exact-head CI, selected-main native products and
+  final release acceptance remain distinct qualification requirements.
+
 
 ### [ ] FILEMON-SYNC-001 — Finalize native trace logs before readback
 
@@ -676,3 +734,51 @@ an SDK. Existing malformed AMD records and their strict refusal remain retained.
   - [x] Original numeric build and private installation on native arm64 and amd64; both new ATF cases fail with original data and pass with the restored category. The unchanged C/POSIX/C.UTF-8 case passes in both variants.
   - [ ] Include the change in matching current world/pkgbase and renew dependent package and release acceptance.
 - **Native record:** [Big5 numeric category](../../verification/big5-numeric-native-development.json). The installed definition retains its original Big5 numeric characters. All existing numeric payloads are unchanged; only the missing category and its directory are added. Complete source/object/stage/result archives are independently member-verified on two hosts. Unchanged GNU Bash glob and 1,770 Unicode checks pass against the actual private-installed category with private case aliases for the GNU tests. These checks do not qualify the full Bash suite, libc, canonical SDK or release.
+
+### [ ] MMCCAM-SDIO-001 — Wait for SDIO readiness before publishing I/O functions
+
+- **Priority:** high
+- **Owner:** FreeBSD MMC CAM source
+- **Direction:** Bound CMD5 selected-voltage initialization, preserve memory-card fallback, and retain native build and production-excerpt controls before physical Broadcom qualification.
+- **Conclusion:** Corrected actual-header controls pass all 36 cases on native ARM64/AMD64 and Linux sanitizers; the original 35 shared cases compile and fail 28. A fresh full native GENERIC-MMCCAM build and current-kernel generic UEFI 1 MiB PIO read/write pass, with independent 64 MiB postshutdown byte preservation. Physical SDIO/Wi-Fi, default DMA and locked-discovery diagnostics remain open; no lifecycle or release admission.
+- **Depends on:** none
+- **Implementation:**
+  - [ ] sys/cam/mmc/mmc_xpt.c; sys/dev/mmc/mmcreg.h; tools/daemonarchy/test_mmccam_sdio_init.py; tools/daemonarchy/test_mmccam_sdio_init.c
+- **Evidence:**
+  - [ ] docs/mmccam-sdio-initialization.md; verification/mmccam-sdio-init-20261122.json
+
+### [ ] MMCCAM-SDMA-001 — Investigate SDHCI DMA timeouts on emulated CAM memory cards
+
+- **Priority:** high
+- **Owner:** FreeBSD SDHCI and MMC CAM source
+- **Direction:** Retain the matched generic UEFI candidate and prior-kernel runs, compare PIO, and distinguish controller emulation from CAM and SDMA behavior before changing production DMA policy.
+- **Conclusion:** The first CMD5 candidate and prior F4 MMCCAM kernel both enumerate the QEMU SD memory card but fail large DMA reads with a controller timeout. A prior-kernel single-sector read passes. The corrected current kernel passes 1 MiB PIO read/write and independent 64 MiB postshutdown preservation. PIO does not qualify default DMA or throughput; this investigation remains open.
+- **Depends on:** none
+- **Implementation:**
+  - [ ] Diagnose DMA progress and multi-block completion using the retained native kernels and disposable QEMU SDHCI fixture; preserve default production policy.
+- **Evidence:**
+  - [ ] docs/mmccam-sdio-initialization.md; verification/mmccam-sdio-init-20261122.json
+
+### [ ] MMCCAM-DISCOVERY-001 — Remove sleepable allocation from locked MMC CAM discovery
+
+- **Priority:** high
+- **Owner:** FreeBSD MMC CAM discovery source
+- **Direction:** Preserve the actual WITNESS stack and reproduce the existing discovery allocation under the SD slot mutex before choosing nonblocking allocation or moving allocation outside the lock.
+- **Conclusion:** Both the prior F4 kernel and the first CMD5 candidate emit an uma_zalloc_debug warning through xpt_alloc_ccb and mmccam_start_discovery while the SD slot mutex is held. Their guests continue booting. This warning precedes CMD5 and remains separate from the handshake change.
+- **Depends on:** none
+- **Implementation:**
+  - [ ] Review mmccam_start_discovery and SDHCI card-task locking and failure/retry ownership; retain original source and the current default policy until independently tested.
+- **Evidence:**
+  - [ ] docs/mmccam-sdio-initialization.md; verification/mmccam-sdio-init-20261122.json
+
+### [ ] SDHCI-COMPLETION-001 — Prioritize transfer completion over SDMA boundary reload
+
+- **Priority:** P1
+- **Owner:** Native SDHCI and MMCCAM
+- **Direction:** Prevent a completed SDMA transfer from advancing and restarting its bounce buffer when DMA_END and DATA_END arrive together.
+- **Conclusion:** Minimal candidate fix passes nineteen focused cases on native FreeBSD ARM64 and AMD64 and Linux ASan/UBSan; original passes nine and fails ten. Fresh selected-module ARM64 kernel build and default-DMA virtual-card read/write renewal pass; physical SD/SDIO and release qualification remain open.
+- **Depends on:** none
+- **Implementation:**
+  - [ ] sys/dev/sdhci/sdhci.c
+- **Evidence:**
+  - [ ] docs/sdhci-combined-completion.md
