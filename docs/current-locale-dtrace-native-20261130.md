@@ -43,10 +43,30 @@ buffers synced, QEMU exit 0 and unchanged source/ancestor images, within its
 original allocation. Global base files, package database, locales and mounts
 remain unchanged throughout the cases.
 
+## Fresh matching-current AMD64 results
+
+The same complete Git snapshot also passes fresh AMD64 execution on FreeBSD
+16.0-CURRENT API 1600032 with Clang 21.1.8 in a four-CPU, four-GiB KVM guest.
+Its complete inventory has the same 53 passes and one original expected failure,
+with no skips or unexpected failures. Both GB18030 and Big5 baseline controls
+reproduce their defects. The original AMD64 DTrace tool passes both header
+cases, as expected for the ARM-specific defect; the candidate passes both too.
+All 115,693 input members, global base files, package database, locales and
+mounts remain unchanged.
+
+All 1,349 selected AMD64 evidence/product records independently reopen on a
+second physical host. The guest shuts down cleanly with QEMU exit 0 after
+2,073.913 seconds of its original 3,600-second allocation; immutable root and
+input ISO hashes remain unchanged. The initial memory-admission failure and
+original SSH-readiness failure remain recorded. The successful allocation
+retains the original memory/disk floors and uses bounded verification of owned
+inputs. A separate worker-only SSH listener disables reverse DNS while retaining
+the original host keys and key-only authentication. These preparation results
+do not grant canonical lifecycle admission.
+
 ## Remaining qualification
 
-Fresh matching-current AMD64 execution is pending; previous AMD64 results keep
-their original identities. The complete DTrace provider suite, full resulting
+The complete DTrace provider suite, full resulting
 world/kernel/package/image qualification, canonical input/SDK/lifecycle
 admission and release acceptance remain open. The configured canonical test
 receipt is missing, and the documentation follow-up needs renewed human authority

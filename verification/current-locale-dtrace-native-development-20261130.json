@@ -6,7 +6,7 @@
     "ARM-003",
     "SRC-LOCALE-002"
   ],
-  "status": "fresh-ARM-selected-native-results-accepted-AMD64-and-release-pending",
+  "status": "fresh-ARM-and-AMD64-selected-native-results-accepted-release-pending",
   "base_commit": "9720a99c26cbe281d84b86e9a88a82e8c34d091d",
   "native_tested_commit": "bb8b1d0e6932819cc72f4f889e2a80500cebe380",
   "native_tested_tree": "a69bd6ce437b3a053faf87337cca800c65a79e96",
@@ -236,7 +236,6 @@
     "review_marker_changed": false
   },
   "remaining": [
-    "Fresh matching-current AMD64 selected source execution; prior native AMD64 proofs remain scoped to their original selections.",
     "Complete original DTrace provider suite and resulting full world/kernel/pkgbase/image qualification.",
     "Canonical input, SDK, toolchain and Standard lifecycle admission.",
     "All seventeen product 1.6 release goals, physical acceptance and operator signing."
@@ -250,5 +249,87 @@
     "committed_locks_current": 5,
     "receipt": "fail: stale review; canonical test receipt also remains unearned",
     "review_marker_changed": false
+  },
+  "AMD64": {
+    "target": {
+      "OS": "FreeBSD 16.0-CURRENT",
+      "kernel_API": 1600032,
+      "architecture": "amd64",
+      "compiler": "FreeBSD clang 21.1.8",
+      "CPUs": 4,
+      "RAM_GiB": 4,
+      "host_OS": "Linux",
+      "host_architecture": "x86_64",
+      "accelerator": "KVM"
+    },
+    "native_status": "selected-native-targets-complete-original-result-categories-retained",
+    "elapsed_seconds": 350.722066841,
+    "complete_source_members_before": 115693,
+    "complete_source_members_after": 115693,
+    "candidate_cases": {
+      "unique": 54,
+      "passed": 53,
+      "expected_failure": 1,
+      "unexpected_failure": 0,
+      "skipped": 0
+    },
+    "locale": {
+      "listed_and_completed": 42,
+      "passed": 41,
+      "expected_failure": 1,
+      "other": 0,
+      "original_expected_failure_rows": [
+        [
+          "iconv_test",
+          "iconv_samples",
+          "expected_failure",
+          "PR lib/59019: various iconv issues ([case 10: ISO-2022-CN to UTF-8 14/6] iconv: Illegal byte sequence (85)): 1 checks failed as expected; see output for more details"
+        ]
+      ]
+    },
+    "stdtime_default": {
+      "listed_and_completed": 9,
+      "passed": 9,
+      "expected_failure": 0,
+      "other": 0,
+      "original_expected_failure_rows": []
+    },
+    "original_controls": {
+      "GB18030": "original tool fails; candidate passes",
+      "Big5": "both added cases fail original data and pass candidate; existing C/POSIX/C.UTF-8 control passes",
+      "DTrace_headers": "both original AMD64 tool cases pass; both candidate cases pass with all original variants"
+    },
+    "selected_native_products_SHA256": {
+      "localedef_SHA256": "b0628bbaf6a2fa9bd2e0bea1b41facedcaed4fd819cbf22d1c3b77566b4c179b",
+      "libdtrace_a_SHA256": "58202a68f1c59c76727397276e400341b443331fda5fffab28e44bb49c590141",
+      "dtrace_SHA256": "c8075c5da173a30958ac5c262f1fac1c759c7636297c4930e271c3a8c6f76303"
+    },
+    "guards": {
+      "base_and_provider_unchanged": true,
+      "global_locales_unchanged": true,
+      "mounts_unchanged": true
+    },
+    "custody": {
+      "archive_basename": "complete-current-source-AMD64-custody-r1.tar.gz",
+      "archive_bytes": 3819520,
+      "archive_SHA256": "87183e2fcf27ef547023dc0133b75da549e7999f61935534c8ea968683735ea2",
+      "independently_verified_records": 1349,
+      "second_physical_host_verified": true,
+      "record_bytes_types_modes_UID_GID_and_links_checked": true
+    },
+    "worker_shutdown": {
+      "QEMU_exit": 0,
+      "immutable_private_root_and_input_ISO_unchanged": true,
+      "elapsed_seconds": 2073.9124775689997,
+      "original_whole_seconds": 3600
+    },
+    "preparation_failures_retained": {
+      "first_worker_memory_admission": "failed before VM launch; original 50 percent available-memory floor retained",
+      "original_SSH_readiness": "failed within original 300 seconds; record unchanged",
+      "qualified_separate_control": "same original host keys and key-only authentication, separate worker-only SSH listener with reverse DNS disabled",
+      "second_worker_admission": "bounded streaming verification and cache advice for owned input files only; unchanged memory and disk floors pass"
+    },
+    "canonical_admitted": false,
+    "release_qualified": false
   }
 }
