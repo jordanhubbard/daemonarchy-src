@@ -214,17 +214,10 @@ fill_dbregs(struct thread *td, struct dbreg *regs)
 	} else {
 		debug_ver = ID_AA64DFR0_DebugVer_VAL(dfr0) >>
 		    ID_AA64DFR0_DebugVer_SHIFT;
+		/* The _NUM macros already decode the count-minus-one fields. */
 		nbkpts = ID_AA64DFR0_BRPs_NUM(dfr0);
 		nwtpts = ID_AA64DFR0_WRPs_NUM(dfr0);
 	}
-
-	/*
-	 * The BRPs field contains the number of breakpoints - 1. Armv8-A
-	 * allows the hardware to provide 2-16 breakpoints so this won't
-	 * overflow an 8 bit value. The same applies to the WRPs field.
-	 */
-	nbkpts++;
-	nwtpts++;
 
 	regs->db_debug_ver = debug_ver;
 	regs->db_nbkpts = nbkpts;
