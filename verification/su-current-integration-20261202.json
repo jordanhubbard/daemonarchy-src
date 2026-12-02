@@ -1,0 +1,26 @@
+{
+  "schema": "daemonarchy.source-su-current-integration/v1",
+  "scope": "Forward integration into current owned source while preserving current fixes and complete tested su history. No claim of new full-world, installed media, physical or release acceptance.",
+  "current_parent": "e63a89ed5d7a6e39eb6e085621ee19f6d9a56de3",
+  "merged_original_branch": "0e46885b61c3db88df3b5386d440d97df951d383",
+  "tested_implementation_commit": "63cb2bed5b10ddf0c038c85b9f97a3e7e5d05442",
+  "all_su_source_and_test_bodies_identical_to_tested_commit": true,
+  "original_native_regressions": "verification/su-signal-status-native-20261202.json",
+  "added_test_install_directory": "usr.bin/su",
+  "new_mtree_SHA256": "a3b6a2dc97b2f23f2b3ddd86234bae5721417d2d838500a9a92f2c961a6bdfb1",
+  "native_mtree_results": {
+    "Sparky-ARM-native-desktop-worker-20261202-r1": {
+      "passed": true,
+      "mtree_SHA256": "a3b6a2dc97b2f23f2b3ddd86234bae5721417d2d838500a9a92f2c961a6bdfb1",
+      "new_su_directory": "./usr.bin/su type=dir uid=0 gid=0 mode=0755",
+      "scope": "Original native mtree parser and exact release-test-directory entry; original su implementation/test bodies identical to dual-architecture tested commit. No repeated native test, full-world or physical acceptance."
+    },
+    "AMD-desktop-closure-continuation-20261202-r1": {
+      "passed": true,
+      "mtree_SHA256": "a3b6a2dc97b2f23f2b3ddd86234bae5721417d2d838500a9a92f2c961a6bdfb1",
+      "new_su_directory": "./usr.bin/su type=dir uid=0 gid=0 mode=0755",
+      "scope": "Original native mtree parser and exact release-test-directory entry; original su implementation/test bodies identical to dual-architecture tested commit. No repeated native test, full-world or physical acceptance."
+    }
+  },
+  "release_artifacts_still_require_rebuild": true
+}
