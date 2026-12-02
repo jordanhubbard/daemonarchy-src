@@ -43,6 +43,10 @@
 #include <sys/wait.h>
 #include <errno.h>
 #include <machine/cpufunc.h>
+#ifdef __aarch64__
+#include <machine/armreg.h>
+#include <machine/reg.h>
+#endif
 #include <pthread.h>
 #include <sched.h>
 #include <semaphore.h>
@@ -4858,8 +4862,42 @@ ATF_TC_BODY(ptrace__PT_DETACH_continued, tc)
 
 }
 
+#ifdef __aarch64__
+/* PT_GETDBREGS must report usable counts, not the encoded value plus two. */
+ATF_TC_WITHOUT_HEAD(ptrace__arm64_debug_register_counts);
+ATF_TC_BODY(ptrace__arm64_debug_register_counts, tc)
+{
+	struct dbreg db;
+	uint64_t dfr0;
+	pid_t child;
+	int status;
+
+	dfr0 = READ_SPECIALREG(id_aa64dfr0_el1);
+	ATF_REQUIRE((child = fork()) != -1);
+	if (child == 0) {
+		trace_me();
+		_exit(0);
+	}
+
+	REQUIRE_EQ(waitpid(child, &status, 0), child);
+	ATF_REQUIRE(WIFSTOPPED(status));
+	REQUIRE_EQ(WSTOPSIG(status), SIGSTOP);
+	ATF_REQUIRE(ptrace(PT_GETDBREGS, child, (caddr_t)&db, 0) != -1);
+	ATF_CHECK_EQ(db.db_nbkpts, ID_AA64DFR0_BRPs_NUM(dfr0));
+	ATF_CHECK_EQ(db.db_nwtpts, ID_AA64DFR0_WRPs_NUM(dfr0));
+
+	ATF_REQUIRE(ptrace(PT_CONTINUE, child, (caddr_t)1, 0) != -1);
+	REQUIRE_EQ(waitpid(child, &status, 0), child);
+	ATF_REQUIRE(WIFEXITED(status));
+	REQUIRE_EQ(WEXITSTATUS(status), 0);
+}
+#endif
+
 ATF_TP_ADD_TCS(tp)
 {
+#ifdef __aarch64__
+	ATF_TP_ADD_TC(tp, ptrace__arm64_debug_register_counts);
+#endif
 	ATF_TP_ADD_TC(tp, ptrace__parent_wait_after_trace_me);
 	ATF_TP_ADD_TC(tp, ptrace__parent_wait_after_attach);
 	ATF_TP_ADD_TC(tp, ptrace__parent_sees_exit_after_child_debugger);

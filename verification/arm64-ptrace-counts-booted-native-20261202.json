@@ -1,0 +1,70 @@
+{
+  "schema": "daemonarchy.arm64-ptrace-counts-native/v1",
+  "observed_UTC": "2026-12-02T07:26:33.164464+00:00",
+  "scope": "Targeted native FreeBSD arm64 guest qualification of the exact debug-register count fix. No full-suite, physical-installation, current-source aggregate build or release acceptance.",
+  "code_commit": "acc9e9259382c523ae62646d4383857f5c542cbd",
+  "source_PR": "https://github.com/jordanhubbard/daemonarchy-src/pull/150",
+  "changed_source_SHA256": "4386c9bf0a93f0c89bea5d362723bbaf4bfce5eac97a09ae9847a48e4fca37ab",
+  "unchanged_ATF_test_file_SHA256": "cb97076fdf93ae2931129e4ae463ac52dad907437a588bbbc1b2b19ae91026bc",
+  "kernel": {
+    "SHA256": "38ef22cd0373a954426eb12fc346bf450041a12af42f5c4ecc6030523c111122",
+    "bytes": 19982480,
+    "native_GENERIC_build_exit": 0,
+    "native_private_installkernel_exit": 0,
+    "running_full_version_matches_exact_candidate": true,
+    "all_1570_regular_products_and_2_symlinks_verified": true,
+    "matched_world_libc_SHA256": "171fc1b83e53592837c04df97d102a46b48ab88e36c6d99fbcdc5a2413a60060"
+  },
+  "original_kernel_negative_control": {
+    "ATF_report": "failed: 2 checks failed; see output for more details",
+    "preserved_failed": true,
+    "reported_breakpoints": 7,
+    "reported_watchpoints": 5
+  },
+  "corrected_kernel_controls": {
+    "first_execution_on_changed_kernel": true,
+    "ATF_test": "ptrace__arm64_debug_register_counts",
+    "ATF_exit": 0,
+    "ATF_report": "passed",
+    "ATF_original_timeout_seconds": 15,
+    "original_direct_watchpoint_observer_SHA256": "ad0ecaf2a765c8af19b038ee2a2a260fa61b869895aa7be4f25c03ba2304fdf0",
+    "observer_actual_UID": 65534,
+    "observer_exit": 0,
+    "observer_trapped_SIGTRAP": true,
+    "observer_original_alarm_seconds": 20,
+    "observer_original_outer_timeout_seconds": 30,
+    "reported_breakpoints": 6,
+    "reported_watchpoints": 4,
+    "original_assertions_and_source_bodies_unchanged": true
+  },
+  "independent_custody": {
+    "observed_UTC": "2026-12-02T07:24:43.406935+00:00",
+    "passed": true,
+    "archive_bytes": 225036,
+    "archive_SHA256": "c8debe0489e93eeee9fb3b93cbedd38b17452828c31a1595cbe5841654077694",
+    "regular_files": 53,
+    "all_file_bodies_verified": true,
+    "unchanged_original_test_sources": true,
+    "ATF_result": "passed",
+    "ATF_exit": 0,
+    "watchpoint_exit": 0,
+    "watchpoint_UID": 65534,
+    "watchpoint_SIGTRAP": true,
+    "old_kernel_negative_control": "failed: 2 checks failed; see output for more details\n",
+    "kernel_archive_independently_retained_separately": true
+  },
+  "worker_closure": {
+    "bytes": 11687,
+    "SHA256": "0e46341a6cfa239a49d52109011a862c3179a6af067971deaba3bea2a57078c6",
+    "normal_poweroff_both_boots": true,
+    "QEMU_exit_both": 0,
+    "all_immutable_inputs_full_hashes_unchanged": true,
+    "owner_finished_UTC": "2026-12-02T07:25:04.869628+00:00"
+  },
+  "remaining": [
+    "Integrate the identical fix through current main and release/1.6, preserving existing source history.",
+    "Rebuild exact current-source ARM kernel and final media; qualify original remaining consumers and complete suites under their own policies.",
+    "Fresh physical installation and required per-profile release acceptance."
+  ],
+  "earlier_original_full_suite_failures": "Preserved unchanged. No broad suite restarted."
+}
