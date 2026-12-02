@@ -460,6 +460,8 @@ main(int argc, char *argv[])
 		if (pid == -1)
 			err(1, "waitpid");
 		PAM_END();
+		if (WIFSIGNALED(statusp))
+			exit(128 + WTERMSIG(statusp));
 		exit(WEXITSTATUS(statusp));
 	case -1:
 		PAM_END();

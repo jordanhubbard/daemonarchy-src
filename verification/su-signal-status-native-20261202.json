@@ -1,0 +1,140 @@
+{
+  "schema": "daemonarchy.source-su-signal-status-development/v1",
+  "scope": "Native original leaf build and four new ATF regressions on amd64 and aarch64, plus independent source/product/report custody. This is development evidence, not canonical Component/pkg, full source/world, final media or release acceptance.",
+  "source_parent_commit": "9720a99c26cbe281d84b86e9a88a82e8c34d091d",
+  "original_su_inputs_match_running_e63_base": true,
+  "implementation": "Handle WIFSIGNALED before WEXITSTATUS after unchanged PAM cleanup; return128+WTERMSIG for signaled shells. Preserve normal shell statuses.",
+  "new_test_cases": [
+    "exit_zero",
+    "exit_nonzero",
+    "signal_term",
+    "signal_kill"
+  ],
+  "input_file_bodies": {
+    "usr.bin/su/Makefile": {
+      "bytes": 225,
+      "SHA256": "4625cf7887742fa24edf2337272502c31a81767258ad530c7d096c30447ba9f7"
+    },
+    "usr.bin/su/Makefile.depend": {
+      "bytes": 282,
+      "SHA256": "b7737fdbe15cd654c73cfe4be181f57c6dd1ed7f08425f926beded142789fe5a"
+    },
+    "usr.bin/su/su.c": {
+      "bytes": 16656,
+      "SHA256": "ea950c550fc95a48de4335b7932eac0833a04eb010177fb6474b9a380beaca57"
+    },
+    "usr.bin/su/Makefile.depend.options": {
+      "bytes": 101,
+      "SHA256": "194921536109ce20710b94c62b6e10fe02b799c6095e7ba2d049d66026b25cd1"
+    },
+    "usr.bin/su/su.1": {
+      "bytes": 7028,
+      "SHA256": "9ad49030ca01f64555c140695ce1acf2b9cf517cfebf40538dcc946f0bce78a0"
+    },
+    "usr.bin/su/tests/Makefile": {
+      "bytes": 46,
+      "SHA256": "f548e51c41d04f53f1723a9bb8047989c4238b068a308444f9baf3a03a50297e"
+    },
+    "usr.bin/su/tests/su_test.sh": {
+      "bytes": 1490,
+      "SHA256": "133323470181461c725ab579c25c804df996efe7244d284e85bf712254e01228"
+    },
+    "usr.bin/Makefile.inc": {
+      "bytes": 18,
+      "SHA256": "1ed2fe6e72ae79836a56c938bd50326b8b25d04aa9244aa3e69c70b9f4611331"
+    },
+    "share/mk/src.opts.mk": {
+      "bytes": 12848,
+      "SHA256": "ab2e71b5585c4db49439d0c86213eaf20a5a2ab4ae338adf9a765fa7f4ebfaf6"
+    }
+  },
+  "native_results": [
+    {
+      "architecture": "amd64",
+      "kernel_SHA256": "be05731c880a3e6beec8acc7dc63a85bfea34822d26b905676775c60fec897eb",
+      "installed_baseline_SHA256": "b8bece78fa02e9432403f8b848f007c667395e3dd166c0463ad7a0a82f88284b",
+      "candidate": {
+        "bytes": 20928,
+        "SHA256": "1c2fe33098ecb75798438ab2db8bea4d3d9227e7061bbe8d4ddda43762ec5e86"
+      },
+      "installed_baseline": {
+        "exit_nonzero": "passed",
+        "exit_zero": "passed",
+        "signal_kill": "failed",
+        "signal_term": "failed"
+      },
+      "candidate_regressions": {
+        "exit_nonzero": "passed",
+        "exit_zero": "passed",
+        "signal_kill": "passed",
+        "signal_term": "passed"
+      },
+      "original_test_program_SHA256": "797711f1b82a194d9285b9416403d50edd076907f1334c256fa93bfda740d362",
+      "installed_su_unchanged": true,
+      "source_and_product_unchanged_after_tests": true,
+      "independent_custody": {
+        "bytes": 419840,
+        "SHA256": "7c7a5615b946dde758efea5e49f64d22e30f1daf23e93eb5271b4100e0e77b56",
+        "files": 52,
+        "all_file_bodies_verified": true
+      },
+      "observed_bootstrap_resource_count": 119
+    },
+    {
+      "architecture": "aarch64",
+      "kernel_SHA256": "9335b80920648cc1a137094cd48f00912ac6e71caaf903c6d2942226fc8301fe",
+      "installed_baseline_SHA256": "d3dd29c3d9c395a7395b93436696d75d43b63c63d4207af0b09f5f8da489570b",
+      "candidate": {
+        "bytes": 20904,
+        "SHA256": "40dc930bb47bda93374fdf4f03e34fc3c4975539bf588f301cf74f67f15d93b6"
+      },
+      "installed_baseline": {
+        "exit_nonzero": "passed",
+        "exit_zero": "passed",
+        "signal_kill": "failed",
+        "signal_term": "failed"
+      },
+      "candidate_regressions": {
+        "exit_nonzero": "passed",
+        "exit_zero": "passed",
+        "signal_kill": "passed",
+        "signal_term": "passed"
+      },
+      "original_test_program_SHA256": "797711f1b82a194d9285b9416403d50edd076907f1334c256fa93bfda740d362",
+      "installed_su_unchanged": true,
+      "source_and_product_unchanged_after_tests": true,
+      "independent_custody": {
+        "bytes": 409600,
+        "SHA256": "a788953a55dbc4f72786bf1c9cf44a4e643d114e674bfb368fac526a6e882a37",
+        "files": 52,
+        "all_file_bodies_verified": true
+      },
+      "observed_bootstrap_resource_count": 112
+    }
+  ],
+  "build_boundary": {
+    "command": "Original leaf make obj/all with objects outside source; original source src.opts.mk supplied to the observed installed native BSD make framework.",
+    "warning_retained": "BSD make reports out-of-tree LIBADD to LDADD conversion; full in-tree world construction is separate.",
+    "compiler": "Observed FreeBSD base Clang21.1.8",
+    "canonical_bootstrap_provenance_admitted": false,
+    "installed_kernel_or_program_changed": false
+  },
+  "retained_fixture_failures": [
+    "R1 stopped before compile because src.opts.mk was absent from the isolated source fixture.",
+    "R2 native build passed on both architectures; Kyua inventory invocation failed because -k was supplied before the command. No cases ran.",
+    "R3 corrected command-option placement and reused the same sealed R2 products and test programs; no rebuild or assertion change."
+  ],
+  "remaining": [
+    "Review and integration into owned source and the final release source pin.",
+    "Rebuild matching full world/base products and rerun resulting-media acceptance.",
+    "Canonical source Component, package and lifecycle qualification.",
+    "Fresh physical1.6 installation, installed boot, desktop, networking, update and recovery.",
+    "Signing and release publication."
+  ],
+  "final_documentation": {
+    "path": "usr.bin/su/su.1",
+    "SHA256": "9574b5b8b35986202667a94c377b94b8ad290699788d012f450a1e856eae961e",
+    "native_mandoc_lint_exit": 0,
+    "correction_after_native_program_tests": "Place EXIT STATUS before EXAMPLES in conventional manual-section order. Program and ATF source bodies stay exactly as tested; original build-input manpage body retained in custody."
+  }
+}
