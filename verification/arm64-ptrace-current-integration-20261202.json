@@ -1,0 +1,11 @@
+{
+  "schema": "daemonarchy.arm64-ptrace-current-integration/v1",
+  "observed_UTC": "2026-12-02T07:27:24.777173+00:00",
+  "retained_current_parent": "4fb6523e5eaa5ec967dba7e3694705560c4c1161",
+  "reviewed_owned_integration": "6dedd5f0fb9533e1c2451dc470d89036d9101761",
+  "history_preserved": true,
+  "two_changed_implementation_and_test_bodies_identical_to_booted_candidate": true,
+  "native_targeted_evidence": "verification/arm64-ptrace-counts-booted-native-20261202.json",
+  "previous_su_source_and_regressions_retained": true,
+  "qualification_boundary": "Booted native targeted controls qualify the exact changed file bodies on their recorded source/world. An aggregate current-source kernel build, full suites, final media and physical install remain unqualified."
+}
