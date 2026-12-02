@@ -130,5 +130,11 @@
     "Canonical source Component, package and lifecycle qualification.",
     "Fresh physical1.6 installation, installed boot, desktop, networking, update and recovery.",
     "Signing and release publication."
-  ]
+  ],
+  "final_documentation": {
+    "path": "usr.bin/su/su.1",
+    "SHA256": "9574b5b8b35986202667a94c377b94b8ad290699788d012f450a1e856eae961e",
+    "native_mandoc_lint_exit": 0,
+    "correction_after_native_program_tests": "Place EXIT STATUS before EXAMPLES in conventional manual-section order. Program and ATF source bodies stay exactly as tested; original build-input manpage body retained in custody."
+  }
 }

@@ -189,6 +189,16 @@ unless the user ID is 0 (root).
 PAM configuration for
 .Nm .
 .El
+.Sh EXIT STATUS
+The
+.Nm
+utility exits with the exit status of the invoked shell.
+If the shell is terminated by a signal,
+.Nm
+exits with a status of 128 plus the signal number.
+An error before the shell is invoked causes
+.Nm
+to exit with a status of 1.
 .Sh EXAMPLES
 .Bl -tag -width 5n -compact
 .It Li "su -m operator -c poweroff"
@@ -232,16 +242,6 @@ Same as above.
 .It Li "su -"
 Simulate a login for root.
 .El
-.Sh EXIT STATUS
-The
-.Nm
-utility exits with the exit status of the invoked shell.
-If the shell is terminated by a signal,
-.Nm
-exits with a status of 128 plus the signal number.
-An error before the shell is invoked causes
-.Nm
-to exit with a status of 1.
 .Sh SEE ALSO
 .Xr csh 1 ,
 .Xr mdo 1 ,
