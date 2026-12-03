@@ -2,6 +2,8 @@
 
 ### [ ] SRC-UNIT-001 — Qualify original application/library/header composition
 
+- **Documentation review, December 3:** Review the unchanged five selected units, native/pkg Flavors, original-source skill, workflow/routing and the declared documentation. Correct the workflow prose that still says no driver is configured: the project declares Standard, while native SDK and canonical receipt admission remain open. Record this as an agent documentation review through the canonical CLI; refresh only mechanically affected lock and acceptance-policy bindings. Original source, test expectations, compiler/runtime pins and native acceptance requirements stay unchanged.
+
 - **Owner:** Source unit contracts and retained native lifecycle binding.
 - **Parent program:** [Daemonarchy COMP-001](https://github.com/jordanhubbard/daemonarchy/blob/feat/native-release-program/docs/roadmap/freebsd-components.md).
 - **Framework issue:** [Retained native lifecycle #22](https://github.com/jordanhubbard/literate-ai/issues/22).
