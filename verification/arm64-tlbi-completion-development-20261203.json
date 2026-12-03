@@ -48,5 +48,17 @@
     "patched_kernel": false,
     "early_boot_feature_timing_proved": false,
     "silicon_erratum_reproduced": false
+  },
+  "diagnostic_CPU_name_correction": {
+    "file": "sys/arm64/arm64/identcpu.c",
+    "macro": "CPU_PART_CORTEX_X925",
+    "numeric_part": "0xD85",
+    "old_name": "Cortex-A925",
+    "new_name": "Cortex-X925",
+    "original_SHA256": "ab42b1b15960c299a1d1050bfdf0c4173256aabbfe2242f3b28cec2a05fe2bec",
+    "candidate_SHA256": "05be364d57a258298636875cb1bdc8a329271b020fefeb5eac229e21592b49e7",
+    "reference": "https://documentation-service.arm.com/static/665741bb876c8d213b78610b#page=385",
+    "numeric_identity_and_erratum_matching_unchanged": true,
+    "corrected_boot_output_observed": false
   }
 }

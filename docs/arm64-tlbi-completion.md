@@ -46,6 +46,16 @@ string calls X925 "Cortex-A925"). After boot,
 This establishes existing-kernel feature enablement for that VM boot; it does
 not test the patch, establish early-boot timing or reproduce the erratum.
 
+The candidate also corrects the displayed CPU name for
+`CPU_PART_CORTEX_X925` from `Cortex-A925` to `Cortex-X925`, placing the entry
+with the other Cortex-X models. Arm's
+[Cortex-X925 Technical Reference Manual](https://documentation-service.arm.com/static/665741bb876c8d213b78610b#page=385)
+identifies its MIDR part number as `0xD85`, matching the existing header.
+The name is consumed by the diagnostic formatter; the numeric identity and
+erratum matching stay unchanged. The baseline inventory above deliberately
+retains what the unchanged running kernel printed. Corrected boot output is
+pending a newly built kernel.
+
 The owning queue entry is [ARM-TLBI-001](roadmap/active-work.md).
 This document also retains the provider-neutral upstream report draft;
 upstream filing and acceptance have not occurred.

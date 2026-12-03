@@ -675,6 +675,7 @@ an SDK. Existing malformed AMD records and their strict refusal remain retained.
 - **Implementation:**
   - [ ] Retain the eight-line candidate covering stage-1 ASID rollover and CnP setup without changing stage-2 handling or CPU matching.
   - [ ] Review the affected instruction and feature-selection paths, keeping early-boot and stage-2 gaps explicit.
+  - [ ] Correct the diagnostic name for Arm part `0xD85` from Cortex-A925 to Cortex-X925; preserve the numeric identity and erratum matching.
 - **Evidence:**
   - [ ] Compile the changed original pmap in a fresh ARM64 kernel build, preserving frozen release inputs and the existing native construction worker.
   - [ ] Exercise ASID rollover, CnP startup and the required TLB/mmap/fork workload on affected hardware; preserve baseline and changed-kernel evidence separately.
