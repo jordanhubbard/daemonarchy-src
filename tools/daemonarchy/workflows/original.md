@@ -109,7 +109,9 @@ stages:
 
 This declaration satisfies the framework's generation-workflow schema. It does
 not qualify generation, native execution or source-authority transfer. The
-current routing policy is metadata-only and no lifecycle driver is configured.
+current routing policy is metadata-only. The project declares a Standard lifecycle
+binding; this candidate workflow grants no native execution, SDK or receipt
+admission.
 Existing native commands remain in tools/daemonarchy/README.md; source-unit acceptance is separately declared.
 
 ## Stage: plan
