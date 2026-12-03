@@ -1,18 +1,19 @@
 {
   "schema": "daemonarchy/arm64-tlbi-completion-development@1",
-  "scope": "Review candidate for two stage-1 broadcast completion paths. No kernel build, runtime or hardware qualification.",
+  "scope": "Review candidate for three stage-1 broadcast completion paths and corrected Cortex-X925 diagnostic identity. No kernel build, runtime or hardware qualification.",
   "base_commit": "6dedd5f0fb9533e1c2451dc470d89036d9101761",
   "selected_source_commit": "6cbe1e6a71567c05f7ec119775a60a51a9968f18",
   "original_pmap_identical_at_both_commits": true,
   "original_pmap_SHA256": "6d53f8f947c94795df2b62a4503e3f4f7b03a8a9b304d40db39681d490bf5af5",
-  "candidate_pmap_SHA256": "79d3a781833eac7107cba403c76703360e2596f9dd8653e3dfe8f4284016cffa",
+  "candidate_pmap_SHA256": "789c360c584fc7b6857d39248aefd43bbf6dbeb715118fb332e53f0687c876fb",
   "source_delta": {
     "file": "sys/arm64/arm64/pmap.c",
-    "insertions": 8,
+    "insertions": 28,
     "deletions": 0,
     "functions": [
       "pmap_reset_asid_set",
-      "pmap_set_cnp"
+      "pmap_set_cnp",
+      "pmap_s1_invalidate_all_user"
     ],
     "existing_CPU_matching_unchanged": true,
     "stage2_branch_unchanged": true
@@ -21,12 +22,14 @@
     "diff_check_exit": 0,
     "committed_locks_current": 5,
     "authority_review": "stale",
-    "receipt": "blocked by authority review"
+    "receipt": "blocked by authority review",
+    "native_candidate_compile_started": false
   },
   "pending": [
     "fresh ARM64 kernel build in isolated native objects",
     "affected-hardware ASID rollover and CnP startup",
     "TLB/mmap/fork and idle stress",
+    "exec transitions that change TCR_EL1.TBI0, preserving current-ASID invalidation",
     "early-assembly and stage-2 audit",
     "upstream filing and acceptance"
   ],
@@ -60,5 +63,33 @@
     "reference": "https://documentation-service.arm.com/static/665741bb876c8d213b78610b#page=385",
     "numeric_identity_and_erratum_matching_unchanged": true,
     "corrected_boot_output_observed": false
+  },
+  "exec_TBI_correction": {
+    "caller": "exec_setregs",
+    "caller_file": "sys/arm64/arm64/exec_machdep.c",
+    "helper": "pmap_s1_invalidate_all_user",
+    "header": "sys/arm64/include/pmap.h",
+    "active_TTBR0_ASID_target_preserved": true,
+    "original_final_barriers_preserved": true,
+    "store_barrier_added": true,
+    "all_four_original_code_files_identical_at_owned_base_and_selected_source": true
+  },
+  "source_audit": {
+    "boot_CPU_feature_enablement": "After pmap_s1_invalidate_all_kernel in initarm; earlier calls are not proved covered.",
+    "secondary_feature_enablement": "Before aps_started increment in init_secondary.",
+    "CnP_initialization": "SI_SUB_SMP/SI_ORDER_ANY after the SI_ORDER_FIRST AP release.",
+    "early_assembly": "start_mmu broadcasts vmalle1is before C feature setup; unresolved.",
+    "EL2_and_stage2": "Separate instructions remain unaudited for workaround applicability.",
+    "hardware_or_runtime_proof": false
+  },
+  "additional_source_SHA256": {
+    "sys/arm64/arm64/exec_machdep.c": {
+      "original": "4386c9bf0a93f0c89bea5d362723bbaf4bfce5eac97a09ae9847a48e4fca37ab",
+      "candidate": "c2a4d440d0bbbd4ef2d6ea91259447a9f32dc262c1ff5902dcaf3bbeb92506ad"
+    },
+    "sys/arm64/include/pmap.h": {
+      "original": "d9f056d8e0449c213c5f9de3c0ec1fd8c8983d31a7a35f4abc0d99a53bcba24e",
+      "candidate": "9b1acf44ad92e9e0bfa07328da0d7b028fe25c8040ec15b80bc415f736208e88"
+    }
   }
 }

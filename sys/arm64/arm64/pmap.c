@@ -2352,6 +2352,26 @@ pmap_s1_invalidate_all_kernel(void)
 }
 
 /*
+ * Invalidate all cached TLB entries for the active user address space after
+ * changing a translation control such as TCR_EL1.TBI0.
+ */
+void
+pmap_s1_invalidate_all_user(void)
+{
+	uint64_t asid;
+
+	asid = READ_SPECIALREG(ttbr0_el1) & TTBR_ASID_MASK;
+	dsb(ishst);
+	__asm __volatile("tlbi aside1is, %0" : : "r" (asid));
+	if (pmap_multiple_tlbi) {
+		dsb(ish);
+		__asm __volatile("tlbi vale1is, xzr" ::: "memory");
+	}
+	dsb(ish);
+	isb();
+}
+
+/*
  * Invalidates all cached intermediate- and final-level TLB entries for the
  * given virtual address space.
  */

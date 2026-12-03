@@ -669,14 +669,15 @@ an SDK. Existing malformed AMD records and their strict refusal remain retained.
 - **Owner:** arm64 pmap implementation
 - **Direction:** Audit and complete the selected kernel TLBI workaround coverage as part of the existing 1.6 ARM hardware program.
 - **Design and upstream report draft:** [Broadcast TLBI completion](../arm64-tlbi-completion.md).
-- **Conclusion:** The selected source already recognizes Cortex-X925 erratum 4193781 and uses the repeat-TLBI completion sequence in four main stage-1 helpers. ASID rollover and CnP setup issue broadcast invalidations without that sequence. Add the existing conditional sequence to these two paths. This source review establishes neither the CPU4 hang cause nor physical acceptance; early assembly, stage-2 and speculative-SSBS audits remain separate.
+- **Conclusion:** The selected source already recognizes Cortex-X925 erratum 4193781 and uses the repeat-TLBI completion sequence in four main stage-1 helpers. ASID rollover, CnP setup and the direct ASID invalidation after an exec-time TBI change omit that sequence. Add the existing conditional sequence to the first two paths and route the third through a pmap current-user-ASID helper. This source review establishes neither the CPU4 hang cause nor physical acceptance; early assembly, stage-2 and speculative-SSBS audits remain separate.
 - **Depends on:** none
 - **Completion prerequisites:** none
 - **Implementation:**
   - [ ] Retain the eight-line candidate covering stage-1 ASID rollover and CnP setup without changing stage-2 handling or CPU matching.
+  - [ ] Route exec-time TBI invalidation through pmap, preserving the active TTBR0 ASID and applying the same conditional completion sequence.
   - [ ] Review the affected instruction and feature-selection paths, keeping early-boot and stage-2 gaps explicit.
   - [ ] Correct the diagnostic name for Arm part `0xD85` from Cortex-A925 to Cortex-X925; preserve the numeric identity and erratum matching.
 - **Evidence:**
   - [ ] Compile the changed original pmap in a fresh ARM64 kernel build, preserving frozen release inputs and the existing native construction worker.
-  - [ ] Exercise ASID rollover, CnP startup and the required TLB/mmap/fork workload on affected hardware; preserve baseline and changed-kernel evidence separately.
+  - [ ] Exercise ASID rollover, CnP startup, exec-time TBI changes and the required TLB/mmap/fork workload on affected hardware; preserve baseline and changed-kernel evidence separately.
   - [ ] Retain a provider-neutral upstream report and patch; upstream filing and acceptance remain explicit until performed.

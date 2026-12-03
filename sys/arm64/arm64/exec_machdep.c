@@ -440,11 +440,8 @@ exec_setregs(struct thread *td, struct image_params *imgp, uintptr_t stack)
 	td->td_proc->p_md.md_tcr = new_tcr;
 	td->td_md.md_sctlr = 0;
 
-	/* TODO: should create a pmap function for this... */
 	tcr = READ_SPECIALREG(tcr_el1);
 	if ((tcr & MD_TCR_FIELDS) != new_tcr) {
-		uint64_t asid;
-
 		tcr &= ~MD_TCR_FIELDS;
 		tcr |= new_tcr;
 		WRITE_SPECIALREG(tcr_el1, tcr);
@@ -454,12 +451,7 @@ exec_setregs(struct thread *td, struct image_params *imgp, uintptr_t stack)
 		 * TCR_EL1.TBI0 is permitted to be cached in the TLB, so
 		 * we need to perform a TLB invalidation.
 		 */
-		asid = READ_SPECIALREG(ttbr0_el1) & TTBR_ASID_MASK;
-		__asm __volatile(
-		    "tlbi aside1is, %0		\n"
-		    "dsb ish			\n"
-		    "isb			\n"
-		    : : "r" (asid));
+		pmap_s1_invalidate_all_user();
 	}
 
 	/* Generate new pointer authentication keys */
