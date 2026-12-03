@@ -662,3 +662,20 @@ an SDK. Existing malformed AMD records and their strict refusal remain retained.
 - **Admission boundary:** Require candidate tests and native/hosted review gates
   before landing. Reliable renewed full capture, canonical ownership and per-unit
   packaging/lifecycle remain separate open requirements.
+
+### [ ] ARM-TLBI-001 — Complete stage-1 broadcast TLBI errata coverage
+
+- **Priority:** P0
+- **Owner:** arm64 pmap implementation
+- **Direction:** Audit and complete the selected kernel TLBI workaround coverage as part of the existing 1.6 ARM hardware program.
+- **Design and upstream report draft:** [Broadcast TLBI completion](../arm64-tlbi-completion.md).
+- **Conclusion:** The selected source already recognizes Cortex-X925 erratum 4193781 and uses the repeat-TLBI completion sequence in four main stage-1 helpers. ASID rollover and CnP setup issue broadcast invalidations without that sequence. Add the existing conditional sequence to these two paths. This source review establishes neither the CPU4 hang cause nor physical acceptance; early assembly, stage-2 and speculative-SSBS audits remain separate.
+- **Depends on:** none
+- **Completion prerequisites:** none
+- **Implementation:**
+  - [ ] Retain the eight-line candidate covering stage-1 ASID rollover and CnP setup without changing stage-2 handling or CPU matching.
+  - [ ] Review the affected instruction and feature-selection paths, keeping early-boot and stage-2 gaps explicit.
+- **Evidence:**
+  - [ ] Compile the changed original pmap in a fresh ARM64 kernel build, preserving frozen release inputs and the existing native construction worker.
+  - [ ] Exercise ASID rollover, CnP startup and the required TLB/mmap/fork workload on affected hardware; preserve baseline and changed-kernel evidence separately.
+  - [ ] Retain a provider-neutral upstream report and patch; upstream filing and acceptance remain explicit until performed.

@@ -1,0 +1,36 @@
+{
+  "schema": "daemonarchy/arm64-tlbi-completion-development@1",
+  "scope": "Review candidate for two stage-1 broadcast completion paths. No kernel build, runtime or hardware qualification.",
+  "base_commit": "6dedd5f0fb9533e1c2451dc470d89036d9101761",
+  "selected_source_commit": "6cbe1e6a71567c05f7ec119775a60a51a9968f18",
+  "original_pmap_identical_at_both_commits": true,
+  "original_pmap_SHA256": "6d53f8f947c94795df2b62a4503e3f4f7b03a8a9b304d40db39681d490bf5af5",
+  "candidate_pmap_SHA256": "79d3a781833eac7107cba403c76703360e2596f9dd8653e3dfe8f4284016cffa",
+  "source_delta": {
+    "file": "sys/arm64/arm64/pmap.c",
+    "insertions": 8,
+    "deletions": 0,
+    "functions": [
+      "pmap_reset_asid_set",
+      "pmap_set_cnp"
+    ],
+    "existing_CPU_matching_unchanged": true,
+    "stage2_branch_unchanged": true
+  },
+  "controls": {
+    "diff_check_exit": 0,
+    "committed_locks_current": 5,
+    "authority_review": "stale",
+    "receipt": "blocked by authority review"
+  },
+  "pending": [
+    "fresh ARM64 kernel build in isolated native objects",
+    "affected-hardware ASID rollover and CnP startup",
+    "TLB/mmap/fork and idle stress",
+    "early-assembly and stage-2 audit",
+    "upstream filing and acceptance"
+  ],
+  "CPU4_hang_cause_established": false,
+  "frozen_release_inputs_changed": false,
+  "release_qualified": false
+}

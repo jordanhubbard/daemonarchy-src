@@ -1,0 +1,43 @@
+# ARM64 broadcast TLBI completion: review candidate
+
+The selected source already implements the repeat-TLBI workaround for
+Cortex-X925 erratum 4193781 and related Arm processors. Its per-CPU early
+feature check sets `pmap_multiple_tlbi`; this candidate preserves that matching.
+
+Two additional stage-1 broadcast paths omit the conditional completion
+sequence used by the existing page, range and full-invalidation helpers:
+
+- `pmap_reset_asid_set()` broadcasts `vmalle1is` before reclaiming ASIDs.
+- `pmap_set_cnp()` broadcasts `vmalle1is` after changing the CnP bit.
+
+The candidate adds the same conditional `dsb ish`, `tlbi vale1is, xzr`
+sequence before each existing final `dsb ish`. The stage-2 branch and the
+following ASID bookkeeping remain unchanged. On CPUs for which the feature
+flag stays false, neither additional instruction executes.
+
+This is an inferred coverage defect from the implementation and documented
+workaround, not a reproduced hardware failure. It does not identify a CPU
+startup hang's cause. Early assembly invalidations, EL2/stage-2 paths, late-CPU
+feature timing and speculative-SSBS errata need separate review. No claim of
+complete ARM errata coverage follows from these two changes.
+
+The original `pmap.c` bodies at owned integration `6dedd5f0fb9533e1c2451dc470d89036d9101761`
+and selected source `6cbe1e6a71567c05f7ec119775a60a51a9968f18` are byte-identical.
+The candidate is on a separate branch and does not alter the frozen source,
+sets or package construction already in progress.
+
+For an independent description, NVIDIA's pinned
+[Arm errata table](https://github.com/NVIDIA/NV-Kernels/blob/ae07646a606b3f18707246b0762464452cb40cbe/Documentation/arch/arm64/silicon-errata.rst)
+maps X925 4193781 to ARM64_ERRATUM_4118414. Its
+[broadcast completion helper](https://github.com/NVIDIA/NV-Kernels/blob/ae07646a606b3f18707246b0762464452cb40cbe/arch/arm64/include/asm/tlbflush.h#L162-L178)
+uses a separate repeat-invalidation completion sequence. No Linux source is
+copied into this patch; the eight added lines use the existing BSD pattern.
+
+Validation so far is limited to source review, exact baseline identity and
+`git diff --check`. A fresh ARM64 kernel build and affected-hardware ASID,
+CnP, TLB/mmap/fork and idle-transition checks are pending. QEMU or compiler
+success alone cannot reproduce or qualify the silicon erratum.
+
+The owning queue entry is [ARM-TLBI-001](roadmap/active-work.md).
+This document also retains the provider-neutral upstream report draft;
+upstream filing and acceptance have not occurred.

@@ -9676,6 +9676,10 @@ pmap_reset_asid_set(pmap_t pmap)
 	dsb(ishst);
 	if (stage == PM_STAGE1) {
 		__asm __volatile("tlbi vmalle1is");
+		if (pmap_multiple_tlbi) {
+			dsb(ish);
+			__asm __volatile("tlbi	vale1is, xzr" ::: "memory");
+		}
 	} else {
 		KASSERT(pmap_clean_stage2_tlbi != NULL,
 		    ("%s: Unset stage 2 tlb invalidation callback\n",
@@ -9795,6 +9799,10 @@ pmap_set_cnp(void *arg)
 	WRITE_SPECIALREG(ttbr1_el1, ttbr1);
 	isb();
 	__asm __volatile("tlbi vmalle1is");
+	if (pmap_multiple_tlbi) {
+		dsb(ish);
+		__asm __volatile("tlbi	vale1is, xzr" ::: "memory");
+	}
 	dsb(ish);
 	isb();
 }
