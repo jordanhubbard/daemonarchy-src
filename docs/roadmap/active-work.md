@@ -681,3 +681,10 @@ an SDK. Existing malformed AMD records and their strict refusal remain retained.
   - [ ] Compile the changed original pmap in a fresh ARM64 kernel build, preserving frozen release inputs and the existing native construction worker.
   - [ ] Exercise ASID rollover, CnP startup, exec-time TBI changes and the required TLB/mmap/fork workload on affected hardware; preserve baseline and changed-kernel evidence separately.
   - [ ] Retain a provider-neutral upstream report and patch; upstream filing and acceptance remain explicit until performed.
+
+**2026-12-03 scoped compilation:** All three changed ARM64 source objects compile
+natively with the retained GENERIC configuration and `-Werror`; the helper
+definition and exec reference match. The initial identcpu missing-header failure
+and corrected source-directory include context remain retained. Both physical
+hosts independently reopen all 37 private evidence members. This does not close
+the complete kernel build, boot, affected-hardware workload or upstream gates.

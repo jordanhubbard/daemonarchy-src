@@ -1,6 +1,6 @@
 {
   "schema": "daemonarchy/arm64-tlbi-completion-development@1",
-  "scope": "Review candidate for three stage-1 broadcast completion paths and corrected Cortex-X925 diagnostic identity. No kernel build, runtime or hardware qualification.",
+  "scope": "Review candidate for three stage-1 broadcast completion paths and corrected Cortex-X925 diagnostic identity. Three changed source objects compile natively; no complete kernel build, runtime or hardware qualification.",
   "base_commit": "6dedd5f0fb9533e1c2451dc470d89036d9101761",
   "selected_source_commit": "6cbe1e6a71567c05f7ec119775a60a51a9968f18",
   "original_pmap_identical_at_both_commits": true,
@@ -23,7 +23,7 @@
     "committed_locks_current": 5,
     "authority_review": "stale",
     "receipt": "blocked by authority review",
-    "native_candidate_compile_started": false
+    "native_candidate_compile_started": true
   },
   "pending": [
     "fresh ARM64 kernel build in isolated native objects",
@@ -90,6 +90,45 @@
     "sys/arm64/include/pmap.h": {
       "original": "d9f056d8e0449c213c5f9de3c0ec1fd8c8983d31a7a35f4abc0d99a53bcba24e",
       "candidate": "9b1acf44ad92e9e0bfa07328da0d7b028fe25c8040ec15b80bc415f736208e88"
+    }
+  },
+  "native_changed_object_compilation": {
+    "code_commit": "1e25aa0b9e1f796615867a00777f36e593acee00",
+    "completed_UTC": "2026-12-03T01:32:31.171466+00:00",
+    "kernel_SHA256": "9db66c02880fac2c02f527cbf27b831df32ef26381097f999de206ccbe375c77",
+    "compiler_version": "FreeBSD clang version 21.1.8 (https://github.com/llvm/llvm-project.git llvmorg-21.1.8-0-g2078da43e25a)\nTarget: aarch64-unknown-freebsd16.0\nThread model: posix\nInstalledDir: /usr/bin\nBuild config: +assertions",
+    "compiler_SHA256": "6f6e0b72f546dd159c1b81227700f87651fe33362b79be4b671b51a074be72b6",
+    "original_GENERIC_opt_global_SHA256": "7243e842033137414c1800c10aaba028c3008602047c5f4337bc142a0d3ba964",
+    "Werror_preserved": true,
+    "parallel_compiler_jobs": 1,
+    "objects": {
+      "pmap": {
+        "bytes": 1030544,
+        "SHA256": "a24eb810d463403f2ac5273c85bac0c353d17c334ce12be8049fd4f98accfe02"
+      },
+      "exec_machdep": {
+        "bytes": 139136,
+        "SHA256": "eda04ad77bbed1d154d27b4810e107788190a8f91dc1f64fcf3c4cf81a659077"
+      },
+      "identcpu": {
+        "bytes": 268536,
+        "SHA256": "7d22564be37cb5ae467cc5a62966e356e7f10f76bf76deb0727beb4416155ea3"
+      }
+    },
+    "first_attempt": "pmap and exec_machdep compiled; identcpu failed because the isolated relocated source omitted its original directory from quoted-header search. Failure and stderr retained.",
+    "include_context_correction": "Added original source directory via -iquote for identcpu only; no original source or warning changes and no repeated pmap/exec compilation.",
+    "helper_definition_and_exec_reference_verified": true,
+    "all_objects_AArch64_ELF": true,
+    "Cortex_X925_object_string_verified": true,
+    "complete_kernel_build": false,
+    "patched_kernel_booted": false,
+    "independent_custody": {
+      "archive_bytes": 538951,
+      "archive_SHA256": "15f26c80feecab3c5756b6dbf48cef1e55c28ef2b25f546044123f13d7a38c8e",
+      "members": 37,
+      "independent_physical_hosts": 2,
+      "all_member_bodies_reopened": true,
+      "retained_original_include_failure": true
     }
   }
 }

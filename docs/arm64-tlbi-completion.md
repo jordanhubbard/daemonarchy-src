@@ -48,10 +48,20 @@ maps X925 4193781 to ARM64_ERRATUM_4118414. Its
 uses a separate repeat-invalidation completion sequence. No Linux source is
 copied into this patch; the completion sequences use the existing BSD pattern.
 
-Validation so far is limited to source review, exact baseline identity and
-`git diff --check`. A fresh ARM64 kernel build and affected-hardware ASID,
-CnP, TLB/mmap/fork and idle-transition checks are pending. QEMU or compiler
-success alone cannot reproduce or qualify the silicon erratum.
+The changed `pmap.c`, `exec_machdep.c` and `identcpu.c` objects now compile
+natively with FreeBSD Clang 21.1.8, the retained GENERIC configuration and
+`-Werror`. The new helper is defined in the pmap object and referenced by the
+exec object. All three outputs are AArch64 ELF objects. The first isolated
+identcpu compile missed the adjacent `gicv5reg.h`; restoring the original
+source directory's quoted-header search fixes the compile without changing
+source or warning settings. Both the failed attempt and corrected output are
+retained, and two physical hosts independently reopen all 37 evidence members.
+The [development record](../verification/arm64-tlbi-completion-development-20261203.json)
+binds the source, compiler, configuration and object hashes.
+
+A fresh complete ARM64 kernel build and affected-hardware ASID, CnP,
+exec/TBI, TLB/mmap/fork and idle-transition checks are pending. Compiler success
+alone cannot reproduce or qualify the silicon erratum.
 
 A read-only check of the running selected-source ARM64 VM binds the baseline
 kernel to SHA-256 `9db66c02880fac2c02f527cbf27b831df32ef26381097f999de206ccbe375c77`.
