@@ -38,6 +38,14 @@ Validation so far is limited to source review, exact baseline identity and
 CnP, TLB/mmap/fork and idle-transition checks are pending. QEMU or compiler
 success alone cannot reproduce or qualify the silicon erratum.
 
+A read-only check of the running selected-source ARM64 VM binds the baseline
+kernel to SHA-256 `9db66c02880fac2c02f527cbf27b831df32ef26381097f999de206ccbe375c77`.
+It has 16 vCPUs reporting both A725 and X925 models (the current identification
+string calls X925 "Cortex-A925"). After boot,
+`hw.feat.errata_multi_tlbi=1` and `hw.feat.feat_tlbi_range=1`.
+This establishes existing-kernel feature enablement for that VM boot; it does
+not test the patch, establish early-boot timing or reproduce the erratum.
+
 The owning queue entry is [ARM-TLBI-001](roadmap/active-work.md).
 This document also retains the provider-neutral upstream report draft;
 upstream filing and acceptance have not occurred.

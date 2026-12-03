@@ -32,5 +32,21 @@
   ],
   "CPU4_hang_cause_established": false,
   "frozen_release_inputs_changed": false,
-  "release_qualified": false
+  "release_qualified": false,
+  "existing_selected_kernel_read_only_VM_inventory": {
+    "observed_UTC": "2026-12-03T00:15:55.441533+00:00",
+    "kernel_SHA256": "9db66c02880fac2c02f527cbf27b831df32ef26381097f999de206ccbe375c77",
+    "source_commit": "6cbe1e6a71567c05f7ec119775a60a51a9968f18",
+    "API": 1600032,
+    "vCPU_count": 16,
+    "CPU_model_counts": {
+      "Cortex-A725": 9,
+      "Cortex-X925_reported_as_Cortex-A925_by_identcpu": 7
+    },
+    "hw.feat.errata_multi_tlbi": 1,
+    "hw.feat.feat_tlbi_range": 1,
+    "patched_kernel": false,
+    "early_boot_feature_timing_proved": false,
+    "silicon_erratum_reproduced": false
+  }
 }
