@@ -16,6 +16,75 @@ HEADER = 'Content-Type: application/X-atf-tp; version="1"\n\n'
 
 
 class OriginalCaseListingTests(unittest.TestCase):
+    def test_native_target_requires_one_matching_freebsd_compiler_job(self):
+        for selected, triple in [('amd64', 'x86_64-unknown-freebsd16.0'),
+                                 ('aarch64', 'aarch64-unknown-freebsd16.0')]:
+            listing = ' "/captured/cc" "-cc1" "-triple" "' + triple + '"\n'
+            stage.require_compiler_target_listing(listing, selected)
+            other = 'aarch64' if selected == 'amd64' else 'amd64'
+            with self.assertRaises(ValueError):
+                stage.require_compiler_target_listing(listing, other)
+        for listing in ('', '"/cc" "-cc1"', '"/cc" "-cc1" "-triple"',
+                        '"/cc" "-cc1" "-triple" "aarch64-unknown-linux-gnu"',
+                        '"/cc" "-cc1" "-triple" "aarch64-unknown-freebsd16.0" "-triple" "aarch64-unknown-freebsd16.0"',
+                        '"/cc" "-cc1" "-triple" "aarch64-unknown-freebsd16.0"\n"/cc" "-cc1"'):
+            with self.subTest(listing=listing), self.assertRaises(ValueError):
+                stage.require_compiler_target_listing(listing, 'aarch64')
+
+    def test_selected_native_architecture_reaches_all_original_make_targets(self):
+        for selected, machine, triple in [('amd64', 'amd64', 'x86_64-unknown-freebsd16.0'),
+                                           ('aarch64', 'arm64', 'aarch64-unknown-freebsd16.0')]:
+            with self.subTest(selected=selected), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                inputs, objects, outputs = (root / n for n in ('inputs', 'objects', 'outputs'))
+                for path in (inputs, objects, outputs):
+                    path.mkdir()
+                header = inputs / 'lib/libutil/libutil.h'
+                header.parent.mkdir(parents=True)
+                header.write_text('/* selected original header */\n')
+                seed = inputs / 'tools/daemonarchy/retained/bootstrap/tree'
+                listing = (' "' + str(seed / 'usr/bin/cc') + '" "-cc1" "-triple" "' + triple +
+                           '"\n "' + str(seed / 'usr/bin/ld.lld') + '"\n')
+                built = {'lib/libutil': 'libdaemonarchy_expand_number_pie.a',
+                         'usr.bin/truncate': 'truncate',
+                         'lib/libutil/tests': 'expand_number_test',
+                         'usr.bin/truncate/tests': 'truncate_test'}
+
+                def make(argv, *, env):
+                    source = argv[argv.index('-C') + 1].relative_to(inputs).as_posix()
+                    (Path(env['MAKEOBJDIR']) / built[source]).write_bytes(b'controlled make output')
+
+                argv = ['stage', 'build', '--inputs', str(inputs), '--objects', str(objects),
+                        '--outputs', str(outputs), '--machine-arch', selected]
+                with patch.object(sys, 'argv', argv), \
+                     patch.object(stage.subprocess, 'run', return_value=SimpleNamespace(stderr=listing)), \
+                     patch.object(stage, 'run', side_effect=make) as run:
+                    stage.main()
+                self.assertEqual(len(run.call_args_list), 4)
+                for call in run.call_args_list:
+                    self.assertIn('MACHINE=' + machine, call.args[0])
+                    self.assertIn('MACHINE_ARCH=' + selected, call.args[0])
+                self.assertEqual((outputs / 'products/include/libutil.h').read_bytes(), header.read_bytes())
+
+    def test_foreign_compiler_target_refuses_before_make_or_shell_staging(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            inputs, objects, outputs = (root / n for n in ('inputs', 'objects', 'outputs'))
+            for path in (inputs, objects, outputs):
+                path.mkdir()
+            seed = inputs / 'tools/daemonarchy/retained/bootstrap/tree'
+            listing = (' "cc" "-cc1" "-triple" "x86_64-unknown-freebsd16.0"\n "' +
+                       str(seed / 'usr/bin/ld.lld') + '"\n')
+            argv = ['stage', 'build', '--inputs', str(inputs), '--objects', str(objects),
+                    '--outputs', str(outputs), '--machine-arch', 'aarch64']
+            with patch.object(sys, 'argv', argv), \
+                 patch.object(stage.subprocess, 'run', return_value=SimpleNamespace(stderr=listing)), \
+                 patch.object(stage, 'run') as run, \
+                 self.assertRaisesRegex(ValueError, 'compiler target differs'):
+                stage.main()
+            run.assert_not_called()
+            self.assertEqual(list(objects.iterdir()), [])
+
     def test_secondary_paths_require_complete_canonical_disjoint_arguments(self):
         empty = dict(runtime_view=None, product_view=None, fixture_view=None, secondary_user=None)
         self.assertIsNone(stage.secondary_paths(SimpleNamespace(**empty)))

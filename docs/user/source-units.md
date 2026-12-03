@@ -39,6 +39,13 @@ profile. Standard binding, admitted compiler/runtime inputs, actual execution
 and package qualification remain required. The source target Flavor contributes
 no generation command or ambient compiler fallback.
 
+Prepare native amd64 profiles with `--machine-arch amd64` and native ARM64
+profiles with `--machine-arch aarch64`. The constructor binds the selection in
+every action, and the stage harness sets FreeBSD's corresponding machine pair.
+It checks the captured compiler's actual FreeBSD target and exact linker before
+make runs. The default remains amd64 for existing invocations. This selection
+does not admit a compiler SDK, choose a worker or provide architecture coverage.
+
 This adopted project has a Standard lifecycle binding and complete installed
 test receipt policy. The initial reviewed plan/apply transaction used framework
 revision `4613eda2447eca5ad02b1abee2130375b83b29de`, plan identity

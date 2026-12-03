@@ -11,6 +11,15 @@
 - **Conclusion:** Begin with the actual truncate/parser/shared-header closure,
   then grow the same canonical path to complete source and ports coverage.
 - **Implementation and evidence:**
+  - [ ] Qualify the December 3 native architecture profile batch: bind explicit
+    `amd64` or `aarch64` selection in every retained action, select the matching
+    FreeBSD make machine pair, and refuse a compiler plan for another architecture
+    or OS. The source-stage helper currently hard-codes amd64. This batch owns
+    the profile constructor, stage harness, their controller checks and shared
+    build-support documentation. Preserve the original source, all 24 original
+    cases, all eleven independent cases and their privilege requirements. Native
+    execution, bootstrap provenance and Standard/package admission remain exit
+    requirements, not consequences of passing controller checks.
   - [x] Keep framework documentation/queue commands on their conventional `docs/`
     paths and land owned changes through an integration branch distinct from
     pristine `freebsd/main`. Owned `main` also receives reviewed integration

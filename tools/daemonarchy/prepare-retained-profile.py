@@ -45,6 +45,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project', type=Path, default=Path.cwd())
     parser.add_argument('--name', required=True)
+    parser.add_argument('--machine-arch', choices=('amd64', 'aarch64'), default='amd64')
     parser.add_argument('--secondary-account', help='existing reviewed nonroot test account')
     args = parser.parse_args()
     if not args.name or any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789-' for c in args.name):
@@ -116,7 +117,8 @@ def main():
     def action(name, stage, requires, items, outputs):
         command = ( '-B', '{input_root}/tools/daemonarchy/retained-source-stage.py',
                     {'build':'build','test':'tests','docs':'docs','accept':'accept'}[stage],
-                    '--inputs', '{input_root}', '--objects', '{object_root}', '--outputs', '{output_root}')
+                    '--inputs', '{input_root}', '--objects', '{object_root}', '--outputs', '{output_root}',
+                    '--machine-arch', args.machine_arch)
         if secondary is not None:
             command += ('--runtime-view', '{secondary_view:runtime}',
                         '--product-view', '{secondary_view:products}',
@@ -150,6 +152,7 @@ def main():
     path = destination/'manifest.json'
     path.write_bytes(canonical_json_bytes(manifest.to_dict()))
     print(json.dumps({'schema':'daemonarchy/native-profile-preparation@1',
+          'machine_arch':args.machine_arch,
           'profile':profile_path.relative_to(root).as_posix(), 'manifest':path.relative_to(root).as_posix(),
           'members':len(manifest.members),'canonical_owners':len({o.component.uri for o in owners}),
           'manifest_identity':manifest.identity.uri,'execution_authorized':False,'admitted':False}))

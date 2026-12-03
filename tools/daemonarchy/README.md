@@ -31,7 +31,7 @@ capture it into the ignored project-local bootstrap directory:
 "$LITAI_PYTHON" tools/daemonarchy/capture-seed.py \
   --inventory <inventory.json> --inventory-sha256 <reviewed-sha256> \
   --output "$PWD/tools/daemonarchy/retained/bootstrap"
-"$LITAI_PYTHON" tools/daemonarchy/prepare-retained-profile.py --name native-v1
+"$LITAI_PYTHON" tools/daemonarchy/prepare-retained-profile.py --name native-v1 --machine-arch amd64
 litai build --project . --target freebsd \
   --retained-project tools/daemonarchy/retained/generated/native-v1/manifest.json \
   --retained-project-profile tools/daemonarchy/retained/generated/native-v1/profile.json \
@@ -45,6 +45,14 @@ Keep inputs frozen during execution. Capture stdout/stderr and exit status on
 the worker so an SSH observation timeout cannot discard the run's terminal result.
 An occupied generated profile name or capture destination is refused. Changed
 inputs require a new profile and authorization; a stale plan must fail.
+
+For an allocated native ARM64 worker with the reviewed ARM64 bootstrap, select
+`--machine-arch aarch64` and a fresh profile name instead. This binds every action
+to FreeBSD's `MACHINE=arm64` and `MACHINE_ARCH=aarch64`; amd64 uses the matching
+amd64 pair. Before make runs, the harness requires the compiler's actual target
+to match the selected FreeBSD architecture as well as the exact captured linker.
+Existing invocations default to amd64. This does not grant worker allocation,
+SDK admission, cross-execution or a passing receipt.
 
 This prototype retains original make compilation, all 24 original ATF cases,
 documentation and eleven withheld utility acceptance cases. No skip is authorized.
