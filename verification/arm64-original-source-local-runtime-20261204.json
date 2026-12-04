@@ -1,0 +1,56 @@
+{
+  "schema": "daemonarchy/native-development-checkpoint@1",
+  "UTC": "2026-12-04T03:35:04.138564+00:00",
+  "scope": "Actual selected ARM64 original-source local-runtime retained lifecycle; not canonical Standard/SDK/pkg/complete-source qualification",
+  "source_subject_commit": "ddbe1c01083ea8bce140f29e927bc7377de8e65f",
+  "framework_revision": "2b29c1e621a9e4fee5c4f12d273010a142560cfd",
+  "framework_distribution_identity": "sha256:ee2278f6f21cd9bfb320d4d42a481e4600e05027d826e631c0263aa51cfea15c",
+  "plan_identity": "sha256:29ed1b91750935fa913e431b44415d33c7b8b0a9d5c33c6fe6ad65efc18d957a",
+  "input_manifest_identity": "sha256:f97de1f6d04ba2170b7ce6c11ca6ed942cd347151e37b2f70a33c9cf8e30fe55",
+  "retained_receipt_identity": "sha256:6214c7139e8f7fe9b11d9ad13f10f3b46dadd294fb613ddd60ba91559bfd471d",
+  "native_local_retained_run_admitted": true,
+  "command_exits": {
+    "build_original": 0,
+    "docs_original": 0,
+    "original_tests": 0,
+    "accept_truncate": 0
+  },
+  "original_cases": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0,
+    "actual_closed_Kyua_database_independently_verified": true
+  },
+  "independent_utility_cases": {
+    "passed": 11,
+    "expected_error_exit_cases": 1,
+    "exit_stdout_stderr_and_filesystem_expectations_verified": true
+  },
+  "secondary_access": {
+    "actual_owned_allocation_inspections": true,
+    "account_UID": 977,
+    "private_input_output_roots_preserved": true,
+    "readonly_nosuid_mounts": true,
+    "activation_and_revocation_verified": true,
+    "cleanup_pass": true
+  },
+  "original_action_timeout_seconds": 300,
+  "elapsed_seconds": 1116.560313273003,
+  "input_members": 5022,
+  "selected_component_locks": 5,
+  "output_members": 9,
+  "package_payload_members": 5,
+  "custody": {
+    "SHA256": "6aa6ae8b53eb9e055abed7f4883635d974c39cebb6059ed86f583824d73d31e0",
+    "bytes": 318074880,
+    "members": 5079,
+    "independent_physical_readers": 2,
+    "all_member_bytes_modes_owners_verified": true
+  },
+  "bootstrap_provenance": "3454 selected file bodies match independently built current-source SDK; remaining bootstrap provenance explicitly unknown",
+  "SDK_admitted": false,
+  "canonical_Standard_lifecycle_receipt": false,
+  "packages_qualified": false,
+  "complete_source_catalog_qualified": false,
+  "release_qualified": false
+}

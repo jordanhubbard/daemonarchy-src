@@ -64,8 +64,13 @@ The current controller binding uses installed framework revision
 Its exact native ARM64 framework and 37 dependency distributions install offline
 and pass CLI startup and native-extension imports. The
 [renewal record](../../verification/standard-2b29c1e6.json) preserves the unchanged
-Standard policy and sixteen evidence kinds. The current source tests, source-built
-SDK admission and release qualification remain open.
+Standard policy and sixteen evidence kinds. The current selected ARM64
+[local-runtime run](../../verification/arm64-original-source-local-runtime-20261204.json)
+now compiles the original units, passes all 24 original cases without skips and
+passes eleven independent utility cases, with actual secondary-account access
+and cleanup. Both physical readers verify the retained receipt and all archived
+inputs/products. This is distinct from canonical Standard/SDK, complete-source,
+per-unit package and release admission, which remain open.
 A separate reviewed native project using installed `6e370033` now passes the
 selected original and independent suites. The [development record](../../verification/source-native-development.json)
 retains its local-runtime receipt and cleanup evidence; it does not advance this

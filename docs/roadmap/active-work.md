@@ -11,10 +11,24 @@
 - **Conclusion:** Begin with the actual truncate/parser/shared-header closure,
   then grow the same canonical path to complete source and ports coverage.
 - **Implementation and evidence:**
+  - [x] Complete the selected current-source ARM64 local-runtime retained run.
+    [Native evidence](../../verification/arm64-original-source-local-runtime-20261204.json)
+    binds source subject `ddbe1c01`, the installed `2b29c1e6` framework and
+    [its actual retained receipt](../../verification/arm64-retained-local-receipt-20261204.json).
+    All four original actions exit zero; the closed Kyua database has 24 passes,
+    no failures and no skips. Eleven independent utility cases match their exact
+    exit/stream/file effects, including one deliberately expected error exit.
+    Actual allocation inspection, action-scoped UID977 access, read-only/nosuid
+    views and cleanup pass. Both physical readers verify all 5,079 archive
+    members and 5,022 input bodies. The run takes 1,116.560 seconds with unchanged
+    300-second action limits. This admits the selected retained local run only;
+    canonical Standard/SDK, parser-independent acceptance, per-unit packages and
+    complete-tree qualification remain open.
+
   - [ ] Qualify the December 3 native architecture profile batch: bind explicit
     `amd64` or `aarch64` selection in every retained action, select the matching
     FreeBSD make machine pair, and refuse a compiler plan for another architecture
-    or OS. The source-stage helper currently hard-codes amd64. This batch owns
+    or OS. The prior source-stage helper hard-coded amd64. This batch owns
     the profile constructor, stage harness, their controller checks and shared
     build-support documentation. Preserve the original source, all 24 original
     cases, all eleven independent cases and their privilege requirements. Native
@@ -44,7 +58,8 @@
       distribution and the working native ARM64 38-distribution offline closure.
       The Standard policy and all sixteen evidence kinds are unchanged. The
       review is recorded by the agent, with no human approval claimed. Native
-      project binding, all original 24 cases, eleven independent cases, SDK
+      project binding and all original 24/eleven independent utility cases now
+      have the selected local-runtime evidence above. Canonical SDK/Standard
       admission and complete-tree/per-unit package acceptance remain open.
     - [x] Establish the first Standard binding through a reviewed installed-wheel
       transaction, preserving original adoption authority and all installed
@@ -86,11 +101,11 @@
       report 29 passes and one optional skip; no lifecycle receipt is claimed.
     - [x] Select explicit native FreeBSD and pkg Flavors for the three unit locks;
       keep compiler/runtime admission and execution qualification separate.
-  - [ ] Compile the original parser and utility and run all four parser cases and
+  - [x] Compile the original parser and utility and run all four parser cases and
     all twenty utility cases, including privileged deallocation in a disposable VM.
     Preserve the explicit unprivileged-user requirements of `bad_truncate` and
     `cannot_open` and bind any guest privilege switching in reviewed configuration.
-    - [ ] Qualify explicit secondary-user resource grants through
+    - [x] Qualify explicit secondary-user resource grants through
       [framework #85](https://github.com/jordanhubbard/literate-ai/issues/85).
       Actual run and output roots are mode `0700`; selecting Kyua's
       `unprivileged_user` alone cannot grant traversal to test programs or
@@ -111,7 +126,7 @@
   - [ ] Independently accept sealed file effects and parser/library behavior.
     - [x] Author eleven typed utility file-effect cases bound to the current
       three Component locks; retain their expectations outside build inputs.
-    - [ ] Bind that verifier policy to the executable profile and observe every
+    - [x] Bind that verifier policy to the executable profile and observe every
       case against the sealed, newly compiled utility. Parser/library acceptance
       and the complete original test inventories remain separate requirements.
   - [ ] Inspect per-unit pkg products, both BOMs, provenance and dependencies.
@@ -148,9 +163,11 @@ The owned `daemonarchy` integration branch starts at the selected upstream tip;
 the source-development review targets it. Owned `main` receives reviewed
 integration history per operator direction on 2026-11-11; pristine upstream
 remains in `freebsd/main`.
-**Next action in progress:** configure the actual Standard/native profile,
-complete selected input ownership and SDK/test custody, then earn execution
-admission; no original unit has yet been compiled through this lifecycle.
+**Next action in progress:** retain and integrate the current selected ARM64
+local-runtime receipt, then qualify canonical SDK/Standard custody, independent
+parser/library acceptance and per-unit packages. The selected original build,
+all 24 original tests and eleven independent utility cases now pass this
+installed retained lifecycle; complete-tree and release admission remain open.
 A direct native make diagnostic at selected source revision
 `978fed917ba2b391c3eace661c21a7a65549cb23` compiles the original parser and utility.
 The complete original ATF inventory reports 23 passes and one retained

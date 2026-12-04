@@ -1,0 +1,271 @@
+{
+  "authority_mode": "retained-project",
+  "conversion_advanced": false,
+  "outcome": "passed",
+  "project_id": "daemonarchy-src",
+  "records": [
+    {
+      "algorithm": "sha256",
+      "digest": "0885199e488dbe3b6bfd9bf1281abb31b8782b0e77010aa8a543ee8eea55510f",
+      "media_type": "application/json",
+      "size": 2386
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "0af37b1e9d68a67af499ecab441f2f8798bc89432c6b73a4ac699e00c4c490d3",
+      "media_type": "application/json",
+      "size": 2054
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "0b83db710e78919a3fafdd5e5f62643a951a6a37d823b98eaddfc062146632e2",
+      "media_type": "application/json",
+      "size": 1805
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "11ee0aff4868effc92327511e6d695cb931339571fd1485391691e31efa344e8",
+      "media_type": "application/json",
+      "size": 1383
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "12af31b7336db16844a62c687dafbe6c4a6523bb65dcbc19a693294b7553c768",
+      "media_type": "application/json",
+      "size": 42639
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "14bf39c7285a2c9aa438a37e69090b2c5ea9c1743fd79c57ddbc6e3651ed3242",
+      "media_type": "application/json",
+      "size": 1514
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "16c5e8dca53c8c60c37ebd5f9db0953a0e3c04569c41baac731174a3c00190fd",
+      "media_type": "application/vnd.cyclonedx+json",
+      "size": 4856413
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "22f289e097d89d3f6cbf216d351f8c9a52eea60621d5cf6e1ac5c419c20ddcc7",
+      "media_type": "application/json",
+      "size": 1491
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "241908d0664611d521f30fbef53d9a55d1c882d3a2a5846a7a4b5d08d6e0ab4d",
+      "media_type": "application/json",
+      "size": 1383
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "24c4eb29213388129857b101d6b3be253bdb5fc48a2edae8bed0ca67aa2d3b2f",
+      "media_type": "application/json",
+      "size": 1383
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "26ac706a9ebac13d7aa3eacdd92d3be7298d0f587e81aff9b634653745aa4305",
+      "media_type": "application/octet-stream",
+      "size": 6830
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "29ed1b91750935fa913e431b44415d33c7b8b0a9d5c33c6fe6ad65efc18d957a",
+      "media_type": "application/json",
+      "size": 6679
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "3ab423458ce8f3105917148101a3c13f2a32ad3551ea6b34d2617c87e1ddf059",
+      "media_type": "application/octet-stream",
+      "size": 25000
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "406cfcbdf4b03b0edb7032f5b411a8356110fb26fdedcc34aa5ab11e00c53a41",
+      "media_type": "application/vnd.cyclonedx+json",
+      "size": 4414298
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "46833bf35724b917d19b00eff58e6bbafb49f87323d0dc0a6c7f222ec765f9e7",
+      "media_type": "application/octet-stream",
+      "size": 2823
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "4775b0c27140b566ffb4a41064e9f680a97ad6999bdc7b7a38c03dc807b624c1",
+      "media_type": "application/json",
+      "size": 1557
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "5a49837f37ecbc98fef3dd553c735cefda2cebaf70bd54caed532665e6df2661",
+      "media_type": "application/json",
+      "size": 1386
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "5badb5455dce35aeac59f18839b287cf4e44cc4c252169a7ac317ee90e8921fe",
+      "media_type": "application/json",
+      "size": 1383
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "73cbe27c41e1e297693a4660fcf1f41900551d3b1f46c3d07e3a3125f0969770",
+      "media_type": "application/json",
+      "size": 1383
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "814527fe794149ed4e8b197082ebe2ab2a4d33c2b4aab3acdaa2aea35aa87c76",
+      "media_type": "application/json",
+      "size": 657
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "90070e18876c758740494cdce983d14260d845efe06b7d39a0ef296bd7e0654e",
+      "media_type": "application/json",
+      "size": 1266
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "9603f3d78c00b9bd922c208555286015b4ffb77aaef464e2ceafc4dbf4eb50e2",
+      "media_type": "application/json",
+      "size": 1812
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "967e0af797673e90332a9034fa0041728bcf2f291cca9ff58251be4f7882c1aa",
+      "media_type": "application/json",
+      "size": 2087
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "9a0d44e1628386350c066fcff13f19c4d1689d9250691130356c54fc8fc70d63",
+      "media_type": "application/json",
+      "size": 1383
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "a20a471686910a753fb203425fc5fc59e7e3bf78ba5610c4324414bc62be591c",
+      "media_type": "application/json",
+      "size": 6829
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "a9885263e1c7782274b0ccc8c6fde214bc57f7b16572e00e1418390a67fe3ae4",
+      "media_type": "application/json",
+      "size": 1107
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "b0b51e72ddddaebecb73e94a0b8b56bf1f92a727626cb00a476f9a3e130cfde1",
+      "media_type": "application/octet-stream",
+      "size": 644
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "b6e51ffcaeb2b817f6828bfe3d380e159b175810a06bf2410a72a8b231c79da0",
+      "media_type": "application/json",
+      "size": 1512
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "be3e758ea61454f0b05fa520dbb64e61073e4fb853e20470665ed3a40da74df5",
+      "media_type": "application/json",
+      "size": 1291
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "d03b1497847734066089f0b144724c2ff123b8ad0e2e7a24dd676a993f68d81d",
+      "media_type": "application/octet-stream",
+      "size": 47
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "dc137413581dc6de551a5d1c9524f17d48fc37a22abad46f2486897695a96e82",
+      "media_type": "application/json",
+      "size": 1327
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "media_type": "application/octet-stream",
+      "size": 0
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "ee07e8bb7f7e21d578d26994072a1ef6e4fd357829740eb1f14a2a4681d10eaa",
+      "media_type": "application/json",
+      "size": 1383
+    },
+    {
+      "algorithm": "sha256",
+      "digest": "f97de1f6d04ba2170b7ce6c11ca6ed942cd347151e37b2f70a33c9cf8e30fe55",
+      "media_type": "application/json",
+      "size": 1083291
+    }
+  ],
+  "release_authorized": false,
+  "roots": {
+    "acceptance-policy-bytes": {
+      "algorithm": "sha256",
+      "digest": "26ac706a9ebac13d7aa3eacdd92d3be7298d0f587e81aff9b634653745aa4305",
+      "media_type": "application/octet-stream",
+      "size": 6830
+    },
+    "completed-run": {
+      "algorithm": "sha256",
+      "digest": "0885199e488dbe3b6bfd9bf1281abb31b8782b0e77010aa8a543ee8eea55510f",
+      "media_type": "application/json",
+      "size": 2386
+    },
+    "input-manifest": {
+      "algorithm": "sha256",
+      "digest": "f97de1f6d04ba2170b7ce6c11ca6ed942cd347151e37b2f70a33c9cf8e30fe55",
+      "media_type": "application/json",
+      "size": 1083291
+    },
+    "output-manifest": {
+      "algorithm": "sha256",
+      "digest": "0b83db710e78919a3fafdd5e5f62643a951a6a37d823b98eaddfc062146632e2",
+      "media_type": "application/json",
+      "size": 1805
+    },
+    "payload-manifest": {
+      "algorithm": "sha256",
+      "digest": "a9885263e1c7782274b0ccc8c6fde214bc57f7b16572e00e1418390a67fe3ae4",
+      "media_type": "application/json",
+      "size": 1107
+    },
+    "plan": {
+      "algorithm": "sha256",
+      "digest": "29ed1b91750935fa913e431b44415d33c7b8b0a9d5c33c6fe6ad65efc18d957a",
+      "media_type": "application/json",
+      "size": 6679
+    },
+    "resolved-bom": {
+      "algorithm": "sha256",
+      "digest": "16c5e8dca53c8c60c37ebd5f9db0953a0e3c04569c41baac731174a3c00190fd",
+      "media_type": "application/vnd.cyclonedx+json",
+      "size": 4856413
+    },
+    "source-bom": {
+      "algorithm": "sha256",
+      "digest": "406cfcbdf4b03b0edb7032f5b411a8356110fb26fdedcc34aa5ab11e00c53a41",
+      "media_type": "application/vnd.cyclonedx+json",
+      "size": 4414298
+    }
+  },
+  "schema": "literate-ai/retained-project-receipt@1",
+  "source_authority": "original",
+  "summary": {
+    "failed": 0,
+    "passed": 24,
+    "skipped": 0
+  },
+  "verification_scope": "local-runtime"
+}
