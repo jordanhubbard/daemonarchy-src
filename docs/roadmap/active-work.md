@@ -37,6 +37,15 @@
       Preserve the first run's warnings and issue no admission from compiler success.
   - [ ] Bind selected inputs, native configuration, compiler and test resources
     through the qualified Standard retained lifecycle.
+    - [x] Explicitly rebind the controller review to installed framework
+      `2b29c1e621a9e4fee5c4f12d273010a142560cfd` through reviewed plan
+      `sha256:e6f8d2166412b774206eb260334b6ebd1c29d1ffcc6e311ba6a33b85b3b6ae1c`.
+      [Renewal record](../../verification/standard-2b29c1e6.json) binds the exact
+      distribution and the working native ARM64 38-distribution offline closure.
+      The Standard policy and all sixteen evidence kinds are unchanged. The
+      review is recorded by the agent, with no human approval claimed. Native
+      project binding, all original 24 cases, eleven independent cases, SDK
+      admission and complete-tree/per-unit package acceptance remain open.
     - [x] Establish the first Standard binding through a reviewed installed-wheel
       transaction, preserving original adoption authority and all installed
       Standard evidence requirements. The plan identity is

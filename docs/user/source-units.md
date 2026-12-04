@@ -52,11 +52,20 @@ revision `4613eda2447eca5ad02b1abee2130375b83b29de`, plan identity
 `sha256:a8369c3fc540e0f8cf6d186eb23c6cc2fa45ab005e5e74e44dd228965dabf14f`,
 and installed distribution identity
 `sha256:6c341fe24f1c3fbc859620227ea453d122cd842fc73bc5c920a99063e4ad3cdb`.
-The controller review's current rebind uses framework revision
+The controller review's previous rebind used framework revision
 `d6070ba530a743f323e12e23b37b2c7840d49a3b`, plan identity
 `sha256:f274b56021aa1800589687b631fe41349fdff5ebf12a058c8dab0fc153bb95a0`,
 and installed distribution identity
 `sha256:45a9c62db237a2b5facee35f992b33fde07b8643c44eccf94f6a654debb633e4`.
+The current controller binding uses installed framework revision
+`2b29c1e621a9e4fee5c4f12d273010a142560cfd`, reviewed plan
+`sha256:e6f8d2166412b774206eb260334b6ebd1c29d1ffcc6e311ba6a33b85b3b6ae1c`, and distribution
+`sha256:ee2278f6f21cd9bfb320d4d42a481e4600e05027d826e631c0263aa51cfea15c`.
+Its exact native ARM64 framework and 37 dependency distributions install offline
+and pass CLI startup and native-extension imports. The
+[renewal record](../../verification/standard-2b29c1e6.json) preserves the unchanged
+Standard policy and sixteen evidence kinds. The current source tests, source-built
+SDK admission and release qualification remain open.
 A separate reviewed native project using installed `6e370033` now passes the
 selected original and independent suites. The [development record](../../verification/source-native-development.json)
 retains its local-runtime receipt and cleanup evidence; it does not advance this
