@@ -167,6 +167,15 @@ per-unit pkg products, rerun original suites or close SRC-UNIT-001. Bind the
 independent parser policy through the canonical lifecycle and qualify package,
 installation/update/rollback and complete-tree requirements separately.
 
+The native package-stage checkpoint first completes original compilation, then
+refuses snapshot file permissions before original tests or package construction.
+Retained execution enforces read-only 0444/0555 inputs. The corrected source
+stager reconstructs their reviewed 0644/0755 logical modes on new output copies,
+retaining bytes and both link forms; it leaves inputs and private backing roots
+unchanged. Other private or shared-write modes still refuse before export.
+[The repair record](../../verification/native-unit-readonly-source-stage-repair-20261204.json)
+retains the failed boundary and host controls; a fresh native run is required.
+
 ### Prepare the selected native unit packages
 
 `prepare-unit-packages.py` authors exact package intent for the five selected

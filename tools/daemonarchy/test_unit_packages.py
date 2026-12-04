@@ -149,6 +149,36 @@ class SourceBuildCustodyTests(unittest.TestCase):
             self.assertEqual(outputs.stat().st_mode&0o777,0o700)
             self.assertEqual(tree.stat().st_mode&0o777,0o755)
 
+    def test_readonly_snapshot_restores_logical_output_modes_without_changing_inputs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            inputs,outputs,ownership=self.fixture(Path(directory))
+            executable=inputs/'native-bootstrap/file';executable.chmod(0o555)
+            (executable.parent/'alias').symlink_to('file')
+            os.link(executable,executable.parent/'physical-alias')
+            for name in payload.UNITS-{'native-bootstrap'}:
+                (inputs/name/'file').chmod(0o444)
+            before={str(f.relative_to(inputs)):(f.lstat().st_mode,f.read_bytes())
+                    for f in inputs.rglob('*') if f.is_file()}
+            payload.stage_sources(inputs,outputs,ownership)
+            for name in payload.UNITS:
+                destination=outputs/'source-build'/name/name/'file'
+                self.assertEqual(destination.stat().st_mode&0o777,0o755 if name=='native-bootstrap' else 0o644)
+            tree=outputs/'source-build/native-bootstrap/native-bootstrap'
+            self.assertEqual(os.readlink(tree/'alias'),'file')
+            self.assertEqual((tree/'file').stat().st_ino,(tree/'physical-alias').stat().st_ino)
+            self.assertEqual({str(f.relative_to(inputs)):(f.lstat().st_mode,f.read_bytes())
+                for f in inputs.rglob('*') if f.is_file()},before)
+            self.assertEqual(inputs.stat().st_mode&0o777,0o700)
+
+    def test_private_or_shared_writable_input_modes_refuse_before_export(self):
+        for mode in (0o400,0o600,0o777):
+            with self.subTest(mode=oct(mode)),tempfile.TemporaryDirectory() as directory:
+                inputs,outputs,ownership=self.fixture(Path(directory))
+                (inputs/'native-bootstrap/file').chmod(mode)
+                with self.assertRaises(ValueError):
+                    payload.stage_sources(inputs,outputs,ownership)
+                self.assertFalse((outputs/'source-build').exists())
+
     def test_foreign_or_escaping_links_and_unowned_inputs_refuse_before_export(self):
         for operation in ('cross-unit','absolute','unowned','cross-hardlink'):
             with self.subTest(operation=operation),tempfile.TemporaryDirectory() as directory:

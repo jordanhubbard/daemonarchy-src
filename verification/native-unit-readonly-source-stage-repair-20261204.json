@@ -1,0 +1,55 @@
+{
+  "schema": "daemonarchy/native-unit-readonly-source-stage-repair@1",
+  "scope": "Original native compilation passed; added source staging refused immutable snapshot modes before docs/tests/acceptance or package construction. Repair only newly owned output copies.",
+  "native_execution": {
+    "source_commit": "8b1aba64ca40da022ef42d109e0c12e554742858",
+    "retained_plan": "sha256:7684ff9fef0b6db4563ba41a550099a52af2fa6d1537587e0461ba01a514e032",
+    "elapsed_seconds": 340.25308700900496,
+    "lifecycle_exit": 2,
+    "completed_commands": [
+      {
+        "action": "build-original",
+        "exit": 0
+      },
+      {
+        "action": "stage-package-inputs",
+        "exit": 1
+      }
+    ],
+    "original_tests_run": false,
+    "independent_cases_run": false,
+    "retained_admission": false,
+    "readonly_regular_modes": {
+      "0444": 4949,
+      "0555": 74
+    },
+    "symbolic_links": 28,
+    "source_snapshot_members": 5051,
+    "observed_error": "unit source payload requires reviewed regular files and modes"
+  },
+  "repair": "Accept canonical 0644/0755 source modes and their enforced read-only 0444/0555 snapshot forms. Add owner-write only to newly staged regular output copies, preserving executable bits, bytes, symbolic links and physical hard-link groups. Do not change input/private root permissions. Reject other private/shared-write modes before output creation.",
+  "host_controls": {
+    "registered": 181,
+    "failures": 0,
+    "errors": 0,
+    "native_only_skips": 5,
+    "added": 2,
+    "checks": [
+      "Immutable input modes and bytes unchanged; output source modes reconstructed; both link forms retained.",
+      "0400,0600,0777 inputs refuse before creating source-build exports."
+    ]
+  },
+  "original_case_inventory_unchanged": true,
+  "original_action_timeout_seconds": 300,
+  "outer_execution_bound_seconds": 1500,
+  "custody_status": "native failed-run sealing in progress; no independently verified packet claimed in this checkpoint",
+  "source_SHA256": {
+    "tools/daemonarchy/package-source-stage.py": "67910b0335021ef9d73fc237d28f68dae93724145df8b104d36e371e85875721",
+    "tools/daemonarchy/test_unit_packages.py": "07704223ee4a25324b273b07e80ce4f9a0f5f01011e8bb86907ca4b2f00bb339"
+  },
+  "native_retry_pending": true,
+  "native_packages_constructed": false,
+  "SDK_admitted": false,
+  "canonical_Standard_receipt": false,
+  "release_qualified": false
+}

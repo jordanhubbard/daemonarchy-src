@@ -31,7 +31,7 @@ def source_members(inputs, ownership):
         if stat.S_ISDIR(mode):
             continue
         linked = stat.S_ISLNK(mode)
-        if not linked and (not stat.S_ISREG(mode) or stat.S_IMODE(mode) not in (0o644, 0o755)):
+        if not linked and (not stat.S_ISREG(mode) or stat.S_IMODE(mode) not in (0o444, 0o555, 0o644, 0o755)):
             raise ValueError('unit source payload requires reviewed regular files and modes')
         relative = source.relative_to(inputs)
         matches = [prefix for prefix in prefixes if relative.parts[:len(prefix)] == prefix]
@@ -82,6 +82,10 @@ def stage_sources(inputs, outputs, ownership):
         else:
             shutil.copy2(source,destination,follow_symlinks=False)
             if stat.S_ISREG(metadata.st_mode):
+                # Genuine retained snapshots remove write bits. Reconstruct
+                # their reviewed 0644/0755 logical modes only on the new copy;
+                # captured input permissions and private roots stay unchanged.
+                destination.chmod(stat.S_IMODE(metadata.st_mode) | 0o200)
                 physical[identity] = destination
     return len(rows)
 
