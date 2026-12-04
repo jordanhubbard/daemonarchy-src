@@ -21,6 +21,41 @@ payload=load('unit_payload','package-source-stage.py')
 
 
 class UnitIntentTests(unittest.TestCase):
+    def test_unit_profile_uses_the_actual_canonical_withheld_policy_reader(self):
+        from literate_ai.adapters.retained_project_acceptance import read_retained_acceptance_policy
+        from literate_ai.adapters.retained_project_inputs import discover_retained_project_inputs
+        from literate_ai.contracts import ContentIdentity
+        from literate_ai.contracts.retained_project import RetainedProjectLimits
+        from literate_ai.contracts.retained_project_lifecycle import RetainedProjectProfile
+        creator=load('canonical_unit_profile','prepare-retained-profile.py')
+        inventory=json.loads((BASE/'retained/original-cases.json').read_bytes())
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);(root/'verification').mkdir()
+            canonical=root/'verification/retained-project-acceptance.json'
+            canonical.write_bytes((ROOT/'verification/retained-project-acceptance.json').read_bytes())
+            with self.assertRaisesRegex(ValueError,'--unit-acceptance'):
+                creator.acceptance_document(root,True)
+            canonical.write_bytes((ROOT/'verification/retained-project-unit-acceptance.json').read_bytes())
+            canonical.chmod(0o644)
+            path,policy=creator.acceptance_document(root,True)
+            self.assertEqual(path,canonical)
+            self.assertEqual(len(policy.cases),171)
+            with self.assertRaises(ValueError):
+                creator.acceptance_document(root,False)
+            actions=creator.lifecycle_actions('aarch64',None,inventory,policy,True,'generated/ownership.json')
+            identity=ContentIdentity.parse_uri('sha256:'+'0'*64)
+            digest=ContentIdentity.parse_uri('sha256:'+hashlib.sha256(canonical.read_bytes()).hexdigest())
+            profile=RetainedProjectProfile('freebsd',identity,identity,identity,identity,identity,
+                (('python','fixture/python',identity),),actions,('products','verification/parser'),digest)
+            (root/'input').write_bytes(b'fixture input; withheld expectations stay outside inputs')
+            (root/'input').chmod(0o644)
+            manifest=discover_retained_project_inputs(root,{'input':'source'},RetainedProjectLimits(2,1024,1024))
+            observed=read_retained_acceptance_policy(root,profile,policy.component_locks,manifest)
+            self.assertEqual(observed,policy)
+            canonical.write_bytes((ROOT/'verification/retained-project-acceptance.json').read_bytes())
+            with self.assertRaisesRegex(ValueError,'document-changed'):
+                read_retained_acceptance_policy(root,profile,policy.component_locks,manifest)
+
     def test_complete_build_precedes_original_tests_docs_and_acceptance(self):
         from literate_ai.contracts import ContentIdentity
         from literate_ai.contracts.retained_project_acceptance import RetainedProjectAcceptancePolicy

@@ -182,10 +182,17 @@ python3 tools/daemonarchy/prepare-unit-packages.py --abi FreeBSD:16:aarch64
 for unit in native-bootstrap native-build-support libutil-header expand-number truncate; do
     litai lock tools/daemonarchy/components/$unit --target freebsd || exit
 done
-python3 tools/daemonarchy/prepare-unit-packages.py --abi FreeBSD:16:aarch64 --bind-policies
+python3 tools/daemonarchy/prepare-unit-packages.py --abi FreeBSD:16:aarch64 --bind-policies --unit-acceptance
 python3 tools/daemonarchy/prepare-retained-profile.py --name unit-arm64 \
     --machine-arch aarch64 --secondary-account REVIEWED_ACCOUNT --unit-packages
 ```
+
+The explicit `--unit-acceptance` selection writes all 171 expectations to the
+framework's canonical withheld `verification/retained-project-acceptance.json`.
+The eleven original utility case objects remain intact. The committed default
+keeps the original eleven-case profile; package profile preparation refuses a
+policy for the wrong variant before creating generated inputs. An alternate
+policy filename alone cannot select the installed verifier's expectations.
 
 Use the installed public `litai package retained-units observe-tools` operation
 on the actual FreeBSD worker to obtain the current pkg/libarchive observations.

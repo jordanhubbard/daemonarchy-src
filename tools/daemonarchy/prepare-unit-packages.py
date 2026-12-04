@@ -33,7 +33,7 @@ def package_requests(abi):
         for name, (prefixes, dependencies) in UNITS.items()}
 
 
-def bind_policies(root):
+def bind_policies(root, *, unit_acceptance=False):
     from literate_ai.adapters.component_lock_application import current_project_component_locks
     from literate_ai.contracts.retained_project_acceptance import RetainedProjectAcceptancePolicy
     from literate_ai.projects import LoadedProject, ProjectConfigurationStore
@@ -44,8 +44,10 @@ def bind_policies(root):
         raise ValueError('the complete five-unit lock set is required')
     utility = root/'verification/retained-project-acceptance.json'
     original = json.loads(utility.read_bytes())
-    if len(original['cases']) != 11 or any(c['action'] != 'accept-truncate' for c in original['cases']):
+    if len(original['cases']) not in (11,171) or any(c['action'] != 'accept-truncate' for c in original['cases'][:11]):
         raise ValueError('the original eleven utility expectations must remain complete')
+    previous_cases = original['cases']
+    original['cases'] = previous_cases[:11]
     original['component_locks'] = locks
     combined = {**original, 'cases': list(original['cases'])}
     independent = json.loads((root/'verification/parser-consumers-20261204/cases.json').read_bytes())['cases']
@@ -63,7 +65,10 @@ def bind_policies(root):
             expected_exit=0, expected_stderr='',
             expected_stdout=base64.b64encode(expected.encode()).decode(),
             id='parser-'+case['consumer']+'-'+str(index).zfill(3),stdin='',timeout_seconds=10))
-    for path, value in [(utility, original), (root/'verification/retained-project-unit-acceptance.json', combined)]:
+    if len(previous_cases) == 171 and previous_cases != combined['cases']:
+        raise ValueError('existing combined expectations differ from the original utility/parser inventory')
+    for path, value in [(utility, combined if unit_acceptance else original),
+                        (root/'verification/retained-project-unit-acceptance.json', combined)]:
         RetainedProjectAcceptancePolicy.from_dict(value)
         path.write_text(json.dumps(value, sort_keys=True, separators=(',', ':'))+'\n')
 
@@ -73,20 +78,24 @@ def main():
     parser.add_argument('--project', type=Path, default=Path.cwd())
     parser.add_argument('--abi', required=True)
     parser.add_argument('--bind-policies', action='store_true', help='require current locks and bind withheld expectations; do not rewrite declarations')
+    parser.add_argument('--unit-acceptance', action='store_true',
+                        help='with --bind-policies, explicitly select all 171 cases at the canonical withheld path')
     args = parser.parse_args()
     root = args.project.resolve(strict=True)
     requests = package_requests(args.abi)
+    if args.unit_acceptance and not args.bind_policies:
+        parser.error('--unit-acceptance requires --bind-policies')
     if args.bind_policies:
         for name, request in requests.items():
             actual = json.loads((root/'tools/daemonarchy/components'/name/'unit.package-unit.json').read_bytes())
             if actual != request:
                 raise ValueError('unit declarations differ from the explicit ABI variant')
-        bind_policies(root)
+        bind_policies(root, unit_acceptance=args.unit_acceptance)
     else:
         for name, request in requests.items():
             (root/'tools/daemonarchy/components'/name/'unit.package-unit.json').write_text(json.dumps(request,indent=2)+'\n')
     print(json.dumps(dict(schema='daemonarchy/unit-package-preparation@1',abi=args.abi,
-        units=sorted(requests),policies_bound=args.bind_policies,execution_authorized=False,
+        units=sorted(requests),policies_bound=args.bind_policies,unit_acceptance=args.unit_acceptance,execution_authorized=False,
         SDK_admitted=False,package_qualified=False,release_authorized=False)))
 
 

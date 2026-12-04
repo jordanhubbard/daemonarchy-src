@@ -41,6 +41,21 @@ def secondary_identity(name):
     return require_current_secondary_test_identity(reviewed)
 
 
+def acceptance_document(root, unit_packages):
+    # The installed retained verifier reads this canonical, withheld location.
+    # Selecting a different digest while leaving it unchanged must fail.
+    path = root/'verification/retained-project-acceptance.json'
+    policy = RetainedProjectAcceptancePolicy.from_dict(json.loads(path.read_bytes()))
+    counts = {name: sum(c.action_id == name for c in policy.cases)
+              for name in {c.action_id for c in policy.cases}}
+    expected = {'accept-truncate':11, 'accept-parser':160} if unit_packages else {'accept-truncate':11}
+    if counts != expected:
+        raise ValueError('select the matching canonical withheld policy explicitly with '
+                         'prepare-unit-packages.py --bind-policies' +
+                         (' --unit-acceptance' if unit_packages else ''))
+    return path, policy
+
+
 def lifecycle_actions(machine_arch, secondary, inventory, acceptance, unit_packages, ownership_path):
     """Order every build producer before original tests, docs and acceptance."""
     def action(name, stage, requires, items, outputs):
@@ -91,6 +106,7 @@ def main():
     if snapshot.root != root:
         raise ValueError('profile must select the project root')
     project = LoadedProject(root, snapshot.definition)
+    acceptance_path, acceptance = acceptance_document(root, args.unit_packages)
     destination = root / PREFIX / 'generated' / args.name
     destination.mkdir(parents=True)
     profile_path = destination / 'profile.json'
@@ -170,9 +186,6 @@ def main():
         secondary = RetainedSecondaryAccessPolicy(worker.identity, account, ('original-tests',),
             (RetainedReadOnlyView('runtime', 'inputs', bootstrap+'/tree'),
              RetainedReadOnlyView('products', 'exports', 'products')), ('work',))
-    acceptance_path = root / ('verification/retained-project-unit-acceptance.json'
-                              if args.unit_packages else 'verification/retained-project-acceptance.json')
-    acceptance = RetainedProjectAcceptancePolicy.from_dict(json.loads(acceptance_path.read_bytes()))
     actions = lifecycle_actions(args.machine_arch, secondary, inventory, acceptance,
                                 args.unit_packages, ownership_path.relative_to(root).as_posix())
     package_inventory = ('products/bin/truncate','products/lib/libdaemonarchy_expand_number_pie.a',
