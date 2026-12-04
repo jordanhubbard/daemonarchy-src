@@ -176,6 +176,17 @@ unchanged. Other private or shared-write modes still refuse before export.
 [The repair record](../../verification/native-unit-readonly-source-stage-repair-20261204.json)
 retains the failed boundary and host controls; a fresh native run is required.
 
+The next native attempt reaches source/build export capture, where the original
+nullable tree policy refuses the preserved links. The unit-package variant now
+selects the framework's existing faithful topology capability for its input
+manifest and inherited export capture. Case-folding collision checks remain
+conservative; closed symbolic and physical hard links retain their topology,
+and escaping links refuse. The default profile keeps its preceding policy.
+[The native export-reader control](../../verification/native-unit-export-topology-repair-20261204.json)
+reopens all 5,061 output members, including 28 links and four consumers, without
+modifying them or granting admission. Original tests, independent acceptance
+and package qualification still require the fresh complete lifecycle.
+
 ### Prepare the selected native unit packages
 
 `prepare-unit-packages.py` authors exact package intent for the five selected

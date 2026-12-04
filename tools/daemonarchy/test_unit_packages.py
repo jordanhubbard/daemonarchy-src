@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 
 BASE=Path(__file__).resolve().parent
@@ -21,6 +22,36 @@ payload=load('unit_payload','package-source-stage.py')
 
 
 class UnitIntentTests(unittest.TestCase):
+    def test_explicit_topology_capability_reaches_the_actual_export_reader(self):
+        from literate_ai.adapters.retained_project_execution import RetainedProjectExecutionWorkspace
+        from literate_ai.contracts.retained_project import RetainedProjectLimits
+        creator=load('topology_unit_profile','prepare-retained-profile.py')
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);(root/'input').write_bytes(b'fixture source')
+            (root/'input').chmod(0o644)
+            outputs=root/'outputs';payload=outputs/'payload';payload.mkdir(parents=True)
+            original=payload/'file';original.write_bytes(b'closed source payload');original.chmod(0o644)
+            (payload/'alias').symlink_to('file');os.link(original,payload/'physical-alias')
+            for selected in (False,True):
+                manifest=creator.discover_selected_inputs(root,{'input':'source'},
+                    RetainedProjectLimits(16,1024,4096),unit_packages=selected)
+                execution=SimpleNamespace(outputs=outputs,manifest=manifest,_output_executable_paths=lambda _:())
+                discover=lambda:RetainedProjectExecutionWorkspace._discover_output_manifest(
+                    execution,('payload',),{'payload':'retained-output'})
+                if not selected:
+                    self.assertIsNone(manifest.tree_policy)
+                    with self.assertRaisesRegex(ValueError,'redirected'):
+                        discover()
+                    continue
+                self.assertIsNotNone(manifest.tree_policy)
+                self.assertFalse(manifest.tree_policy.case_sensitive)
+                observed=discover();members={m.path:m for m in observed.members}
+                self.assertEqual(members['payload/alias'].symlink_target,'file')
+                self.assertEqual(members['payload/physical-alias'].hardlink_target,'payload/file')
+                (payload/'escape').symlink_to('../../input')
+                with self.assertRaises(ValueError):
+                    discover()
+
     def test_unit_profile_uses_the_actual_canonical_withheld_policy_reader(self):
         from literate_ai.adapters.retained_project_acceptance import read_retained_acceptance_policy
         from literate_ai.adapters.retained_project_inputs import discover_retained_project_inputs

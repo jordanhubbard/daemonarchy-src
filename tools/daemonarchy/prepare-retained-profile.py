@@ -14,7 +14,7 @@ from literate_ai.cli.dispatch import _parser
 from literate_ai.cli.execution_workers import select_execution_worker
 from literate_ai.contracts import ContentIdentity, canonical_json_bytes
 from literate_ai.contracts.retained_component_ownership import RetainedComponentOwner
-from literate_ai.contracts.retained_project import RetainedProjectLimits
+from literate_ai.contracts.retained_project import RetainedProjectLimits, RetainedProjectTreePolicy
 from literate_ai.contracts.retained_project_acceptance import RetainedProjectAcceptancePolicy
 from literate_ai.contracts.retained_project_lifecycle import RetainedProjectAction, RetainedProjectProfile
 from literate_ai.contracts.retained_project_tests import RetainedProjectExpectedCase, RetainedProjectTestPolicy
@@ -54,6 +54,14 @@ def acceptance_document(root, unit_packages):
                          'prepare-unit-packages.py --bind-policies' +
                          (' --unit-acceptance' if unit_packages else ''))
     return path, policy
+
+
+def discover_selected_inputs(root, selected, limits, *, unit_packages):
+    # The lifecycle also uses this declared capability when capturing exports.
+    # Source/build packages preserve closed links and physical hard-link groups.
+    return discover_retained_project_inputs(root, selected, limits,
+        allow_internal_symlinks=True,
+        tree_policy=RetainedProjectTreePolicy() if unit_packages else None)
 
 
 def lifecycle_actions(machine_arch, secondary, inventory, acceptance, unit_packages, ownership_path):
@@ -176,8 +184,8 @@ def main():
         ownership_path.write_text(json.dumps({k:v[1] for k,v in sorted(package_selected.items())},indent=2)+'\n')
         ownership_path.chmod(0o644)
     limits = RetainedProjectLimits(12000, 128 * 1024 * 1024, 512 * 1024 * 1024)
-    initial = discover_retained_project_inputs(root, {k:v[0] for k,v in selected.items()},
-                                              limits, allow_internal_symlinks=True)
+    initial = discover_selected_inputs(root, {k:v[0] for k,v in selected.items()},
+                                      limits, unit_packages=args.unit_packages)
     arguments = _parser().parse_args(['build', '--project', str(root), '--target', 'freebsd'])
     worker = select_execution_worker(arguments, project_root=root, target_profile='freebsd').worker
     secondary = None
@@ -204,8 +212,8 @@ def main():
     if args.unit_packages:
         profile_path.chmod(0o644)
     selected[profile_path.relative_to(root).as_posix()] = ('build-definition','native-build-support')
-    manifest = discover_retained_project_inputs(root, {k:v[0] for k,v in selected.items()},
-                                               limits, allow_internal_symlinks=True)
+    manifest = discover_selected_inputs(root, {k:v[0] for k,v in selected.items()},
+                                       limits, unit_packages=args.unit_packages)
     catalog = FilesystemLockedGenerationAuthorityReader().load_catalog(project_component_roots(project)[0])
     authorings = {a.coordinate.name:a for a in catalog.authorings}
     owners = tuple(RetainedComponentOwner(prefix, authorings[name].coordinate, authorings[name].identity)
