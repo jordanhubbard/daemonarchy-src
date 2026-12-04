@@ -50,8 +50,60 @@
     "tools/daemonarchy/test_unit_packages.py": "51441353fb45fcbe112394a374f4c28242811ab898a6b0563204d9ae07864888"
   },
   "native_retry_pending": true,
-  "custody_status": "complete failed-run archive being preserved; no independent custody pass claimed yet",
+  "custody_status": "complete failed-run archive independently verified on two physical hosts",
   "SDK_admitted": false,
   "canonical_Standard_receipt": false,
-  "release_qualified": false
+  "release_qualified": false,
+  "failed_run_custody": {
+    "archive": "native-source-unit-export-failure-20261204-r1/native-unit-export-failure.tar",
+    "SHA256": "c2b7da750f0fc703b195866f5cc6eeffc1dfea977ab98555f1aa4761556dbfd2",
+    "bytes": 927477760,
+    "members": 15938,
+    "independent_readers": [
+      {
+        "status": "passed-native-unit-export-failure-custody",
+        "host": "sparky",
+        "UTC": "2026-12-04T06:39:29.073288+00:00",
+        "archive_SHA256": "c2b7da750f0fc703b195866f5cc6eeffc1dfea977ab98555f1aa4761556dbfd2",
+        "archive_bytes": 927477760,
+        "members": 15938,
+        "manifest_mode_semantics": "native POSIX type and permissions; both checked independently against tar type and permission bits",
+        "kinds": {
+          "file": 15116,
+          "directory": 765,
+          "symlink": 56
+        },
+        "snapshot_members": 5051,
+        "source_copies_verified": 5051,
+        "closed_symlinks_preserved": 28,
+        "consumer_ELFs": 4,
+        "original_build_exit": 0,
+        "source_stage_exit_observation_stored": false,
+        "retained_admission": false,
+        "release_qualified": false
+      },
+      {
+        "status": "passed-native-unit-export-failure-custody",
+        "host": "madmax",
+        "UTC": "2026-12-04T06:39:31.755106+00:00",
+        "archive_SHA256": "c2b7da750f0fc703b195866f5cc6eeffc1dfea977ab98555f1aa4761556dbfd2",
+        "archive_bytes": 927477760,
+        "members": 15938,
+        "manifest_mode_semantics": "native POSIX type and permissions; both checked independently against tar type and permission bits",
+        "kinds": {
+          "file": 15116,
+          "directory": 765,
+          "symlink": 56
+        },
+        "snapshot_members": 5051,
+        "source_copies_verified": 5051,
+        "closed_symlinks_preserved": 28,
+        "consumer_ELFs": 4,
+        "original_build_exit": 0,
+        "source_stage_exit_observation_stored": false,
+        "retained_admission": false,
+        "release_qualified": false
+      }
+    ]
+  }
 }
