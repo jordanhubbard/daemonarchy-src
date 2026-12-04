@@ -1,0 +1,47 @@
+{
+  "schema": "daemonarchy/native-unit-package-deadline-result@1",
+  "scope": "Terminal result of the corrected source-unit candidate; preserve original assertions and deadline. No lifecycle, package, SDK or release acceptance.",
+  "source_commit": "20d4888b076e10611bfc727880f696976dc8ba89",
+  "profile_manifest": "sha256:bdf010e525355f0e8d1e8cb6cafb57c8b8c744aa3f09f548a98550b21837cc25",
+  "retained_authorization": "sha256:3bd3bdee7a054275588f441a0f114389ec88cee2e570ad5585fad7a5f998fd89",
+  "package_authorization": "sha256:abe0b5e1feec7f3e24f870c4121b1247aed95189a9eafb459e69669a81371c90",
+  "result": {
+    "status": "failed-or-unrun-native-unit-package-execution",
+    "lifecycle_exit": -15,
+    "execution_seconds": 1501.0491576049972,
+    "stopped_own_lifecycle": {
+      "available_bytes": 29544878080,
+      "elapsed_seconds": 1501.029428804999
+    },
+    "minimum_observed_available_bytes": 28853792768,
+    "reason": "Original 1500-second outer deadline reached; owned lifecycle process terminated and confirmed gone.",
+    "original_action_timeouts_seconds": 300,
+    "outer_execution_bound_seconds": 1500,
+    "assertions_changed": false,
+    "original_tests_reported_passed": 24,
+    "original_tests_reported_skipped": 0,
+    "independent_cases_required": 171,
+    "independent_acceptance_complete": false,
+    "unit_packages_qualified": false
+  },
+  "prior_topology_failure_recurred": false,
+  "observed_outputs": [
+    "five source/build-input trees",
+    "four native independent parser consumers",
+    "original manual pages",
+    "original 24-case passing test report"
+  ],
+  "performance_observation": {
+    "control": "four read-only process/open-file samples; no debugger attach or signal",
+    "UTC_first": "2026-12-04T07:24:49.854137+00:00",
+    "UTC_last": "2026-12-04T07:24:52.892366+00:00",
+    "direct_child_processes_observed": 0,
+    "open_output_directory_observed": "outputs/products",
+    "inference_limit": "This does not identify a Python function or allocate elapsed time to a complete phase. Readonly instrumented controls are being prepared."
+  },
+  "custody_status": "failed RAM workspace retained; closed archive and independent verification pending",
+  "retained_admission": false,
+  "SDK_admitted": false,
+  "canonical_Standard_receipt": false,
+  "release_qualified": false
+}
