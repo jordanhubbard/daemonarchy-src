@@ -1,0 +1,97 @@
+{
+  "schema": "daemonarchy/native-development-checkpoint@1",
+  "UTC": "2026-12-04T04:21:05.153344+00:00",
+  "scope": "Independent private linked consumers of selected sealed ARM64 parser/header outputs; not a canonical retained acceptance receipt or per-unit package qualification",
+  "source_subject_commit": "ddbe1c01083ea8bce140f29e927bc7377de8e65f",
+  "sealed_retained_receipt_identity": "sha256:6214c7139e8f7fe9b11d9ad13f10f3b46dadd294fb613ddd60ba91559bfd471d",
+  "source": {
+    "path": "parser-consumers-20261204/consumer.c",
+    "SHA256": "c621835c9004ee6fd1b52810c8984a0f687e2d260246185cb8ed4862d454beed"
+  },
+  "expectations": {
+    "path": "parser-consumers-20261204/cases.json",
+    "SHA256": "a6ed4a5b108eeb23e700f95daaafb4e6c420c774639bafa197e2ece6352be242"
+  },
+  "products": [
+    {
+      "mode": 420,
+      "path": "products/include/libutil.h",
+      "role": "retained-output",
+      "sha256": "1caf836ab36be044ce050129fa48c96d8dd5fffc5da6db5198c5ecfb25adb1e5",
+      "size": 9152
+    },
+    {
+      "mode": 420,
+      "path": "products/lib/libdaemonarchy_expand_number_pie.a",
+      "role": "retained-output",
+      "sha256": "7e4388885e18e2b684e7df14ca844d6ca664401019407501f562e5ed328be28d",
+      "size": 9682
+    }
+  ],
+  "consumer_variants": 4,
+  "distinct_ELF_bodies": 2,
+  "consumers": {
+    "signed-direct": {
+      "SHA256": "d96ebcf9cc157df8946f38357229ab0cedce3c89acdd4204a7aaeeb7bac8ed71",
+      "bytes": 17848
+    },
+    "signed-generic": {
+      "SHA256": "d96ebcf9cc157df8946f38357229ab0cedce3c89acdd4204a7aaeeb7bac8ed71",
+      "bytes": 17848
+    },
+    "unsigned-direct": {
+      "SHA256": "36c666d834b7c4056f0817b7a682b38560ab426ba2128545929c977cadc77b75",
+      "bytes": 17848
+    },
+    "unsigned-generic": {
+      "SHA256": "36c666d834b7c4056f0817b7a682b38560ab426ba2128545929c977cadc77b75",
+      "bytes": 17848
+    }
+  },
+  "cases_per_location": 160,
+  "matched_observations": 320,
+  "expected_API_error_observations": 168,
+  "actual_UID": 65534,
+  "actual_GID": 65534,
+  "CPU_affinity": "7",
+  "address_space_limit_bytes": 3221225472,
+  "final_continuation_seconds": 8.256607742994674,
+  "initial_preflight_seconds": 0.1332883840004797,
+  "partial_attempt_seconds": 26.763620797006297,
+  "prior_successful_compile_link_reused": true,
+  "prior_successful_compile_link_not_reexecuted": true,
+  "SDK_tree_identity": {
+    "schema": "urn:literate-ai:schema:v1:content-identity",
+    "algorithm": "sha256",
+    "digest": "4438a7092bd610a391447e04385916871e2f51b10864947f84ccaf94d525fcab"
+  },
+  "SDK_source_revision": "6cbe1e6a71567c05f7ec119775a60a51a9968f18",
+  "SDK_full_inventory_verified_before_and_after": true,
+  "platform_ELF_interpreter_SHA256": "faef81e4f2bb7f777301499168be5ef7e5eab0e883a55883f8cb9d72af2fd2d2",
+  "platform_kernel_and_interpreter_remain_dependencies": true,
+  "initial_private_payload_path_retired": true,
+  "actual_native_dependencies_from_declared_SDK": true,
+  "system_libutil_dependency": false,
+  "sealed_CAS_products_unchanged_postflight": true,
+  "custody": {
+    "SHA256": "61dc118588c6cf16cdf6b01006cef5085c0f7b77c33f890d12800ad0014712f7",
+    "bytes": 5314560,
+    "members": 712,
+    "independent_physical_readers": 2,
+    "all_member_bytes_modes_owners_reopened": true
+  },
+  "failures_retained": [
+    "Initial workspace path was already unmounted; no compilation or consumer execution occurred.",
+    "SDK usr/bin/nm alias absent; one compile/link completed, with no consumer cases yet run. Use inventoried usr/bin/llvm-nm and preserve the successful compile/link."
+  ],
+  "original_suites_rerun": false,
+  "original_test_assertions_changed": false,
+  "original_deadlines_changed": false,
+  "live_constructor_modified": false,
+  "canonical_retained_acceptance_receipt": false,
+  "canonical_Standard_lifecycle_receipt": false,
+  "SDK_admitted": false,
+  "package_qualified": false,
+  "complete_source_catalog_qualified": false,
+  "release_qualified": false
+}

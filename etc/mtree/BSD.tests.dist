@@ -1207,6 +1207,8 @@
         ..
         locale
         ..
+        localedef
+        ..
         lockf
         ..
         lorder
@@ -1254,6 +1256,8 @@
         split
         ..
         stat
+        ..
+        su
         ..
         tail
         ..

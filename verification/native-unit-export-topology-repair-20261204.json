@@ -1,0 +1,109 @@
+{
+  "schema": "daemonarchy/native-unit-export-topology-repair@1",
+  "scope": "Select the existing faithful topology capability required by native export capture. Preserve closed symbolic/hard links; grant no retrospective lifecycle or package admission.",
+  "failed_native_execution": {
+    "source_commit": "ff7c03678139ee904183cced1c70375e7722e641",
+    "retained_plan": "sha256:b494c1f14f99713b81d7e88808e97896c20cdbf05d571c52ab707bd7971a7ced",
+    "lifecycle_exit": 2,
+    "elapsed_seconds": 179.32271707100153,
+    "original_compile_exit": 0,
+    "error": "Retained input is redirected",
+    "failure_boundary": "Output discovery after source staging; its zero process exit follows from the existing capture branch, but no staging command observation was stored.",
+    "original_tests_run": false,
+    "independent_cases_run": false,
+    "package_constructed": false,
+    "storage": "8GiB bounded memory-backed UFS2 with the same ACL/nosuid mount semantics"
+  },
+  "repair": "The opt-in unit-package input manifest explicitly selects existing RetainedProjectTreePolicy(case_sensitive=False). The lifecycle inherits that capability for exports, verifies closed link topology and captures physical hard-link groups. Use the same selection for both initial and final discovery. Leave the default profile unchanged.",
+  "native_readonly_control": {
+    "status": "passed-actual-native-export-reader-with-declared-topology",
+    "UTC": "2026-12-04T06:31:33.010455+00:00",
+    "original_refusal": "Retained input is redirected",
+    "selected_existing_capability": {
+      "schema": "literate-ai/retained-project-tree-policy@1",
+      "case_sensitive": false
+    },
+    "output_members": 5061,
+    "output_directories": 391,
+    "preserved_symlinks": 28,
+    "consumers": 4,
+    "manifest_SHA256": "f4a2ba35c94d1d23e1edd2aea634ce32f05273c985baa9b4352e010d8d495d36",
+    "fixture_only_no_lifecycle_admission": true,
+    "source_outputs_modified": false,
+    "SDK_admitted": false,
+    "package_qualified": false,
+    "release_qualified": false
+  },
+  "host_controls": {
+    "registered": 182,
+    "failures": 0,
+    "errors": 0,
+    "native_only_skips": 5,
+    "added": 1,
+    "control": "Exercise the real runtime export-discovery method: original nullable policy reproduces redirected-input refusal; selected capability preserves symbolic/physical hard links; an escaping link refuses."
+  },
+  "original_assertions_changed": false,
+  "original_action_timeout_seconds": 300,
+  "outer_execution_bound_seconds": 1500,
+  "source_SHA256": {
+    "tools/daemonarchy/prepare-retained-profile.py": "e7c9a781c5484457c7f07177b7d408070463ded678b45945bdfb936f275aa2d8",
+    "tools/daemonarchy/test_unit_packages.py": "51441353fb45fcbe112394a374f4c28242811ab898a6b0563204d9ae07864888"
+  },
+  "native_retry_pending": true,
+  "custody_status": "complete failed-run archive independently verified on two physical hosts",
+  "SDK_admitted": false,
+  "canonical_Standard_receipt": false,
+  "release_qualified": false,
+  "failed_run_custody": {
+    "archive": "native-source-unit-export-failure-20261204-r1/native-unit-export-failure.tar",
+    "SHA256": "c2b7da750f0fc703b195866f5cc6eeffc1dfea977ab98555f1aa4761556dbfd2",
+    "bytes": 927477760,
+    "members": 15938,
+    "independent_readers": [
+      {
+        "status": "passed-native-unit-export-failure-custody",
+        "host": "sparky",
+        "UTC": "2026-12-04T06:39:29.073288+00:00",
+        "archive_SHA256": "c2b7da750f0fc703b195866f5cc6eeffc1dfea977ab98555f1aa4761556dbfd2",
+        "archive_bytes": 927477760,
+        "members": 15938,
+        "manifest_mode_semantics": "native POSIX type and permissions; both checked independently against tar type and permission bits",
+        "kinds": {
+          "file": 15116,
+          "directory": 765,
+          "symlink": 56
+        },
+        "snapshot_members": 5051,
+        "source_copies_verified": 5051,
+        "closed_symlinks_preserved": 28,
+        "consumer_ELFs": 4,
+        "original_build_exit": 0,
+        "source_stage_exit_observation_stored": false,
+        "retained_admission": false,
+        "release_qualified": false
+      },
+      {
+        "status": "passed-native-unit-export-failure-custody",
+        "host": "madmax",
+        "UTC": "2026-12-04T06:39:31.755106+00:00",
+        "archive_SHA256": "c2b7da750f0fc703b195866f5cc6eeffc1dfea977ab98555f1aa4761556dbfd2",
+        "archive_bytes": 927477760,
+        "members": 15938,
+        "manifest_mode_semantics": "native POSIX type and permissions; both checked independently against tar type and permission bits",
+        "kinds": {
+          "file": 15116,
+          "directory": 765,
+          "symlink": 56
+        },
+        "snapshot_members": 5051,
+        "source_copies_verified": 5051,
+        "closed_symlinks_preserved": 28,
+        "consumer_ELFs": 4,
+        "original_build_exit": 0,
+        "source_stage_exit_observation_stored": false,
+        "retained_admission": false,
+        "release_qualified": false
+      }
+    ]
+  }
+}

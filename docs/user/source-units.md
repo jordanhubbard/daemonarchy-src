@@ -39,17 +39,38 @@ profile. Standard binding, admitted compiler/runtime inputs, actual execution
 and package qualification remain required. The source target Flavor contributes
 no generation command or ambient compiler fallback.
 
+Prepare native amd64 profiles with `--machine-arch amd64` and native ARM64
+profiles with `--machine-arch aarch64`. The constructor binds the selection in
+every action, and the stage harness sets FreeBSD's corresponding machine pair.
+It checks the captured compiler's actual FreeBSD target and exact linker before
+make runs. The default remains amd64 for existing invocations. This selection
+does not admit a compiler SDK, choose a worker or provide architecture coverage.
+
 This adopted project has a Standard lifecycle binding and complete installed
 test receipt policy. The initial reviewed plan/apply transaction used framework
 revision `4613eda2447eca5ad02b1abee2130375b83b29de`, plan identity
 `sha256:a8369c3fc540e0f8cf6d186eb23c6cc2fa45ab005e5e74e44dd228965dabf14f`,
 and installed distribution identity
 `sha256:6c341fe24f1c3fbc859620227ea453d122cd842fc73bc5c920a99063e4ad3cdb`.
-The controller review's current rebind uses framework revision
+The controller review's previous rebind used framework revision
 `d6070ba530a743f323e12e23b37b2c7840d49a3b`, plan identity
 `sha256:f274b56021aa1800589687b631fe41349fdff5ebf12a058c8dab0fc153bb95a0`,
 and installed distribution identity
 `sha256:45a9c62db237a2b5facee35f992b33fde07b8643c44eccf94f6a654debb633e4`.
+The current controller binding uses installed framework revision
+`2b29c1e621a9e4fee5c4f12d273010a142560cfd`, reviewed plan
+`sha256:e6f8d2166412b774206eb260334b6ebd1c29d1ffcc6e311ba6a33b85b3b6ae1c`, and distribution
+`sha256:ee2278f6f21cd9bfb320d4d42a481e4600e05027d826e631c0263aa51cfea15c`.
+Its exact native ARM64 framework and 37 dependency distributions install offline
+and pass CLI startup and native-extension imports. The
+[renewal record](../../verification/standard-2b29c1e6.json) preserves the unchanged
+Standard policy and sixteen evidence kinds. The current selected ARM64
+[local-runtime run](../../verification/arm64-original-source-local-runtime-20261204.json)
+now compiles the original units, passes all 24 original cases without skips and
+passes eleven independent utility cases, with actual secondary-account access
+and cleanup. Both physical readers verify the retained receipt and all archived
+inputs/products. This is distinct from canonical Standard/SDK, complete-source,
+per-unit package and release admission, which remain open.
 A separate reviewed native project using installed `6e370033` now passes the
 selected original and independent suites. The [development record](../../verification/source-native-development.json)
 retains its local-runtime receipt and cleanup evidence; it does not advance this
@@ -112,3 +133,116 @@ review of the policy binding. The separate native run now matches all eleven
 declared cases against the built utility and admits its local-runtime receipt. That result does not supply an
 admitted SDK, the canonical Standard lifecycle receipt, per-unit package
 acceptance or installation/update/rollback qualification.
+
+
+### Independent sealed parser consumer checkpoint — December 4
+
+The [native linked-consumer record](../../verification/arm64-sealed-parser-consumers-20261204.json)
+uses the exact parser archive and shared header from retained receipt
+`6214c713`. Four C11 consumer variants cover direct and generic signed/unsigned
+calls. Their [source](../../verification/parser-consumers-20261204/consumer.c)
+and [declared expectations](../../verification/parser-consumers-20261204/cases.json)
+are preserved separately from the original build inputs. All 160 cases match
+before and after moving the private payload: zero, negative zero, signs and
+leading whitespace, native bases, binary suffixes, signed/unsigned range limits,
+overflow and malformed inputs. The 320 observations include 168 deliberately
+expected API errors; the probe processes themselves exit zero.
+
+All consumers run as UID 65534. Native symbol inspection confirms the selected
+archive supplies both parser entrypoints, and dependency inspection finds the
+declared source-built SDK runtime with no system libutil dependency. Direct and
+generic recipes produce the same respective signed/unsigned binary bodies;
+four variants are two distinct ELF bodies, not four distinct packages. Complete
+SDK inventories verify before and after, and the original CAS product bytes
+still match in the root postflight. The guest kernel and ELF interpreter remain
+platform dependencies. The final continuation takes 8.257 seconds, reusing one
+successful compile/link from the failed inspector attempt; it is not a clean
+full-lifecycle timing or a measured speedup.
+
+Initial workspace-path and missing-inspector failures remain retained. Both
+physical hosts independently reopen all 712 archived members and replay the
+case, stream, symbol, dependency and artifact checks. This checkpoint does not
+mint a canonical retained acceptance or Standard receipt, admit the SDK, reopen
+per-unit pkg products, rerun original suites or close SRC-UNIT-001. Bind the
+independent parser policy through the canonical lifecycle and qualify package,
+installation/update/rollback and complete-tree requirements separately.
+
+The native package-stage checkpoint first completes original compilation, then
+refuses snapshot file permissions before original tests or package construction.
+Retained execution enforces read-only 0444/0555 inputs. The corrected source
+stager reconstructs their reviewed 0644/0755 logical modes on new output copies,
+retaining bytes and both link forms; it leaves inputs and private backing roots
+unchanged. Other private or shared-write modes still refuse before export.
+[The repair record](../../verification/native-unit-readonly-source-stage-repair-20261204.json)
+retains the failed boundary and host controls; a fresh native run is required.
+
+The next native attempt reaches source/build export capture, where the original
+nullable tree policy refuses the preserved links. The unit-package variant now
+selects the framework's existing faithful topology capability for its input
+manifest and inherited export capture. Case-folding collision checks remain
+conservative; closed symbolic and physical hard links retain their topology,
+and escaping links refuse. The default profile keeps its preceding policy.
+[The native export-reader control](../../verification/native-unit-export-topology-repair-20261204.json)
+reopens all 5,061 output members, including 28 links and four consumers, without
+modifying them or granting admission. Original tests, independent acceptance
+and package qualification still require the fresh complete lifecycle.
+
+### Prepare the selected native unit packages
+
+`prepare-unit-packages.py` authors exact package intent for the five selected
+units. The committed default is `FreeBSD:16:amd64`. For a native ARM64 variant,
+use a separate working tree and explicitly select `FreeBSD:16:aarch64`; never
+rewrite declarations after reviewing an execution plan. ABI changes alter the
+request bytes, locks, withheld policy binding and retained plan. The profile
+constructor refuses declarations for another ABI instead of changing them.
+
+```sh
+python3 tools/daemonarchy/prepare-unit-packages.py --abi FreeBSD:16:aarch64
+# Lock in dependency order, with the existing FreeBSD/pkg selections:
+for unit in native-bootstrap native-build-support libutil-header expand-number truncate; do
+    litai lock tools/daemonarchy/components/$unit --target freebsd || exit
+done
+python3 tools/daemonarchy/prepare-unit-packages.py --abi FreeBSD:16:aarch64 --bind-policies --unit-acceptance
+python3 tools/daemonarchy/prepare-retained-profile.py --name unit-arm64 \
+    --machine-arch aarch64 --secondary-account REVIEWED_ACCOUNT --unit-packages
+```
+
+The explicit `--unit-acceptance` selection writes all 171 expectations to the
+framework's canonical withheld `verification/retained-project-acceptance.json`.
+The eleven original utility case objects remain intact. The committed default
+keeps the original eleven-case profile; package profile preparation refuses a
+policy for the wrong variant before creating generated inputs. An alternate
+policy filename alone cannot select the installed verifier's expectations.
+
+Use the installed public `litai package retained-units observe-tools` operation
+on the actual FreeBSD worker to obtain the current pkg/libarchive observations.
+Retain those observations outside build inputs. The existing public
+`execution-plan` operation takes the generated manifest/profile, the explicit
+`verification/retained-unit-package-policy.json` budgets and that tools file.
+Review its exact retained-plan and package authorization identities before the
+corresponding `execute` operation with explicit host-execution acknowledgment.
+A preview grants no execution or package admission. Native execution rechecks
+the actual tools and ABI. Retain original verification evidence for the later
+fresh-admission `verify-plan` and `verify` operations; historical `inspect` alone
+does not qualify the packages.
+
+The opt-in profile keeps all 24 original cases and eleven utility cases. It
+adds four parser-consumer executables and 160 withheld parser cases; API error
+checks compare the declared return/errno values without asserting unspecified
+output values. The consumer programs are private verification resources rather
+than desktop applications. Source, build support and the exact captured external
+bootstrap tree are exported under separate source/build unit prefixes. The
+source copy preserves relative file symlinks and same-unit hard links, and
+refuses escaping or cross-unit aliases without an explicit tree-link design.
+Original source paths, test bodies and the 300-second action limits remain intact.
+
+Each private package uses `/usr/local/share/daemonarchy-src/retained`, with an
+explicit output partition and ABI/version-bound build-input edges. The parser
+slice remains a private static library; it does not replace system libutil. All
+packages carry their unit declaration, license reference, Component/lock and
+source/resolved BOM evidence. The bootstrap package retains observed external
+origin and incomplete source/license provenance; the source root copyright is
+not a claim to license every captured third-party tool. These preparation and
+archive checks do not admit a source-built SDK, qualify installation/update/
+rollback, cover amd64 execution, establish full-tree ownership or authorize a
+release. Complete those requirements before product package qualification.

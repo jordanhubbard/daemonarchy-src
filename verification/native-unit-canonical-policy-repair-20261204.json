@@ -1,0 +1,30 @@
+{
+  "schema": "daemonarchy/native-unit-canonical-policy-repair@1",
+  "scope": "Fix the package-profile acceptance selection discovered by the actual installed ARM64 planner, before any lifecycle execution.",
+  "observed": "The corrected unit action graph assembled, but package execution-plan refused retained.acceptance.document-changed. The profile bound a sidecar policy digest while the installed verifier reads verification/retained-project-acceptance.json.",
+  "repair": "Add explicit --bind-policies --unit-acceptance authoring to select the combined 171-case document at the canonical withheld path. Profile construction reads that same path and refuses the wrong variant before generating inputs. The committed original eleven-case default remains intact.",
+  "original_utility_case_objects_preserved": true,
+  "expectations_in_build_inputs": false,
+  "original_tests": 24,
+  "original_utility_cases": 11,
+  "independent_parser_cases": 160,
+  "original_action_timeout_seconds": 300,
+  "host_controls": {
+    "registered": 179,
+    "failures": 0,
+    "errors": 0,
+    "native_only_skips": 5,
+    "new_control": "Use the installed canonical acceptance-policy reader on a typed unit profile and real withheld fixture document. All 171 cases bind; replacing canonical bytes with the old eleven-case document reproduces the native refusal."
+  },
+  "source_SHA256": {
+    "tools/daemonarchy/prepare-retained-profile.py": "8d05778b18b467a071c5098c8ac776b0b8793963108abc46d4e09d6077aae59c",
+    "tools/daemonarchy/prepare-unit-packages.py": "766740f530017f5d28657184628eb74ae55895fa7ae4c72cc6041d6a25441286",
+    "tools/daemonarchy/test_unit_packages.py": "fcd4b856342f093004617b1a3bfe587ff2ef79e6b31f9d206f8f5cbfb5ca701e"
+  },
+  "native_execution": false,
+  "native_packages_constructed": false,
+  "native_retry_pending": true,
+  "SDK_admitted": false,
+  "canonical_Standard_receipt": false,
+  "release_qualified": false
+}

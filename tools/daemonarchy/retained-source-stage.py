@@ -11,6 +11,8 @@ import shutil
 import subprocess
 import sys
 
+MACHINE_TARGETS = {'amd64': ('amd64', 'x86_64'), 'aarch64': ('arm64', 'aarch64')}
+
 
 def run(argv, *, env=None):
     print(json.dumps({'argv': [str(v) for v in argv]}), flush=True)
@@ -38,6 +40,21 @@ def require_linker_listing(content, expected):
     linkers = [job[0] for job in jobs if job and '-cc1' not in job and '-cc1as' not in job]
     if linkers != [str(expected)]:
         raise ValueError('compiler did not select the exact captured linker')
+
+
+def require_compiler_target_listing(content, machine_arch):
+    jobs = [shlex.split(line.strip()) for line in content.splitlines()
+            if line.lstrip().startswith('"')]
+    compilers = [job for job in jobs if '-cc1' in job]
+    if len(compilers) != 1 or compilers[0].count('-triple') != 1:
+        raise ValueError('compiler did not report one native target')
+    job = compilers[0]
+    index = job.index('-triple') + 1
+    architecture = MACHINE_TARGETS[machine_arch][1]
+    if index == len(job) or re.fullmatch(
+            re.escape(architecture) + r'-[^-]+-freebsd(?:[0-9]+(?:\.[0-9]+)*)?(?:-[^-]+)?',
+            job[index]) is None:
+        raise ValueError('compiler target differs from the selected native FreeBSD architecture')
 
 
 def secondary_paths(args):
@@ -89,6 +106,7 @@ def main():
     parser.add_argument('--inputs', type=Path, required=True)
     parser.add_argument('--objects', type=Path, required=True)
     parser.add_argument('--outputs', type=Path, required=True)
+    parser.add_argument('--machine-arch', choices=tuple(MACHINE_TARGETS), default='amd64')
     parser.add_argument('--runtime-view', type=Path)
     parser.add_argument('--product-view', type=Path)
     parser.add_argument('--fixture-view', type=Path)
@@ -112,12 +130,14 @@ def main():
                                     capture_output=True, check=True, timeout=30)
         print(linker_plan.stderr, end='', flush=True)
         require_linker_listing(linker_plan.stderr, seed / 'usr/bin/ld.lld')
+        require_compiler_target_listing(linker_plan.stderr, args.machine_arch)
         shell = objects / 'captured-shell.mk'
         shell.write_text('.SHELL: name=sh path=' + str(seed / 'bin/sh') + '\n')
         make = [seed / 'usr/bin/make', '-m', inputs / 'share/mk',
                 'SRCTOP=' + str(inputs), '__MAKE_CONF=/dev/null', 'SRCCONF=/dev/null',
-                'SRC_ENV_CONF=/dev/null', 'WITHOUT_MAN=yes', 'MACHINE=amd64',
-                'MACHINE_ARCH=amd64', 'CC=' + str(seed / 'usr/bin/cc') +
+                'SRC_ENV_CONF=/dev/null', 'WITHOUT_MAN=yes',
+                'MACHINE=' + MACHINE_TARGETS[args.machine_arch][0],
+                'MACHINE_ARCH=' + args.machine_arch, 'CC=' + str(seed / 'usr/bin/cc') +
                 ' --sysroot=' + str(seed) + ' -resource-dir ' + str(seed / 'usr/lib/clang/21') +
                 ' -B' + str(seed / 'usr/bin'),
                 'LD=' + str(seed / 'usr/bin/ld.lld'),

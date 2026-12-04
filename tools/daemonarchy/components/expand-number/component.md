@@ -24,6 +24,10 @@ requires:
     dependency_kind: "build"
     optional: false
     constraints: []
+specification_provider: "openspec"
+specification_roots:
+  - "package.md"
+  - "unit.package-unit.json"
 authoring_inputs:
   - kind: "specification-to-source-skill"
     uri: "tools/daemonarchy/skills/specification-to-source/original-boundaries/SKILL.md"

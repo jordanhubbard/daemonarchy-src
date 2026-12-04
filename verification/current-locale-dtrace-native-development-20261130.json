@@ -1,0 +1,335 @@
+{
+  "schema": "daemonarchy/scoped-development-evidence@1",
+  "date": "2026-11-30",
+  "work": [
+    "SYNC-001",
+    "ARM-003",
+    "SRC-LOCALE-002"
+  ],
+  "status": "fresh-ARM-and-AMD64-selected-native-results-accepted-release-pending",
+  "base_commit": "9720a99c26cbe281d84b86e9a88a82e8c34d091d",
+  "native_tested_commit": "bb8b1d0e6932819cc72f4f889e2a80500cebe380",
+  "native_tested_tree": "a69bd6ce437b3a053faf87337cca800c65a79e96",
+  "review_source_preservation": {
+    "base": "9720a99c26cbe281d84b86e9a88a82e8c34d091d",
+    "head": "bb8b1d0e6932819cc72f4f889e2a80500cebe380",
+    "all_four_original_review_heads_are_ancestors": true,
+    "changed_paths": 16,
+    "reviews": {
+      "131": {
+        "head": "580cc06d0bc78c17163915c8b59810fb335cce7d",
+        "ancestry_preserved": true,
+        "files_exactly_equal_to_review_head": [
+          "cddl/contrib/opensolaris/lib/libdtrace/common/dt_program.c",
+          "cddl/usr.sbin/dtrace/tests/Makefile",
+          "cddl/usr.sbin/dtrace/tests/dtrace_header_test.sh"
+        ],
+        "files_with_retained_current_main_edits": []
+      },
+      "130": {
+        "head": "f94cfc75c6365164a7616ecc6c666cb3c9ce8bce",
+        "ancestry_preserved": true,
+        "files_exactly_equal_to_review_head": [
+          "lib/libc/tests/stdtime/Makefile",
+          "lib/libc/tests/stdtime/localtime_test.c"
+        ],
+        "files_with_retained_current_main_edits": []
+      },
+      "140": {
+        "head": "404b781caebd7e213d6b1ac5fb54362359f782f5",
+        "ancestry_preserved": true,
+        "files_exactly_equal_to_review_head": [
+          "usr.bin/localedef/Makefile",
+          "usr.bin/localedef/tests/Makefile",
+          "usr.bin/localedef/tests/gb18030.charmap",
+          "usr.bin/localedef/tests/gb18030.src",
+          "usr.bin/localedef/tests/gb18030_helper.c",
+          "usr.bin/localedef/tests/localedef_test.sh",
+          "usr.bin/localedef/wide.c"
+        ],
+        "files_with_retained_current_main_edits": []
+      },
+      "141": {
+        "head": "e74e06353a28d17ff6e4b03beae1cbfa3032d63c",
+        "ancestry_preserved": true,
+        "files_exactly_equal_to_review_head": [
+          "docs/roadmap/active-work.md",
+          "lib/libc/tests/locale/newlocale_test.c",
+          "share/numericdef/Makefile",
+          "verification/big5-numeric-native-development.json"
+        ],
+        "files_with_retained_current_main_edits": []
+      }
+    }
+  },
+  "complete_Git_source": {
+    "members": 115693,
+    "archive_bytes": 418843179,
+    "archive_SHA256": "02ab59e257c370b3a9b80b396a8090bc3e55f26d2657bd290806816ab00e02d7",
+    "member_manifest_SHA256": "c16afbfc861810496dff003e981c1fd7a1c48becb90bd083c74b862886ef1f6f",
+    "every_Git_blob_and_executable_mode_and_literal_link_verified": true,
+    "all_members_checked_before_and_after_each_native_case": true,
+    "initial_export_ignored_27_files_retained_as_incomplete_and_not_used": true
+  },
+  "target": {
+    "OS": "FreeBSD 16.0-CURRENT",
+    "kernel_API": 1600032,
+    "architecture": "aarch64",
+    "compiler": "FreeBSD clang 21.1.8",
+    "CPUs": 4,
+    "RAM_GiB": 4,
+    "host_OS": "macOS",
+    "host_architecture": "ARM64",
+    "accelerator": "HVF"
+  },
+  "observed_installed_SDK_and_base_SHA256": {
+    "/boot/kernel/kernel": "1029de7fe9d27b923c37700e82b14fb1b5119444ec1d3148f4af4bac5ffc27b0",
+    "/boot/loader.efi": "b154f4b1aa959ba4f953de9ecbdfa18c108cae9bb5590727e4cdc8b600ada871",
+    "/bin/sh": "689c6a8f8f35543d93b2d47e44d281e5421e9d913a6c1bbde304730b4812ff92",
+    "/lib/libc.so.7": "627721db7a32d650d25a527fa9853098f788ee29ef0a6859b3183c40deb28f74",
+    "/usr/bin/cc": "2900dc9ef77c0ab2274d881b48ff455b6f88d643ed663092f5578e2e0228ee7b",
+    "/usr/sbin/dtrace": "62c4dcc83f444a4afb664097d68870d7881378a747e36bd17f9aefe0ff758d6e",
+    "/usr/bin/localedef": "12edf73b9127eccaac380c83a52ce503f87f22144d690e0ca5e50646dab2182f",
+    "/usr/include/stdio.h": "f9e43779b4bf318fa99cc8dac300882888987ace096c99bf5d30c94eef8411bc",
+    "/var/db/pkg/local.sqlite": "9b6b5a61cad110015c7dc5190eb49db4717a65141d62f6892930e09cf033143f"
+  },
+  "selected_native_products_SHA256": {
+    "dtrace_SHA256": "b2f99ec36ba73217063309a80c9c06dfafe34c5083a757030f146185078d0509",
+    "libdtrace_a_SHA256": "e8b4ab98ed3811502ff4c08806c7f7d2155fc2cf91783a53bba4dc345b39861a",
+    "localedef_SHA256": "9c1a29a9419be3d10bf940f364c1e9f66e122f68c8ce18b2541c33367e27349f"
+  },
+  "candidate_test_inventory": {
+    "locale": {
+      "total": 42,
+      "passed": 41,
+      "expected_failure": 1,
+      "unexpected_failures": 0,
+      "skipped": 0
+    },
+    "stdtime_default": {
+      "total": 9,
+      "passed": 9,
+      "skipped": 0
+    },
+    "GB18030": {
+      "passed": 1,
+      "original_tool_negative_control": "failed as required"
+    },
+    "DTrace_headers": {
+      "passed": 2,
+      "original_ARM_tool_negative_controls": "both fail as required",
+      "optimization_and_reprocessing_variants": "all original C/C++ -O0/-O2/-O3/-Os and both passes retained"
+    },
+    "distinct_total": 54,
+    "passed": 53,
+    "expected_failure": 1,
+    "skipped": 0,
+    "includes_existing_tests_and_added_candidate_regressions": true,
+    "known_expected_failure": [
+      [
+        "iconv_test",
+        "iconv_samples",
+        "expected_failure",
+        "PR lib/59019: various iconv issues ([case 10: ISO-2022-CN to UTF-8 14/6] iconv: Illegal byte sequence (85)): 1 checks failed as expected; see output for more details"
+      ]
+    ]
+  },
+  "case_result_map": {
+    "1": {
+      "recorded_status": "failed-preserve-original-case",
+      "elapsed_seconds": 26.627717375000003,
+      "source_members_before": 115693,
+      "source_members_after": 115693,
+      "conclusion": "Parallel private build/install directory race; source tool built, test staging failed."
+    },
+    "2": {
+      "recorded_status": "failed-preserve-original-case",
+      "elapsed_seconds": 19.959163916999984,
+      "source_members_before": 115693,
+      "source_members_after": 115693,
+      "conclusion": "GB18030 negative/candidate controls complete; whole locale build found missing original NetBSD test-library prerequisite."
+    },
+    "3": {
+      "recorded_status": "failed-preserve-original-case",
+      "elapsed_seconds": 26.136353332999988,
+      "source_members_before": 115693,
+      "source_members_after": 115693,
+      "conclusion": "Original NetBSD support and full locale test construction/install complete; baseline Big5 negatives complete; numeric destination observer assumed a test directory."
+    },
+    "4": {
+      "recorded_status": "failed-preserve-original-case",
+      "elapsed_seconds": 23.74168084500002,
+      "source_members_before": 115693,
+      "source_members_after": 115693,
+      "conclusion": "Numeric install and all candidate Big5 controls pass; full locale Kyua exits0 with41 passes/one original expected failure; too-strict observer fails and remains failed."
+    },
+    "5": {
+      "recorded_status": "failed-preserve-original-case",
+      "elapsed_seconds": 24.259422066999946,
+      "source_members_before": 115693,
+      "source_members_after": 115693,
+      "conclusion": "All9 default stdtime cases pass and source libdtrace builds; incorrectly dynamically bound executable is rejected before header cases."
+    },
+    "6": {
+      "recorded_status": "failed-preserve-original-case",
+      "elapsed_seconds": 19.482769106999967,
+      "source_members_before": 115693,
+      "source_members_after": 115693,
+      "conclusion": "Direct global LDADD override is rejected by original build-policy guard before compilation."
+    },
+    "7": {
+      "recorded_status": "all-selected-native-targets-and-original-tests-pass",
+      "elapsed_seconds": 21.473522535999905,
+      "source_members_before": 115693,
+      "source_members_after": 115693,
+      "conclusion": "Original per-library binding hook retains dependency closure; exact private executable and both complete header regressions pass. Earlier successful products/tests are reused without replay."
+    }
+  },
+  "native_static_DTrace_binding": {
+    "hook": "LDADD_dtrace",
+    "original_tool_LIBADD": "dtrace ctf elf proc spl xo pthread",
+    "original_library_LIBADD": "ctf elf proc pthread rtld_db xo",
+    "bound_tool_LIBADD": [
+      "dtrace",
+      "ctf",
+      "elf",
+      "proc",
+      "spl",
+      "xo",
+      "pthread",
+      "rtld_db"
+    ],
+    "exact_archive_in_link_record_and_no_dynamic_libdtrace_dependency": true,
+    "wrong_dynamic_binding_product_retained": true
+  },
+  "native_global_guards": {
+    "base_and_package_database_unchanged": true,
+    "global_locales_unchanged": true,
+    "mounts_unchanged": true
+  },
+  "custody": {
+    "archive_basename": "complete-current-source-ARM-custody-r1.tar.gz",
+    "archive_bytes": 4044800,
+    "archive_SHA256": "ec25fad31153b960017268658fd65e51479243ea91164fa2487f93666a632345",
+    "independently_verified_records": 1404,
+    "second_physical_host_verified": true,
+    "record_bytes_types_modes_UID_GID_and_links_checked": true
+  },
+  "worker_shutdown": {
+    "QEMU_exit": 0,
+    "source_unchanged": true,
+    "ancestor_source_unchanged": true,
+    "elapsed_seconds": 1178.9179697500076,
+    "original_whole_seconds": 3600,
+    "all_buffers_synced": true
+  },
+  "portable_controls": {
+    "discovered": 168,
+    "passed": 163,
+    "original_native_only_skips": 5,
+    "initial_missing_sparse_fixture_failures_retained": true
+  },
+  "literate_ai_before_documentation_followup": {
+    "authority": "pass",
+    "committed_locks_current": 5,
+    "receipt": "missing configured canonical test receipt",
+    "review_marker_changed": false
+  },
+  "remaining": [
+    "Complete original DTrace provider suite and resulting full world/kernel/pkgbase/image qualification.",
+    "Canonical input, SDK, toolchain and Standard lifecycle admission.",
+    "All seventeen product 1.6 release goals, physical acceptance and operator signing."
+  ],
+  "R14_image_modified": false,
+  "R14_stick_written": false,
+  "canonical_lifecycle_admitted": false,
+  "release_complete": false,
+  "literate_ai_after_documentation_followup": {
+    "authority": "fail: stale human documentation authority review",
+    "committed_locks_current": 5,
+    "receipt": "fail: stale review; canonical test receipt also remains unearned",
+    "review_marker_changed": false
+  },
+  "AMD64": {
+    "target": {
+      "OS": "FreeBSD 16.0-CURRENT",
+      "kernel_API": 1600032,
+      "architecture": "amd64",
+      "compiler": "FreeBSD clang 21.1.8",
+      "CPUs": 4,
+      "RAM_GiB": 4,
+      "host_OS": "Linux",
+      "host_architecture": "x86_64",
+      "accelerator": "KVM"
+    },
+    "native_status": "selected-native-targets-complete-original-result-categories-retained",
+    "elapsed_seconds": 350.722066841,
+    "complete_source_members_before": 115693,
+    "complete_source_members_after": 115693,
+    "candidate_cases": {
+      "unique": 54,
+      "passed": 53,
+      "expected_failure": 1,
+      "unexpected_failure": 0,
+      "skipped": 0
+    },
+    "locale": {
+      "listed_and_completed": 42,
+      "passed": 41,
+      "expected_failure": 1,
+      "other": 0,
+      "original_expected_failure_rows": [
+        [
+          "iconv_test",
+          "iconv_samples",
+          "expected_failure",
+          "PR lib/59019: various iconv issues ([case 10: ISO-2022-CN to UTF-8 14/6] iconv: Illegal byte sequence (85)): 1 checks failed as expected; see output for more details"
+        ]
+      ]
+    },
+    "stdtime_default": {
+      "listed_and_completed": 9,
+      "passed": 9,
+      "expected_failure": 0,
+      "other": 0,
+      "original_expected_failure_rows": []
+    },
+    "original_controls": {
+      "GB18030": "original tool fails; candidate passes",
+      "Big5": "both added cases fail original data and pass candidate; existing C/POSIX/C.UTF-8 control passes",
+      "DTrace_headers": "both original AMD64 tool cases pass; both candidate cases pass with all original variants"
+    },
+    "selected_native_products_SHA256": {
+      "localedef_SHA256": "b0628bbaf6a2fa9bd2e0bea1b41facedcaed4fd819cbf22d1c3b77566b4c179b",
+      "libdtrace_a_SHA256": "58202a68f1c59c76727397276e400341b443331fda5fffab28e44bb49c590141",
+      "dtrace_SHA256": "c8075c5da173a30958ac5c262f1fac1c759c7636297c4930e271c3a8c6f76303"
+    },
+    "guards": {
+      "base_and_provider_unchanged": true,
+      "global_locales_unchanged": true,
+      "mounts_unchanged": true
+    },
+    "custody": {
+      "archive_basename": "complete-current-source-AMD64-custody-r1.tar.gz",
+      "archive_bytes": 3819520,
+      "archive_SHA256": "87183e2fcf27ef547023dc0133b75da549e7999f61935534c8ea968683735ea2",
+      "independently_verified_records": 1349,
+      "second_physical_host_verified": true,
+      "record_bytes_types_modes_UID_GID_and_links_checked": true
+    },
+    "worker_shutdown": {
+      "QEMU_exit": 0,
+      "immutable_private_root_and_input_ISO_unchanged": true,
+      "elapsed_seconds": 2073.9124775689997,
+      "original_whole_seconds": 3600
+    },
+    "preparation_failures_retained": {
+      "first_worker_memory_admission": "failed before VM launch; original 50 percent available-memory floor retained",
+      "original_SSH_readiness": "failed within original 300 seconds; record unchanged",
+      "qualified_separate_control": "same original host keys and key-only authentication, separate worker-only SSH listener with reverse DNS disabled",
+      "second_worker_admission": "bounded streaming verification and cache advice for owned input files only; unchanged memory and disk floors pass"
+    },
+    "canonical_admitted": false,
+    "release_qualified": false
+  }
+}

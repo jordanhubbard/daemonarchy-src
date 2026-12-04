@@ -1,0 +1,100 @@
+{
+  "schema": "daemonarchy/retained-native-architecture-control@1",
+  "observed_UTC": "2026-12-03T22:49:42.279991+00:00",
+  "source_base": "6cbe1e6a71567c05f7ec119775a60a51a9968f18",
+  "scope": "Native source-profile architecture wiring and actual captured compiler target/linker preflight only. No original source compilation, original-suite or independent acceptance execution, canonical SDK or lifecycle receipt.",
+  "change": {
+    "profile_argument": "--machine-arch",
+    "choices": [
+      "amd64",
+      "aarch64"
+    ],
+    "legacy_default": "amd64",
+    "FreeBSD_machine_pairs": {
+      "amd64": [
+        "amd64",
+        "amd64"
+      ],
+      "aarch64": [
+        "arm64",
+        "aarch64"
+      ]
+    },
+    "all_profile_actions_bind_explicit_architecture": true,
+    "compiler_target_and_exact_linker_checked_before_make": true
+  },
+  "native_control": {
+    "status": "passed-native-captured-compiler-target-and-linker-guard",
+    "UTC": "2026-12-03T22:49:42.279991+00:00",
+    "UID": 65534,
+    "helper_SHA256": "0ef3951376a64aa1d1235e13437badea539b92bbe0484f61dcff21b5f06b528d",
+    "compiler_plan_SHA256": "240fd8d320e67e5ce7fc1c6fd48f9b9828f71c695ecc0e0ca175409ea0b264f2",
+    "selected_aarch64_accepted": true,
+    "foreign_amd64_rejected": true,
+    "compiler_plan_exit": 0,
+    "source_compilation": false,
+    "original_tests": false,
+    "canonical_admitted": false
+  },
+  "original_source_and_tests": {
+    "implementation_unchanged": true,
+    "original_registrations_unchanged": true,
+    "original_case_count": 24,
+    "independent_case_count": 11,
+    "independent_cases_expectations_privileges_deadlines_and_limits_unchanged": true,
+    "policy_review": {
+      "scope": "Reviewed lock-reference refresh only; all11 original independent cases and24 original registrations unchanged; no execution acceptance granted",
+      "old_policy_SHA256": "874cf058d2ffd67bf058277838c431275c1755693143e53f40258dcde93332ff",
+      "new_policy_SHA256": "26ac706a9ebac13d7aa3eacdd92d3be7298d0f587e81aff9b634653745aa4305",
+      "component_locks": [
+        "sha256:21eba60a3ef6375bfbd6b0439b897e2d4f6901f6fcbfa48a8180281589369cd0",
+        "sha256:7e1a55bbb05d779a520500e2f8d2444cd899b8a35836879fda54f445320a2913",
+        "sha256:bb11a46aa813d27622f87a92f036337f20f06e1164e7e7ae74dbd6944d3bebf7",
+        "sha256:e7236d2d75c93cdab12312f4b082bab691df316aa859f68a63e1950443cc30f2",
+        "sha256:f5be784364272a43ec9d1dea277f401ef36667b6cf405d4c0724371240a2f3b1"
+      ],
+      "cases_unchanged": true,
+      "independent_cases": 11
+    }
+  },
+  "authority": {
+    "Standard_distribution_preserved": "sha256:45a9c62db237a2b5facee35f992b33fde07b8643c44eccf94f6a654debb633e4",
+    "documentation_authority_review": "sha256:625ac8c30686f59a77c498111e5c5f16aa16c02875abbee325cb0e9c31289365",
+    "component_locks_refreshed": 5,
+    "source_workflow_Standard_description_reuses_existing_PR154_documentation_patch": true,
+    "kernel_TLBI_changes_imported": false
+  },
+  "independent_custody": {
+    "archive_file": "native-control.tar",
+    "archive_bytes": 30720,
+    "archive_SHA256": "075835d61f57055f3a0bcc4cdbc2500668658a97283f6de981691a0b7bb1a168",
+    "members": 5,
+    "all_bytes_modes_owners_and_actual_compiler_plan_independently_reopened_on_two_physical_hosts": true
+  },
+  "raw_evidence": {
+    "source-arm64-target-control-independent-sparky-20261203.json": {
+      "bytes": 541,
+      "SHA256": "538b153d975f38c79b0cefaf9182b88997912a28817f309047c44e89c0146b0b"
+    },
+    "source-arm64-target-control-independent-madmax-20261203.json": {
+      "bytes": 571,
+      "SHA256": "ed02318fb75139aa74a5d08b448b2b2620b6cdeb5007f4265d0817385f9ed0f0"
+    },
+    "verify-source-arm64-target-control-20261203.py": {
+      "bytes": 2417,
+      "SHA256": "3f2182767168f76f339b7145121f519cfa8cac9a085eea9c051bc524099d4a72"
+    }
+  },
+  "source_compilation": false,
+  "original_tests": false,
+  "independent_acceptance": false,
+  "canonical_SDK_admitted": false,
+  "lifecycle_receipt": false,
+  "per_unit_packages_qualified": false,
+  "release_qualified": false,
+  "remaining": [
+    "Prepare the retained profile on its allocated native architecture with the complete declared bootstrap and test-tool resources.",
+    "Execute the unchanged original24 and independent11 through the supported lifecycle, including required privileged/unprivileged contexts.",
+    "Complete SDK/source/license closure, per-unit packages, canonical Standard receipt and product integration."
+  ]
+}

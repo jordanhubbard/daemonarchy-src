@@ -1,0 +1,1041 @@
+{
+  "schema": "daemonarchy/private-parser-consumer-cases@1",
+  "cases": [
+    {
+      "consumer": "signed-direct",
+      "input": "0",
+      "result": 0,
+      "errno": null,
+      "value": 0
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "-0",
+      "result": 0,
+      "errno": null,
+      "value": 0
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "+0",
+      "result": 0,
+      "errno": null,
+      "value": 0
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "17",
+      "result": 0,
+      "errno": null,
+      "value": 17
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "  \t+17",
+      "result": 0,
+      "errno": null,
+      "value": 17
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "0x10",
+      "result": 0,
+      "errno": null,
+      "value": 16
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "077",
+      "result": 0,
+      "errno": null,
+      "value": 63
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "1k",
+      "result": 0,
+      "errno": null,
+      "value": 1024
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "2KB",
+      "result": 0,
+      "errno": null,
+      "value": 2048
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "3m",
+      "result": 0,
+      "errno": null,
+      "value": 3145728
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "4Gb",
+      "result": 0,
+      "errno": null,
+      "value": 4294967296
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "5T",
+      "result": 0,
+      "errno": null,
+      "value": 5497558138880
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "6p",
+      "result": 0,
+      "errno": null,
+      "value": 6755399441055744
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "7E",
+      "result": 0,
+      "errno": null,
+      "value": 8070450532247928832
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "5b",
+      "result": 0,
+      "errno": null,
+      "value": 5
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "-1",
+      "result": 0,
+      "errno": null,
+      "value": -1
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "-2KB",
+      "result": 0,
+      "errno": null,
+      "value": -2048
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "9223372036854775807",
+      "result": 0,
+      "errno": null,
+      "value": 9223372036854775807
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "-9223372036854775808",
+      "result": 0,
+      "errno": null,
+      "value": -9223372036854775808
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "-8e",
+      "result": 0,
+      "errno": null,
+      "value": -9223372036854775808
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": " ",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "+",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "-",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "++1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "--1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "+-1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "-+1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "1 ",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "1 k",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "1KiB",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "1bb",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "x",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "09",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "0x",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "1.5k",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "9223372036854775808",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "-9223372036854775809",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "8E",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "16E",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "signed-direct",
+      "input": "18446744073709551616",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "0",
+      "result": 0,
+      "errno": null,
+      "value": 0
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "-0",
+      "result": 0,
+      "errno": null,
+      "value": 0
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "+0",
+      "result": 0,
+      "errno": null,
+      "value": 0
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "17",
+      "result": 0,
+      "errno": null,
+      "value": 17
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "  \t+17",
+      "result": 0,
+      "errno": null,
+      "value": 17
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "0x10",
+      "result": 0,
+      "errno": null,
+      "value": 16
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "077",
+      "result": 0,
+      "errno": null,
+      "value": 63
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "1k",
+      "result": 0,
+      "errno": null,
+      "value": 1024
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "2KB",
+      "result": 0,
+      "errno": null,
+      "value": 2048
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "3m",
+      "result": 0,
+      "errno": null,
+      "value": 3145728
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "4Gb",
+      "result": 0,
+      "errno": null,
+      "value": 4294967296
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "5T",
+      "result": 0,
+      "errno": null,
+      "value": 5497558138880
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "6p",
+      "result": 0,
+      "errno": null,
+      "value": 6755399441055744
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "7E",
+      "result": 0,
+      "errno": null,
+      "value": 8070450532247928832
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "5b",
+      "result": 0,
+      "errno": null,
+      "value": 5
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "-1",
+      "result": 0,
+      "errno": null,
+      "value": -1
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "-2KB",
+      "result": 0,
+      "errno": null,
+      "value": -2048
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "9223372036854775807",
+      "result": 0,
+      "errno": null,
+      "value": 9223372036854775807
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "-9223372036854775808",
+      "result": 0,
+      "errno": null,
+      "value": -9223372036854775808
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "-8e",
+      "result": 0,
+      "errno": null,
+      "value": -9223372036854775808
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": " ",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "+",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "-",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "++1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "--1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "+-1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "-+1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "1 ",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "1 k",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "1KiB",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "1bb",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "x",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "09",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "0x",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "1.5k",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "9223372036854775808",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "-9223372036854775809",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "8E",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "16E",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "signed-generic",
+      "input": "18446744073709551616",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "0",
+      "result": 0,
+      "errno": null,
+      "value": 0
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "-0",
+      "result": 0,
+      "errno": null,
+      "value": 0
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "+0",
+      "result": 0,
+      "errno": null,
+      "value": 0
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "17",
+      "result": 0,
+      "errno": null,
+      "value": 17
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "  \t+17",
+      "result": 0,
+      "errno": null,
+      "value": 17
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "0x10",
+      "result": 0,
+      "errno": null,
+      "value": 16
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "077",
+      "result": 0,
+      "errno": null,
+      "value": 63
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "1k",
+      "result": 0,
+      "errno": null,
+      "value": 1024
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "2KB",
+      "result": 0,
+      "errno": null,
+      "value": 2048
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "3m",
+      "result": 0,
+      "errno": null,
+      "value": 3145728
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "4Gb",
+      "result": 0,
+      "errno": null,
+      "value": 4294967296
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "5T",
+      "result": 0,
+      "errno": null,
+      "value": 5497558138880
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "6p",
+      "result": 0,
+      "errno": null,
+      "value": 6755399441055744
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "7E",
+      "result": 0,
+      "errno": null,
+      "value": 8070450532247928832
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "5b",
+      "result": 0,
+      "errno": null,
+      "value": 5
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "9223372036854775808",
+      "result": 0,
+      "errno": null,
+      "value": 9223372036854775808
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "18446744073709551615",
+      "result": 0,
+      "errno": null,
+      "value": 18446744073709551615
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "15E",
+      "result": 0,
+      "errno": null,
+      "value": 17293822569102704640
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": " ",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "+",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "-",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "++1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "--1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "+-1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "-+1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "1 ",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "1 k",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "1KiB",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "1bb",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "x",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "09",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "0x",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "1.5k",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "-1",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "-2k",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "-18446744073709551615",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "16E",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "unsigned-direct",
+      "input": "18446744073709551616",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "0",
+      "result": 0,
+      "errno": null,
+      "value": 0
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "-0",
+      "result": 0,
+      "errno": null,
+      "value": 0
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "+0",
+      "result": 0,
+      "errno": null,
+      "value": 0
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "17",
+      "result": 0,
+      "errno": null,
+      "value": 17
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "  \t+17",
+      "result": 0,
+      "errno": null,
+      "value": 17
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "0x10",
+      "result": 0,
+      "errno": null,
+      "value": 16
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "077",
+      "result": 0,
+      "errno": null,
+      "value": 63
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "1k",
+      "result": 0,
+      "errno": null,
+      "value": 1024
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "2KB",
+      "result": 0,
+      "errno": null,
+      "value": 2048
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "3m",
+      "result": 0,
+      "errno": null,
+      "value": 3145728
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "4Gb",
+      "result": 0,
+      "errno": null,
+      "value": 4294967296
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "5T",
+      "result": 0,
+      "errno": null,
+      "value": 5497558138880
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "6p",
+      "result": 0,
+      "errno": null,
+      "value": 6755399441055744
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "7E",
+      "result": 0,
+      "errno": null,
+      "value": 8070450532247928832
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "5b",
+      "result": 0,
+      "errno": null,
+      "value": 5
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "9223372036854775808",
+      "result": 0,
+      "errno": null,
+      "value": 9223372036854775808
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "18446744073709551615",
+      "result": 0,
+      "errno": null,
+      "value": 18446744073709551615
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "15E",
+      "result": 0,
+      "errno": null,
+      "value": 17293822569102704640
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": " ",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "+",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "-",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "++1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "--1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "+-1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "-+1",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "1 ",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "1 k",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "1KiB",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "1bb",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "x",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "09",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "0x",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "1.5k",
+      "result": -1,
+      "errno": "EINVAL"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "-1",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "-2k",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "-18446744073709551615",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "16E",
+      "result": -1,
+      "errno": "ERANGE"
+    },
+    {
+      "consumer": "unsigned-generic",
+      "input": "18446744073709551616",
+      "result": -1,
+      "errno": "ERANGE"
+    }
+  ]
+}

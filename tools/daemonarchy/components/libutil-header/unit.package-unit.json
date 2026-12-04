@@ -1,0 +1,22 @@
+{
+  "schema": "literate-ai/retained-unit-package-request@1",
+  "unit_name": "libutil-header",
+  "output_prefixes": [
+    "products/include/libutil.h",
+    "source-build/libutil-header"
+  ],
+  "whole_payload": false,
+  "license_path": "COPYRIGHT",
+  "package": "daemonarchy-src-unit-libutil-header",
+  "version": "1.0.0",
+  "origin": "daemonarchy-src/libutil-header",
+  "prefix": "/usr/local/share/daemonarchy-src/retained",
+  "dependencies": [
+    {
+      "unit_name": "native-build-support",
+      "kind": "build-input",
+      "required_abi": "FreeBSD:16:amd64",
+      "required_version": "1.0.0"
+    }
+  ]
+}

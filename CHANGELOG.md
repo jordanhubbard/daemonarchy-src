@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Bind native retained source actions to an explicit amd64 or aarch64 machine
+  selection and refuse compiler plans for another architecture or operating
+  system before invoking the original make targets. Native suite and canonical
+  SDK/lifecycle qualification remain separate.
+
 - Stop the Apple T2 (ANS2, 106b:2005) NVMe controller from raising a fatal
   status under concurrent writes. The driver now rings the completion queue head
   doorbell once per completion, before the tracker and its command ID can be

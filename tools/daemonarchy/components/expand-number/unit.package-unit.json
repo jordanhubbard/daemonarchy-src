@@ -1,0 +1,29 @@
+{
+  "schema": "literate-ai/retained-unit-package-request@1",
+  "unit_name": "expand-number",
+  "output_prefixes": [
+    "documentation/expand_number.3",
+    "products/lib/libdaemonarchy_expand_number_pie.a",
+    "source-build/expand-number"
+  ],
+  "whole_payload": false,
+  "license_path": "COPYRIGHT",
+  "package": "daemonarchy-src-unit-expand-number",
+  "version": "1.0.0",
+  "origin": "daemonarchy-src/expand-number",
+  "prefix": "/usr/local/share/daemonarchy-src/retained",
+  "dependencies": [
+    {
+      "unit_name": "libutil-header",
+      "kind": "build-input",
+      "required_abi": "FreeBSD:16:amd64",
+      "required_version": "1.0.0"
+    },
+    {
+      "unit_name": "native-build-support",
+      "kind": "build-input",
+      "required_abi": "FreeBSD:16:amd64",
+      "required_version": "1.0.0"
+    }
+  ]
+}
