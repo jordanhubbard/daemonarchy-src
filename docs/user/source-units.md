@@ -133,3 +133,36 @@ review of the policy binding. The separate native run now matches all eleven
 declared cases against the built utility and admits its local-runtime receipt. That result does not supply an
 admitted SDK, the canonical Standard lifecycle receipt, per-unit package
 acceptance or installation/update/rollback qualification.
+
+
+### Independent sealed parser consumer checkpoint — December 4
+
+The [native linked-consumer record](../../verification/arm64-sealed-parser-consumers-20261204.json)
+uses the exact parser archive and shared header from retained receipt
+`6214c713`. Four C11 consumer variants cover direct and generic signed/unsigned
+calls. Their [source](../../verification/parser-consumers-20261204/consumer.c)
+and [declared expectations](../../verification/parser-consumers-20261204/cases.json)
+are preserved separately from the original build inputs. All 160 cases match
+before and after moving the private payload: zero, negative zero, signs and
+leading whitespace, native bases, binary suffixes, signed/unsigned range limits,
+overflow and malformed inputs. The 320 observations include 168 deliberately
+expected API errors; the probe processes themselves exit zero.
+
+All consumers run as UID 65534. Native symbol inspection confirms the selected
+archive supplies both parser entrypoints, and dependency inspection finds the
+declared source-built SDK runtime with no system libutil dependency. Direct and
+generic recipes produce the same respective signed/unsigned binary bodies;
+four variants are two distinct ELF bodies, not four distinct packages. Complete
+SDK inventories verify before and after, and the original CAS product bytes
+still match in the root postflight. The guest kernel and ELF interpreter remain
+platform dependencies. The final continuation takes 8.257 seconds, reusing one
+successful compile/link from the failed inspector attempt; it is not a clean
+full-lifecycle timing or a measured speedup.
+
+Initial workspace-path and missing-inspector failures remain retained. Both
+physical hosts independently reopen all 712 archived members and replay the
+case, stream, symbol, dependency and artifact checks. This checkpoint does not
+mint a canonical retained acceptance or Standard receipt, admit the SDK, reopen
+per-unit pkg products, rerun original suites or close SRC-UNIT-001. Bind the
+independent parser policy through the canonical lifecycle and qualify package,
+installation/update/rollback and complete-tree requirements separately.

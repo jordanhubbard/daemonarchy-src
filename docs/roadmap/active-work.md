@@ -124,6 +124,17 @@
     - [x] Compare actual newly built ATF program listings with that inventory
       before running the full suites; refuse missing or additional cases.
   - [ ] Independently accept sealed file effects and parser/library behavior.
+    - [x] Independently link the selected sealed ARM64 parser archive and shared
+      header into four signed/unsigned direct/generic consumers. The
+      [native record](../../verification/arm64-sealed-parser-consumers-20261204.json)
+      binds all 160 declared cases before and after private payload relocation,
+      with 320 matching observations as UID 65534. Complete symbol and runtime
+      dependency checks exclude system libutil; both physical readers reopen
+      all 712 evidence members. The closed initial preflight and missing-inspector
+      failures remain preserved; the first successful compile/link is reused.
+      This supplies the bounded native linked-consumer observation only.
+      Canonical withheld parser acceptance, reopened per-unit pkg products,
+      SDK/Standard admission and full-tree qualification remain open.
     - [x] Author eleven typed utility file-effect cases bound to the current
       three Component locks; retain their expectations outside build inputs.
     - [x] Bind that verifier policy to the executable profile and observe every
