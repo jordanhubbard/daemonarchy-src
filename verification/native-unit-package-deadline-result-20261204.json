@@ -591,5 +591,323 @@
     "SDK_admitted": false,
     "package_qualified": false,
     "release_qualified": false
+  },
+  "readonly_public_plan_profile": {
+    "status": "profiled-exact-readonly-current-native-plan",
+    "started_UTC": "2026-12-04T08:05:43.382438+00:00",
+    "source_execution": false,
+    "SDK_admitted": false,
+    "package_qualified": false,
+    "release_qualified": false,
+    "exit": 0,
+    "authorization_identity": "sha256:3bd3bdee7a054275588f441a0f114389ec88cee2e570ad5585fad7a5f998fd89",
+    "total_calls": 31707267,
+    "primitive_calls": 31359478,
+    "top_cumulative": [
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.exec>",
+        "primitive_calls": 1,
+        "total_calls": 6936,
+        "self_seconds": 0.504002976,
+        "cumulative_seconds": 29.340595341
+      },
+      {
+        "file": "launcher.py",
+        "line": 1,
+        "function": "<module>",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 6.179200000000001e-05,
+        "cumulative_seconds": 29.340471453000003
+      },
+      {
+        "file": "dispatch.py",
+        "line": 3339,
+        "function": "main",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 0.000141776,
+        "cumulative_seconds": 26.101000654
+      },
+      {
+        "file": "dispatch.py",
+        "line": 185,
+        "function": "_handle",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 1.3872e-05,
+        "cumulative_seconds": 25.490939726
+      },
+      {
+        "file": "build_run.py",
+        "line": 327,
+        "function": "build_from_args",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 6.3200000000000005e-06,
+        "cumulative_seconds": 25.488706334000003
+      },
+      {
+        "file": "build_run.py",
+        "line": 335,
+        "function": "_retained_from_args",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 1.912e-05,
+        "cumulative_seconds": 25.488698734000003
+      },
+      {
+        "file": "rebuild.py",
+        "line": 1541,
+        "function": "rebuild_from_args",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 2.4784000000000002e-05,
+        "cumulative_seconds": 25.386041518000003
+      },
+      {
+        "file": "rebuild.py",
+        "line": 1559,
+        "function": "_rebuild_from_args_body",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 0.000420368,
+        "cumulative_seconds": 25.38589547
+      },
+      {
+        "file": "retained_project.py",
+        "line": 131,
+        "function": "retained_project_from_args",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 0.000282656,
+        "cumulative_seconds": 23.312397214
+      },
+      {
+        "file": "retained_project.py",
+        "line": 108,
+        "function": "current_authority",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 0.000159344,
+        "cumulative_seconds": 23.311523838000003
+      },
+      {
+        "file": "retained_project_planning.py",
+        "line": 127,
+        "function": "plan_retained_project_with_graph",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 0.000955408,
+        "cumulative_seconds": 22.173190654000003
+      },
+      {
+        "file": "retained_project_inputs.py",
+        "line": 673,
+        "function": "verify_retained_project_inputs",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 0.000224944,
+        "cumulative_seconds": 18.264518094
+      },
+      {
+        "file": "retained_project_inputs.py",
+        "line": 682,
+        "function": "_verify_inputs",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 0.02635544,
+        "cumulative_seconds": 18.262500302
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<method 'read' of '_io.BufferedReader' objects>",
+        "primitive_calls": 23684,
+        "total_calls": 23684,
+        "self_seconds": 13.054032303000001,
+        "cumulative_seconds": 13.054032303000001
+      },
+      {
+        "file": "retained_project_inputs.py",
+        "line": 367,
+        "function": "_stream",
+        "primitive_calls": 5057,
+        "total_calls": 5057,
+        "self_seconds": 0.11463862400000001,
+        "cumulative_seconds": 12.430172526000002
+      },
+      {
+        "file": "retained_project_inputs.py",
+        "line": 200,
+        "function": "metadata",
+        "primitive_calls": 36729,
+        "total_calls": 36729,
+        "self_seconds": 0.040451184,
+        "cumulative_seconds": 5.688960687000001
+      },
+      {
+        "file": "retained_project_inputs.py",
+        "line": 184,
+        "function": "parent",
+        "primitive_calls": 42466,
+        "total_calls": 42466,
+        "self_seconds": 0.097386864,
+        "cumulative_seconds": 5.5076142710000004
+      },
+      {
+        "file": "paths.py",
+        "line": 65,
+        "function": "canonical_relative_posix_paths",
+        "primitive_calls": 43020,
+        "total_calls": 43020,
+        "self_seconds": 0.32732584000000003,
+        "cumulative_seconds": 4.702700047
+      },
+      {
+        "file": "retained_project_inputs.py",
+        "line": 429,
+        "function": "_inventory",
+        "primitive_calls": 2,
+        "total_calls": 2,
+        "self_seconds": 0.000159104,
+        "cumulative_seconds": 4.1555256
+      },
+      {
+        "file": "retained_project_inputs.py",
+        "line": 444,
+        "function": "visit",
+        "primitive_calls": 76,
+        "total_calls": 10788,
+        "self_seconds": 0.044959232,
+        "cumulative_seconds": 4.155035712
+      },
+      {
+        "file": "paths.py",
+        "line": 76,
+        "function": "<genexpr>",
+        "primitive_calls": 91143,
+        "total_calls": 91143,
+        "self_seconds": 0.021636576,
+        "cumulative_seconds": 3.8881265910000002
+      },
+      {
+        "file": "paths.py",
+        "line": 28,
+        "function": "canonical_relative_posix_path",
+        "primitive_calls": 48296,
+        "total_calls": 48296,
+        "self_seconds": 0.7786404800000001,
+        "cumulative_seconds": 3.8735304790000002
+      },
+      {
+        "file": "<frozen importlib._bootstrap>",
+        "line": 1349,
+        "function": "_find_and_load",
+        "primitive_calls": 18,
+        "total_calls": 760,
+        "self_seconds": 0.004765264,
+        "cumulative_seconds": 3.782538719
+      },
+      {
+        "file": "<frozen importlib._bootstrap>",
+        "line": 1304,
+        "function": "_find_and_load_unlocked",
+        "primitive_calls": 15,
+        "total_calls": 755,
+        "self_seconds": 0.003339088,
+        "cumulative_seconds": 3.781909375
+      },
+      {
+        "file": "<frozen importlib._bootstrap>",
+        "line": 911,
+        "function": "_load_unlocked",
+        "primitive_calls": 16,
+        "total_calls": 739,
+        "self_seconds": 0.002357152,
+        "cumulative_seconds": 3.766099919
+      },
+      {
+        "file": "<frozen importlib._bootstrap_external>",
+        "line": 993,
+        "function": "exec_module",
+        "primitive_calls": 15,
+        "total_calls": 701,
+        "self_seconds": 0.002501024,
+        "cumulative_seconds": 3.765514543
+      },
+      {
+        "file": "<frozen importlib._bootstrap>",
+        "line": 480,
+        "function": "_call_with_frames_removed",
+        "primitive_calls": 30,
+        "total_calls": 1580,
+        "self_seconds": 0.001500592,
+        "cumulative_seconds": 3.7433177430000004
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.__import__>",
+        "primitive_calls": 5,
+        "total_calls": 58,
+        "self_seconds": 0.00017844800000000002,
+        "cumulative_seconds": 3.2217291030000004
+      },
+      {
+        "file": "__init__.py",
+        "line": 1,
+        "function": "<module>",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 8.672000000000001e-06,
+        "cumulative_seconds": 3.203955967
+      },
+      {
+        "file": "dispatch.py",
+        "line": 1,
+        "function": "<module>",
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 0.000117744,
+        "cumulative_seconds": 3.1851716310000002
+      }
+    ],
+    "measurement": "Instrumented read-only public planning command with concurrent image work; not whole-lifecycle attribution or a speedup.",
+    "elapsed_seconds": 29.739808076999907,
+    "finished_UTC": "2026-12-04T08:06:13.122568+00:00"
+  },
+  "performance_packet": {
+    "bytes": 2437120,
+    "members": 24,
+    "SHA256": "eac6cd94008d6d984b3ecba70151afbfe5998460c16aee718c82ce9ef8968adb",
+    "readers": [
+      {
+        "status": "passed-native-performance-control-custody",
+        "host": "sparky",
+        "UTC": "2026-12-04T08:24:19.199478+00:00",
+        "archive_SHA256": "eac6cd94008d6d984b3ecba70151afbfe5998460c16aee718c82ce9ef8968adb",
+        "bytes": 2437120,
+        "members": 24,
+        "current_plan_calls": 31707267,
+        "source_outputs_modified": false,
+        "installed_framework_modified": false,
+        "release_qualified": false
+      },
+      {
+        "status": "passed-native-performance-control-custody",
+        "host": "madmax",
+        "UTC": "2026-12-04T08:24:19.818751+00:00",
+        "archive_SHA256": "eac6cd94008d6d984b3ecba70151afbfe5998460c16aee718c82ce9ef8968adb",
+        "bytes": 2437120,
+        "members": 24,
+        "current_plan_calls": 31707267,
+        "source_outputs_modified": false,
+        "installed_framework_modified": false,
+        "release_qualified": false
+      }
+    ]
   }
 }
