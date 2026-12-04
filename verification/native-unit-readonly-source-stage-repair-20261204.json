@@ -42,7 +42,7 @@
   "original_case_inventory_unchanged": true,
   "original_action_timeout_seconds": 300,
   "outer_execution_bound_seconds": 1500,
-  "custody_status": "native failed-run sealing in progress; no independently verified packet claimed in this checkpoint",
+  "custody_status": "passed complete failed-run custody on both physical readers",
   "source_SHA256": {
     "tools/daemonarchy/package-source-stage.py": "67910b0335021ef9d73fc237d28f68dae93724145df8b104d36e371e85875721",
     "tools/daemonarchy/test_unit_packages.py": "07704223ee4a25324b273b07e80ce4f9a0f5f01011e8bb86907ca4b2f00bb339"
@@ -51,5 +51,53 @@
   "native_packages_constructed": false,
   "SDK_admitted": false,
   "canonical_Standard_receipt": false,
-  "release_qualified": false
+  "release_qualified": false,
+  "custody": {
+    "archive_SHA256": "c0f9b213ed87a4ad1a3894fec815e68cea90851ba1f9464325ba019af1f84192",
+    "archive_bytes": 616499200,
+    "members": 10496,
+    "readers": [
+      {
+        "status": "passed-native-unit-failure-custody",
+        "host": "sparky",
+        "UTC": "2026-12-04T06:11:39.969569+00:00",
+        "archive_SHA256": "c0f9b213ed87a4ad1a3894fec815e68cea90851ba1f9464325ba019af1f84192",
+        "archive_bytes": 616499200,
+        "members": 10496,
+        "manifest_mode_semantics": "native POSIX type and permissions; both checked independently against tar type and permission bits",
+        "kinds": {
+          "file": 10088,
+          "directory": 379,
+          "symlink": 28
+        },
+        "snapshot_members": 5051,
+        "original_build_exit": 0,
+        "source_stage_exit": 1,
+        "retained_admission": false,
+        "release_qualified": false
+      },
+      {
+        "status": "passed-native-unit-failure-custody",
+        "host": "madmax",
+        "UTC": "2026-12-04T06:11:40.920591+00:00",
+        "archive_SHA256": "c0f9b213ed87a4ad1a3894fec815e68cea90851ba1f9464325ba019af1f84192",
+        "archive_bytes": 616499200,
+        "members": 10496,
+        "manifest_mode_semantics": "native POSIX type and permissions; both checked independently against tar type and permission bits",
+        "kinds": {
+          "file": 10088,
+          "directory": 379,
+          "symlink": 28
+        },
+        "snapshot_members": 5051,
+        "original_build_exit": 0,
+        "source_stage_exit": 1,
+        "retained_admission": false,
+        "release_qualified": false
+      }
+    ],
+    "raw_output_tree_preserved": true,
+    "referenced_unstored_output_manifest": "sha256:c45a8d709f8f8bfbdcfdf6dc56dc0aeb3276761df081d197eb6c7d2c8f23cae8",
+    "unstored_manifest_not_claimed_as_archived_CAS_blob": true
+  }
 }
