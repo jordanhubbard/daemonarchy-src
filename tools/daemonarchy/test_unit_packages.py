@@ -1,5 +1,6 @@
 """Preserve selected ABI edges, withheld cases and source/build namespace custody."""
 import base64
+from dataclasses import replace
 import hashlib
 import importlib.util
 import json
@@ -20,6 +21,33 @@ payload=load('unit_payload','package-source-stage.py')
 
 
 class UnitIntentTests(unittest.TestCase):
+    def test_complete_build_precedes_original_tests_docs_and_acceptance(self):
+        from literate_ai.contracts import ContentIdentity
+        from literate_ai.contracts.retained_project_acceptance import RetainedProjectAcceptancePolicy
+        from literate_ai.contracts.retained_project_lifecycle import RetainedProjectProfile
+        creator=load('unit_profile','prepare-retained-profile.py')
+        inventory=json.loads((BASE/'retained/original-cases.json').read_bytes())
+        identity=ContentIdentity.parse_uri('sha256:'+'0'*64)
+        for unit_packages in (False,True):
+            name='retained-project-unit-acceptance.json' if unit_packages else 'retained-project-acceptance.json'
+            policy=RetainedProjectAcceptancePolicy.from_dict(json.loads((ROOT/'verification'/name).read_bytes()))
+            actions=creator.lifecycle_actions('aarch64',None,inventory,policy,unit_packages,'generated/source-ownership.json')
+            profile=RetainedProjectProfile('freebsd',identity,identity,identity,identity,identity,
+                (('python','fixture/python',identity),),actions,('products',),identity)
+            self.assertEqual(len(profile.actions),6 if unit_packages else 4)
+            by_id={a.action_id:a for a in actions}
+            self.assertEqual(len(by_id['original-tests'].inventory),24)
+            self.assertEqual(len(by_id['accept-truncate'].inventory),11)
+            self.assertTrue(all(a.timeout_seconds==300 for a in actions))
+            if unit_packages:
+                self.assertEqual(len(by_id['accept-parser'].inventory),160)
+                self.assertLess(list(by_id).index('stage-package-inputs'),list(by_id).index('original-tests'))
+                # Reproduce the native refusal: these stages omit the added build.
+                incomplete=tuple(replace(a,requires=('build-original',))
+                    if a.stage in ('test','docs') else a for a in actions)
+                with self.assertRaisesRegex(ValueError,'complete declared build'):
+                    replace(profile,actions=incomplete)
+
     def test_both_native_variants_bind_exact_typed_abi_and_version_edges(self):
         from literate_ai.contracts.retained_unit_requests import RetainedUnitPackageRequest
         for abi in ('FreeBSD:16:amd64','FreeBSD:16:aarch64'):

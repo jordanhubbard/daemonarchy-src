@@ -1,0 +1,23 @@
+{
+  "schema": "daemonarchy/native-unit-profile-ordering-repair@1",
+  "scope": "Repair the actual native preexecution profile refusal; original source, cases and timeouts are preserved.",
+  "observed": "Native profile assembly at source 4325a3cf46e437120695719c90e1c1e88356d1c3 refused: Tests and docs must follow the complete declared build. No source lifecycle or package construction ran.",
+  "cause": "The opt-in stage-package-inputs build action followed docs/tests and was absent from their dependency ancestry.",
+  "repair": "Construct the complete ordered build graph first; make original documentation and tests depend on every selected build producer, and make utility acceptance depend on all execution stages. The default four-action profile is retained.",
+  "host_controls": {
+    "registered": 178,
+    "failures": 0,
+    "errors": 0,
+    "native_only_skips": 5,
+    "new_control": "Construct the actual typed framework profile for default and unit-package variants. Preserve 24 original cases, 11 utility cases, 160 parser cases and every 300-second action bound. Reintroducing the incomplete graph reproduces the native refusal."
+  },
+  "source_SHA256": {
+    "tools/daemonarchy/prepare-retained-profile.py": "218d46f3b3361247e46e13eb51173b9ca63a13510d3dce0a8b6fa23bfd6cb1fe",
+    "tools/daemonarchy/test_unit_packages.py": "c6fa9b18b59183b91242f9a87ef08e451f96b6dfff3eab1d4a44f1e81d2846b6"
+  },
+  "native_retry_pending": true,
+  "native_packages_constructed": false,
+  "SDK_admitted": false,
+  "canonical_Standard_receipt": false,
+  "release_qualified": false
+}

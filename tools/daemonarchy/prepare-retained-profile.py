@@ -41,6 +41,39 @@ def secondary_identity(name):
     return require_current_secondary_test_identity(reviewed)
 
 
+def lifecycle_actions(machine_arch, secondary, inventory, acceptance, unit_packages, ownership_path):
+    """Order every build producer before original tests, docs and acceptance."""
+    def action(name, stage, requires, items, outputs):
+        command = ( '-B', '{input_root}/tools/daemonarchy/retained-source-stage.py',
+                    {'build':'build','test':'tests','docs':'docs','accept':'accept'}[stage],
+                    '--inputs', '{input_root}', '--objects', '{object_root}', '--outputs', '{output_root}',
+                    '--machine-arch', machine_arch)
+        if secondary is not None:
+            command += ('--runtime-view', '{secondary_view:runtime}',
+                        '--product-view', '{secondary_view:products}',
+                        '--fixture-view', '{secondary_fixture:work}',
+                        '--secondary-user', '{secondary_account}')
+        return RetainedProjectAction(name, stage, 'python', command, requires, items, outputs, 300)
+    actions = [action('build-original','build',(),('parser-library','truncate-utility','original-test-programs','public-header'),('products',))]
+    if unit_packages:
+        actions.append(RetainedProjectAction('stage-package-inputs','build','python',
+            ('-B','{input_root}/tools/daemonarchy/package-source-stage.py',
+             '--inputs','{input_root}','--objects','{object_root}','--outputs','{output_root}',
+             '--source-ownership','{input_root}/'+ownership_path,
+             '--machine-arch',machine_arch),('build-original',),
+            ('five-source-build-units','four-independent-parser-consumers'),('source-build','verification'),300))
+    build_requires = tuple(a.action_id for a in actions)
+    actions.extend((
+        action('docs-original','docs',build_requires,('truncate-manual','parser-manual'),('documentation',)),
+        action('original-tests','test',build_requires,tuple(c['id'] for c in inventory['cases']),('original-tests.json',))))
+    actions.append(action('accept-truncate','accept',build_requires+('docs-original','original-tests'),
+        tuple(c.case_id for c in acceptance.cases if c.action_id == 'accept-truncate'),()))
+    if unit_packages:
+        actions.append(action('accept-parser','accept',('stage-package-inputs','original-tests','accept-truncate'),
+            tuple(c.case_id for c in acceptance.cases if c.action_id == 'accept-parser'),()))
+    return tuple(actions)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project', type=Path, default=Path.cwd())
@@ -140,32 +173,8 @@ def main():
     acceptance_path = root / ('verification/retained-project-unit-acceptance.json'
                               if args.unit_packages else 'verification/retained-project-acceptance.json')
     acceptance = RetainedProjectAcceptancePolicy.from_dict(json.loads(acceptance_path.read_bytes()))
-    def action(name, stage, requires, items, outputs):
-        command = ( '-B', '{input_root}/tools/daemonarchy/retained-source-stage.py',
-                    {'build':'build','test':'tests','docs':'docs','accept':'accept'}[stage],
-                    '--inputs', '{input_root}', '--objects', '{object_root}', '--outputs', '{output_root}',
-                    '--machine-arch', args.machine_arch)
-        if secondary is not None:
-            command += ('--runtime-view', '{secondary_view:runtime}',
-                        '--product-view', '{secondary_view:products}',
-                        '--fixture-view', '{secondary_fixture:work}',
-                        '--secondary-user', '{secondary_account}')
-        return RetainedProjectAction(name, stage, 'python', command, requires, items, outputs, 300)
-    actions = [action('build-original','build',(),('parser-library','truncate-utility','original-test-programs','public-header'),('products',)),
-         action('docs-original','docs',('build-original',),('truncate-manual','parser-manual'),('documentation',)),
-         action('original-tests','test',('build-original',),tuple(c['id'] for c in inventory['cases']),('original-tests.json',))]
-    if args.unit_packages:
-        actions.append(RetainedProjectAction('stage-package-inputs','build','python',
-            ('-B','{input_root}/tools/daemonarchy/package-source-stage.py',
-             '--inputs','{input_root}','--objects','{object_root}','--outputs','{output_root}',
-             '--source-ownership','{input_root}/'+ownership_path.relative_to(root).as_posix(),
-             '--machine-arch',args.machine_arch),('build-original',),
-            ('five-source-build-units','four-independent-parser-consumers'),('source-build','verification'),300))
-    actions.append(action('accept-truncate','accept',('build-original','docs-original','original-tests'),
-        tuple(c.case_id for c in acceptance.cases if c.action_id == 'accept-truncate'),()))
-    if args.unit_packages:
-        actions.append(action('accept-parser','accept',('stage-package-inputs','original-tests','accept-truncate'),
-            tuple(c.case_id for c in acceptance.cases if c.action_id == 'accept-parser'),()))
+    actions = lifecycle_actions(args.machine_arch, secondary, inventory, acceptance,
+                                args.unit_packages, ownership_path.relative_to(root).as_posix())
     package_inventory = ('products/bin/truncate','products/lib/libdaemonarchy_expand_number_pie.a',
                          'products/include/libutil.h','documentation')
     if args.unit_packages:
