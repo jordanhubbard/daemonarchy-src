@@ -1,6 +1,6 @@
 # Source authority and acceptance map
 
-<!-- literate-ai:authority-reviewed sha256:bcc189f3b72ff2ab29d159b1a9ff93c38e41a26363598872e0c151c88e47acde -->
+<!-- literate-ai:authority-reviewed sha256:f00288bac432006877122ba586d6bb636ecd00a65a3591e861cf1a803d44b8bc -->
 
 `PROJECT.md` owns the full original-source development requirements. The
 [source-unit guide](../user/source-units.md) maps the first concrete parser/header/utility

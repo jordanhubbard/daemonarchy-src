@@ -166,3 +166,56 @@ mint a canonical retained acceptance or Standard receipt, admit the SDK, reopen
 per-unit pkg products, rerun original suites or close SRC-UNIT-001. Bind the
 independent parser policy through the canonical lifecycle and qualify package,
 installation/update/rollback and complete-tree requirements separately.
+
+### Prepare the selected native unit packages
+
+`prepare-unit-packages.py` authors exact package intent for the five selected
+units. The committed default is `FreeBSD:16:amd64`. For a native ARM64 variant,
+use a separate working tree and explicitly select `FreeBSD:16:aarch64`; never
+rewrite declarations after reviewing an execution plan. ABI changes alter the
+request bytes, locks, withheld policy binding and retained plan. The profile
+constructor refuses declarations for another ABI instead of changing them.
+
+```sh
+python3 tools/daemonarchy/prepare-unit-packages.py --abi FreeBSD:16:aarch64
+# Lock in dependency order, with the existing FreeBSD/pkg selections:
+for unit in native-bootstrap native-build-support libutil-header expand-number truncate; do
+    litai lock tools/daemonarchy/components/$unit --target freebsd || exit
+done
+python3 tools/daemonarchy/prepare-unit-packages.py --abi FreeBSD:16:aarch64 --bind-policies
+python3 tools/daemonarchy/prepare-retained-profile.py --name unit-arm64 \
+    --machine-arch aarch64 --secondary-account REVIEWED_ACCOUNT --unit-packages
+```
+
+Use the installed public `litai package retained-units observe-tools` operation
+on the actual FreeBSD worker to obtain the current pkg/libarchive observations.
+Retain those observations outside build inputs. The existing public
+`execution-plan` operation takes the generated manifest/profile, the explicit
+`verification/retained-unit-package-policy.json` budgets and that tools file.
+Review its exact retained-plan and package authorization identities before the
+corresponding `execute` operation with explicit host-execution acknowledgment.
+A preview grants no execution or package admission. Native execution rechecks
+the actual tools and ABI. Retain original verification evidence for the later
+fresh-admission `verify-plan` and `verify` operations; historical `inspect` alone
+does not qualify the packages.
+
+The opt-in profile keeps all 24 original cases and eleven utility cases. It
+adds four parser-consumer executables and 160 withheld parser cases; API error
+checks compare the declared return/errno values without asserting unspecified
+output values. The consumer programs are private verification resources rather
+than desktop applications. Source, build support and the exact captured external
+bootstrap tree are exported under separate source/build unit prefixes. The
+source copy preserves relative file symlinks and same-unit hard links, and
+refuses escaping or cross-unit aliases without an explicit tree-link design.
+Original source paths, test bodies and the 300-second action limits remain intact.
+
+Each private package uses `/usr/local/share/daemonarchy-src/retained`, with an
+explicit output partition and ABI/version-bound build-input edges. The parser
+slice remains a private static library; it does not replace system libutil. All
+packages carry their unit declaration, license reference, Component/lock and
+source/resolved BOM evidence. The bootstrap package retains observed external
+origin and incomplete source/license provenance; the source root copyright is
+not a claim to license every captured third-party tool. These preparation and
+archive checks do not admit a source-built SDK, qualify installation/update/
+rollback, cover amd64 execution, establish full-tree ownership or authorize a
+release. Complete those requirements before product package qualification.

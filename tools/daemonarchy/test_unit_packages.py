@@ -1,0 +1,110 @@
+"""Preserve selected ABI edges, withheld cases and source/build namespace custody."""
+import base64
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+
+BASE=Path(__file__).resolve().parent
+ROOT=BASE.parents[1]
+
+def load(name, filename):
+    spec=importlib.util.spec_from_file_location(name,BASE/filename)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+
+intent=load('unit_intent','prepare-unit-packages.py')
+payload=load('unit_payload','package-source-stage.py')
+
+
+class UnitIntentTests(unittest.TestCase):
+    def test_both_native_variants_bind_exact_typed_abi_and_version_edges(self):
+        from literate_ai.contracts.retained_unit_requests import RetainedUnitPackageRequest
+        for abi in ('FreeBSD:16:amd64','FreeBSD:16:aarch64'):
+            with self.subTest(abi=abi):
+                requests={name:RetainedUnitPackageRequest.from_dict(row) for name,row in intent.package_requests(abi).items()}
+                self.assertEqual(set(requests),payload.UNITS)
+                for request in requests.values():
+                    self.assertFalse(request.whole_payload)
+                    self.assertTrue(request.output_prefixes)
+                    for edge in request.dependencies:
+                        self.assertEqual(edge.required_abi,abi)
+                        self.assertEqual(edge.required_version,requests[edge.unit_name].version)
+                        self.assertEqual(edge.kind,'build-input')
+        for abi in ('host','native','FreeBSD:16:arm64','FreeBSD:15:amd64','Linux:16:aarch64'):
+            with self.subTest(abi=abi),self.assertRaises(ValueError):
+                intent.package_requests(abi)
+
+    def test_original_utility_expectations_and_original_case_inventory_are_unchanged(self):
+        policy=json.loads((ROOT/'verification/retained-project-acceptance.json').read_bytes())
+        body=json.dumps(policy['cases'],sort_keys=True,separators=(',',':')).encode()
+        self.assertEqual(hashlib.sha256(body).hexdigest(),'bf8dbc8df36c6e6ef82ef68bf00b0d4199172096313ba6fd7d3d0cda29207888')
+        self.assertEqual(hashlib.sha256((BASE/'retained/original-cases.json').read_bytes()).hexdigest(),'f27b4e827b42b0d553a8603ad2842a0dd8e95f0f2448890e2eaa89d322f5146e')
+
+    def test_combined_policy_withholds_all_parser_expectations_and_avoids_unspecified_error_values(self):
+        from literate_ai.contracts.retained_project_acceptance import RetainedProjectAcceptancePolicy
+        utility=json.loads((ROOT/'verification/retained-project-acceptance.json').read_bytes())
+        combined=json.loads((ROOT/'verification/retained-project-unit-acceptance.json').read_bytes())
+        RetainedProjectAcceptancePolicy.from_dict(combined)
+        self.assertEqual(combined['cases'][:11],utility['cases'])
+        self.assertEqual(combined['component_locks'],utility['component_locks'])
+        cases=combined['cases'][11:]
+        self.assertEqual(len(cases),160)
+        self.assertEqual({c['action'] for c in cases},{'accept-parser'})
+        self.assertEqual({c['executable'].rsplit('/',1)[1] for c in cases},{'signed-direct','signed-generic','unsigned-direct','unsigned-generic'})
+        errors=[c for c in cases if base64.b64decode(c['expected_stdout']).startswith(b'-1 ')]
+        self.assertEqual(len(errors),84)
+        self.assertTrue(all(len(base64.b64decode(c['expected_stdout']).split())==2 for c in errors))
+        self.assertNotIn(b'expected_stdout',(BASE/'retained/parser-consumer.c').read_bytes())
+
+
+class SourceBuildCustodyTests(unittest.TestCase):
+    def fixture(self, root):
+        inputs,outputs=root/'inputs',root/'outputs';inputs.mkdir(mode=0o700);outputs.mkdir(mode=0o700)
+        for name in payload.UNITS:
+            folder=inputs/name;folder.mkdir();f=folder/'file';f.write_bytes(name.encode());f.chmod(0o644)
+        return inputs,outputs,{name:name for name in payload.UNITS}
+
+    def test_preserve_symlink_text_hardlink_groups_bytes_and_private_backing_roots(self):
+        with tempfile.TemporaryDirectory() as directory:
+            inputs,outputs,ownership=self.fixture(Path(directory))
+            original=inputs/'native-bootstrap/file';original.chmod(0o755)
+            (inputs/'native-bootstrap/alias').symlink_to('file')
+            os.link(original,inputs/'native-bootstrap/physical-alias')
+            old=os.umask(0o077)
+            try:count=payload.stage_sources(inputs,outputs,ownership)
+            finally:os.umask(old)
+            self.assertEqual(count,7)
+            tree=outputs/'source-build/native-bootstrap/native-bootstrap'
+            self.assertEqual(os.readlink(tree/'alias'),'file')
+            self.assertEqual((tree/'alias').read_bytes(),b'native-bootstrap')
+            self.assertEqual((tree/'file').stat().st_ino,(tree/'physical-alias').stat().st_ino)
+            self.assertEqual((tree/'file').stat().st_mode&0o777,0o755)
+            self.assertEqual(inputs.stat().st_mode&0o777,0o700)
+            self.assertEqual(outputs.stat().st_mode&0o777,0o700)
+            self.assertEqual(tree.stat().st_mode&0o777,0o755)
+
+    def test_foreign_or_escaping_links_and_unowned_inputs_refuse_before_export(self):
+        for operation in ('cross-unit','absolute','unowned','cross-hardlink'):
+            with self.subTest(operation=operation),tempfile.TemporaryDirectory() as directory:
+                inputs,outputs,ownership=self.fixture(Path(directory))
+                path=inputs/'native-bootstrap/alias'
+                if operation=='cross-unit':path.symlink_to('../libutil-header/file')
+                elif operation=='absolute':path.symlink_to(str(inputs/'native-bootstrap/file'))
+                elif operation=='cross-hardlink':os.link(inputs/'libutil-header/file',path)
+                else:(inputs/'unowned').write_text('unexpected input')
+                with self.assertRaises(ValueError):payload.stage_sources(inputs,outputs,ownership)
+                self.assertFalse((outputs/'source-build').exists())
+
+    def test_noncanonical_or_missing_ownership_refuses_before_export(self):
+        for prefix in ('.','../escape','/absolute','native-bootstrap//file','missing'):
+            with self.subTest(prefix=prefix),tempfile.TemporaryDirectory() as directory:
+                inputs,outputs,ownership=self.fixture(Path(directory));ownership[prefix]='native-bootstrap'
+                with self.assertRaises(ValueError):payload.stage_sources(inputs,outputs,ownership)
+                self.assertFalse((outputs/'source-build').exists())
+
+
+if __name__=='__main__':
+    unittest.main()

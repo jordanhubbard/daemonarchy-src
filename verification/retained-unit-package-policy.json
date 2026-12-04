@@ -1,0 +1,29 @@
+{
+  "schema": "literate-ai/retained-unit-package-policy@1",
+  "limits": {
+    "max_entries": 20000,
+    "max_file_bytes": 134217728,
+    "max_total_bytes": 805306368
+  },
+  "per_unit_limits": {
+    "max_entries": 12000,
+    "max_file_bytes": 134217728,
+    "max_total_bytes": 536870912
+  },
+  "max_units": 5,
+  "max_dependencies": 16,
+  "max_metadata_bytes": 67108864,
+  "max_staging_bytes": 1073741824,
+  "max_transport_bytes": 805306368,
+  "max_archive_bytes": 268435456,
+  "max_total_archive_bytes": 536870912,
+  "max_descriptor_bytes": 8388608,
+  "max_descriptor_total_bytes": 536870912,
+  "max_index_bytes": 2097152,
+  "max_metadata_memory_bytes": 268435456,
+  "max_closure_steps": 16000000,
+  "max_closure_memory_bytes": 268435456,
+  "max_provider_metadata_bytes": 67108864,
+  "max_provider_memory_bytes": 268435456,
+  "max_verified_record_cache_bytes": 536870912
+}

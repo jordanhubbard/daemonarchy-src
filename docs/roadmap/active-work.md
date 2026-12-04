@@ -10,6 +10,26 @@
   incremental build/test/package system without retiring original implementation.
 - **Conclusion:** Begin with the actual truncate/parser/shared-header closure,
   then grow the same canonical path to complete source and ports coverage.
+- **Native unit packaging batch (December 4):** One owner covers the five
+  explicit unit declarations, an ABI-selected metadata preparation command,
+  canonical locks and withheld parser cases, opt-in source/build payload staging,
+  profile wiring and affected controls. Preserve every original source/test body,
+  the existing 24 cases, eleven utility expectations and all original bounds.
+  Default declarations select amd64; the preparation command requires an explicit
+  observed ABI before deriving an isolated aarch64 metadata variant. Both variants
+  retain exact ABI/version edges and invalidate their own plans and receipts.
+  Exit: implementation complete for all five units and both metadata variants,
+  then one frozen ARM native lifecycle/package attempt and independent readback.
+  Actual amd64 execution, source-built SDK admission and whole-tree/release
+  qualification remain required separately. Defects are collected here before
+  the repaired combined candidate is frozen; the live package aggregate is untouched.
+  [Implementation checkpoint](../../verification/native-unit-package-preparation-20261204.json):
+  177 host controls run with no failures/errors and the same five native-only
+  skips; all six new custody/ABI/expectation controls pass. Native package
+  execution is not yet attempted. The separate ARM aggregate has now closed;
+  its repair hit a Poudriere bootstrap/cache invalidation defect, which must be
+  repaired and recovered before another aggregate attempt. No source native
+  package or release acceptance follows from these controls.
 - **Implementation and evidence:**
   - [x] Complete the selected current-source ARM64 local-runtime retained run.
     [Native evidence](../../verification/arm64-original-source-local-runtime-20261204.json)

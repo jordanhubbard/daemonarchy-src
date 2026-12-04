@@ -1,0 +1,57 @@
+{
+  "schema": "daemonarchy/native-development-checkpoint@1",
+  "scope": "Implementation and host controls for five selected native unit declarations, explicit ABI authoring and lossless payload staging; native lifecycle/archive construction remains unrun",
+  "unit_count": 5,
+  "explicit_ABI_variants": [
+    "FreeBSD:16:amd64",
+    "FreeBSD:16:aarch64"
+  ],
+  "committed_default_ABI": "FreeBSD:16:amd64",
+  "automatic_host_ABI_selection": false,
+  "canonical_package_requests": true,
+  "source_build_payloads": true,
+  "preserved_source_aliases": true,
+  "withheld_parser_cases": 160,
+  "original_utility_cases": 11,
+  "original_cases": 24,
+  "original_utility_expectations_unchanged": true,
+  "original_case_inventory_unchanged": true,
+  "original_action_timeout_seconds": 300,
+  "tests": {
+    "registered": 177,
+    "run": 177,
+    "failures": 0,
+    "errors": 0,
+    "skipped": [
+      {
+        "id": "test_build.BuildTests.test_actual_release_tree_archives_preserve_symlinks_and_root_ownership",
+        "reason": "requires native FreeBSD release make"
+      },
+      {
+        "id": "test_build.BuildTests.test_native_trace_mode_preserves_structured_make_query_stdout",
+        "reason": "requires native meta-mode make"
+      },
+      {
+        "id": "test_observe_unit_inputs_native.NativeProducerSmoke.test_actual_native_bsd_make_metadata",
+        "reason": "native-unavailable: actual FreeBSD BSD-make report required"
+      },
+      {
+        "id": "test_report_kyua.KyuaReportTests.test_real_atf_expected_failure_and_root_skip_are_preserved",
+        "reason": "requires unprivileged native FreeBSD Kyua and ATF"
+      },
+      {
+        "id": "test_report_kyua.KyuaReportTests.test_real_kyua_database_reports_actual_plain_test_outcome",
+        "reason": "requires actual native Kyua"
+      }
+    ]
+  },
+  "new_controls": 6,
+  "source_stage_helpers_changed": true,
+  "source_original_implementations_changed": false,
+  "native_execution": false,
+  "native_packages_constructed": false,
+  "native_packages_verified": false,
+  "SDK_admitted": false,
+  "canonical_Standard_receipt": false,
+  "release_qualified": false
+}
