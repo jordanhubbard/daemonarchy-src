@@ -1,0 +1,786 @@
+{
+  "format": 1,
+  "purpose": "Exact recovery data for quiescent managed workspaces; no implementation integration claim",
+  "host": "sparky",
+  "repository": "jordanhubbard/daemonarchy-src",
+  "bundle_sha256": "bb0c1ce97909f953f0baae481ea6207cf222480089548ed336b6415d00bb6865",
+  "contexts": [
+    {
+      "identity": "ca2860ad2a11",
+      "head": "7bac8a17251a380924472e621480f640adf8e5eb",
+      "index_sha256": "431b678d844371cbfcffbcec3eb5d57d2591107dcb521c247cf8bffb06adfe8f",
+      "index_tree": "7a40972cc1c98ce7773cf5f27b848c88f0a5f5d0",
+      "working_tree": "7a40972cc1c98ce7773cf5f27b848c88f0a5f5d0",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "14811ad92d63740bf3fb6e52e080a1db4471f85c",
+      "working_public_commit": "14811ad92d63740bf3fb6e52e080a1db4471f85c",
+      "files": [],
+      "deleted": [],
+      "local_refs": [
+        {
+          "ref": "refs/heads/authority-marker",
+          "oid": "7bac8a17251a380924472e621480f640adf8e5eb",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/daemonarchy",
+          "oid": "759e93f1bbc79103eda36077e7c28d17317f15c8",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/current-kernel-both-architectures-20261130",
+          "oid": "717c4cb70ff0f8586ab755c7b2cf46a36bdaf929",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/draft/retained-src-plan",
+          "oid": "8031c592877d1761b36338b797213fa01a71b83f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/1.4-debug-coverage",
+          "oid": "3cfd1b5f01ca17ea3fec887ae9080714cd8ff61d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/1.4-debug-native-followups",
+          "oid": "d6fd79d131b50c5fc77b4e6d0eefb7b136bb2a54",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/1.4-native-faults",
+          "oid": "dc6113ace8918d77afb8bab93571f15238f5b7b1",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/1.4-network-debug",
+          "oid": "23333a04588deb3ed3987a9ac9884a7b6e201a30",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/14-loader-splash",
+          "oid": "26b1abbb2ad6cd704bfd9144187c2fdfe7b843af",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/14-source-inputs",
+          "oid": "52a08e881227ed9d46a84e61ee6abb0b0a807d99",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/boottrace",
+          "oid": "5c0e280a8c17bcf06828a3585e669df491817c85",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/boottrace-rawblock",
+          "oid": "f1071ef84c46d3c91d8ac8edc4bfa3b3560e6ff4",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/100-ufs-ctime",
+          "oid": "3322347d6d2fe8c7ed8e5d52c284504fa8655871",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/272-virtqueue-store-load-barrier",
+          "oid": "16e0239e1328e1cb621f5da22d520fb65379cbcb",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/apple-t2-nvme-hang",
+          "oid": "798aead76b64ab499c0556313609dcb146baff4d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/arm64-debug-register-counts",
+          "oid": "de30e2abed32cc39a75cb495e4ab42f7689f2637",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/arm64-dtrace-predicate",
+          "oid": "14a595ffa38e07a595b348069e4205f33b10ca51",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/arm64-retained-source-profile-20261203",
+          "oid": "d3e5d9aced5719ec537d656e1aa38022ae560c44",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/arm64-tlbi-completion-20261203",
+          "oid": "e58ad9a88a75172fa2b6eafd1c8585245c706bb9",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/atrtc-uefi-conflict",
+          "oid": "0400aa21dc6e7e82de292282beac455d4561f1bb",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/big5-numeric-locale",
+          "oid": "a508f441d9d512d3d1056569e28e62a4befcd597",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/boottrace-arm64-intr",
+          "oid": "ee31ea4af4d147d77ed20b1449715897fa8664f6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/boottrace-header-types",
+          "oid": "74f81f1949d503caa8306a0d060242a13ae49fff",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/boottrace-menu-key",
+          "oid": "3d08a192a457f715664934fc84c461ae08c7615b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/debugnet-rx-class",
+          "oid": "5ceb91d315d8eeb73465c435500a95c5895d21f9",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/isavga-legacy-skip",
+          "oid": "499dab77fe9c632bc217dc9ce14aa1a71c426c12",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/isavga-skip-uefi",
+          "oid": "24261b7146d7f4091b2e48eefbef0debad606f01",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/localedef-gb18030-wide-encoding",
+          "oid": "4e7ea4f4572316c6312c02b73b35c2becf852de7",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/localedef-tests-mtree-20261130",
+          "oid": "3583df005a2190d9e2cb7cbf3fc8bca307f5e471",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/mount-nullfs-options",
+          "oid": "2c8383637845076a64032a7602b46ef16a18cef0",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/netdebug-vm-serial",
+          "oid": "8c25f9cc09126fbdb6c358ba52ee516d763a6686",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/pi5-upstream-rpi-media",
+          "oid": "6b6d58b3757b684694681b79f7e68a7e7f0cae7e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/posix-tz-weekday-overflow",
+          "oid": "e4c40df345b4ef43763a5520ebeed130d2b468fc",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/snapshot-source-packages",
+          "oid": "70e6ff814546f849c9b6d97333f9a1af2c12fcba",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/splash-loader-libs",
+          "oid": "95eb020f9bb769b9f0ecb53b60470104bf7324c6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/su-signal-exit-status",
+          "oid": "63cb2bed5b10ddf0c038c85b9f97a3e7e5d05442",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/vmd-bus-offset-3",
+          "oid": "f6f30e8e17139e03f1262cc48a5f8acb829bb467",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/vtnet-macaddr-dmamap-lor",
+          "oid": "94089026351be7f62d107d840fbd609ae3e8534c",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/integrate/current-arm64-debug-register-counts-20261202",
+          "oid": "b8069959a768868993199a3ac8f87d3754e210fc",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/integrate/current-kernel-fixes-20261130",
+          "oid": "a078c27a4e229fbb2b13f687772cc92945a73ffd",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/integrate/current-native-locale-dtrace-20261130",
+          "oid": "264a5970255e459c3c4aa1da43727ed857ef70e6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/integrate/current-su-signal-status-20261202",
+          "oid": "3d6232a74bf06e00a3bf7bd52b9ac8ea43ffb8a5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/main",
+          "oid": "759e93f1bbc79103eda36077e7c28d17317f15c8",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/qualify/calendar-dtrace-16",
+          "oid": "862529a8017686ea7cc0de4c3da0ea101727babd",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/rebind/literate-ai-ad979c6",
+          "oid": "1924bee0c02ffede04c5002b5f7b46b44814558f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/rebind/literate-ai-b26dd35",
+          "oid": "51bd2b0f5c10bb94301affcc11d49e230c51c014",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/release/1.6",
+          "oid": "759e93f1bbc79103eda36077e7c28d17317f15c8",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/rw/atrtc-uefi-port-conflict",
+          "oid": "0d3c2d47fd8fd34839747f7b17f7e43ae28561df",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/rw/efi-loader-timer",
+          "oid": "858d03a3a2a151360d87f170ca9dc1339b9acd8b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/rw/hkbd-t2-no-leds",
+          "oid": "831b2b33792288f5f11acc287812790ec5289ca5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/rw/isavga-skip-legacy",
+          "oid": "3043b5735aead8f926ee5b2e18a5fd176aeee025",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/rw/mount-nullfs-options",
+          "oid": "034f7b2c19bb1cbb608804e8abc3b20050efa930",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/rw/nvme-t2-ack-each-cpl",
+          "oid": "e475a3bb75564ebc7be3ae52ce1bfdf0d007e87d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/rw/release-src-symlinks",
+          "oid": "bccf1b2ebc1f5338a3a160b7ad497a12f0c6f29e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/rw/route-ifp-netlink",
+          "oid": "3e59df6666bca325908c5068c82680712411b8a3",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/rw/vtnet-hdr-allocnow",
+          "oid": "ab8310120266cfd4097bfc522988eb7fc2c55d8e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync/freebsd-main-20261126",
+          "oid": "d119db85ab3eefe80316c2ead6cb18f1bdce25e7",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync/freebsd-main-20261128",
+          "oid": "de1d38d48b6e0868cf9d05dc4ab09886da502408",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync/review-14a595ffa38e-main-20261128",
+          "oid": "c880e58b6d4e9b461477b2ba4aabcffff0b7ec9d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync/review-2b643bec519e-main-20261128",
+          "oid": "8350d8dbf4102eb0683ec8a7fb63b94668e0fed3",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync/review-2fd459b1823f-main-20261128",
+          "oid": "803189e5cae618b24551b5a5a366d4b6a4c41e6c",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync/review-3322347d6d2f-main-20261128",
+          "oid": "917266a7b814dc4271c5fe8501c86ee929c3dd52",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync/review-376c35a876fc-main-20261128",
+          "oid": "3b461f911b697aec38065901ad4c718a4d3dba73",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync/review-4e7ea4f45723-main-20261128",
+          "oid": "5aae85e9b25257275713c74a8f60d1f0b271b92b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync/review-81276f055576-main-20261128",
+          "oid": "d3af7f40a9dd1aa5aba810efe46cdef6a8e97106",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync/review-81f15999942e-main-20261128",
+          "oid": "efcfd390983b5a806c582f60fae6b7171fa074bc",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync/review-a508f441d9d5-main-20261128",
+          "oid": "f962ed6d26bdf8da23389869dcef09c3a914670a",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync/review-c7ea6653dcf1-main-20261128",
+          "oid": "6eac30efcfc820db64045fa8474497f0b5b5023c",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync/review-e4c40df345b4-main-20261128",
+          "oid": "3cbec6c73248484b755145a448ac0d16e8b24a56",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/sync43-refresh",
+          "oid": "f29da2723320737455994a813f4d41b67cc37fb3",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/atrtc-uefi-port-conflict",
+          "oid": "c35fbf6e19872c43bfc13761e8b66c924e57f081",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/atrtc-uefi-port-conflict-v2",
+          "oid": "878511e3c4ee6f6899e784e2c2fb1b93e58fe419",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/efi-loader-timer",
+          "oid": "b6865ada8042ec9a06ce9b95764462c4a9c4cdd4",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/efi-loader-timer-v2",
+          "oid": "6c7c0f3c45aee2981d521607139efa8f0e22943d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/hkbd-t2-no-leds",
+          "oid": "75c496b8a4cb71a4372b7df05cd39b144993eeec",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/hkbd-t2-no-leds-v2",
+          "oid": "3b35cc4fc4d5dd7e97431e051fb249c85cc3f867",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/isavga-skip-legacy",
+          "oid": "9de08206903de7726f48aa9d29079603b17d86b0",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/isavga-skip-legacy-v2",
+          "oid": "7296e824c4df1b89acc17d951ea634eea5e4ecd2",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/mandoc-libz-bootstrap",
+          "oid": "c402834f97173867c5d2c4cf6125ab0e08ee6de7",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/mount-nullfs-options",
+          "oid": "950e79087b114fad88cc30cf323b74915f659dfc",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/mount-nullfs-options-v2",
+          "oid": "b096458c5af5ac2fdde32849e4e569daa329c2b6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/nvme-t2-ack-each-cpl",
+          "oid": "87172081e378cb35529dc3501633cc8dea9ff5aa",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/release-src-symlinks",
+          "oid": "9fee71b736302eff1acd8020d5692e9709529d25",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/route-ifp-netlink",
+          "oid": "efaacc5f39f76c5d669d3eacc73c0345d46ea2d8",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/upstream/vtnet-hdr-allocnow",
+          "oid": "04597335baa0555c598fbaf7826b2973529ec59e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/16-boot-identity",
+          "oid": "e1fd8a4ddc9d934049debe72dc8de7b4bf943e59",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/16-current-source",
+          "oid": "af55b6f9042e15b635e90926d476e7cbeb48a069",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/16-history-reconcile",
+          "oid": "f1b5d719ce33a38f5a3a45f0d09b4515abad5c17",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/16-main-reconcile",
+          "oid": "e67d7848a0223a4a22599ba52347b742594d70b4",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/16-native-ci",
+          "oid": "a699848ea46525e2b0f4b16cba920bf93f4fbaff",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/16-native-ci-2604",
+          "oid": "5d4485efda93f4415b15e975cab8cf2f46d8ae92",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/16-native-controller",
+          "oid": "af55b6f9042e15b635e90926d476e7cbeb48a069",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/16-normal-preexit",
+          "oid": "84d608a1100eb51c0ae5284cacfc20f823c5f643",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/16-pi-integration",
+          "oid": "843fa2d7d2ea4f7b834cf7090a77dd314d07bba4",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/sparky/ca2860ad2a11/local/04031c02a3fd0122"
+        },
+        {
+          "ref": "refs/heads/work/16-rtc-history",
+          "oid": "473004a9a97647eb3ff6bd202b5ab273091c738e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/16-semantic-history",
+          "oid": "7e76521c363693a2d6742ea7d413067bf7caed15",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/16-tip-sync",
+          "oid": "1aac7b31b064a310723de5d81a9ee2eada54d6f2",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/16-upstream-20261113",
+          "oid": "c20531da2e3d42f1867ee606496b9d56f98cf7e2",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/16-userspace-trace",
+          "oid": "97d15adddd39d1dee09f3baa9b89758d96a8b005",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/acpi-container-reservations-20261120",
+          "oid": "c25128e6305fe595c5c5d7281ce3b0e4d1a544bd",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/acpi-property-names-20261120",
+          "oid": "87b818b6b09c6d4449d9cb361c6ac139329ab968",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/anyvm-api-bootstrap",
+          "oid": "29b1714c2496cfcbaf70223b3763a47daa7ef250",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/apple-aic2",
+          "oid": "44742b5cc6eb540233079b4c3761770e327a04c0",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/arm-discovery",
+          "oid": "956362e249c1f104d572a10436789df7c2a8799a",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/arm64-dmap-lookup",
+          "oid": "c32ee1daf91091e20c039d0a36b68f9a6f06a6fd",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/arm64-pl011-rx",
+          "oid": "4cf77572fd2f9577c1928357171fd28e3cc4acdf",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/arm64-preload-map",
+          "oid": "0e1ddb782d1e27390cd380b5e3560b794607f78e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/bcm2711-translated-dma-test",
+          "oid": "4c8314c5f88bb0bd4df49c3ba29f5ce3753c7cd5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/bcm2847-acpi-sd-20261120",
+          "oid": "961a861d21bab11996233266d564c366bb22bf4d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/default-trace-media",
+          "oid": "5cd6b69402a125577c00f98dfd9b1638b549bf2f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/import61-20261120",
+          "oid": "2da0c734fde6a6b7c7004e6962641af322e48cf2",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/m2-ram-kernel",
+          "oid": "23e0c5340306c001d7140c3a287810f2fa8ce8b1",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/mmccam-sdio-init-20261122",
+          "oid": "376c35a876fc65d2da4ef2c3557acd39c4c3a879",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/msi-provider-query",
+          "oid": "827f756f5d7104611a19e74a2aa8607b83f4d1e2",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi-acpi-namespace-20261122",
+          "oid": "81276f0555761138b0e4a1d2982f7fc50a1ef297",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi-io-kernel-20261120",
+          "oid": "c44e296ff1b57fb66add0be0ecb14522ecb2682b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi4-acpi-genet-20261120",
+          "oid": "f455c8f0556e18ee8b4e0aaf54bce2b0ed54822b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi4-acpi-sd-20261120",
+          "oid": "64ff939763ea47010c69ab1e355d1d77678e2f32",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi4-acpi-xhci-dma",
+          "oid": "1b861937f99f90c09bbac369bb36e3154369f518",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi4-broadcom-20261122",
+          "oid": "ae06da399f9edfc25432b8b773036c584892cba1",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/sparky/ca2860ad2a11/local/456e33e9f4d90742"
+        },
+        {
+          "ref": "refs/heads/work/pi4-broadcom-review-20261122",
+          "oid": "2b643bec519ea6638d5a43341a6c65749e9e6bf9",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-bcmstb-gpio",
+          "oid": "9252d5ebf72bf284bf0d481b492a101a1e90b6da",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-bootstrap",
+          "oid": "b417aa10e466440c5c166f4e0b2ff4dcb52e32fd",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-c1-sd-20261120",
+          "oid": "c7ea6653dcf1bd51dd88186dcc12e3866633d694",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-cgem-20261120",
+          "oid": "8a1019ea771c05e0b0dbc67e7d04a4a84a458854",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-dma-backend",
+          "oid": "3b02ff84552e2ac3e7cf7913ad8101ba29f8dd1e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-dma-policy",
+          "oid": "93a447994bc163ba971b786a408e4fcfc18c6c1e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-gpio-hogs",
+          "oid": "07cca79102c3a9030469b8f33b3a6a45301f6c44",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-gpio-ofw-binding",
+          "oid": "38edc1cb9562556ff32fd02904409a9f3713bada",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-mip-msi",
+          "oid": "7c92c6e6834a4b47b9ed26c4be0e113d57e28b93",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-msi-publication",
+          "oid": "3a9c6ea107d8d08b21378b111bc90169e691c7c5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-pcie2",
+          "oid": "0231dc1c617c5dad88a96b9af508ed45d4810922",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-pinctrl-checks",
+          "oid": "ec83bfdffa6a46f202ee09d9ee460e10012a0b54",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-regnode-cleanup",
+          "oid": "bb3a2dafdb9e9468d0359f1521e9edad78c10a90",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-reset-providers",
+          "oid": "0d7c421fd08bcbc7c2cd2aa389b32a525ef296d1",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-sd-boot",
+          "oid": "26afadf8a344b572515919baef9d9081defb37e2",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-sd-cleanup-20261120",
+          "oid": "a766fffd5b06676fac72bbd26ca544a3f7ad37f7",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-sd-lifecycle-20261120",
+          "oid": "33766e4ffaabb44aba6762945f1ad13d9dcb7e68",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/sparky/ca2860ad2a11/local/307e070d00825dbc"
+        },
+        {
+          "ref": "refs/heads/work/pi5-sd-providers",
+          "oid": "453df8d80b845fc1465d6301b7c9957d7aa146d6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-sdhci-glue",
+          "oid": "73260396ad2c69e62105223345776644321d62d5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/pi5-vcbus-probe",
+          "oid": "31ec5babf638de96cf6568c9e8e01de4bd64f015",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/rp1-clock-20261120",
+          "oid": "027281b4f9c03a24e11d3f396e6e5b01a45a0eff",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/rp1-gpio-20261120",
+          "oid": "7f3d62b54bab559f38182484eed723bfb5250e9b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/rp1-nexus-20261120",
+          "oid": "81f15999942efb876572087459b88485e1ab2cce",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/sdhci-completion-20261122",
+          "oid": "2fd459b1823fd799da2ac439d65e2021eabbedac",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/spark-ap-diagnostics",
+          "oid": "a5876a41b897db5de214442258986e48ecad6359",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/strip-contributor-headers",
+          "oid": "8be9d235ab8e926e10d92f2fac8af05786c6eeea",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/work/strip-contributor-headers-kernel",
+          "oid": "d0dd824c30d5d457406224c61a8dac578620fc55",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/stash",
+          "oid": "4ada38bf7e5c2a53097c94e11147aaa7fd2bb5ac",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/sparky/ca2860ad2a11/local/274d230ade4bb243"
+        },
+        {
+          "ref": "refs/saved-stash/0",
+          "oid": "4ada38bf7e5c2a53097c94e11147aaa7fd2bb5ac",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/sparky/ca2860ad2a11/local/16072308bd9412b9"
+        }
+      ]
+    }
+  ],
+  "new_refs": [
+    "refs/recovery/sparky/ca2860ad2a11/local/04031c02a3fd0122",
+    "refs/recovery/sparky/ca2860ad2a11/local/456e33e9f4d90742",
+    "refs/recovery/sparky/ca2860ad2a11/local/307e070d00825dbc",
+    "refs/recovery/sparky/ca2860ad2a11/local/274d230ade4bb243",
+    "refs/recovery/sparky/ca2860ad2a11/local/16072308bd9412b9"
+  ]
+}
