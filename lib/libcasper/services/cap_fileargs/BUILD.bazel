@@ -8,6 +8,6 @@ freebsd_lib(
     srcs = ["cap_fileargs.c"],
     hdrs = glob(["*.h"]),
     copts = ["-DWITH_CASPER"],
-    deps = ["//lib/libnv:nv"],
-    dynamic_deps = ["//lib/libnv:libnv.so.1"],
+    deps = ["//lib/libnv:nv_headers"],
+    shared_deps = ["//lib/libnv:libnv.so.1"],
 )
