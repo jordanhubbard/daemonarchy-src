@@ -40,7 +40,7 @@ cc_library(
         "//lib/libc:gen_pw_scan.c",
     ] + glob(["*.h"]),
     hdrs = ["libutil.h", "login_cap.h", "mntopts.h"],
-    copts = ["-fPIC", "-DNO__SCCSID", "-DINET6", "-I.", "-Ilib/libc/gen"],
+    copts = ["-DNO__SCCSID", "-DINET6", "-I.", "-Ilib/libc/gen"],
     includes = ["."],
     alwayslink = True,
     visibility = ["//visibility:public"],
