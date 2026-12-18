@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.sbin/tcpsso/Makefile (make -V SRCS).
+cc_binary(
+    name = "tcpsso",
+    srcs = ["tcpsso.c"],
+    visibility = ["//visibility:public"],
+)
