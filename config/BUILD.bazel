@@ -1,0 +1,15 @@
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+
+package(default_visibility = ["//visibility:public"])
+
+# make.conf-style knobs (src.conf WITHOUT_* / MK_*) become build flags. One flag per knob; the
+# default is what bsd.own.mk defaults to.
+bool_flag(
+    name = "mk_ls_colors",
+    build_setting_default = True,
+)
+
+config_setting(
+    name = "ls_colors_on",
+    flag_values = {":mk_ls_colors": "True"},
+)
