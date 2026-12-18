@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from sbin/newfs_msdos/Makefile (make -V SRCS).
+cc_binary(
+    name = "newfs_msdos",
+    srcs = ["newfs_msdos.c", "mkfs_msdos.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

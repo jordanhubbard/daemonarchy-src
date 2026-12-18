@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from sbin/kldunload/Makefile (make -V SRCS).
+cc_binary(
+    name = "kldunload",
+    srcs = ["kldunload.c"],
+    visibility = ["//visibility:public"],
+)

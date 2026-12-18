@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from sbin/reboot/Makefile (make -V SRCS).
+cc_binary(
+    name = "reboot",
+    srcs = ["reboot.c"],
+    visibility = ["//visibility:public"],
+)
