@@ -3,6 +3,7 @@ load("@rules_cc//cc:defs.bzl", "cc_binary")
 cc_binary(
     name = "echo",
     srcs = ["echo.c"],
+    features = ["-default_link_libs"],
     visibility = ["//visibility:public"],
 )
 
@@ -10,4 +11,13 @@ filegroup(
     name = "man",
     srcs = ["echo.1"],
     visibility = ["//visibility:public"],
+)
+
+load("//nix:defs.bzl", "nix_package")
+
+nix_package(
+    name = "echo_nix",
+    bins = [":echo"],
+    pname = "echo",
+    version = "1",
 )
