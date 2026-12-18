@@ -1,0 +1,21 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/ddb/Makefile: SRCS from make -V SRCS, LIBADD=kvm (linked shared by path: NEEDED libkvm.so.7, no RUNPATH).
+_LIBS = ["//lib/libkvm:libkvm.so.7"]
+
+cc_binary(
+    name = "ddb",
+    srcs = ["ddb.c", "ddb.h", "ddb_capture.c", "ddb_script.c"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["ddb.8"],
+    visibility = ["//visibility:public"],
+)
+
+exports_files(["ddb.conf"])
