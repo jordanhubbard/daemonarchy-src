@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from bin/nproc/Makefile (make -V SRCS).
+cc_binary(
+    name = "nproc",
+    srcs = ["nproc.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from bin/uuidgen/Makefile (make -V SRCS).
+cc_binary(
+    name = "uuidgen",
+    srcs = ["uuidgen.c"],
+    visibility = ["//visibility:public"],
+)
