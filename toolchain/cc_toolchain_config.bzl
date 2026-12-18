@@ -1,0 +1,82 @@
+"""A C toolchain for FreeBSD base-system programs (BAZEL-001).
+
+It drives clang as a C compiler and linker, links only libc by default (no libc++, no
+libcxxrt), builds position-independent executables and hardens them the way bsd.prog.mk does.
+C++ components get their own toolchain later. The compiler is the host clang for now, so
+builds are not hermetic yet.
+"""
+
+load("@rules_cc//cc:cc_toolchain_config_lib.bzl", "feature", "flag_group", "flag_set", "tool_path")
+load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
+load("@rules_cc//cc/toolchains:cc_toolchain_config_info.bzl", "CcToolchainConfigInfo")
+
+_ALL_COMPILE = [
+    "assemble",
+    "preprocess-assemble",
+    "c-compile",
+    "c++-compile",
+    "c++-header-parsing",
+    "c++-module-compile",
+    "c++-module-codegen",
+]
+_ALL_LINK = ["c++-link-executable", "c++-link-dynamic-library", "c++-link-nodeps-dynamic-library"]
+
+def _impl(ctx):
+    tool_paths = [
+        tool_path(name = "gcc", path = ctx.attr.cc),
+        tool_path(name = "ld", path = ctx.attr.cc),
+        tool_path(name = "ar", path = ctx.attr.ar),
+        tool_path(name = "cpp", path = ctx.attr.cc),
+        tool_path(name = "gcov", path = "/bin/false"),
+        tool_path(name = "nm", path = ctx.attr.nm),
+        tool_path(name = "objdump", path = ctx.attr.objdump),
+        tool_path(name = "strip", path = ctx.attr.strip),
+    ]
+    features = [
+        feature(
+            name = "freebsd_compile_flags",
+            enabled = True,
+            flag_sets = [flag_set(
+                actions = _ALL_COMPILE,
+                flag_groups = [flag_group(flags = ctx.attr.copts)],
+            )],
+        ),
+        feature(
+            name = "freebsd_link_flags",
+            enabled = True,
+            flag_sets = [flag_set(
+                actions = _ALL_LINK,
+                flag_groups = [flag_group(flags = ctx.attr.linkopts)],
+            )],
+        ),
+    ]
+    return cc_common.create_cc_toolchain_config_info(
+        ctx = ctx,
+        features = features,
+        toolchain_identifier = "freebsd-c",
+        host_system_name = "freebsd",
+        target_system_name = "freebsd",
+        target_cpu = ctx.attr.cpu,
+        target_libc = "freebsd",
+        compiler = "clang",
+        abi_version = "unknown",
+        abi_libc_version = "unknown",
+        tool_paths = tool_paths,
+        cxx_builtin_include_directories = ctx.attr.include_dirs,
+    )
+
+freebsd_cc_toolchain_config = rule(
+    implementation = _impl,
+    attrs = {
+        "cc": attr.string(default = "/usr/bin/cc"),
+        "ar": attr.string(default = "/usr/bin/ar"),
+        "nm": attr.string(default = "/usr/bin/nm"),
+        "objdump": attr.string(default = "/usr/bin/objdump"),
+        "strip": attr.string(default = "/usr/bin/strip"),
+        "cpu": attr.string(default = "x86_64"),
+        "copts": attr.string_list(),
+        "linkopts": attr.string_list(),
+        "include_dirs": attr.string_list(),
+    },
+    provides = [CcToolchainConfigInfo],
+)
