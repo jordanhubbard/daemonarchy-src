@@ -1,0 +1,9 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libgpio/Makefile: SHLIB_MAJOR=0, SRCS=gpio.c, CFLAGS+=-I.
+freebsd_lib(
+    name = "gpio",
+    shlib_major = 0,
+    srcs = ["gpio.c"],
+    hdrs = ["libgpio.h"],
+)

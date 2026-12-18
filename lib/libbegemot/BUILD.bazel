@@ -1,0 +1,11 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libbegemot/Makefile: SHLIB_MAJOR=4, SRCS=rpoll.c from contrib/libbegemot, CFLAGS+=-DUSE_SELECT -DQUADFMT.
+freebsd_lib(
+    name = "begemot",
+    shlib_major = 4,
+    srcs = ["//contrib/libbegemot:rpoll.c"],
+    hdrs = ["//contrib/libbegemot:rpoll.h"],
+    copts = ["-DUSE_SELECT", "-DQUADFMT=\"ll\""],
+    includes = ["../../contrib/libbegemot"],
+)
