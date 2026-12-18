@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from bin/getfacl/Makefile (make -V SRCS).
+cc_binary(
+    name = "getfacl",
+    srcs = ["getfacl.c"],
+    visibility = ["//visibility:public"],
+)

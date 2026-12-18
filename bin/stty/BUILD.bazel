@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from bin/stty/Makefile (make -V SRCS).
+cc_binary(
+    name = "stty",
+    srcs = ["cchar.c", "gfmt.c", "key.c", "modes.c", "print.c", "stty.c", "util.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
