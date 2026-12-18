@@ -1,0 +1,6 @@
+# Only what libutil reaches into lib/libc/gen for (pw_scan.c, its header). libc itself is the host libc.
+filegroup(
+    name = "gen_pw_scan.c",
+    srcs = ["gen/pw_scan.c", "gen/pw_scan.h"],
+    visibility = ["//visibility:public"],
+)
