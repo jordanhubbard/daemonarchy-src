@@ -1,1 +1,2 @@
 exports_files(["defs.bzl", "default.nix.tpl"])
+exports_files(["image.bzl"])
