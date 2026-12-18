@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/csplit/Makefile (make -V SRCS).
+cc_binary(
+    name = "csplit",
+    srcs = ["csplit.c"],
+    visibility = ["//visibility:public"],
+)

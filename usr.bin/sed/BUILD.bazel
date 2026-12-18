@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/sed/Makefile (make -V SRCS).
+cc_binary(
+    name = "sed",
+    srcs = ["compile.c", "main.c", "misc.c", "process.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

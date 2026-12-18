@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/renice/Makefile (make -V SRCS).
+cc_binary(
+    name = "renice",
+    srcs = ["renice.c"],
+    visibility = ["//visibility:public"],
+)

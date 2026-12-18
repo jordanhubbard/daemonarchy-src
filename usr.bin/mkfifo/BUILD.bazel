@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/mkfifo/Makefile (make -V SRCS).
+cc_binary(
+    name = "mkfifo",
+    srcs = ["mkfifo.c"],
+    visibility = ["//visibility:public"],
+)
