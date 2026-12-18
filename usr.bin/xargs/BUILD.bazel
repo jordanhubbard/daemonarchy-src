@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/xargs/Makefile (make -V SRCS).
+cc_binary(
+    name = "xargs",
+    srcs = ["xargs.c", "strnsubst.c", "pathnames.h"],
+    visibility = ["//visibility:public"],
+)
