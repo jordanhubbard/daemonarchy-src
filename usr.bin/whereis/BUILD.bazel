@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/whereis/Makefile (make -V SRCS).
+cc_binary(
+    name = "whereis",
+    srcs = ["whereis.c", "pathnames.h"],
+    visibility = ["//visibility:public"],
+)

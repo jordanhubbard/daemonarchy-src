@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/protect/Makefile (make -V SRCS).
+cc_binary(
+    name = "protect",
+    srcs = ["protect.c"],
+    visibility = ["//visibility:public"],
+)
