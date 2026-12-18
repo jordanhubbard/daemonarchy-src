@@ -1,0 +1,12 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libgeom/Makefile: SHLIB_MAJOR=5, SRCS from make -V SRCS, LIBADD=bsdxml sbuf, CFLAGS -I. The
+# Makefile has no symbol map. The two libraries are linked shared by path (NEEDED, no RUNPATH).
+freebsd_lib(
+    name = "geom",
+    shlib_major = 5,
+    srcs = ["geom_getxml.c", "geom_stats.c", "geom_xml2tree.c", "geom_ctl.c", "geom_util.c"],
+    hdrs = ["libgeom.h"],
+    copts = ["-I."],
+    shared_deps = ["//lib/libexpat:libbsdxml.so.4", "//lib/libsbuf:libsbuf.so.6"],
+)
