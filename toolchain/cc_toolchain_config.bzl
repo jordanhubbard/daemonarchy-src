@@ -53,7 +53,7 @@ def _impl(ctx):
     return cc_common.create_cc_toolchain_config_info(
         ctx = ctx,
         features = features,
-        toolchain_identifier = "freebsd-c",
+        toolchain_identifier = "freebsd-c-" + ctx.attr.cpu,
         host_system_name = "freebsd",
         target_system_name = "freebsd",
         target_cpu = ctx.attr.cpu,

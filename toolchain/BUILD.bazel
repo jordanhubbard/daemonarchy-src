@@ -5,33 +5,38 @@ package(default_visibility = ["//visibility:public"])
 
 filegroup(name = "empty")
 
-# Flags follow bsd.prog.mk: -O2 -pipe, stack protector, PIE, relro and now, and no C++ runtime.
-freebsd_cc_toolchain_config(
-    name = "freebsd_c_config",
-    copts = [
-        "-O2", "-pipe", "-fno-strict-aliasing", "-fstack-protector-strong", "-fPIE",
-        "-Wall", "-Wno-format-zero-length", "-Wsystem-headers",
-    ],
-    linkopts = ["-pie", "-Wl,-z,relro", "-Wl,-z,now"],
-    include_dirs = ["/usr/include", "/usr/lib/clang"],
-)
-
-cc_toolchain(
-    name = "freebsd_c_cc_toolchain",
-    all_files = ":empty",
-    compiler_files = ":empty",
-    dwp_files = ":empty",
-    linker_files = ":empty",
-    objcopy_files = ":empty",
-    strip_files = ":empty",
-    toolchain_config = ":freebsd_c_config",
-    toolchain_identifier = "freebsd-c",
-)
-
-toolchain(
-    name = "freebsd_c_toolchain",
-    exec_compatible_with = ["@platforms//os:freebsd", "@platforms//cpu:x86_64"],
-    target_compatible_with = ["@platforms//os:freebsd", "@platforms//cpu:x86_64"],
-    toolchain = ":freebsd_c_cc_toolchain",
-    toolchain_type = "@rules_cc//cc:toolchain_type",
-)
+# One C toolchain per CPU. The flags follow bsd.prog.mk: -O2 -pipe, stack protector, PIE, relro and
+# now, and no C++ runtime. Bazel picks the one whose CPU matches the execution platform.
+[
+    [
+        freebsd_cc_toolchain_config(
+            name = "freebsd_c_config_" + cpu,
+            cpu = cpu,
+            copts = [
+                "-O2", "-pipe", "-fno-strict-aliasing", "-fstack-protector-strong", "-fPIE",
+                "-Wall", "-Wno-format-zero-length", "-Wsystem-headers",
+            ],
+            linkopts = ["-pie", "-Wl,-z,relro", "-Wl,-z,now"],
+            include_dirs = ["/usr/include", "/usr/lib/clang"],
+        ),
+        cc_toolchain(
+            name = "freebsd_c_cc_toolchain_" + cpu,
+            all_files = ":empty",
+            compiler_files = ":empty",
+            dwp_files = ":empty",
+            linker_files = ":empty",
+            objcopy_files = ":empty",
+            strip_files = ":empty",
+            toolchain_config = ":freebsd_c_config_" + cpu,
+            toolchain_identifier = "freebsd-c-" + cpu,
+        ),
+        toolchain(
+            name = "freebsd_c_toolchain_" + cpu,
+            exec_compatible_with = ["@platforms//os:freebsd", "@platforms//cpu:" + cpu],
+            target_compatible_with = ["@platforms//os:freebsd", "@platforms//cpu:" + cpu],
+            toolchain = ":freebsd_c_cc_toolchain_" + cpu,
+            toolchain_type = "@rules_cc//cc:toolchain_type",
+        ),
+    ]
+    for cpu in ["x86_64", "aarch64"]
+]
