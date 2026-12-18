@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/dumpfs/Makefile: LIBADD=ufs. libufs is the source-built lib/libufs, linked shared by path
+# (NEEDED libufs.so.8, no RUNPATH).
+_LIBS = ["//lib/libufs:libufs.so.8"]
+
+cc_binary(
+    name = "dumpfs",
+    srcs = ["dumpfs.c"],
+    deps = ["//lib/libufs:ufs_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

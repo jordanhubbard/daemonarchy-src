@@ -1,0 +1,21 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libufs/Makefile: SHLIB_MAJOR=8, SRCS from make -V SRCS; gsb_crc32.c comes from sys/libkern and
+# ffs_subr.c, ffs_tables.c from sys/ufs/ffs (.PATH). CFLAGS: -D_LIBUFS -I.. There is no Symbol.map, so no
+# version script.
+freebsd_lib(
+    name = "ufs",
+    shlib_major = 8,
+    srcs = [
+        "block.c",
+        "cgroup.c",
+        "inode.c",
+        "sblock.c",
+        "type.c",
+        "//sys/libkern:gsb_crc32.c",
+        "//sys/ufs/ffs:ffs_subr.c",
+        "//sys/ufs/ffs:ffs_tables.c",
+    ],
+    hdrs = ["libufs.h"],
+    copts = ["-D_LIBUFS", "-I."],
+)
