@@ -1,0 +1,42 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libelf/Makefile: SHLIB_MAJOR=2, SRCS = the 62 .c files of contrib/elftoolchain/libelf (.PATH) plus
+# libelf_convert.c, libelf_fsize.c and libelf_msize.c generated with m4 from the .m4 files there, and
+# sys/elf32.h, sys/elf64.h, sys/elf_common.h linked in from sys/sys. VERSION_MAP is the
+# contrib Version.map. CFLAGS: -I. -Icontrib/elftoolchain/libelf -Icontrib/elftoolchain/common.
+[
+    genrule(
+        name = "gen_" + n,
+        srcs = ["//contrib/elftoolchain:libelf_inputs"],
+        outs = [n + ".c"],
+        cmd = "m4 -D SRCDIR=contrib/elftoolchain/libelf contrib/elftoolchain/libelf/" + n + ".m4 > $@",
+    )
+    for n in ["libelf_convert", "libelf_fsize", "libelf_msize"]
+]
+
+[
+    genrule(
+        name = "sys_" + h,
+        srcs = ["//sys/sys:" + h + ".h"],
+        outs = ["sys/" + h + ".h"],
+        cmd = "cp $< $@",
+    )
+    for h in ["elf32", "elf64", "elf_common"]
+]
+
+freebsd_lib(
+    name = "elf",
+    shlib_major = 2,
+    srcs = [
+        "//contrib/elftoolchain:libelf_c",
+        "libelf_convert.c",
+        "libelf_fsize.c",
+        "libelf_msize.c",
+    ],
+    hdrs = [
+        "sys/elf32.h", "sys/elf64.h", "sys/elf_common.h",
+        "//contrib/elftoolchain:libelf_inputs",
+    ],
+    copts = ["-I.", "-Icontrib/elftoolchain/libelf", "-Icontrib/elftoolchain/common"],
+    version_map = "//contrib/elftoolchain:libelf/Version.map",
+)

@@ -1,0 +1,16 @@
+# The elftoolchain sources lib/libelf, lib/libdwarf and friends build from.
+exports_files(["libelf/Version.map"])
+
+# libelf/*.c is the whole SRCS of lib/libelf/Makefile except the three generated from m4.
+filegroup(
+    name = "libelf_c",
+    srcs = glob(["libelf/*.c"]),
+    visibility = ["//visibility:public"],
+)
+
+# Headers and m4 inputs libelf includes (-I contrib/elftoolchain/libelf and /common).
+filegroup(
+    name = "libelf_inputs",
+    srcs = glob(["libelf/*.h", "libelf/*.m4", "common/*.h"]),
+    visibility = ["//visibility:public"],
+)
