@@ -1,0 +1,11 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+exports_files(["sha256c.c", "sha512c.c", "sha256c_arm64.c", "sha512c_arm64.c"])
+
+# Headers (public and the textually included implementation) that lib/libmd compiles against with -I sys/crypto/sha2.
+cc_library(
+    name = "sha2_headers",
+    hdrs = glob(["*.h"]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)
