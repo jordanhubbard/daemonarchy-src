@@ -1,0 +1,13 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libnv/Makefile: SHLIB_MAJOR=1, VERSION_MAP=Version.map (used as is), CFLAGS+=-I.; sources are
+# msgio.c here and the four files in sys/contrib/libnv.
+freebsd_lib(
+    name = "nv",
+    shlib_major = 1,
+    srcs = ["msgio.c", "//sys/contrib/libnv:srcs"],
+    hdrs = glob(["*.h"]) + ["//sys/contrib/libnv:hdrs"],
+    version_map = "Version.map",
+)
+
+exports_files(["Version.map"])

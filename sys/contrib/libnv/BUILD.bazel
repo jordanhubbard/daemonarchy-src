@@ -1,0 +1,11 @@
+filegroup(
+    name = "srcs",
+    srcs = ["bsd_nvpair.c", "cnvlist.c", "dnvlist.c", "nvlist.c"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
