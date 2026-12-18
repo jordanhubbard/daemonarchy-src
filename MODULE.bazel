@@ -1,0 +1,6 @@
+# Native Bazel rules for src components (daemonarchy BAZEL-001, 1.7). No make is involved.
+# First components: bin/echo, bin/cat, bin/pwd. They use the host's C toolchain, which is not hermetic
+# yet and links libc++ (see docs/roadmap/releng-bazel-nix-plan.md in the daemonarchy repository).
+module(name = "daemonarchy_src", version = "1.7.0-dev")
+
+bazel_dep(name = "rules_cc", version = "0.2.14")
