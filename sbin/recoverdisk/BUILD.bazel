@@ -1,10 +1,14 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
 
-# Sources from sbin/recoverdisk/Makefile (make -V SRCS).
+# sbin/recoverdisk/Makefile: LDFLAGS += -lm. libm is the source-built lib/msun, linked shared by path
+# (NEEDED libm.so.5, no RUNPATH).
+_LIBS = ["//lib/msun:libm.so.5"]
+
 cc_binary(
     name = "recoverdisk",
     srcs = ["recoverdisk.c"],
-    # LDFLAGS += -lm in the Makefile. This is the host libm: libm has no Bazel rule yet.
-    linkopts = ["-lm"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
     visibility = ["//visibility:public"],
 )
