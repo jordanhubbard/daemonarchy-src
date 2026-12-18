@@ -1,0 +1,12 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+exports_files(["Version.def", "Symbol.map"])
+
+# lib/libsbuf/Makefile: SHLIB_MAJOR=6, SRCS=subr_prf.c subr_sbuf.c (from sys/kern), its own Version.def.
+freebsd_lib(
+    name = "sbuf",
+    shlib_major = 6,
+    srcs = ["//sys/kern:subr_prf.c", "//sys/kern:subr_sbuf.c"],
+    symbol_map = "Symbol.map",
+    version_def = "Version.def",
+)
