@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/newfs/Makefile: SRCS from make -V SRCS (geom_bsd_enc.c is on .PATH in sys/geom); LIBADD=ufs util.
+# libufs is shared by path (NEEDED libufs.so.8, no RUNPATH); libutil is linked in from source.
+_LIBS = ["//lib/libufs:libufs.so.8"]
+
+cc_binary(
+    name = "newfs",
+    srcs = ["newfs.c", "mkfs.c", "newfs.h", "//sys/geom:geom_bsd_enc.c"],
+    deps = ["//lib/libufs:ufs_headers", "//lib/libutil:util"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

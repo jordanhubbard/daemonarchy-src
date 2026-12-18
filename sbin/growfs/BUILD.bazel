@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/growfs/Makefile: SRCS=growfs.c (debug.c only with GFSDBG, off); LIBADD=ufs util.
+_LIBS = ["//lib/libufs:libufs.so.8"]
+
+cc_binary(
+    name = "growfs",
+    srcs = ["growfs.c", "debug.h"],
+    deps = ["//lib/libufs:ufs_headers", "//lib/libutil:util"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
