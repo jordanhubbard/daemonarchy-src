@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/getent/Makefile (make -V SRCS).
+cc_binary(
+    name = "getent",
+    srcs = ["getent.c"],
+    visibility = ["//visibility:public"],
+)
