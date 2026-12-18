@@ -1,0 +1,18 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libkvm/Makefile: SHLIB_MAJOR=7, SRCS from make -V SRCS (all CPUs, as the Makefile builds them), LIBADD=elf,
+# CFLAGS -DNO__SCCSID -I. No symbol map. libelf is shared by path (NEEDED, no RUNPATH).
+freebsd_lib(
+    name = "kvm",
+    shlib_major = 7,
+    srcs = [
+        "kvm.c", "kvm_cptime.c", "kvm_getloadavg.c", "kvm_getswapinfo.c", "kvm_pcpu.c", "kvm_private.c",
+        "kvm_proc.c", "kvm_vnet.c", "kvm_minidump_aarch64.c", "kvm_amd64.c", "kvm_minidump_amd64.c",
+        "kvm_arm.c", "kvm_minidump_arm.c", "kvm_i386.c", "kvm_minidump_i386.c", "kvm_powerpc.c",
+        "kvm_powerpc64.c", "kvm_minidump_riscv.c", "kvm_minidump_powerpc64.c",
+        "kvm_minidump_powerpc64_hpt.c", "kvm_minidump_powerpc64_radix.c",
+    ],
+    hdrs = glob(["*.h"]) + ["//sys/%s/include:minidump.h" % a for a in ["arm64", "amd64", "arm", "i386", "powerpc", "riscv"]],
+    copts = ["-DNO__SCCSID", "-I."],
+    shared_deps = ["//lib/libelf:libelf.so.2"],
+)
