@@ -41,6 +41,23 @@ def _impl(ctx):
                 flag_groups = [flag_group(flags = ctx.attr.copts)],
             )],
         ),
+        feature(name = "supports_pic", enabled = True),
+        feature(
+            name = "pic",
+            enabled = True,
+            flag_sets = [flag_set(
+                actions = _ALL_COMPILE,
+                flag_groups = [flag_group(flags = ["-fPIC"], expand_if_available = "pic")],
+            )],
+        ),
+        feature(
+            name = "freebsd_exe_link_flags",
+            enabled = True,
+            flag_sets = [flag_set(
+                actions = ["c++-link-executable"],
+                flag_groups = [flag_group(flags = ctx.attr.exe_linkopts)],
+            )],
+        ),
         feature(
             name = "freebsd_link_flags",
             enabled = True,
@@ -76,6 +93,7 @@ freebsd_cc_toolchain_config = rule(
         "cpu": attr.string(default = "x86_64"),
         "copts": attr.string_list(),
         "linkopts": attr.string_list(),
+        "exe_linkopts": attr.string_list(),
         "include_dirs": attr.string_list(),
     },
     provides = [CcToolchainConfigInfo],

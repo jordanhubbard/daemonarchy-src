@@ -16,7 +16,8 @@ filegroup(name = "empty")
                 "-O2", "-pipe", "-fno-strict-aliasing", "-fstack-protector-strong", "-fPIE",
                 "-Wall", "-Wno-format-zero-length", "-Wsystem-headers",
             ],
-            linkopts = ["-pie", "-Wl,-z,relro", "-Wl,-z,now"],
+            exe_linkopts = ["-pie"],
+            linkopts = ["-Wl,-z,relro", "-Wl,-z,now"],
             include_dirs = ["/usr/include", "/usr/lib/clang"],
         ),
         cc_toolchain(
