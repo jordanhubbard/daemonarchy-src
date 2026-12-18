@@ -1,0 +1,17 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# bin/df/Makefile: SRCS=df.c, LIBADD=xo util. Libraries linked shared, by path, as shipped.
+_LIBS = [
+    "//lib/libxo/libxo:libxo.so.0",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "df",
+    srcs = ["df.c"],
+    deps = ["//lib/libutil:util_headers", "//lib/libxo/libxo:xo_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = _LIBS,
+    visibility = ["//visibility:public"],
+)

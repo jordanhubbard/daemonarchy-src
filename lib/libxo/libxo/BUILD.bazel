@@ -1,0 +1,14 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libxo/libxo/Makefile: SHLIB_MAJOR=0, SRCS=libxo.c xo_encoder.c xo_syslog.c (from contrib/libxo/libxo),
+# LIBADD=util, CFLAGS+=-I contrib/libxo/libxo, -I. and -DXO_ENCODERDIR for LIBDIR=/usr/lib.
+freebsd_lib(
+    name = "xo",
+    shlib_major = 0,
+    srcs = ["//contrib/libxo/libxo:srcs"],
+    hdrs = ["xo_config.h", "//contrib/libxo/libxo:hdrs"],
+    copts = ["-Icontrib/libxo/libxo", "-Ilib/libxo/libxo", "-DXO_ENCODERDIR=\\\"/usr/lib/libxo/encoder\\\""],
+    includes = [".", "../../../contrib/libxo/libxo"],
+    deps = ["//lib/libutil:util_headers"],
+    shared_deps = ["//lib/libutil:libutil.so.10"],
+)
