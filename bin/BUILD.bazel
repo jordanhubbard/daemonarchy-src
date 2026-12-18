@@ -27,4 +27,8 @@ nix_package(
     ],
     pname = "daemonarchy-bin",
     version = "0",
+    system = select({
+        "@platforms//cpu:aarch64": "aarch64-freebsd",
+        "//conditions:default": "x86_64-freebsd",
+    }),
 )
