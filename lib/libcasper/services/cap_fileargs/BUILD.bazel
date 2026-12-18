@@ -1,0 +1,13 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libcasper/services/cap_fileargs/Makefile: SHLIB_MAJOR=1, SRCS=cap_fileargs.c, LIBADD=nv,
+# CFLAGS+=-I. and, through MK_CASPER, -DWITH_CASPER. Its header is installed under casper/.
+freebsd_lib(
+    name = "cap_fileargs",
+    shlib_major = 1,
+    srcs = ["cap_fileargs.c"],
+    hdrs = glob(["*.h"]),
+    copts = ["-DWITH_CASPER"],
+    deps = ["//lib/libnv:nv"],
+    dynamic_deps = ["//lib/libnv:libnv.so.1"],
+)

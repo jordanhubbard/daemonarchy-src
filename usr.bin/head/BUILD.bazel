@@ -1,11 +1,27 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
 
-# Sources and LIBADD from usr.bin/head/Makefile. This is the MK_CASPER=no configuration (the one the Makefile
-# uses for RESCUE): no -DWITH_CASPER and no libcasper or cap_fileargs, which have no Bazel rules yet. The
-# Capsicum file-argument sandbox is therefore absent from this build.
+# usr.bin/head/Makefile: LIBADD=util, and with MK_CASPER != no (and not RESCUE) also casper and cap_fileargs
+# and -DWITH_CASPER. //config:mk_casper is that knob, on by default. Linked dynamically, as shipped.
 cc_binary(
-    name = "head",
+  name = "head",
     srcs = ["head.c"],
-    deps = ["//lib/libutil:util"],
-    visibility = ["//visibility:public"],
+  copts = select({
+      "//config:casper_on": ["-DWITH_CASPER"],
+      "//conditions:default": [],
+  }),
+  deps = ["//lib/libutil:util"] + select({
+      "//config:casper_on": [
+          "//lib/libcasper/libcasper:casper",
+          "//lib/libcasper/services/cap_fileargs:cap_fileargs",
+      ],
+      "//conditions:default": [],
+  }),
+  dynamic_deps = ["//lib/libutil:libutil.so.10"] + select({
+      "//config:casper_on": [
+          "//lib/libcasper/libcasper:libcasper.so.1",
+          "//lib/libcasper/services/cap_fileargs:libcap_fileargs.so.1",
+      ],
+      "//conditions:default": [],
+  }),
+  visibility = ["//visibility:public"],
 )

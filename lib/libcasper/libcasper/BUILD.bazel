@@ -1,0 +1,12 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libcasper/libcasper/Makefile: SHLIB_MAJOR=1, LIBADD=nv, CFLAGS+=-I. and -DWITH_CASPER.
+freebsd_lib(
+    name = "casper",
+    shlib_major = 1,
+    srcs = ["libcasper.c", "libcasper_impl.c", "libcasper_service.c", "service.c", "zygote.c"],
+    hdrs = glob(["*.h"]),
+    copts = ["-DWITH_CASPER"],
+    deps = ["//lib/libnv:nv"],
+    dynamic_deps = ["//lib/libnv:libnv.so.1"],
+)
