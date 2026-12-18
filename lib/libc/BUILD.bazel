@@ -4,3 +4,5 @@ filegroup(
     srcs = ["gen/pw_scan.c", "gen/pw_scan.h"],
     visibility = ["//visibility:public"],
 )
+
+exports_files(["Versions.def"])
