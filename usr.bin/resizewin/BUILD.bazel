@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/resizewin/Makefile (make -V SRCS).
+cc_binary(
+    name = "resizewin",
+    srcs = ["resizewin.c"],
+    visibility = ["//visibility:public"],
+)
