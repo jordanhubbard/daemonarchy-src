@@ -1,0 +1,25 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/md5/Makefile: one source, LIBADD=md; with MK_CASPER (the default) -DHAVE_CAPSICUM -DWITH_CASPER and
+# LIBADD casper cap_fileargs. The libraries are linked shared by path (NEEDED libmd.so.7 and so on, no RUNPATH).
+_LIBS = [
+    "//lib/libmd:libmd.so.7",
+    "//lib/libcasper/libcasper:libcasper.so.1",
+    "//lib/libcasper/services/cap_fileargs:libcap_fileargs.so.1",
+]
+
+cc_binary(
+    name = "md5",
+    srcs = ["md5.c"],
+    copts = ["-DHAVE_CAPSICUM", "-DWITH_CASPER"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["md5.1"],
+    visibility = ["//visibility:public"],
+)
