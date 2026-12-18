@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/column/Makefile (make -V SRCS).
+cc_binary(
+    name = "column",
+    srcs = ["column.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/perror/Makefile (make -V SRCS).
+cc_binary(
+    name = "perror",
+    srcs = ["perror.c"],
+    visibility = ["//visibility:public"],
+)

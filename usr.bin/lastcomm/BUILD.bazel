@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/lastcomm/Makefile (make -V SRCS).
+cc_binary(
+    name = "lastcomm",
+    srcs = ["lastcomm.c", "readrec.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
