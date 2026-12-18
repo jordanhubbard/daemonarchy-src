@@ -1,0 +1,2 @@
+common:freebsd --repo_env=JAVA_HOME=/usr/local/openjdk21
+build:freebsd --action_env=PATH=/usr/bin:/bin:/usr/local/bin
