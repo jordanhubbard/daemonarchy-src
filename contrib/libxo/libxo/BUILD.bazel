@@ -1,0 +1,11 @@
+filegroup(
+    name = "srcs",
+    srcs = ["libxo.c", "xo_encoder.c", "xo_syslog.c"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
