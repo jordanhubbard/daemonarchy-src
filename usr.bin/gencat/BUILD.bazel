@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/gencat/Makefile (make -V SRCS).
+cc_binary(
+    name = "gencat",
+    srcs = ["gencat.c"],
+    visibility = ["//visibility:public"],
+)

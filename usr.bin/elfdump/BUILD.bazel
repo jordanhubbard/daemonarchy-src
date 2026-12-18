@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/elfdump/Makefile (make -V SRCS).
+cc_binary(
+    name = "elfdump",
+    srcs = ["elfdump.c"],
+    visibility = ["//visibility:public"],
+)

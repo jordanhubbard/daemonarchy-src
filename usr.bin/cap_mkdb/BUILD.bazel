@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/cap_mkdb/Makefile (make -V SRCS).
+cc_binary(
+    name = "cap_mkdb",
+    srcs = ["cap_mkdb.c"],
+    visibility = ["//visibility:public"],
+)
