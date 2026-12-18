@@ -1,0 +1,11 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources and LIBADD from usr.bin/head/Makefile. This is the MK_CASPER=no configuration (the one the Makefile
+# uses for RESCUE): no -DWITH_CASPER and no libcasper or cap_fileargs, which have no Bazel rules yet. The
+# Capsicum file-argument sandbox is therefore absent from this build.
+cc_binary(
+    name = "head",
+    srcs = ["head.c"],
+    deps = ["//lib/libutil:util"],
+    visibility = ["//visibility:public"],
+)
