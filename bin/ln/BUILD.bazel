@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from bin/ln/Makefile (make -V SRCS).
+cc_binary(
+    name = "ln",
+    srcs = ["ln.c"],
+    visibility = ["//visibility:public"],
+)
