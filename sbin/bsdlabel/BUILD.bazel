@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/bsdlabel/Makefile: SRCS from make -V SRCS; LIBADD=geom. libgeom is linked shared by path (NEEDED
+# libgeom.so.5, no RUNPATH); geom_bsd_enc.c is on .PATH in sys/geom.
+_LIBS = ["//lib/libgeom:libgeom.so.5"]
+
+cc_binary(
+    name = "bsdlabel",
+    srcs = ["bsdlabel.c", "pathnames.h", "//sys/geom:geom_bsd_enc.c"],
+    deps = ["//lib/libgeom:geom_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
