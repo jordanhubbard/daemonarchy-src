@@ -13,3 +13,14 @@ config_setting(
     name = "ls_colors_on",
     flag_values = {":mk_ls_colors": "True"},
 )
+
+# MK_CASPER (src.conf WITHOUT_CASPER). Default is bsd.own.mk's: on.
+bool_flag(
+    name = "mk_casper",
+    build_setting_default = True,
+)
+
+config_setting(
+    name = "casper_on",
+    flag_values = {":mk_casper": "True"},
+)
