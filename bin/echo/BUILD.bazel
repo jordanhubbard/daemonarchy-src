@@ -20,6 +20,10 @@ nix_package(
     bins = [":echo"],
     pname = "echo",
     version = "1",
+    system = select({
+        "@platforms//cpu:aarch64": "aarch64-freebsd",
+        "//conditions:default": "x86_64-freebsd",
+    }),
 )
 
 load("//nix:image.bzl", "fs_image")
