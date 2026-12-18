@@ -1,0 +1,1 @@
+exports_files(["ffs_subr.c", "ffs_tables.c"])
