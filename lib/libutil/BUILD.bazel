@@ -1,8 +1,9 @@
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//build:lib.bzl", "freebsd_lib")
 
-# Sources and defines from lib/libutil/Makefile (evaluated, not hand-copied: make -V SRCS).
-cc_library(
+# lib/libutil/Makefile: SHLIB_MAJOR=10; sources from make -V SRCS; Symbol.map with libc/Versions.def.
+freebsd_lib(
     name = "util",
+    shlib_major = 10,
     srcs = [
         "_secure_path.c",
         "cpuset.c",
@@ -38,29 +39,8 @@ cc_library(
         "trimdomain.c",
         "uucplock.c",
         "//lib/libc:gen_pw_scan.c",
-    ] + glob(["*.h"]),
-    hdrs = ["libutil.h", "login_cap.h", "mntopts.h"],
+    ],
+    hdrs = glob(["*.h"]),
     copts = ["-DNO__SCCSID", "-DINET6", "-I.", "-Ilib/libc/gen"],
-    includes = ["."],
-    alwayslink = True,
-    visibility = ["//visibility:public"],
-)
-
-# Version map: Symbol.map through the C preprocessor, then version_gen.awk against libc/Versions.def
-# (the recipe in share/mk/bsd.symver.mk).
-genrule(
-    name = "version_map",
-    srcs = ["Symbol.map", "//lib/libc:Versions.def", "//share/mk:version_gen.awk"],
-    outs = ["Version.map"],
-    cmd = "cat $(location Symbol.map) | /usr/bin/cpp -P - - | awk -v vfile=$(location //lib/libc:Versions.def) -f $(location //share/mk:version_gen.awk) > $@",
-)
-
-# SHLIB_MAJOR=10 in lib/libutil/Makefile.
-cc_binary(
-    name = "libutil.so.10",
-    linkshared = True,
-    linkopts = ["-Wl,-soname,libutil.so.10", "-Wl,--version-script=$(location :version_map)", "-lc"],
-    additional_linker_inputs = [":version_map"],
-    deps = [":util"],
-    visibility = ["//visibility:public"],
+    symbol_map = "Symbol.map",
 )

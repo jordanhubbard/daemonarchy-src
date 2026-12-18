@@ -8,7 +8,7 @@ object gets --version-script. PIC comes from the toolchain feature, not from cop
 
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 
-def freebsd_lib(name, shlib_major, srcs, hdrs = [], copts = [], includes = ["."], deps = [], symbol_map = None, visibility = ["//visibility:public"]):
+def freebsd_lib(name, shlib_major, srcs, hdrs = [], copts = [], includes = ["."], deps = [], symbol_map = None, version_def = "//lib/libc:Versions.def", visibility = ["//visibility:public"]):
     cc_library(
         name = name,
         srcs = srcs + hdrs,
@@ -25,9 +25,9 @@ def freebsd_lib(name, shlib_major, srcs, hdrs = [], copts = [], includes = ["."]
     if symbol_map:
         native.genrule(
             name = name + "_version_map",
-            srcs = [symbol_map, "//lib/libc:Versions.def", "//share/mk:version_gen.awk"],
+            srcs = [symbol_map, version_def, "//share/mk:version_gen.awk"],
             outs = [name + "_Version.map"],
-            cmd = "cat $(location %s) | /usr/bin/cpp -P - - | awk -v vfile=$(location //lib/libc:Versions.def) -f $(location //share/mk:version_gen.awk) > $@" % symbol_map,
+            cmd = "cat $(location %s) | /usr/bin/cpp -P - - | awk -v vfile=$(location %s) -f $(location //share/mk:version_gen.awk) > $@" % (symbol_map, version_def),
         )
         linkopts.append("-Wl,--version-script=$(location :%s_version_map)" % name)
         extra = [":" + name + "_version_map"]
