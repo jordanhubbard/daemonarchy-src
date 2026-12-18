@@ -1,0 +1,14 @@
+exports_files([
+    "lib/random_arc4random_buf.c",
+    "lib/xcs.c",
+    "lib/xmlparse.c",
+    "lib/xmlrole.c",
+    "lib/xmltok.c",
+])
+
+# Everything in lib/ for the files above to include (xmltok_impl.c, xmltok_ns.c and the headers).
+filegroup(
+    name = "lib_all",
+    srcs = glob(["lib/*.c", "lib/*.h"]),
+    visibility = ["//visibility:public"],
+)

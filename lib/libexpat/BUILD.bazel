@@ -1,0 +1,19 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libexpat/Makefile: LIB=bsdxml, SHLIB_MAJOR=4, SRCS from make -V SRCS, found on .PATH in
+# contrib/expat/lib. CFLAGS: -I. -DHAVE_EXPAT_CONFIG_H. No symbol map. The generated bsdxml.h
+# (installed header) is not built here; consumers use the host header for now.
+freebsd_lib(
+    name = "bsdxml",
+    shlib_major = 4,
+    srcs = [
+        "//contrib/expat:lib/random_arc4random_buf.c",
+        "//contrib/expat:lib/xcs.c",
+        "//contrib/expat:lib/xmlparse.c",
+        "//contrib/expat:lib/xmlrole.c",
+        "//contrib/expat:lib/xmltok.c",
+    ],
+    hdrs = ["expat_config.h"],
+    textual_hdrs = ["//contrib/expat:lib_all"],
+    copts = ["-I.", "-DHAVE_EXPAT_CONFIG_H", "-Icontrib/expat/lib"],
+)
