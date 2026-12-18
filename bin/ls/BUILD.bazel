@@ -1,0 +1,29 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# bin/ls/Makefile: SRCS, LIBADD=util, and under MK_LS_COLORS -DCOLORLS with termcapw.
+cc_binary(
+    name = "ls",
+    srcs = [
+        "cmp.c",
+        "extern.h",
+        "ls.c",
+        "ls.h",
+        "print.c",
+        "util.c",
+    ],
+    copts = select({
+        "//config:ls_colors_on": ["-DCOLORLS"],
+        "//conditions:default": [],
+    }),
+    linkopts = ["-lutil"] + select({
+        "//config:ls_colors_on": ["-ltermcapw"],
+        "//conditions:default": [],
+    }),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["ls.1"],
+    visibility = ["//visibility:public"],
+)

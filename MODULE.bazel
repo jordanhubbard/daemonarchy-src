@@ -6,3 +6,4 @@ bazel_dep(name = "platforms", version = "1.0.0")
 
 # The FreeBSD C toolchain for base-system programs; it takes precedence over the auto-detected one.
 register_toolchains("//toolchain:freebsd_c_toolchain")
+bazel_dep(name = "bazel_skylib", version = "1.8.1")
