@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from sbin/devfs/Makefile (make -V SRCS).
+cc_binary(
+    name = "devfs",
+    srcs = ["devfs.c", "rule.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

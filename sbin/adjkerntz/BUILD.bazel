@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from sbin/adjkerntz/Makefile (make -V SRCS).
+cc_binary(
+    name = "adjkerntz",
+    srcs = ["adjkerntz.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from sbin/comcontrol/Makefile (make -V SRCS).
+cc_binary(
+    name = "comcontrol",
+    srcs = ["comcontrol.c"],
+    visibility = ["//visibility:public"],
+)
