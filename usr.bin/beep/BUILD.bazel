@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/beep/Makefile: LIBADD=m. libm is the source-built lib/msun, linked shared by path
+# (NEEDED libm.so.5, no RUNPATH).
+_LIBS = ["//lib/msun:libm.so.5"]
+
+cc_binary(
+    name = "beep",
+    srcs = ["beep.c"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
