@@ -1,0 +1,202 @@
+load("//build:lib.bzl", "freebsd_lib")
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+exports_files(["Version.def", "Symbol.map"])
+
+# lib/libmd/Makefile: SHLIB_MAJOR=7. The *hl.c sources are mdXhl.c through sed with a LENGTH, as the Makefile does.
+# sys/md5.h is the source tree's header (the Makefile links it into the build directory).
+genrule(
+    name = "gen_sys_md5_h",
+    srcs = ["//sys/sys:md5.h"],
+    outs = ["sys/md5.h"],
+    cmd = "cp $< $@",
+)
+
+genrule(
+    name = "gen_md4hl",
+    srcs = ["mdXhl.c"],
+    outs = ["md4hl.c"],
+    cmd = "(echo '#define LENGTH 16'; sed -e 's/mdX/md4/g' -e 's/MDX/MD4/g' $(location mdXhl.c)) > $@",
+)
+
+genrule(
+    name = "gen_md5hl",
+    srcs = ["mdXhl.c"],
+    outs = ["md5hl.c"],
+    cmd = "(echo '#define LENGTH 16'; sed -e 's/mdX/md5/g' -e 's/MDX/MD5/g' $(location mdXhl.c)) > $@",
+)
+
+genrule(
+    name = "gen_sha0hl",
+    srcs = ["mdXhl.c"],
+    outs = ["sha0hl.c"],
+    cmd = "(echo '#define LENGTH 20'; sed -e 's/mdX/sha/g' -e 's/MDX/SHA_/g' -e 's/SHA__/SHA_/g' $(location mdXhl.c)) > $@",
+)
+
+genrule(
+    name = "gen_sha1hl",
+    srcs = ["mdXhl.c"],
+    outs = ["sha1hl.c"],
+    cmd = "(echo '#define LENGTH 20'; sed -e 's/mdX/sha/g' -e 's/MDX/SHA1_/g' -e 's/SHA1__/SHA1_/g' $(location mdXhl.c)) > $@",
+)
+
+genrule(
+    name = "gen_sha224hl",
+    srcs = ["mdXhl.c"],
+    outs = ["sha224hl.c"],
+    cmd = "(echo '#define LENGTH 28'; sed -e 's/mdX/sha224/g' -e 's/MDX/SHA224_/g' -e 's/SHA224__/SHA224_/g' $(location mdXhl.c)) > $@",
+)
+
+genrule(
+    name = "gen_sha256hl",
+    srcs = ["mdXhl.c"],
+    outs = ["sha256hl.c"],
+    cmd = "(echo '#define LENGTH 32'; sed -e 's/mdX/sha256/g' -e 's/MDX/SHA256_/g' -e 's/SHA256__/SHA256_/g' $(location mdXhl.c)) > $@",
+)
+
+genrule(
+    name = "gen_sha384hl",
+    srcs = ["mdXhl.c"],
+    outs = ["sha384hl.c"],
+    cmd = "(echo '#define LENGTH 48'; sed -e 's/mdX/sha384/g' -e 's/MDX/SHA384_/g' -e 's/SHA384__/SHA384_/g' $(location mdXhl.c)) > $@",
+)
+
+genrule(
+    name = "gen_sha512hl",
+    srcs = ["mdXhl.c"],
+    outs = ["sha512hl.c"],
+    cmd = "(echo '#define LENGTH 64'; sed -e 's/mdX/sha512/g' -e 's/MDX/SHA512_/g' -e 's/SHA512__/SHA512_/g' $(location mdXhl.c)) > $@",
+)
+
+genrule(
+    name = "gen_sha512t224hl",
+    srcs = ["mdXhl.c"],
+    outs = ["sha512t224hl.c"],
+    cmd = "(echo '#define LENGTH 28'; sed -e 's/mdX/sha512t/g' -e 's/MDX/SHA512_224_/g' -e 's/SHA512_224__/SHA512_224_/g' -e 's/SHA512_224_CTX/SHA512_CTX/g' $(location mdXhl.c)) > $@",
+)
+
+genrule(
+    name = "gen_sha512t256hl",
+    srcs = ["mdXhl.c"],
+    outs = ["sha512t256hl.c"],
+    cmd = "(echo '#define LENGTH 32'; sed -e 's/mdX/sha512t/g' -e 's/MDX/SHA512_256_/g' -e 's/SHA512_256__/SHA512_256_/g' -e 's/SHA512_256_CTX/SHA512_CTX/g' $(location mdXhl.c)) > $@",
+)
+
+genrule(
+    name = "gen_rmd160hl",
+    srcs = ["mdXhl.c"],
+    outs = ["rmd160hl.c"],
+    cmd = "(echo '#define LENGTH 20'; sed -e 's/mdX/ripemd/g' -e 's/MDX/RIPEMD160_/g' -e 's/RIPEMD160__/RIPEMD160_/g' $(location mdXhl.c)) > $@",
+)
+
+genrule(
+    name = "gen_skein256hl",
+    srcs = ["mdXhl.c"],
+    outs = ["skein256hl.c"],
+    cmd = "(echo '#define LENGTH 32'; sed -e 's/mdX/skein/g' -e 's/MDX/SKEIN256_/g' -e 's/SKEIN256__/SKEIN256_/g' $(location mdXhl.c)) > $@",
+)
+
+genrule(
+    name = "gen_skein512hl",
+    srcs = ["mdXhl.c"],
+    outs = ["skein512hl.c"],
+    cmd = "(echo '#define LENGTH 64'; sed -e 's/mdX/skein/g' -e 's/MDX/SKEIN512_/g' -e 's/SKEIN512__/SKEIN512_/g' $(location mdXhl.c)) > $@",
+)
+
+genrule(
+    name = "gen_skein1024hl",
+    srcs = ["mdXhl.c"],
+    outs = ["skein1024hl.c"],
+    cmd = "(echo '#define LENGTH 128'; sed -e 's/mdX/skein/g' -e 's/MDX/SKEIN1024_/g' -e 's/SKEIN1024__/SKEIN1024_/g' $(location mdXhl.c)) > $@",
+)
+
+COMMON_SRCS = [
+    "//sys/crypto:md4c.c",
+    "//sys/crypto:md5c.c",
+    "rmd160c.c",
+    "sha0c.c",
+    "sha1c.c",
+    "//sys/crypto/sha2:sha256c.c",
+    "//sys/crypto/sha2:sha512c.c",
+    "//sys/crypto/skein:skein.c",
+    "//sys/crypto/skein:skein_block.c",
+    "md4hl.c", "md5hl.c", "sha0hl.c", "sha1hl.c", "sha224hl.c", "sha256hl.c", "sha384hl.c", "sha512hl.c", "sha512t224hl.c", "sha512t256hl.c", "rmd160hl.c", "skein256hl.c", "skein512hl.c", "skein1024hl.c",
+    "sys/md5.h",
+]
+
+COMMON_COPTS = [
+    "-I.",
+    "-DWEAK_REFS",
+    "-DMD5_ASM",
+    "-DSHA1_ASM",
+    "-Wno-address-of-packed-member",
+    "-Wno-empty-body",
+    "-Wno-enum-conversion",
+    "-Wno-format-zero-length",
+    "-Wno-knr-promoted-parameter",
+    "-Wno-parentheses",
+    "-Wno-parentheses-equality",
+    "-Wno-pointer-sign",
+    "-Wno-string-plus-int",
+    "-Wno-switch",
+    "-Wno-switch-enum",
+    "-Wno-tautological-compare",
+    "-Wno-unused-const-variable",
+    "-Wno-unused-function",
+    "-Wno-unused-local-typedef",
+    "-Wno-unused-value",
+    "-std=gnu17",
+]
+
+config_setting(
+    name = "amd64",
+    constraint_values = ["@platforms//cpu:x86_64"],
+)
+
+config_setting(
+    name = "aarch64",
+    constraint_values = ["@platforms//cpu:aarch64"],
+)
+
+# CFLAGS.sha256c_arm64.c += -march=armv8-a+crypto, CFLAGS.sha512c_arm64.c += -march=armv8.2-a+sha3 (Makefile).
+cc_library(
+    name = "md_arm64_sha2",
+    srcs = ["//sys/crypto/sha2:sha256c_arm64.c"],
+    copts = COMMON_COPTS + ["-DARM64_SHA2", "-DARM64_SHA512", "-march=armv8-a+crypto"],
+    deps = ["//sys/crypto/sha2:sha2_headers"],
+    target_compatible_with = ["@platforms//cpu:aarch64"],
+    alwayslink = True,
+)
+
+cc_library(
+    name = "md_arm64_sha512",
+    srcs = ["//sys/crypto/sha2:sha512c_arm64.c"],
+    copts = COMMON_COPTS + ["-DARM64_SHA2", "-DARM64_SHA512", "-march=armv8.2-a+sha3"],
+    deps = ["//sys/crypto/sha2:sha2_headers"],
+    target_compatible_with = ["@platforms//cpu:aarch64"],
+    alwayslink = True,
+)
+
+freebsd_lib(
+    name = "md",
+    shlib_major = 7,
+    srcs = COMMON_SRCS + select({
+        ":amd64": ["amd64/md5block.S", "amd64/md5dispatch.c", "amd64/sha1block.S", "amd64/sha1dispatch.c"],
+        ":aarch64": [
+            "aarch64/md5block.S",
+            "aarch64/sha1block.S",
+            "aarch64/sha1dispatch.c",
+        ],
+    }),
+    hdrs = glob(["*.h"]),
+    copts = COMMON_COPTS + select({
+        ":amd64": [],
+        ":aarch64": ["-DARM64_SHA2", "-DARM64_SHA512"],
+    }),
+    deps = ["//sys/crypto/sha2:sha2_headers", "//sys/crypto/skein:skein_headers"] + select({
+        ":amd64": [],
+        ":aarch64": [":md_arm64_sha2", ":md_arm64_sha512"],
+    }),
+    symbol_map = "Symbol.map",
+    version_def = "//lib/libc:Versions.def",
+)
