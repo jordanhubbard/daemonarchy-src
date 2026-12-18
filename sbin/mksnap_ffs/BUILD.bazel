@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# sbin/mksnap_ffs/Makefile: SRCS=mksnap_ffs.c, LIBADD=util.
+cc_binary(
+    name = "mksnap_ffs",
+    srcs = ["mksnap_ffs.c"],
+    deps = ["//lib/libutil:util"],
+    visibility = ["//visibility:public"],
+)

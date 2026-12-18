@@ -1,0 +1,21 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/fsck_ffs/Makefile: SRCS from make -V SRCS; LIBADD=ufs util. libufs is shared by path
+# (NEEDED libufs.so.8, no RUNPATH); libutil is linked in from source.
+_LIBS = ["//lib/libufs:libufs.so.8"]
+
+exports_files(["utilities.c", "fsck.h"])
+
+cc_binary(
+    name = "fsck_ffs",
+    srcs = [
+        "dir.c", "ea.c", "fsutil.c", "inode.c", "main.c", "pass1.c", "pass1b.c", "pass2.c", "pass3.c",
+        "pass4.c", "pass5.c", "setup.c", "suj.c", "utilities.c", "gjournal.c", "globs.c", "fsck.h",
+    ],
+    copts = ["-I."],
+    deps = ["//lib/libufs:ufs_headers", "//lib/libutil:util"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
