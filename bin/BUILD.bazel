@@ -1,0 +1,30 @@
+load("//nix:defs.bzl", "nix_package")
+
+# Every native bin/ program built so far, as one Nix package (NIX-003, first aggregate).
+nix_package(
+    name = "bin_nix",
+    bins = [
+        "//bin/cat",
+        "//bin/chmod",
+        "//bin/date",
+        "//bin/domainname",
+        "//bin/echo",
+        "//bin/expr",
+        "//bin/hostname",
+        "//bin/kill",
+        "//bin/ln",
+        "//bin/ls",
+        "//bin/mkdir",
+        "//bin/nproc",
+        "//bin/pwd",
+        "//bin/realpath",
+        "//bin/rm",
+        "//bin/rmdir",
+        "//bin/sleep",
+        "//bin/sync",
+        "//bin/timeout",
+        "//bin/uuidgen",
+    ],
+    pname = "daemonarchy-bin",
+    version = "0",
+)
