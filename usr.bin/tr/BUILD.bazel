@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/tr/Makefile (make -V SRCS).
+cc_binary(
+    name = "tr",
+    srcs = ["cmap.c", "cset.c", "str.c", "tr.c", "cmap.h", "cset.h", "extern.h"],
+    visibility = ["//visibility:public"],
+)

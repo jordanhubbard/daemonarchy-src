@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/split/Makefile (make -V SRCS); LIBADD=util.
+cc_binary(
+    name = "split",
+    srcs = ["split.c"],
+    deps = ["//lib/libutil:util"],
+    visibility = ["//visibility:public"],
+)
