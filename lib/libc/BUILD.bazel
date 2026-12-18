@@ -5,4 +5,11 @@ filegroup(
     visibility = ["//visibility:public"],
 )
 
-exports_files(["Versions.def"])
+exports_files(["Versions.def", "amd64/string/amd64_archlevel.c", "amd64/amd64_archlevel.h"])
+
+# Headers lib/msun reaches into lib/libc for (-I lib/libc/include, -I lib/libc/amd64).
+filegroup(
+    name = "msun_headers_amd64",
+    srcs = glob(["include/*.h", "amd64/*.h"]),
+    visibility = ["//visibility:public"],
+)
