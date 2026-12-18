@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from bin/kenv/Makefile (make -V SRCS).
+cc_binary(
+    name = "kenv",
+    srcs = ["kenv.c"],
+    visibility = ["//visibility:public"],
+)
