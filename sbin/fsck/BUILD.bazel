@@ -7,3 +7,5 @@ cc_binary(
     deps = ["//lib/libutil:util"],
     visibility = ["//visibility:public"],
 )
+
+exports_files(["fsutil.c", "fsutil.h"])

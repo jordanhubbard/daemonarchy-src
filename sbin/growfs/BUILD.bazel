@@ -12,3 +12,5 @@ cc_binary(
     additional_linker_inputs = shared_link(_LIBS)[1],
     visibility = ["//visibility:public"],
 )
+
+exports_files(["debug.c", "debug.h"])
