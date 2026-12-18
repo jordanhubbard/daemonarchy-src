@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/fold/Makefile (make -V SRCS).
+cc_binary(
+    name = "fold",
+    srcs = ["fold.c"],
+    visibility = ["//visibility:public"],
+)

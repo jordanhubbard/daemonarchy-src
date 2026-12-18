@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/cmp/Makefile (make -V SRCS).
+cc_binary(
+    name = "cmp",
+    srcs = ["cmp.c", "link.c", "misc.c", "regular.c", "special.c", "extern.h"],
+    deps = ["//lib/libutil:util"],
+    visibility = ["//visibility:public"],
+)
