@@ -1,0 +1,6 @@
+# The math sources and headers lib/msun reaches into on aarch64 (-I contrib/arm-optimized-routines/math).
+filegroup(
+    name = "math",
+    srcs = glob(["math/**/*.c", "math/**/*.h"]),
+    visibility = ["//visibility:public"],
+)
