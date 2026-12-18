@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# The userland header of the etherswitch driver, found as <dev/etherswitch/etherswitch.h> (the Makefiles add -I sys).
+cc_library(
+    name = "etherswitch_headers",
+    hdrs = ["etherswitch.h"],
+    includes = ["../.."],
+    visibility = ["//visibility:public"],
+)

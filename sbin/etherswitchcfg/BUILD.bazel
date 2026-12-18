@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# sbin/etherswitchcfg/Makefile, read by hand: SRCS etherswitchcfg.c ifmedia.c, no LIBADD; its -I sys is the header target.
+cc_binary(
+    name = "etherswitchcfg",
+    srcs = ["etherswitchcfg.c", "ifmedia.c"],
+    deps = ["//sys/dev/etherswitch:etherswitch_headers"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["etherswitchcfg.8"],
+    visibility = ["//visibility:public"],
+)
