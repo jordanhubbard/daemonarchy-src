@@ -1,27 +1,37 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
 
 # usr.bin/head/Makefile: LIBADD=util, and with MK_CASPER != no (and not RESCUE) also casper and cap_fileargs
-# and -DWITH_CASPER. //config:mk_casper is that knob, on by default. Linked dynamically, as shipped.
+# and -DWITH_CASPER. //config:mk_casper is that knob, on by default. The libraries are linked shared, by path,
+# as shipped (NEEDED, no RUNPATH).
+_LIBS = ["//lib/libutil:libutil.so.10"]
+
+_CASPER_LIBS = [
+    "//lib/libcasper/libcasper:libcasper.so.1",
+    "//lib/libcasper/services/cap_fileargs:libcap_fileargs.so.1",
+]
+
 cc_binary(
-  name = "head",
+    name = "head",
     srcs = ["head.c"],
-  copts = select({
-      "//config:casper_on": ["-DWITH_CASPER"],
-      "//conditions:default": [],
-  }),
-  deps = ["//lib/libutil:util"] + select({
-      "//config:casper_on": [
-          "//lib/libcasper/libcasper:casper",
-          "//lib/libcasper/services/cap_fileargs:cap_fileargs",
-      ],
-      "//conditions:default": [],
-  }),
-  dynamic_deps = ["//lib/libutil:libutil.so.10"] + select({
-      "//config:casper_on": [
-          "//lib/libcasper/libcasper:libcasper.so.1",
-          "//lib/libcasper/services/cap_fileargs:libcap_fileargs.so.1",
-      ],
-      "//conditions:default": [],
-  }),
-  visibility = ["//visibility:public"],
+    copts = select({
+        "//config:casper_on": ["-DWITH_CASPER"],
+        "//conditions:default": [],
+    }),
+    deps = ["//lib/libutil:util_headers"] + select({
+        "//config:casper_on": [
+            "//lib/libcasper/libcasper:casper_headers",
+            "//lib/libcasper/services/cap_fileargs:cap_fileargs_headers",
+        ],
+        "//conditions:default": [],
+    }),
+    linkopts = select({
+        "//config:casper_on": shared_link(_LIBS + _CASPER_LIBS)[0],
+        "//conditions:default": shared_link(_LIBS)[0],
+    }),
+    additional_linker_inputs = select({
+        "//config:casper_on": _LIBS + _CASPER_LIBS,
+        "//conditions:default": _LIBS,
+    }),
+    visibility = ["//visibility:public"],
 )
