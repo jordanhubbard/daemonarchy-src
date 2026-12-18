@@ -1,0 +1,17 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# bin/expr/Makefile: SRCS=expr.y, YFLAGS empty, CFLAGS+=-fwrapv. The .y.c suffix rule in
+# share/mk/sys.mk runs yacc, so the generated source is a genrule here.
+genrule(
+    name = "expr_c",
+    srcs = ["expr.y"],
+    outs = ["expr.c"],
+    cmd = "/usr/bin/yacc -o $@ $(location expr.y)",
+)
+
+cc_binary(
+    name = "expr",
+    srcs = [":expr_c"],
+    copts = ["-fwrapv"],
+    visibility = ["//visibility:public"],
+)
