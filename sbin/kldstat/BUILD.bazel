@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from sbin/kldstat/Makefile (make -V SRCS); LIBADD=util.
+cc_binary(
+    name = "kldstat",
+    srcs = ["kldstat.c"],
+    deps = ["//lib/libutil:util"],
+    visibility = ["//visibility:public"],
+)

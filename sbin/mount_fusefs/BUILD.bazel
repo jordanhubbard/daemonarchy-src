@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from sbin/mount_fusefs/Makefile (make -V SRCS); LIBADD=util.
+cc_binary(
+    name = "mount_fusefs",
+    srcs = ["mount_fusefs.c"],
+    deps = ["//lib/libutil:util"],
+    visibility = ["//visibility:public"],
+)

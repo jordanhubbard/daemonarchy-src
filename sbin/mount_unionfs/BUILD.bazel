@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from sbin/mount_unionfs/Makefile (make -V SRCS); LIBADD=util.
+cc_binary(
+    name = "mount_unionfs",
+    srcs = ["mount_unionfs.c"],
+    deps = ["//lib/libutil:util"],
+    visibility = ["//visibility:public"],
+)
