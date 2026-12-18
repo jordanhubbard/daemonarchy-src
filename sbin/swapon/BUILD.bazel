@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from sbin/swapon/Makefile (make -V SRCS); LIBADD=util.
+cc_binary(
+    name = "swapon",
+    srcs = ["swapon.c"],
+    deps = ["//lib/libutil:util"],
+    visibility = ["//visibility:public"],
+)

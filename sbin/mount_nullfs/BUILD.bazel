@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from sbin/mount_nullfs/Makefile (make -V SRCS); LIBADD=util.
+cc_binary(
+    name = "mount_nullfs",
+    srcs = ["mount_nullfs.c"],
+    deps = ["//lib/libutil:util"],
+    visibility = ["//visibility:public"],
+)

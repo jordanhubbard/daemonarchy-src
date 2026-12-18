@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from sbin/rcorder/Makefile (make -V SRCS); LIBADD=util.
+cc_binary(
+    name = "rcorder",
+    srcs = ["ealloc.c", "hash.c", "rcorder.c", "ealloc.h","hash.h","sprite.h"],
+    copts = ["-DORDER"],
+    deps = ["//lib/libutil:util"],
+    visibility = ["//visibility:public"],
+)

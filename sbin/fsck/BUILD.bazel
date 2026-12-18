@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from sbin/fsck/Makefile (make -V SRCS); LIBADD=util.
+cc_binary(
+    name = "fsck",
+    srcs = ["fsck.c", "fsutil.c", "preen.c", "fsutil.h"],
+    deps = ["//lib/libutil:util"],
+    visibility = ["//visibility:public"],
+)
