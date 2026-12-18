@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.bin/apply/Makefile (make -V SRCS); LIBADD=sbuf.
+cc_binary(
+    name = "apply",
+    srcs = ["apply.c"],
+    deps = ["//lib/libsbuf:sbuf"],
+    visibility = ["//visibility:public"],
+)
