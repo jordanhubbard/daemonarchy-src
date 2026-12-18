@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# Sources from usr.sbin/getpmac/Makefile (make -V SRCS).
+cc_binary(
+    name = "getpmac",
+    srcs = ["getpmac.c"],
+    visibility = ["//visibility:public"],
+)
