@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/ccdconfig/Makefile: SRCS from make -V SRCS; LIBADD=geom. libgeom is linked shared by path (NEEDED
+# libgeom.so.5, no RUNPATH).
+_LIBS = ["//lib/libgeom:libgeom.so.5"]
+
+cc_binary(
+    name = "ccdconfig",
+    srcs = ["ccdconfig.c", "pathnames.h"],
+    deps = ["//lib/libgeom:geom_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

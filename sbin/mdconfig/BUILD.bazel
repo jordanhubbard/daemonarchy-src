@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/mdconfig/Makefile: SRCS from make -V SRCS; LIBADD=util geom. libgeom is linked shared by path (NEEDED
+# libgeom.so.5, no RUNPATH); libutil is linked in from source.
+_LIBS = ["//lib/libgeom:libgeom.so.5"]
+
+cc_binary(
+    name = "mdconfig",
+    srcs = ["mdconfig.c"],
+    deps = ["//lib/libgeom:geom_headers", "//lib/libutil:util"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
