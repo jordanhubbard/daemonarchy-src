@@ -1,0 +1,9 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libjail/Makefile: SHLIB_MAJOR=1, SRCS=jail.c jail_getid.c, CFLAGS+=-I.
+freebsd_lib(
+    name = "jail",
+    shlib_major = 1,
+    srcs = ["jail.c", "jail_getid.c"],
+    hdrs = ["jail.h"],
+)

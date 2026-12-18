@@ -1,0 +1,41 @@
+"""A FreeBSD library the way bsd.lib.mk builds it: a static archive and a versioned shared object.
+
+freebsd_lib(name = "jail", shlib_major = 1, srcs = [...]) defines :jail (cc_library, alwayslink, for static
+linking into programs) and :libjail.so.1 (the shared object, soname libjail.so.1). With symbol_map set, a
+version map is made from it and //lib/libc:Versions.def as share/mk/bsd.symver.mk does, and the shared
+object gets --version-script. PIC comes from the toolchain feature, not from copts here.
+"""
+
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+def freebsd_lib(name, shlib_major, srcs, hdrs = [], copts = [], includes = ["."], deps = [], symbol_map = None, visibility = ["//visibility:public"]):
+    cc_library(
+        name = name,
+        srcs = srcs + hdrs,
+        hdrs = hdrs,
+        copts = copts,
+        includes = includes,
+        deps = deps,
+        alwayslink = True,
+        visibility = visibility,
+    )
+    so = "lib%s.so.%s" % (name, shlib_major)
+    linkopts = ["-Wl,-soname," + so]
+    extra = []
+    if symbol_map:
+        native.genrule(
+            name = name + "_version_map",
+            srcs = [symbol_map, "//lib/libc:Versions.def", "//share/mk:version_gen.awk"],
+            outs = [name + "_Version.map"],
+            cmd = "cat $(location %s) | /usr/bin/cpp -P - - | awk -v vfile=$(location //lib/libc:Versions.def) -f $(location //share/mk:version_gen.awk) > $@" % symbol_map,
+        )
+        linkopts.append("-Wl,--version-script=$(location :%s_version_map)" % name)
+        extra = [":" + name + "_version_map"]
+    cc_binary(
+        name = so,
+        linkshared = True,
+        linkopts = linkopts,
+        additional_linker_inputs = extra,
+        deps = [":" + name],
+        visibility = visibility,
+    )
