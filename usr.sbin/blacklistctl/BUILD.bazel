@@ -1,0 +1,53 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/blacklistctl/Makefile (SRCS and CFLAGS as in the Makefile; sources from contrib/blocklist/{bin,port} through .PATH),
+# LIBADD=blocklist util, both linked shared by path. The CONFS file is an install step.
+_LIBS = [
+    "//lib/libblocklist:libblocklist.so.0",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "blacklistctl",
+    srcs = [
+        "//contrib/blocklist/bin:blacklistctl.c",
+        "//contrib/blocklist/bin:conf.c",
+        "//contrib/blocklist/bin:state.c",
+        "//contrib/blocklist/bin:support.c",
+        "//contrib/blocklist/bin:old_internal.c",
+        "//contrib/blocklist:port/sockaddr_snprintf.c",
+        "//contrib/blocklist:port/pidfile.c",
+        "//contrib/blocklist:port/strtoi.c",
+        "//contrib/blocklist:port/popenve.c",
+        "//contrib/blocklist/bin:hdrs",
+        "//contrib/blocklist:port/_strtoi.h",
+        "//contrib/blocklist:port/config.h",
+        "//contrib/blocklist:port/port.h",
+        "//contrib/blocklist:include/bl.h",
+        "//contrib/blocklist:include/blocklist.h",
+        "//contrib/blocklist:include/blacklist.h",
+        "//contrib/blocklist:include/old_bl.h",
+    ],
+    copts = [
+        "-Icontrib/blocklist/include",
+        "-Icontrib/blocklist/port",
+        "-D_PATH_BLCONF=\\\"/etc/blacklistd.conf\\\"",
+        "-D_PATH_BLCONTROL=\\\"/usr/libexec/blacklistd-helper\\\"",
+        "-DHAVE_CONFIG_H",
+        "-DHAVE_DB_H",
+        "-DHAVE_LIBUTIL_H",
+        "-DHAVE_CLOCK_GETTIME",
+        "-DHAVE_FGETLN",
+        "-DHAVE_FPARSELN",
+        "-DHAVE_GETPROGNAME",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-DHAVE_STRUCT_SOCKADDR_SA_LEN",
+        "-DHAVE_SYS_CDEFS_H",
+    ],
+    deps = ["//lib/libblocklist:blocklist_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

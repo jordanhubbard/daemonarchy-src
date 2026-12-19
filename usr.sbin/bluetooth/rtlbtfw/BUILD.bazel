@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/bluetooth/rtlbtfw/Makefile: PROG=rtlbtfw, SRCS=main.c rtlbt_fw.c rtlbt_hw.c, LIBADD=usb (linked shared by
+# path). The devd CONFS file is an install step.
+_LIBS = ["//lib/libusb:libusb.so.4"]
+
+cc_binary(
+    name = "rtlbtfw",
+    srcs = ["main.c", "rtlbt_fw.c", "rtlbt_hw.c"] + glob(["*.h"]),
+    deps = ["//lib/libusb:usb_include"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
