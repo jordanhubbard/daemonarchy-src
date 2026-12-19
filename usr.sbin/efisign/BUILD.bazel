@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/efisign/Makefile, read by hand: PROG=efisign, SRCS=efisign.c child.c pe.c, LIBADD=crypto (shared by path as
+# shipped). The LINKS entry /usr/bin/uefisign -> efisign is an install matter and is not built here.
+_LIBS = ["//secure/lib/libcrypto:libcrypto.so.35"]
+
+cc_binary(
+    name = "efisign",
+    srcs = [
+        "child.c",
+        "efisign.c",
+        "efisign.h",
+        "magic.h",
+        "pe.c",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

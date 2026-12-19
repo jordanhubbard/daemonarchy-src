@@ -17,3 +17,6 @@ cc_binary(
     additional_linker_inputs = shared_link(_LIBS)[1],
     visibility = ["//visibility:public"],
 )
+
+# pr_tbl.c and primes.h are also used by usr.bin/factor (its Makefile has .PATH: usr.bin/primes).
+exports_files(["pr_tbl.c", "primes.h"])

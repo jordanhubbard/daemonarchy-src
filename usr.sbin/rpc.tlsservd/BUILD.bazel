@@ -1,0 +1,51 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/rpc.tlsservd/Makefile, read by hand: SRCS=rpc.tlsservd.c rpc.tlscommon.c and the rpcgen output
+# rpctlssd.h rpctlssd_svc.c rpctlssd_xdr.c from sys/rpc/rpcsec_tls/rpctlssd.x (RPCGEN=RPCGEN_CPP=cpp rpcgen -L -C -M;
+# -h, -m and -c respectively), CFLAGS+=-I., LIBADD=ssl crypto util pthread (shared by path as shipped).
+_LIBS = [
+    "//secure/lib/libssl:libssl.so.35",
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//lib/libutil:libutil.so.10",
+    "//lib/libthr:libthr.so.3",
+]
+
+exports_files(["rpc.tlscommon.c", "rpc.tlscommon.h"])
+
+genrule(
+    name = "rpctlssd_h",
+    srcs = ["//sys/rpc/rpcsec_tls:rpctlssd.x"],
+    outs = ["rpctlssd.h"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -L -C -M -h -o $@ $(location //sys/rpc/rpcsec_tls:rpctlssd.x)",
+)
+
+genrule(
+    name = "rpctlssd_svc_c",
+    srcs = ["//sys/rpc/rpcsec_tls:rpctlssd.x"],
+    outs = ["rpctlssd_svc.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -L -C -M -m -o $@ $(location //sys/rpc/rpcsec_tls:rpctlssd.x)",
+)
+
+genrule(
+    name = "rpctlssd_xdr_c",
+    srcs = ["//sys/rpc/rpcsec_tls:rpctlssd.x"],
+    outs = ["rpctlssd_xdr.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -L -C -M -c -o $@ $(location //sys/rpc/rpcsec_tls:rpctlssd.x)",
+)
+
+cc_binary(
+    name = "rpc.tlsservd",
+    srcs = [
+        "rpc.tlscommon.c",
+        "rpc.tlscommon.h",
+        "rpc.tlsservd.c",
+        ":rpctlssd_h",
+        ":rpctlssd_svc_c",
+        ":rpctlssd_xdr_c",
+    ],
+    includes = ["."],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
