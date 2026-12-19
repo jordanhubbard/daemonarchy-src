@@ -1,0 +1,11 @@
+# The packet aliasing sources and headers lib/libalias/libalias and lib/libalias/modules/* take from here through .PATH.
+exports_files(glob([
+    "*.c",
+    "*.h",
+]))
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

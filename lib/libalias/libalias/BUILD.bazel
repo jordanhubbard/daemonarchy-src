@@ -1,0 +1,20 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libalias/libalias/Makefile: LIB=alias, SHLIBDIR=/lib, SHLIB_MAJOR=7, SRCS=alias.c alias_db.c alias_proxy.c alias_util.c
+# alias_mod.c (.PATH sys/netinet/libalias), INCS=alias.h, MK_WERROR=no, no LIBADD, no Symbol.map. CONFS (libalias.conf) is an
+# install step.
+freebsd_lib(
+    name = "alias",
+    shlib_major = 7,
+    srcs = [
+        "//sys/netinet/libalias:alias.c",
+        "//sys/netinet/libalias:alias_db.c",
+        "//sys/netinet/libalias:alias_mod.c",
+        "//sys/netinet/libalias:alias_proxy.c",
+        "//sys/netinet/libalias:alias_util.c",
+        "//sys/netinet/libalias:hdrs",
+    ],
+    hdrs = ["//sys/netinet/libalias:alias.h"],
+    copts = ["-Isys/netinet/libalias"],
+    includes = [],
+)
