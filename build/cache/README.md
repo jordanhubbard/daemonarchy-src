@@ -22,24 +22,24 @@ No host name, address, key or credential is kept here: the server comes from the
 
 ## ABI id
 
-    <os><release>-<cpu>-<12 hex>        freebsd16.0-amd64-463e7a800b81
+    <os><release>-<cpu>-<12 hex>        freebsd16.0-amd64-1c0b27ac5e5a
 
-The 12 hex digits are a SHA-256 over what native rules read from the host and cannot see in their declared inputs:
-the whole `/usr/include` tree (path and content hash of every file, target of every link), the system libraries and
-start files (`/lib/lib*`, `/usr/lib/lib*`, `/usr/lib/*.o`) and the static `/rescue` tools that Nix derivations use as
-their builder. Scanning takes about one second on an idle host (about a minute on a host with load 50); `bz` runs it
-for every build, so export `DAEMONARCHY_ABI` for a session to avoid that.
+The 12 hex digits are a SHA-256 over three parts (`abi-id -v` prints them):
 
-Two hosts with different system headers or libraries get different ids and never see each other's entries. This is
-what keeps the native rules, which still read the host `/usr/include`, correct under sharing. Same release and CPU but
-different content is a different partition, not a collision: an image rebuild that changes one header starts a new
-partition. When the sysroot becomes a hermetic Bazel target (ag-hs), set `DAEMONARCHY_SYSROOT_DIGEST` to the digest of
-that target and it replaces the host scan; nothing else changes.
+- **sysroot**: the hash of `bazel-bin/sysroot/fingerprint.<amd64|arm64>`, written by `bazel build //sysroot:fingerprint`
+  (the digest of the headers staged from the source tree plus the compiler's identity). `bz` builds that target first
+  (a few seconds) with its own startup options and `--config`s, so builders agree exactly. Without a fingerprint file
+  (a workspace without `//sysroot`, or `BZ_NO_SYSROOT=1`) `abi-id` falls back to scanning the host `/usr/include`.
+  `DAEMONARCHY_SYSROOT_FINGERPRINT` names a fingerprint file, and `DAEMONARCHY_SYSROOT_DIGEST` overrides the whole
+  sysroot part with a digest you supply.
+- **libs**: the host system libraries and start files that programs still link against (`/lib/lib*`, `/usr/lib/lib*`,
+  `/usr/lib/*.o`). Dropped with `ABI_HERMETIC_LINK=1` when `--//sysroot:hermetic_link` is the default.
+- **rescue**: the static `/rescue` tools, which Nix derivations use as their builder. They stay in the key until
+  `//sysroot` removes that dependency.
 
-Demonstration (`ABI_ROOT` points `abi-id` at a copy of the tree; one line appended to `stdio.h`):
-
-    unchanged copy:     freebsd16.0-amd64-7f1007149316
-    one header changed: freebsd16.0-amd64-a8220cc19b75
+Two hosts with different sysroot sources, libraries or `/rescue` get different ids and never see each other's entries:
+a header changed in the tree changes the id and starts a new partition. The host scan costs about a second idle (a
+minute at load 50); the fingerprint is a cached Bazel action.
 
 ## Mounting
 
@@ -118,27 +118,32 @@ of the release key, outside these hosts. Hooks for that step:
 ## Measured on 2026-12-19
 
 Scope `//bin/... //usr.bin/... -//usr.bin/clang/...` (7889 compile and link actions that run in a sandbox), Bazel 9.3.3,
-`--config=freebsd`, a fresh `--output_user_root` for every run, source snapshot identical on the hosts. The two hardware
-hosts were busy with other builds (load 20 to 55) during part of this, so seconds are indicative.
+`--config=freebsd`, a fresh `--output_user_root` for every run, the same source snapshot on the hosts, ABI from
+`//sysroot:fingerprint`. The hardware builders were busy with other builds (load 13 to 55), so seconds are indicative.
 
 | Run | ABI | Seconds | Result |
 | --- | --- | ---: | --- |
-| cold, amd64 hardware builder, empty partition | amd64-463e7a800b81 | 165 | 7889 executed, partition 385 MB |
-| same builder, fresh output root | amd64-463e7a800b81 | 25 | 7888 disk cache hits, 1 executed (99.99 percent) |
-| second amd64 builder (a VM on another host), fresh tree | amd64-463e7a800b81 | 28 | 7889 disk cache hits (100 percent) |
-| cold, aarch64 VM (smaller sparse tree, 771 actions) | aarch64-c929962522c2 | 48 | 771 executed, own partition 55 MB |
-| same VM, fresh output root | aarch64-c929962522c2 | 25 | 771 hits (100 percent) |
-| same builder, ABI id of a host whose `stdio.h` differs | amd64-a8220cc19b75 | 17 | 0 hits, 47 of 47 executed (4 targets) |
-| same builder and same cache directory, only `DAEMONARCHY_ABI` differs | amd64-463e7a800b81 dir | 17 | 0 hits: the ABI is in the action keys |
+| cold, amd64 hardware builder, empty partition | amd64-1c0b27ac5e5a | 203 (165 for the first measurement with the host scan) | 7889 executed |
+| same builder, fresh output root | amd64-1c0b27ac5e5a | 35 | 7889 of 7889 disk cache hits |
+| second amd64 builder (a VM on another host), fresh tree | amd64-1c0b27ac5e5a | 35 | 7889 of 7889 disk cache hits |
+| the same VM with `include/stdio.h` changed in its tree | amd64-acc3e8b8e281 | - | new partition, 47 of 47 executed, 0 disk cache hits (4 targets) |
+| the same VM after the change is reverted | amd64-1c0b27ac5e5a | - | 47 of 47 disk cache hits |
+| cold, aarch64 VM (host scan ABI; smaller sparse tree, 771 actions) | aarch64-c929962522c2 | 48 | 771 executed |
+| same VM, fresh output root | aarch64-c929962522c2 | 25 | 771 of 771 disk cache hits |
+| same builder and cache directory, only `DAEMONARCHY_ABI` differs (host scan ABI) | | 17 | 0 hits: the ABI is in the action keys |
 
-All amd64 builders computed the same id (the hardware builders and the VMs run the same image); all aarch64 VMs
-computed the same id, a different one. Nix: 354 `bin` and `usr.bin` packages built in 71 s, pushed in 9 s (357 KB of
-zstd nars); after deleting them from the local store, `NIX_CACHE=1 nix/install-world.sh` fetched all 354 from the
-cache with no build in 14 s. Substitution on a second host of the same ABI is not yet shown (the second hardware
-builder was down at the end of the run); the derivations are input-addressed from Bazel outputs that the Bazel cache
-reproduces byte for byte, so the store paths should agree.
+The aarch64 rows predate the move to the sysroot fingerprint (the VMs' trees have no `//sysroot`); they run under the host
+scan id until their trees are refreshed. Nix (before the move to the sysroot fingerprint, so under the host-scan id): 354
+`bin` and `usr.bin` packages built in 71 s, pushed in 9 s (357 KB of zstd nars); after deleting them from the local store,
+`NIX_CACHE=1 nix/install-world.sh` fetched all 354 from the cache with no build in 14 s. Substitution on a second host
+of the same ABI is not yet shown (the second hardware builder was down).
+
+Caveat: Bazel does not always re-run the sysroot repository rule while its server is alive after a header in the tree is
+edited and edited back, so the printed id can lag (it printed the changed id after the revert). Only the partition name is
+affected, not correctness: the compile actions carry the staged headers as inputs. `bazel shutdown` refreshes it.
 
 ## What this does not do
 
 It is a shared disk cache, not remote execution: each builder still runs its own actions on a miss. It does not make
-two different hosts agree on outputs: that needs the hermetic sysroot (the fingerprint then becomes its digest).
+two different hosts agree on outputs beyond the sysroot headers: programs still link against the host libraries until
+`--//sysroot:hermetic_link` is the default.

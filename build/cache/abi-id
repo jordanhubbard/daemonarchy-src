@@ -3,17 +3,22 @@
 #
 #   <os><release>-<cpu>-<fingerprint>      e.g. freebsd16.0-amd64-3f9a1c0b27de
 #
-# The fingerprint is 12 hex digits of a SHA-256 over what native rules read from the host and cannot see in their
-# declared inputs: the whole /usr/include tree (path and content hash), and the system libraries and start files
-# (/lib/lib*, /usr/lib/lib*, /usr/lib/*.o, and the static /rescue tools that Nix derivations use as their builder:
-# path and content hash; symlinks by target). Two hosts whose system
-# headers or libraries differ get different ids, so a cache entry made against one is never served to the other.
+# The fingerprint is 12 hex digits of a SHA-256 over three parts:
+#   sysroot  the hermetic sysroot's fingerprint (`bazel build //sysroot:fingerprint` writes
+#            bazel-bin/sysroot/fingerprint.<amd64|arm64>: digest of the staged headers plus the compiler's identity), taken from
+#            $DAEMONARCHY_SYSROOT_FINGERPRINT, or from bazel-bin of the workspace found from the current directory upwards;
+#            when neither exists, a scan of the host /usr/include (path and content hash of every file, target of every link)
+#   libs     the host system libraries and start files that programs still link against (/lib/lib*, /usr/lib/lib*,
+#            /usr/lib/*.o: path and content hash; symlinks by target); skipped with ABI_HERMETIC_LINK=1 once
+#            --//sysroot:hermetic_link is the default
+#   rescue   the static /rescue tools, which Nix derivations use as their builder (stays until //sysroot drops it)
+# Two hosts whose sysroot, libraries or /rescue differ get different ids, so an entry made against one is never served
+# to the other. bz builds //sysroot:fingerprint first, so builders that use it agree on the sysroot part exactly.
 #
-# When the sysroot becomes a hermetic Bazel target, set DAEMONARCHY_SYSROOT_DIGEST to that target's digest: it then
-# replaces the host scan (the id is <os><release>-<cpu>-<first 12 hex of the digest>).
+# DAEMONARCHY_SYSROOT_DIGEST (override): use this digest instead of the sysroot part (a sha256 hex string).
 #
-# Usage: abi-id [-v]      -v also prints the part digests on stderr
-# Environment: DAEMONARCHY_SYSROOT_DIGEST, ABI_ROOT (scan a different root, default /; for tests)
+# Usage: abi-id [-v]      -v also prints the part digests and the sysroot source on stderr
+# Environment: DAEMONARCHY_SYSROOT_DIGEST, DAEMONARCHY_SYSROOT_FINGERPRINT, ABI_HERMETIC_LINK, ABI_ROOT (scan a different root, default /; for tests)
 set -e
 LC_ALL=C; export LC_ALL
 R=${ABI_ROOT:-}
@@ -46,23 +51,43 @@ scan() {
     xargs -0 sh -c 'for f; do printf "%s -> %s\n" "$f" "$(readlink "$f")"; done' sh
 }
 
-# The system libraries and start files, by glob (top-level names only): hashes of regular files, targets of links.
-libs_list() {
-  for f in "$R"/lib/lib* "$R"/usr/lib/lib* "$R"/usr/lib/*.o "$R"/rescue/*; do
+# Host libraries and start files, and /rescue, by glob (top-level names only): hashes of regular files, targets of links.
+list_of() {
+  for f in "$@"; do
     if [ -e "$f" ] || [ -L "$f" ]; then echo "$f"; fi
   done | sort | tr '\n' '\0'
 }
-libs_scan() {
-  libs_list | xargs -0 sh -c 'for f; do if [ -L "$f" ]; then printf "%s -> %s\n" "$f" "$(readlink "$f")"; fi; done' sh
-  libs_list | xargs -0 sh -c 'for f; do if [ -f "$f" ] && [ ! -L "$f" ]; then echo "$f"; fi; done' sh | tr '\n' '\0' | hfiles
+scan_list() { # NUL-separated list on stdin
+  tee "$T" | xargs -0 sh -c 'for f; do if [ -L "$f" ]; then printf "%s -> %s\n" "$f" "$(readlink "$f")"; fi; done' sh
+  xargs -0 sh -c 'for f; do if [ -f "$f" ] && [ ! -L "$f" ]; then echo "$f"; fi; done' sh < "$T" | tr '\n' '\0' | hfiles
 }
+T=${TMPDIR:-/tmp}/abi-id.$$; trap 'rm -f "$T"' EXIT
+
+# Where the sysroot fingerprint file is: explicit, or bazel-bin of the workspace above the current directory.
+fpfile=
+case $cpu in aarch64) fcpu=arm64 ;; *) fcpu=$cpu ;; esac
+if [ -n "$DAEMONARCHY_SYSROOT_FINGERPRINT" ]; then fpfile=$DAEMONARCHY_SYSROOT_FINGERPRINT
+else
+  d=$(pwd)
+  while [ "$d" != / ] && [ -n "$d" ]; do
+    if [ -f "$d/MODULE.bazel" ]; then
+      [ -f "$d/bazel-bin/sysroot/fingerprint.$fcpu" ] && fpfile=$d/bazel-bin/sysroot/fingerprint.$fcpu
+      break
+    fi
+    d=${d%/*}
+  done
+fi
 
 if [ -n "$DAEMONARCHY_SYSROOT_DIGEST" ]; then
-  fp=$(printf '%s' "$DAEMONARCHY_SYSROOT_DIGEST" | sed 's/^sha256://' | cut -c1-12)
+  sysp=$(printf '%s' "$DAEMONARCHY_SYSROOT_DIGEST" | sed 's/^sha256://'); src=override
+elif [ -n "$fpfile" ] && [ -r "$fpfile" ]; then
+  sysp=$(hs < "$fpfile"); src=$fpfile
 else
-  inc=$(scan "$R/usr/include" | strip | hs)
-  libs=$(libs_scan | strip | hs)
-  fp=$(printf '%s\n%s\n' "$inc" "$libs" | hs | cut -c1-12)
-  [ $v = 1 ] && echo "include $inc  libs $libs" >&2
+  sysp=$(scan "$R/usr/include" | strip | hs); src="host /usr/include scan"
 fi
+if [ "$ABI_HERMETIC_LINK" = 1 ]; then libs=none
+else libs=$(list_of "$R"/lib/lib* "$R"/usr/lib/lib* "$R"/usr/lib/*.o | scan_list | strip | hs); fi
+resc=$(list_of "$R"/rescue/* | scan_list | strip | hs)
+fp=$(printf '%s\n%s\n%s\n' "$sysp" "$libs" "$resc" | hs | cut -c1-12)
+[ $v = 1 ] && echo "sysroot $sysp ($src)  libs $libs  rescue $resc" >&2
 echo "$os$rel-$cpu-$fp"

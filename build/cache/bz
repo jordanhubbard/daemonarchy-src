@@ -4,7 +4,8 @@
 # Bazel with the shared build cache. For build, test, run and coverage it adds
 #   --disk_cache=$DAEMONARCHY_CACHE/bazel/<abi>
 #   --action_env=DAEMONARCHY_ABI=<abi>
-# where <abi> comes from build/cache/abi-id. The disk cache directory is per ABI, so hosts with different system
+# where <abi> comes from build/cache/abi-id (which uses the //sysroot:fingerprint that bz builds first when the
+# workspace has //sysroot, and the host scan otherwise; BZ_NO_SYSROOT=1 skips that step). The disk cache directory is per ABI, so hosts with different system
 # headers or libraries never share entries; the action environment carries the ABI too, so the id is also part of
 # every action key and a cache directory copied or mounted under the wrong name still cannot serve a foreign entry.
 # Every other command goes to Bazel unchanged.
@@ -47,6 +48,18 @@ if [ ! -d "$C/bazel" ]; then
 '; exec $BAZEL $pre "$@"
 fi
 
+IFS='
+'
+if [ -z "$DAEMONARCHY_ABI" ] && [ -z "$DAEMONARCHY_SYSROOT_FINGERPRINT" ] && [ -z "$DAEMONARCHY_SYSROOT_DIGEST" ] &&
+   [ -z "$BZ_NO_SYSROOT" ] && [ -f sysroot/BUILD.bazel ]; then
+  # Build the hermetic sysroot's fingerprint first (a few seconds, cached) with the same startup options and configs, so
+  # the ABI id uses it instead of a scan of the host headers; abi-id finds bazel-bin/sysroot/fingerprint.<cpu>.
+  cfg=""
+  for a in "$@"; do case $a in --config=*) cfg="$cfg
+$a" ;; esac; done
+  $BAZEL $pre build $cfg --noshow_progress //sysroot:fingerprint >&2 ||
+    echo "bz: warning: //sysroot:fingerprint failed, the ABI id uses the host scan" >&2
+fi
 ABI=${DAEMONARCHY_ABI:-$("$HERE/abi-id")}
 D=$C/bazel/$ABI
 mkdir -p "$D"
