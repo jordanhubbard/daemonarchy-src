@@ -1,0 +1,55 @@
+load("//build:snmp.bzl", "snmp_module")
+
+# usr.sbin/bsnmpd/modules/snmp_hostres/Makefile, read by hand (see snmp_bridge; MOD=hostres, DEFS=hostres_tree.def, BMIBS=BEGEMOT-HOSTRES-MIB.txt): SRCS are
+# the thirteen hostres_*.c files and printcap.c of usr.sbin/lpr/common_source (.PATH), CFLAGS+=-DNDEBUG -I usr.sbin/lpr/common_source (the Makefile
+# builds printcap.pico by hand with -DPIC and without the -W flags, which is what every file here gets but the warning switches), XSYM as listed,
+# LIBADD=kvm devinfo m geom memstat (shared, by path).
+exports_files(["BEGEMOT-HOSTRES-MIB.txt", "hostres_tree.def"])
+
+snmp_module(
+    mod = "hostres",
+    srcs = [
+        "hostres_begemot.c",
+        "hostres_device_tbl.c",
+        "hostres_diskstorage_tbl.c",
+        "hostres_fs_tbl.c",
+        "hostres_network_tbl.c",
+        "hostres_partition_tbl.c",
+        "hostres_printer_tbl.c",
+        "hostres_processor_tbl.c",
+        "hostres_scalars.c",
+        "hostres_snmp.c",
+        "hostres_storage_tbl.c",
+        "hostres_swinstalled_tbl.c",
+        "hostres_swrun_tbl.c",
+        "//usr.sbin/lpr/common_source:printcap.c",
+    ],
+    hdrs = [
+        "hostres_snmp.h",
+        "//contrib/bsnmp:lib_headers",
+        "//contrib/bsnmp:snmpd_headers",
+    ],
+    xsym = "host hrStorageOther hrStorageRam hrStorageVirtualMemory hrStorageFixedDisk hrStorageRemovableDisk hrStorageFloppyDisk hrStorageCompactDisc hrStorageRamDisk hrStorageFlashMemory hrStorageNetworkDisk hrDeviceOther hrDeviceUnknown hrDeviceProcessor hrDeviceNetwork hrDevicePrinter hrDeviceDiskStorage hrDeviceVideo hrDeviceAudio hrDeviceCoprocessor hrDeviceKeyboard hrDeviceModem hrDeviceParallelPort hrDevicePointing hrDeviceSerialPort hrDeviceTape hrDeviceClock hrDeviceVolatileMemory hrDeviceNonVolatileMemory hrFSOther hrFSUnknown hrFSBerkeleyFFS hrFSSys5FS hrFSFat hrFSHPFS hrFSHFS hrFSMFS hrFSNTFS hrFSVNode hrFSJournaled hrFSiso9660 hrFSRockRidge hrFSNFS hrFSNetware hrFSAFS hrFSDFS hrFSAppleshare hrFSRFS hrFSDGCFS hrFSBFS hrFSFAT32 hrFSLinuxExt2",
+    tree_def = "hostres_tree.def",
+    copts = [
+        "-Icontrib/bsnmp/lib",
+        "-Icontrib/bsnmp/snmpd",
+        "-DNDEBUG",
+        "-DPIC",
+        "-Iusr.sbin/lpr/common_source",
+    ],
+    deps = [
+        "//lib/libkvm:kvm_headers",
+        "//usr.sbin/lpr/common_source:lpr_headers",
+        "//lib/libdevinfo:devinfo_headers",
+        "//lib/libgeom:geom_headers",
+        "//lib/libmemstat:memstat_headers",
+    ],
+    shared_deps = [
+        "//lib/libkvm:libkvm.so.7",
+        "//lib/libdevinfo:libdevinfo.so.7",
+        "//lib/msun:libm.so.5",
+        "//lib/libgeom:libgeom.so.5",
+        "//lib/libmemstat:libmemstat.so.3",
+    ],
+)

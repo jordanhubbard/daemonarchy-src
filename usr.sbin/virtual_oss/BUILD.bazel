@@ -1,0 +1,87 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/virtual_oss/Makefile: SUBDIR=virtual_oss_cmd virtual_oss, and virtual_bt_speaker under MK_BLUETOOTH (on). virtual_equalizer is
+# not in SUBDIR (it needs /usr/local fftw3). The leaf Makefiles were read by hand.
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "voss_headers",
+    srcs = glob(["virtual_oss/*.h"]),
+)
+
+# virtual_oss: SRCS as listed, LIBADD=cuse m nv pthread samplerate (shared by path: libcuse.so.1 libm.so.5 libnv.so.1 libthr.so.3
+# libprivatesamplerate.so.5), CFLAGS+=-I<private samplerate include>, and LDFLAGS exporting virtual_oss_wait and
+# voss_has_synchronization so that the dlopen()ed backends (lib/virtual_oss) resolve them.
+_VOSS_LIBS = [
+    "//lib/libcuse:libcuse.so.1",
+    "//lib/msun:libm.so.5",
+    "//lib/libnv:libnv.so.1",
+    "//lib/libthr:libthr.so.3",
+    "//lib/libsamplerate:libprivatesamplerate.so.5",
+]
+
+cc_binary(
+    name = "virtual_oss",
+    srcs = [
+        "virtual_oss/audio_delay.c",
+        "virtual_oss/compressor.c",
+        "virtual_oss/ctl.c",
+        "virtual_oss/eq.c",
+        "virtual_oss/format.c",
+        "virtual_oss/httpd.c",
+        "virtual_oss/main.c",
+        "virtual_oss/mul.c",
+        "virtual_oss/ring.c",
+        "virtual_oss/virtual_oss.c",
+        ":voss_headers",
+    ],
+    copts = ["-Iusr.sbin/virtual_oss/virtual_oss"],
+    deps = [
+        "//lib/libcuse:cuse_headers",
+        "//lib/libsamplerate:samplerate_headers",
+    ],
+    linkopts = [
+        "-Wl,--export-dynamic-symbol=virtual_oss_wait",
+        "-Wl,--export-dynamic-symbol=voss_has_synchronization",
+    ] + shared_link(_VOSS_LIBS)[0],
+    additional_linker_inputs = shared_link(_VOSS_LIBS)[1],
+)
+
+# virtual_oss_cmd: SRCS=command.c, CFLAGS+=-I virtual_oss/virtual_oss, no LIBADD.
+cc_binary(
+    name = "virtual_oss_cmd",
+    srcs = [
+        "virtual_oss_cmd/command.c",
+        ":voss_headers",
+    ],
+    copts = ["-Iusr.sbin/virtual_oss/virtual_oss"],
+    deps = ["//lib/libsamplerate:samplerate_headers"],
+)
+
+# virtual_bt_speaker: SRCS=bt_speaker.c, CFLAGS+=-I virtual_oss/virtual_oss -I lib/virtual_oss/bt, LIBADD=bluetooth m sdp.
+_BT_LIBS = [
+    "//lib/libbluetooth:libbluetooth.so.4",
+    "//lib/msun:libm.so.5",
+    "//lib/libsdp:libsdp.so.4",
+]
+
+cc_binary(
+    name = "virtual_bt_speaker",
+    srcs = [
+        "virtual_bt_speaker/bt_speaker.c",
+        ":voss_headers",
+        "//lib/virtual_oss:bt_headers",
+    ],
+    copts = [
+        "-Iusr.sbin/virtual_oss/virtual_oss",
+        "-Ilib/virtual_oss/bt",
+    ],
+    deps = [
+        "//lib/libbluetooth:bluetooth_headers",
+        "//lib/libsamplerate:samplerate_headers",
+        "//lib/libsdp:sdp_headers",
+    ],
+    linkopts = shared_link(_BT_LIBS)[0],
+    additional_linker_inputs = shared_link(_BT_LIBS)[1],
+)

@@ -1,0 +1,38 @@
+load(":static.bzl", "static_libpam")
+
+# lib/libpam/static_libpam/Makefile: LIB=pam, NO_PIC (libpam.a only, no shared object, no man pages or headers), and the rule that links
+# openpam_static.o with the static modules of ../modules/modules.inc into openpam_static_modules.o (see static.bzl). The module list
+# is modules.inc with MK_KERBEROS, MK_RADIUS_SUPPORT and MK_OPENSSH on (pam_krb5, pam_ksu, pam_radius, pam_ssh included). The libpam
+# objects and the modules are compiled with -DOPENPAM_STATIC_MODULES (STATIC_CFLAGS in ../Makefile.inc).
+static_libpam(
+    name = "libpam_a",
+    out = "libpam.a",
+    libpam_objs = "//lib/libpam/libpam:pam_static",
+    merge = [
+        "//lib/libpam/libpam:openpam_static",
+        "//lib/libpam/modules:pam_chroot_static",
+        "//lib/libpam/modules:pam_deny_static",
+        "//lib/libpam/modules:pam_echo_static",
+        "//lib/libpam/modules:pam_exec_static",
+        "//lib/libpam/modules:pam_ftpusers_static",
+        "//lib/libpam/modules:pam_group_static",
+        "//lib/libpam/modules:pam_guest_static",
+        "//lib/libpam/modules:pam_krb5_static",
+        "//lib/libpam/modules:pam_ksu_static",
+        "//lib/libpam/modules:pam_lastlog_static",
+        "//lib/libpam/modules:pam_login_access_static",
+        "//lib/libpam/modules:pam_nologin_static",
+        "//lib/libpam/modules:pam_passwdqc_static",
+        "//lib/libpam/modules:pam_permit_static",
+        "//lib/libpam/modules:pam_radius_static",
+        "//lib/libpam/modules:pam_rhosts_static",
+        "//lib/libpam/modules:pam_rootok_static",
+        "//lib/libpam/modules:pam_securetty_static",
+        "//lib/libpam/modules:pam_self_static",
+        "//lib/libpam/modules:pam_ssh_static",
+        "//lib/libpam/modules:pam_tacplus_static",
+        "//lib/libpam/modules:pam_unix_static",
+        "//lib/libpam/modules:pam_xdg_static",
+    ],
+    visibility = ["//visibility:public"],
+)

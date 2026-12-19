@@ -1,0 +1,21 @@
+# The BearSSL distribution lib/libbearssl builds from (BEARSSL, BEARSSL_SRC, BEARSSL_TOOLS): its C sources by path, the public headers
+# (INCS in lib/libbearssl/Makefile, contrib/bearssl/inc) and the private headers (src and tools).
+exports_files(glob([
+    "src/**/*.c",
+    "tools/*.c",
+]))
+
+filegroup(
+    name = "public_headers",
+    srcs = glob(["inc/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "private_headers",
+    srcs = glob([
+        "src/**/*.h",
+        "tools/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)

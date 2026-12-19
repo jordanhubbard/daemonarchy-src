@@ -21,6 +21,17 @@ def pam_module(name, srcs, shared_deps = [], deps = [], copts = [], textual_hdrs
         alwayslink = True,
         visibility = ["//visibility:private"],
     )
+    # The static module that lib/libpam/static_libpam links into libpam.a (STATIC_CFLAGS+=-DOPENPAM_STATIC_MODULES, MK_INSTALLLIB=no keeps
+    # the module's own lib<x>.a out of /usr/lib).
+    cc_library(
+        name = name + "_static",
+        srcs = srcs,
+        textual_hdrs = textual_hdrs,
+        copts = ["-DOPENPAM_DEBUG", "-DOPENPAM_STATIC_MODULES", "-fno-pic", "-fno-PIE", "-Icontrib/openpam/include", "-Ilib/libpam"] + copts,
+        deps = ["//lib/libpam/libpam:pam_headers"] + deps,
+        alwayslink = True,
+        visibility = ["//visibility:public"],
+    )
     so = "%s.so.%d" % (name, PAM_MAJOR)
     sd = ["//lib/libpam/libpam:libpam.so.6"] + shared_deps
     linkopts, extra = shared_link(sd)

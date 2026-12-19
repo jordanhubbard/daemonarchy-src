@@ -1,0 +1,36 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+# lib/virtual_oss/Makefile: SUBDIR=null oss (bt and sndio are not in SUBDIR, they need Bluetooth A2DP and /usr/local/libsndio, but bt's
+# sources are exported for usr.sbin/virtual_oss/virtual_bt_speaker). Makefile.inc: SHLIBDIR=${LIBDIR}/virtual_oss, CFLAGS+=
+# -I usr.sbin/virtual_oss/virtual_oss and the private samplerate header. Each leaf Makefile is SHLIB_NAME=voss_<x>.so with no
+# SHLIB_MAJOR, so the file and its soname are voss_<x>.so (installed in /usr/lib/virtual_oss/ and dlopen()ed by virtual_oss), no
+# LIBADD, SRCS=<x>.c.
+package(default_visibility = ["//visibility:public"])
+
+exports_files(glob(["bt/*.c"]))
+
+filegroup(
+    name = "bt_headers",
+    srcs = glob(["bt/*.h"]),
+)
+
+[(
+    cc_library(
+        name = m,
+        srcs = ["%s/%s.c" % (d, d)],
+        copts = ["-Iusr.sbin/virtual_oss/virtual_oss"],
+        textual_hdrs = ["//usr.sbin/virtual_oss:voss_headers"],
+        deps = ["//lib/libsamplerate:samplerate_headers"],
+        alwayslink = True,
+        visibility = ["//visibility:private"],
+    ),
+    cc_binary(
+        name = "voss_%s.so" % d,
+        linkshared = True,
+        linkopts = ["-Wl,-soname,voss_%s.so" % d],
+        deps = [":" + m],
+    ),
+) for d, m in [
+    ("null", "voss_null"),
+    ("oss", "voss_oss"),
+]]
