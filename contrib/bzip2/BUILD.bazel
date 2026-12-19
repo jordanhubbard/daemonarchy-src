@@ -23,3 +23,4 @@ filegroup(
     srcs = glob(["*.h"], allow_empty = True),
     visibility = ["//visibility:public"],
 )
+# --- end stand/ ---

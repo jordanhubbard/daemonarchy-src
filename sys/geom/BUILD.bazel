@@ -7,3 +7,4 @@ filegroup(
     visibility = ["//visibility:public"],
 )
 exports_files(["eli/g_eli_hmac.c", "eli/pkcs5v2.c", "eli/g_eli_key.c", "eli/g_eli_key_cache.c"], visibility = ["//visibility:public"])
+# --- end stand/ ---

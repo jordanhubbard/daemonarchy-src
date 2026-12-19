@@ -1,0 +1,26 @@
+# stand/i386 sector-sized BIOS boot blocks, read by hand from stand/i386/{mbr,pmbr,boot0,boot0sio,cdboot}/Makefile,
+# stand/i386/Makefile.inc and stand/defs.mk (LDFLAGS_BIN). Each image is one assembler source (.S, -DLOCORE is implied by
+# the .S rule of sys.mk) linked at a fixed ORG with stand/i386/boot.ldscript into a raw binary (--oformat,binary).
+# amd64 hosts only (the compiler emits -m32 code). The remaining BIOS programs (btx, boot1/boot2, gptboot,
+# gptzfsboot, isoboot, libi386, the BIOS loaders, pxeboot) are not converted yet.
+
+load(":bios.bzl", "bios")
+
+package(default_visibility = ["//visibility:public"])
+
+# BOOT_MBR_FLAGS=0x80 (mbr), 0 (pmbr); ORG=0x600.
+bios("mbr", "mbr/mbr.S", "0x600", ["-Wa,-defsym,FLAGS=0x80"])
+
+bios("pmbr", "pmbr/pmbr.S", "0x600", ["-Wa,-defsym,FLAGS=0"])
+
+# boot0: OPTS=-DVOLUME_SERIAL -DPXE, FLAGS=0x8f, TICKS=0xb6, COMSPEED=7 << 5 + 3 (9600 baud); boot0sio adds -DSIO.
+_B0 = ["-DVOLUME_SERIAL", "-DPXE", "-DFLAGS=0x8f", "-DTICKS=0xb6", "-DCOMSPEED=7\\ <<\\ 5\\ +\\ 3"]
+
+bios("boot0", "boot0/boot0.S", "0x600", _B0)
+
+bios("boot0sio", "boot0/boot0.S", "0x600", _B0 + ["-DSIO"])
+
+# cdboot: ORG=0x7c00, includes bootargs.h from common.
+bios("cdboot", "cdboot/cdboot.S", "0x7c00", hdrs = ["common/bootargs.h"])
+
+exports_files(["boot.ldscript"])

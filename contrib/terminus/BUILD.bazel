@@ -2,3 +2,4 @@
 
 # --- stand/ (Daemonarchy 1.7 BAZEL-001): sources and headers the boot loaders compile ---
 exports_files(["ter-u16b.bdf"], visibility = ["//visibility:public"])
+# --- end stand/ ---

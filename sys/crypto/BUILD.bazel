@@ -7,3 +7,4 @@ filegroup(
     visibility = ["//visibility:public"],
 )
 exports_files(["rijndael/rijndael-alg-fst.c", "rijndael/rijndael-api-fst.c", "rijndael/rijndael-api.c"], visibility = ["//visibility:public"])
+# --- end stand/ ---

@@ -43,3 +43,4 @@ exports_files(
     glob(["module/zstd/lib/common/*.c", "module/zstd/lib/compress/*.c", "module/zstd/lib/decompress/*.c", "module/icp/algs/blake3/*.c"]) + ["module/os/freebsd/spl/list.c", "module/zstd/zfs_zstd.c"],
     visibility = ["//visibility:public"],
 )
+# --- end stand/ ---
