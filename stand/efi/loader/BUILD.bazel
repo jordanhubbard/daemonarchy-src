@@ -1,0 +1,210 @@
+# stand/efi/loader/Makefile (PROG=${LOADER}.sym -> ${LOADER}.efi), with stand/loader.mk and the arch Makefile.inc,
+# read by hand. Targets: loader_lua.efi, loader_4th.efi, loader_simp.efi, loader.efi (the default interpreter, lua)
+# and loader.help.efi; the ELF with symbols is loader_<interp>.sym. amd64 and aarch64. loader_ia32.efi (32 bit, -m32)
+# is not written here.
+#
+# Options as src.opts.mk defaults them: this Makefile sets LOADER_NET_SUPPORT, LOADER_MSDOS_SUPPORT,
+# LOADER_UFS_SUPPORT, LOADER_MD_SUPPORT, LOADERBZIP2_SUPPORT and LOADERXZ_SUPPORT to yes. It also sets
+# LOADER_GZ_SUPPORT, but loader.mk tests LOADER_GZIP_SUPPORT, so -DLOADER_GZIP_SUPPORT is not defined, as make builds it.
+# MK_LOADER_ZFS yes, MK_LOADER_VERIEXEC no, MK_LOADER_EFI_SECUREBOOT no, MK_LOADER_VERBOSE no.
+
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//stand:stand.bzl", "EFI_COPTS", "stand_grp")
+
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "stand_hdrs",
+    srcs = glob(["**/*.h"]),
+)
+
+exports_files(glob(["arch/*/*.ldscript", "version"]))
+
+load(":loader.bzl", "BZIP2", "TEKEN", "XZ", "ZLIB", "ZSTD", "loader_objs")
+
+# ---- generated sources --------------------------------------------------------------------------------------------------
+
+# stand/loader.mk: sh ${LDRSRC}/newvers.sh -r ${VERSION_FILE} ${NEWVERSWHAT}, NEWVERSWHAT = "EFI loader" ${MACHINE}.
+genrule(
+    name = "vers",
+    srcs = ["//stand:common/newvers.sh", "version"],
+    outs = ["vers.c"],
+    cmd = "D=$$PWD; cd $(@D) && /bin/sh $$D/$(location //stand:common/newvers.sh) -r $$D/$(location version) 'EFI loader' " + select({
+        "//stand:amd64": "amd64",
+        "//stand:aarch64": "arm64",
+    }),
+)
+
+# vtfontcvt -f compressed-source -o 8x16.c contrib/terminus/ter-u16b.bdf
+genrule(
+    name = "font",
+    srcs = ["//contrib/terminus:ter-u16b.bdf"],
+    outs = ["8x16.c"],
+    cmd = "$(location //usr.bin/vtfontcvt) -f compressed-source -o $@ $<",
+    tools = ["//usr.bin/vtfontcvt"],
+)
+
+# stand/loader.mk: ${HELP_FILENAME}: cat ${HELP_FILES} | awk -f merge_help.awk; HELP_FILES is help.common (and, with FDT,
+# stand/fdt/help.fdt).
+genrule(
+    name = "help",
+    srcs = ["//stand:common/help.common", "//stand:common/merge_help.awk"] + select({
+        "//stand:amd64": [],
+        "//stand:aarch64": ["//stand:fdt/help.fdt"],
+    }),
+    outs = ["loader.help.efi"],
+    cmd = "cat $(execpath //stand:common/help.common) " + select({
+        "//stand:amd64": "",
+        "//stand:aarch64": "$(execpath //stand:fdt/help.fdt)",
+    }) + " | /usr/bin/awk -f $(execpath //stand:common/merge_help.awk) > $@",
+)
+
+# ---- objects ------------------------------------------------------------------------------------------------------------
+
+# One object per source, in the order of SRCS that make links them in (efi/loader/Makefile, then the arch Makefile.inc,
+# then stand/loader.mk), so that the sections of the image come out in the same order. The loader's own objects are
+# linked as objects, not as an archive (see loader.bzl); the interpreter glue goes where loader.mk adds it.
+
+_FB = TEKEN
+_GFX = TEKEN + ["-Isys/cddl/contrib/opensolaris/common/lz4"] + ZLIB
+
+_HEAD = [
+    ("autoload.c", []),
+    ("bootinfo.c", TEKEN),
+    ("conf.c", []),
+    ("copy.c", []),
+    ("decompress.c", ZLIB + BZIP2 + ZSTD + XZ),
+    ("efi_main.c", []),
+    ("framebuffer.c", _FB),
+    ("main.c", _FB),
+    ("memdisk.c", ["-I$(BINDIR)/stand/efi/loader"]),
+    ("//stand:common/self_reloc.c", []),
+    (":vers.c", []),
+    ("//stand:common/gfx_fb.c", _GFX),
+    (":8x16.c", []),
+    ("//stand:efi/acpica/acpi_detect.c", []),
+    ("boottrace.c", []),
+    ("boottrace_blk.c", []),
+    ("boottrace_acpi.c", []),
+    ("boottrace_media.c", []),
+    ("boottrace_normal.c", []),
+    ("boottrace_fat.c", []),
+    ("netconsole_report.c", []),
+    ("netconsole_proto.c", []),
+    ("netconsole.c", []),
+    ("netconsole_undi.c", []),
+    ("netconsole_hardware.c", []),
+]
+
+# arch/<cpu>/Makefile.inc SRCS
+_ARCH_AMD64 = [(f, []) for f in [
+    "arch/amd64/amd64_tramp.S", "arch/amd64/start.S", "arch/amd64/elf64_freebsd.c", "arch/amd64/trap.c",
+    "arch/amd64/multiboot2.c", "arch/amd64/exc.S",
+    "//stand:i386/libi386/nullconsole.c", "//stand:i386/libi386/comconsole.c", "//stand:i386/libi386/spinconsole.c",
+]]
+_ARCH_ARM64 = [(f, []) for f in ["arch/arm64/exec.c", "arch/arm64/start.S", "//stand:arm64/libarm64/cache.c"]]
+
+# stand/loader.mk SRCS before the interpreter
+_LOADER_MK = [("//stand:common/" + f, TEKEN if f == "module.c" else []) for f in [
+    "boot.c", "commands.c", "console.c", "devopen.c", "interp.c", "interp_backslash.c", "interp_parse.c", "ls.c",
+    "misc.c", "modinfo.c", "module.c", "nvstore.c",
+]] + [
+    ("//contrib/pnglite:pnglite.c", ["-Icontrib/pnglite", "-DHAVE_MEMCPY", "-Isys/contrib/zlib"]),
+    ("//stand:common/tslog.c", []),
+]
+_ELF = {
+    "amd64": [(("//stand:common/" + f), []) for f in [
+        "load_elf32.c", "load_elf32_obj.c", "reloc_elf32.c", "load_elf64.c", "load_elf64_obj.c", "reloc_elf64.c",
+    ]],
+    "arm64": [(("//stand:common/" + f), []) for f in ["load_elf64.c", "reloc_elf64.c"]],
+}
+_DISK = [("//stand:common/disk.c", []), ("//stand:common/part.c", ZLIB), ("//stand:common/vdisk.c", []),
+         ("//stand:common/dev_net.c", []), ("//stand:common/bcache.c", []), ("//stand:common/md.c", [])]
+_ZFS_CMD = [("//stand:common/zfs_cmd.c", [])]
+
+_INTERP = {
+    "lua": ("//stand:common/interp_lua.c", ["-DLUA_PATH=\\\"/boot/lua\\\"", "-Ilibexec/flua/lfs"], ["//libexec/flua:lfs/lfs.h", "//contrib/lua:headers"]),
+    "4th": ("//stand:common/interp_forth.c", [], []),
+    "simp": ("//stand:common/interp_simple.c", [], []),
+}
+
+# {cpu: (before the interpreter, after it)}; amd64 and arm64 differ in the arch objects and in the ELF loaders.
+_PRE = {
+    "amd64": loader_objs(_HEAD + _ARCH_AMD64 + _LOADER_MK + _ELF["amd64"] + _DISK, "a"),
+    "arm64": loader_objs(_HEAD + _ARCH_ARM64 + _LOADER_MK + _ELF["arm64"] + _DISK, "r"),
+}
+_POST = loader_objs(_ZFS_CMD, "z")
+_INTERP_OBJ = {k: loader_objs([(v[0], v[1])], "i", hdrs = v[2]) for k, v in _INTERP.items()}
+
+# stand/efi/fdt/Makefile (LIB=efi_fdt), aarch64 only.
+stand_grp(
+    name = "efi_fdt",
+    srcs = ["//stand:efi/fdt/efi_fdt.c"],
+    copts = EFI_COPTS + ["-Istand/efi/include", "-Isys/contrib/edk2/Include", "-Istand/fdt", "-Istand/common"],
+    target_compatible_with = ["@platforms//cpu:aarch64"],
+)
+
+
+filegroup(
+    name = "ldscript",
+    srcs = select({
+        "//stand:amd64": ["arch/amd64/amd64.ldscript"],
+        "//stand:aarch64": ["arch/arm64/arm64.ldscript"],
+    }),
+)
+
+# ---- link and objcopy ---------------------------------------------------------------------------------------------------
+
+# make links ${OBJS} ${LDADD}, LDADD = ${LDR_INTERP} ${LIBEFI} ${LIBSAFDT} ${LIBEFI_FDT} ${LIBSA}; LDFLAGS =
+# -nostdlib -Wl,-T${LDSCRIPT},-Bsymbolic,-znotext -pie, and -Wl,-znocombreloc on amd64. No crt, no libc, no relro or now
+# (the toolchain's defaults are switched off).
+[
+    cc_binary(
+        name = "loader_" + interp + ".sym",
+        deps = select({
+            "//stand:amd64": _PRE["amd64"] + _INTERP_OBJ[interp] + _POST,
+            "//stand:aarch64": _PRE["arm64"] + _INTERP_OBJ[interp] + _POST,
+        }) + lib + ["//stand/efi/libefi"] + select({
+            "//stand:amd64": [],
+            "//stand:aarch64": ["//stand:libfdt", ":efi_fdt"],
+        }) + ["//stand:libsa"],
+        additional_linker_inputs = [":ldscript"],
+        features = ["-freebsd_link_flags", "-freebsd_exe_link_flags"],
+        linkopts = [
+            "-nostdlib",
+            "-Wl,-T,$(execpath :ldscript)",
+            "-Wl,-Bsymbolic,-znotext",
+            "-pie",
+        ] + select({
+            "//stand:amd64": ["-Wl,-znocombreloc"],
+            "//stand:aarch64": [],
+        }),
+    )
+    for interp, lib in [("lua", ["//stand:liblua"]), ("4th", ["//stand:libficl"]), ("simp", [])]
+]
+
+# ${LOADER}.efi: fail on undefined symbols, then elfcopy with the sections a PE image needs. EFI_TARGET is efi-app-x86_64
+# on amd64 and binary on arm64 (the .peheader section is in start.S there). SOURCE_DATE_EPOCH stamps the PE header.
+[
+    genrule(
+        name = "loader_" + interp + "_efi",
+        srcs = [":loader_" + interp + ".sym"],
+        outs = ["loader_" + interp + ".efi"],
+        cmd = "if /usr/bin/nm $< | /usr/bin/grep -q ' U '; then echo 'Undefined symbols in $<'; exit 1; fi; " +
+              "SOURCE_DATE_EPOCH=1704067200 /usr/bin/elfcopy -j .peheader -j .text -j .sdata -j .data -j .dynamic -j .dynsym " +
+              "-j .rel.dyn -j .rela.dyn -j .reloc -j .eh_frame -j set_Xcommand_set -j set_X" + interp + "_compile_set " +
+              "--output-target=" + select({
+                  "//stand:amd64": "efi-app-x86_64",
+                  "//stand:aarch64": "binary",
+              }) + " $< $@",
+    )
+    for interp in ["lua", "4th", "simp"]
+]
+
+# LINKS: ${BINDIR}/${LOADER}.efi -> ${BINDIR}/loader.efi for the default interpreter (lua).
+genrule(
+    name = "loader_efi",
+    srcs = [":loader_lua.efi"],
+    outs = ["loader.efi"],
+    cmd = "cp $< $@",
+)

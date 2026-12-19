@@ -1,0 +1,129 @@
+# stand/efi/boot1/Makefile (PROG=${BOOT1}.sym -> ${BOOT1}.efi) and stand/efi/gptboot/Makefile, read by hand.
+# Targets: boot1.efi (UFS and ZFS) and gptboot.efi (GPT and UFS, MK_LOADER_ZFS=no and EFI_DEBUG set in its Makefile),
+# with boot1.sym and gptboot.sym the ELF images they are made from. amd64 and aarch64 (stand/efi/boot1 has no 32 bit
+# variant; the ia32 boot1 is not built by make either).
+
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//stand:stand.bzl", "EFI_COPTS", "stand_objs")
+
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "stand_hdrs",
+    srcs = glob(["**/*.h"]),
+)
+
+# CFLAGS of boot1/Makefile (both programs); defs.mk and efi/Makefile.inc are in stand.bzl and EFI_COPTS.
+_BASE = EFI_COPTS + [
+    "-DEFI_BOOT1",
+    "-Istand/efi/include",
+    "-Isys/contrib/edk2/Include",
+    "-Isys/contrib/dev/acpica/include",
+    "-DEFI_UFS_BOOT",
+    "-Istand/common",
+] + select({
+    "//stand:amd64": ["-Istand/efi/include/amd64"],
+    "//stand:aarch64": [],
+})
+
+_ZFS_F = [
+    "-Istand/libsa/zfs",
+    "-Isys/cddl/boot/zfs",
+    "-Isys/crypto/skein",
+    "-Isys/contrib/openzfs/include",
+    "-Isys/contrib/openzfs/include/os/freebsd/spl",
+    "-Isys/contrib/openzfs/include/os/freebsd/zfs",
+    "-Isys/cddl/contrib/opensolaris/common/lz4",
+    "-include",
+    "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+]
+
+# boot1: SRCS = boot1.c proto.c self_reloc.c start.S ufs_module.c, then zfs_module.c (MK_LOADER_ZFS). self_reloc.c is
+# found in stand/common, start.S in stand/efi/loader/arch/<cpu>.
+_B1 = stand_objs("b1", [
+    ("boot1.c", []),
+    ("proto.c", []),
+    ("//stand:common/self_reloc.c", []),
+    ("//stand/efi/loader:arch/amd64/start.S", []),
+    ("ufs_module.c", []),
+    ("zfs_module.c", _ZFS_F),
+], _BASE + ["-DEFI_ZFS_BOOT"])
+
+# arm64 start.S
+_B1_ARM = stand_objs("b1a", [
+    ("boot1.c", []),
+    ("proto.c", []),
+    ("//stand:common/self_reloc.c", []),
+    ("//stand/efi/loader:arch/arm64/start.S", []),
+    ("ufs_module.c", []),
+    ("zfs_module.c", _ZFS_F),
+], _BASE + ["-DEFI_ZFS_BOOT"])
+
+# gptboot: gpt.c first (it is added before boot1/Makefile is included), then boot1's list without zfs_module.c; proto.c
+# is gptboot's own (the current directory is first on .PATH); EFI_DEBUG, BOOTPROG and ZLIB_CFLAGS.
+_GP_FLAGS = _BASE + ["-DEFI_DEBUG", "-Istand/efi/boot1", "-Istand/efi/gptboot", "-DBOOTPROG=\\\"gptboot.efi\\\"", "-DHAVE_MEMCPY", "-Isys/contrib/zlib"]
+
+_GP = stand_objs("gp", [
+    ("//stand:libsa/gpt.c", []),
+    ("boot1.c", []),
+    ("//stand:efi/gptboot/proto.c", []),
+    ("//stand:common/self_reloc.c", []),
+    ("//stand/efi/loader:arch/amd64/start.S", []),
+    ("ufs_module.c", []),
+], _GP_FLAGS)
+
+_GP_ARM = stand_objs("gpa", [
+    ("//stand:libsa/gpt.c", []),
+    ("boot1.c", []),
+    ("//stand:efi/gptboot/proto.c", []),
+    ("//stand:common/self_reloc.c", []),
+    ("//stand/efi/loader:arch/arm64/start.S", []),
+    ("ufs_module.c", []),
+], _GP_FLAGS)
+
+filegroup(
+    name = "ldscript",
+    srcs = select({
+        "//stand:amd64": ["//stand/efi/loader:arch/amd64/amd64.ldscript"],
+        "//stand:aarch64": ["//stand/efi/loader:arch/arm64/arm64.ldscript"],
+    }),
+)
+
+# LDADD = ${LIBEFI} ${LIBSA}; LDFLAGS = -nostdlib -Wl,-T${LDSCRIPT},-Bsymbolic,-znotext -pie (-Wl,-znocombreloc on amd64).
+[
+    cc_binary(
+        name = name + ".sym",
+        deps = select({
+            "//stand:amd64": amd,
+            "//stand:aarch64": arm,
+        }) + ["//stand/efi/libefi", "//stand:libsa"],
+        additional_linker_inputs = [":ldscript"],
+        features = ["-freebsd_link_flags", "-freebsd_exe_link_flags"],
+        linkopts = [
+            "-nostdlib",
+            "-Wl,-T,$(execpath :ldscript)",
+            "-Wl,-Bsymbolic,-znotext",
+            "-pie",
+        ] + select({
+            "//stand:amd64": ["-Wl,-znocombreloc"],
+            "//stand:aarch64": [],
+        }),
+    )
+    for name, amd, arm in [("boot1", _B1, _B1_ARM), ("gptboot", _GP, _GP_ARM)]
+]
+
+# ${BOOT1}.efi: no undefined symbols, then elfcopy of the PE sections (set_X* are loader only).
+[
+    genrule(
+        name = name + "_efi",
+        srcs = [":" + name + ".sym"],
+        outs = [name + ".efi"],
+        cmd = "if /usr/bin/nm $< | /usr/bin/grep -q ' U '; then echo 'Undefined symbols in $<'; exit 1; fi; " +
+              "SOURCE_DATE_EPOCH=1704067200 /usr/bin/elfcopy -j .peheader -j .text -j .sdata -j .data -j .dynamic -j .dynsym " +
+              "-j .rel.dyn -j .rela.dyn -j .reloc -j .eh_frame --output-target=" + select({
+                  "//stand:amd64": "efi-app-x86_64",
+                  "//stand:aarch64": "binary",
+              }) + " $< $@",
+    )
+    for name in ["boot1", "gptboot"]
+]

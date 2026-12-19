@@ -1,1 +1,9 @@
 exports_files(["geom_bsd_enc.c"])
+
+# --- stand/ (Daemonarchy 1.7 BAZEL-001): sources and headers the boot loaders compile ---
+filegroup(
+    name = "stand_hdrs",
+    srcs = glob(["*.h", "eli/*.h"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+exports_files(["eli/g_eli_hmac.c", "eli/pkcs5v2.c", "eli/g_eli_key.c", "eli/g_eli_key_cache.c"], visibility = ["//visibility:public"])

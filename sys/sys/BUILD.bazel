@@ -7,3 +7,11 @@ exports_files([
     "disk/gpt.h",
     "disk/mbr.h",
 ])
+
+# --- stand/ (Daemonarchy 1.7 BAZEL-001): sources and headers the boot loaders compile ---
+filegroup(
+    name = "stand_hdrs",
+    srcs = glob(["**/*.h"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+exports_files(["errno.h", "stdarg.h", "stdint.h"], visibility = ["//visibility:public"])

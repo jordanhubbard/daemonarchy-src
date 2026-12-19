@@ -32,3 +32,14 @@ exports_files(glob([
     "cmd/**/*.h",
     "include/**/*.h",
 ]))
+
+# --- stand/ (Daemonarchy 1.7 BAZEL-001): sources and headers the boot loaders compile ---
+filegroup(
+    name = "stand_hdrs",
+    srcs = glob(["include/**/*.h", "module/zstd/**/*.h", "module/icp/**/*.h", "module/icp/include/*.c", "module/os/freebsd/**/*.h", "module/zstd/**/*.c"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+exports_files(
+    glob(["module/zstd/lib/common/*.c", "module/zstd/lib/compress/*.c", "module/zstd/lib/decompress/*.c", "module/icp/algs/blake3/*.c"]) + ["module/os/freebsd/spl/list.c", "module/zstd/zfs_zstd.c"],
+    visibility = ["//visibility:public"],
+)

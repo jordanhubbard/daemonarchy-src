@@ -1,2 +1,68 @@
-# lib/libefivar and usr.sbin/efibootmgr build efichar.c from here (their Makefiles' .PATH).
+# lib/libefivar and usr.sbin/{efibootmgr,efivar} build efichar.c from here (their Makefiles' .PATH).
 exports_files(["efichar.c"])
+
+# stand/efi/libefi/Makefile (LIB=efi), read by hand: the boot loaders' EFI support library, linked into loader.efi and
+# boot1.efi. Flags: stand/defs.mk (via //stand:stand.bzl), stand/efi/Makefile.inc and this Makefile's own.
+load("//stand:stand.bzl", "EFI_COPTS", "stand_grp")
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+# stand/defs.mk: teken.c: teken_state.h; teken_state.h: awk -f sys/teken/gensequences sys/teken/sequences
+genrule(
+    name = "teken_state",
+    srcs = ["//sys:teken/sequences", "//sys:teken/gensequences"],
+    outs = ["teken_state.h"],
+    cmd = "/usr/bin/awk -f $(location //sys:teken/gensequences) $(location //sys:teken/sequences) > $@",
+)
+
+_COMMON = [
+    "delay.c", "devicename.c", "devpath.c", "efi_console.c", "efi_driver_utils.c", "efichar.c", "eficom.c", "efienv.c",
+    "efihttp.c", "efinet.c", "efipart.c", "efizfs.c", "env.c", "errno.c", "handles.c", "libefi.c", "tpm.c", "wchar.c",
+]
+
+# Flags of Makefile + efi/Makefile.inc + defs.mk for LOADER_NET_SUPPORT/LOADER_MD_SUPPORT yes (set before bsd.init.mk).
+_FLAGS = EFI_COPTS + [
+    "-I$(BINDIR)/stand/efi/libefi",
+    "-Istand/efi/include",
+    "-Isys/contrib/edk2/Include",
+    "-Istand/libsa/zfs",
+    "-Isys/cddl/boot/zfs",
+    "-Isys/cddl/contrib/opensolaris/uts/common",
+    "-DEFI_ZFS_BOOT",
+    "-Istand/common",
+    "-D__printf__=__freebsd_kprintf__",
+    "-DTERM_EMU",
+    "-DLOADER_NET_SUPPORT",
+    "-DLOADER_MD_SUPPORT",
+] + select({
+    "//stand:amd64": ["-Istand/efi/include/amd64"],
+    "//stand:aarch64": [],
+})
+
+stand_grp(
+    name = "efi_main",
+    srcs = [f for f in _COMMON if f not in ["efi_console.c", "tpm.c"]] + select({
+        "//stand:amd64": ["time.c"],
+        "//stand:aarch64": ["time_arm64.c"],
+    }),
+    copts = _FLAGS,
+)
+
+stand_grp(
+    name = "efi_console",
+    srcs = ["efi_console.c"],
+    hdrs = [":teken_state.h"],
+    copts = _FLAGS + ["-Isys/teken", "-Icontrib/pnglite", "-Istand/efi/loader"],
+)
+
+stand_grp(name = "efi_tpm", srcs = ["tpm.c"], copts = _FLAGS + ["-Istand/efi/loader"])
+
+stand_grp(
+    name = "efi_teken",
+    srcs = ["//sys:teken/teken.c"],
+    hdrs = [":teken_state.h"],
+    copts = _FLAGS + ["-Isys/teken"],
+)
+
+cc_library(name = "libefi", deps = [":efi_main", ":efi_console", ":efi_tpm", ":efi_teken"])

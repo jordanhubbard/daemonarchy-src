@@ -1,0 +1,388 @@
+# Native Bazel rules for stand/ (Daemonarchy 1.7 BAZEL-001): the boot loaders and the freestanding libraries they link.
+# Written by hand from stand/Makefile, stand/defs.mk, stand/loader.mk and the Makefiles under stand/; no make, no
+# `make -V`. stand.bzl carries the flags of stand/defs.mk; this file lists sources the way each Makefile does, with
+# the .PATH search already applied (the first directory on the .PATH list that has the file).
+#
+# Default options (src.opts.mk): MK_LOADER_ZFS yes, MK_LOADER_GELI yes, MK_LOADER_LUA yes, MK_FORTH yes, MK_FDT yes
+# (aarch64), MK_LOADER_VERIEXEC no, MK_LOADER_EFI_SECUREBOOT no, MK_LOADER_VERBOSE no, MK_LOADER_USB no.
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//stand:stand.bzl", "stage_include", "stand_grp")
+
+package(default_visibility = ["//visibility:public"])
+
+config_setting(name = "amd64", constraint_values = ["@platforms//cpu:x86_64"])
+
+config_setting(name = "aarch64", constraint_values = ["@platforms//cpu:aarch64"])
+
+# Everything under stand/ that is a header or is included as text. Subpackages (stand/efi/include, stand/efi/libefi)
+# have their own targets.
+filegroup(
+    name = "stand_hdrs",
+    srcs = glob([
+        "**/*.h",
+        "**/*.inc",
+        # .c files that other .c files include as text.
+        "libsa/zfs/zfsimpl.c",
+        "libsa/ufsread.c",
+        "libsa/cd9660read.c",
+        "common/load_elf.c",
+        "common/load_elf_obj.c",
+        "common/reloc_elf.c",
+        "ficl/x86/sysdep.c",
+    ]),
+)
+
+# stand/libsa/Makefile (beforedepend) and stand/defs.mk (_ILINKS): the private include directory, made of links.
+# machine -> sys/<arch>/include, x86 -> sys/x86/include, the libc headers libsa can use unchanged, stand.h under the
+# names of the libc headers it replaces, errno.h, stdarg.h and stdint.h from sys/sys, and empty xlocale headers.
+_INC_COMMON = {
+    "//include:a.out.h": "a.out.h",
+    "//include:assert.h": "assert.h",
+    "//include:elf.h": "elf.h",
+    "//include:limits.h": "limits.h",
+    "//include:nlist.h": "nlist.h",
+    "//include:setjmp.h": "setjmp.h",
+    "//include:stddef.h": "stddef.h",
+    "//include:stdbool.h": "stdbool.h",
+    "//include:string.h": "string.h",
+    "//include:strings.h": "strings.h",
+    "//include:time.h": "time.h",
+    "//include:uuid.h": "uuid.h",
+    "//include:arpa/inet.h": "arpa/inet.h",
+    "//include:arpa/tftp.h": "arpa/tftp.h",
+    "//include:ssp/ssp.h": "ssp/ssp.h",
+    "//sys/sys:errno.h": "errno.h",
+    "//sys/sys:stdarg.h": "stdarg.h",
+    "//sys/sys:stdint.h": "stdint.h",
+    ":libsa/stand.h": "ctype.h,fcntl.h,signal.h,stdio.h,stdlib.h,unistd.h",
+}
+
+stage_include(
+    name = "inc_amd64",
+    root = "inc",
+    dirs = {
+        "//sys/amd64/include:stand_hdrs": "machine",
+        "//sys/x86/include:stand_hdrs": "x86",
+    },
+    empty = ["xlocale/_time.h", "xlocale/_strings.h", "xlocale/_string.h"],
+    files = _INC_COMMON,
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+)
+
+stage_include(
+    name = "inc_aarch64",
+    root = "inc",
+    dirs = {"//sys/arm64/include:stand_hdrs": "machine"},
+    empty = ["xlocale/_time.h", "xlocale/_strings.h", "xlocale/_string.h"],
+    files = _INC_COMMON,
+    target_compatible_with = ["@platforms//cpu:aarch64"],
+)
+
+filegroup(
+    name = "hdrs",
+    srcs = [
+        ":stand_hdrs",
+        "//sys/sys:stand_hdrs",
+        "//stand/efi/loader:stand_hdrs",
+        "//stand/efi/boot1:stand_hdrs",
+        "//lib/libc:stand_hdrs",
+        "//sys:stand_hdrs",
+        "//sys/contrib/zlib:stand_hdrs",
+        "//sys/contrib/openzfs:stand_hdrs",
+        "//sys/crypto:stand_hdrs",
+        "//sys/crypto/sha2:stand_hdrs",
+        "//sys/crypto/skein:stand_hdrs",
+        "//sys/geom:stand_hdrs",
+        "//sys/ufs/ffs:stand_hdrs",
+        "//sys/libkern:stand_hdrs",
+        "//sys/kern:stand_hdrs",
+        "//sys/cddl/contrib/opensolaris/common/lz4:stand_hdrs",
+        "//contrib/bzip2:stand_hdrs",
+        "//sys/contrib/xz-embedded:stand_hdrs",
+        "//contrib/llvm-project/compiler-rt/lib/builtins:stand_hdrs",
+        "//contrib/pnglite:stand_hdrs",
+    ] + select({
+        ":amd64": [":inc_amd64"],
+        ":aarch64": [":inc_aarch64"],
+    }),
+)
+
+# ---- libsa (stand/libsa/Makefile, LIB=sa) -------------------------------------------------------------------------
+
+_ZLIB = ["-DHAVE_MEMCPY", "-Isys/contrib/zlib"]
+_BZIP2 = ["-Icontrib/bzip2", "-DBZ_NO_STDIO", "-DBZ_NO_COMPRESS"]
+_XZ = ["-DXZ_USE_CRC64", "-Isys/contrib/xz-embedded/freebsd", "-Isys/contrib/xz-embedded/linux/include/linux"]
+_LZ4 = ["-Isys/cddl/contrib/opensolaris/common/lz4"]
+_ZFSTOP = "sys/contrib/openzfs"
+_ZFSOSINC = _ZFSTOP + "/include/os/freebsd"
+_ZFS_EARLY = ["-Istand/libsa/zfs/spl", "-I" + _ZFSOSINC, "-I" + _ZFSOSINC + "/spl", "-I" + _ZFSOSINC + "/zfs"]
+_ZFS_F = [
+    "-include",
+    _ZFSTOP + "/include/sys/simd_config.h",
+    "-include",
+    _ZFSOSINC + "/spl/sys/ccompile.h",
+    "-I" + _ZFSTOP + "/include",
+    "-DNEED_SOLARIS_BOOLEAN",
+]
+_ZSTD_F = ["-U__BMI__", "-DDYNAMIC_BMI2=0", "-DZSTD_TRACE=0", "-Wno-bitwise-instead-of-logical"]
+
+# SRCS found in stand/libsa itself (the current directory is first on .PATH).
+_SA_OWN = [
+    "__main.c", "abort.c", "assert.c", "bcd.c", "environment.c", "features.c", "getopt.c", "gets.c", "globals.c",
+    "hexdump.c", "nvstore.c", "pager.c", "panic.c", "printf.c", "strdup.c", "strerror.c", "random.c", "sbrk.c",
+    "tslog.c", "twiddle.c", "zalloc.c", "zalloc_malloc.c", "strcasecmp.c",
+    "closeall.c", "dev.c", "ioctl.c", "nullfs.c", "stat.c", "mount.c", "fstat.c", "close.c", "lseek.c", "open.c",
+    "read.c", "write.c", "readdir.c", "preload.c",
+    "arp.c", "ether.c", "ip.c", "inet_ntoa.c", "in_cksum.c", "net.c", "udp.c", "netif.c", "rpc.c",
+    "bootp.c", "rarp.c", "bootparam.c", "ufs.c", "nfs.c", "cd9660.c", "tftp.c",
+    "dosfs.c", "ext2fs.c", "splitfs.c", "time.c",
+    "uuid_from_string.c", "uuid_to_string.c", "crc32_libkern.c",
+    # GELI (stand/libsa/geli/Makefile.inc, MK_LOADER_GELI yes): pwgets.c geliboot.c geliboot_crypto.c are in libsa/geli.
+    "geli/pwgets.c", "geli/geliboot.c", "geli/geliboot_crypto.c",
+]
+
+# lib/libc/string, lib/libc/stdlib, lib/libc/net and lib/libc/uuid, as the .PATH lines of the Makefile name them.
+_SA_LIBC = ["//lib/libc:string/" + f + ".c" for f in [
+    "bcmp", "bcopy", "bzero", "ffs", "fls", "memccpy", "memchr", "memcmp", "memcpy", "memmove", "memset",
+    "strcat", "strchr", "strchrnul", "strcmp", "strcpy", "stpcpy", "stpncpy", "strcspn", "strlcat", "strlcpy",
+    "strlen", "strncat", "strncmp", "strncpy", "strnlen", "strpbrk", "strrchr", "strsep", "strspn", "strstr",
+    "strtok", "swab",
+]] + ["//lib/libc:stdlib/" + f + ".c" for f in ["abs", "strtol", "strtoll", "strtoul", "strtoull"]] + [
+    "//lib/libc:net/ntoh.c",
+    "//lib/libc:uuid/uuid_create_nil.c",
+    "//lib/libc:uuid/uuid_equal.c",
+    "//lib/libc:uuid/uuid_is_nil.c",
+    # sys/kern, sys/libkern, sys/geom/eli, sys/crypto/*, sys/ufs/ffs: the other .PATH entries.
+    "//sys/kern:subr_boot.c",
+    "//sys/libkern:explicit_bzero.c",
+    "//sys/geom:eli/g_eli_hmac.c",
+    "//sys/geom:eli/pkcs5v2.c",
+    "//sys/geom:eli/g_eli_key.c",
+    "//sys/geom:eli/g_eli_key_cache.c",
+    "//sys:opencrypto/xform_aes_xts.c",
+    "//sys/crypto/sha2:sha256c.c",
+    "//sys/crypto/sha2:sha512c.c",
+    "//sys/ufs/ffs:ffs_subr.c",
+    "//sys/ufs/ffs:ffs_tables.c",
+    # The geli sources that live in libsa/geli (gelidev.c, geli_metadata.c) are in their own group below.
+]
+
+# compiler-rt builtins, for the integer division and shifts the freestanding code needs.
+_SA_BUILTINS = ["//contrib/llvm-project/compiler-rt/lib/builtins:" + f + ".c" for f in [
+    "clzsi2", "ctzsi2", "divmoddi4", "divmodsi4", "divdi3", "divsi3", "moddi3", "modsi3", "udivmoddi4",
+    "udivmodsi4", "udivdi3", "udivsi3", "umoddi3", "umodsi3", "ashldi3", "ashrdi3", "lshrdi3",
+]]
+
+stand_grp(
+    name = "sa_main",
+    srcs = [":libsa/" + f for f in _SA_OWN] + _SA_LIBC + _SA_BUILTINS + select({
+        ":amd64": [":libsa/x86/hypervisor.c", ":libsa/amd64/_setjmp.S"],
+        ":aarch64": ["//lib/libc:aarch64/gen/_setjmp.S"],
+    }),
+)
+
+stand_grp(
+    name = "sa_smbios",
+    srcs = [":libsa/smbios.c"],
+    copts = ["-DSMBIOS_SERIAL_NUMBERS"],
+)
+
+stand_grp(name = "sa_md5", srcs = ["//sys/crypto:md5c.c"], copts = ["-DSTANDALONE_SMALL"])
+
+stand_grp(
+    name = "sa_zlib_fs",
+    srcs = [":libsa/gzipfs.c", ":libsa/pkgfs.c"],
+    copts = _ZLIB,
+)
+
+stand_grp(
+    name = "sa_zlib",
+    srcs = ["//sys/contrib/zlib:" + f for f in ["adler32.c", "crc32.c", "infback.c", "inffast.c", "inflate.c", "inftrees.c", "zutil.c"]],
+    copts = _ZLIB,
+)
+
+stand_grp(
+    name = "sa_bzip2",
+    srcs = ["//contrib/bzip2:" + f for f in ["bzlib.c", "crctable.c", "decompress.c", "huffman.c", "randtable.c"]],
+    copts = ["-DBZ_NO_STDIO", "-DBZ_NO_COMPRESS"],
+)
+
+stand_grp(name = "sa_bzipfs", srcs = [":libsa/bzipfs.c"], copts = _BZIP2)
+
+stand_grp(
+    name = "sa_xz",
+    srcs = ["//sys/contrib/xz-embedded:linux/lib/xz/" + f for f in ["xz_crc32.c", "xz_crc64.c", "xz_dec_bcj.c", "xz_dec_lzma2.c", "xz_dec_stream.c"]] + [":libsa/xz.c", ":libsa/xzfs.c"],
+    copts = _XZ,
+)
+
+stand_grp(name = "sa_lz4", srcs = ["//sys/cddl/contrib/opensolaris/common/lz4:lz4.c"], copts = _LZ4)
+
+# GELI: rijndael with -DNDEBUG; gelidev.c and geli_metadata.c with -I stand/common.
+stand_grp(
+    name = "sa_geli_rijndael",
+    srcs = ["//sys/crypto:rijndael/" + f for f in ["rijndael-alg-fst.c", "rijndael-api-fst.c", "rijndael-api.c"]],
+    copts = ["-DNDEBUG"],
+)
+
+stand_grp(
+    name = "sa_geli_dev",
+    srcs = [":libsa/geli/gelidev.c", ":libsa/geli/geli_metadata.c"],
+    copts = ["-Istand/common"],
+)
+
+# ZFS (stand/libsa/zfs/Makefile.inc, MK_LOADER_ZFS yes).
+stand_grp(
+    name = "sa_zfs",
+    srcs = [":libsa/zfs/zfs.c"],
+    early = _ZFS_EARLY,
+    copts = _ZFS_F + ["-DHAS_ZSTD_ZFS", "-Isys/cddl/boot/zfs", "-Istand/common", "-Isys/crypto/skein", "-Isys/cddl/contrib/opensolaris/common/lz4"],
+)
+
+stand_grp(name = "sa_zfs_nvlist", srcs = [":libsa/zfs/nvlist.c"], early = _ZFS_EARLY, copts = _ZFS_F)
+
+stand_grp(name = "sa_zfs_list", srcs = ["//sys/contrib/openzfs:module/os/freebsd/spl/list.c"], early = _ZFS_EARLY, copts = _ZFS_F)
+
+stand_grp(name = "sa_zfs_skein", srcs = ["//sys/crypto/skein:skein.c"], copts = _ZFS_F)
+
+stand_grp(name = "sa_zfs_skein_block", srcs = ["//sys/crypto/skein:skein_block.c"], copts = _ZFS_F + ["-DSKEIN_LOOP=111"])
+
+stand_grp(
+    name = "sa_zfs_zstd",
+    srcs = ["//sys/contrib/openzfs:module/zstd/zfs_zstd.c"],
+    early = _ZFS_EARLY,
+    copts = _ZFS_F + ["-DIN_BASE", "-DIN_LIBSA"],
+)
+
+stand_grp(
+    name = "sa_zfs_blake3",
+    srcs = ["//sys/contrib/openzfs:module/icp/algs/blake3/" + f for f in ["blake3.c", "blake3_generic.c"]],
+    early = _ZFS_EARLY + ["-DOMIT_SIMD"],
+    copts = _ZFS_F,
+)
+
+stand_grp(
+    name = "sa_zfs_blake3_impl",
+    srcs = ["//sys/contrib/openzfs:module/icp/algs/blake3/blake3_impl.c"],
+    early = _ZFS_EARLY + ["-DOMIT_SIMD"],
+    copts = _ZFS_F + ["-I" + _ZFSTOP + "/module/icp/algs/blake3", "-I" + _ZFSTOP + "/module/icp/include", "-DIN_LIBSA"],
+)
+
+stand_grp(
+    name = "sa_zstd",
+    srcs = [":libsa/zfs/xxhash.c"] + ["//sys/contrib/openzfs:module/zstd/lib/common/" + f for f in [
+        "entropy_common.c", "error_private.c", "fse_decompress.c", "pool.c", "zstd_common.c",
+    ]] + ["//sys/contrib/openzfs:module/zstd/lib/compress/" + f for f in [
+        "hist.c", "zstd_double_fast.c", "zstd_fast.c", "zstd_lazy.c", "zstd_ldm.c", "zstd_preSplit.c",
+    ]] + ["//sys/contrib/openzfs:module/zstd/lib/decompress/" + f for f in [
+        "huf_decompress.c", "zstd_ddict.c", "zstd_decompress.c", "zstd_decompress_block.c",
+    ]],
+    copts = _ZSTD_F + ["-I" + _ZFSTOP + "/module/zstd/lib/common"],
+)
+
+stand_grp(name = "sa_zstdfs", srcs = [":libsa/zstdfs.c"], copts = ["-I" + _ZFSTOP + "/module/zstd/lib"])
+
+cc_library(
+    name = "libsa",
+    deps = [
+        ":sa_main", ":sa_smbios", ":sa_md5", ":sa_zlib_fs", ":sa_zlib", ":sa_bzip2", ":sa_bzipfs", ":sa_xz", ":sa_lz4",
+        ":sa_geli_rijndael", ":sa_geli_dev",
+        ":sa_zfs", ":sa_zfs_nvlist", ":sa_zfs_list", ":sa_zfs_skein", ":sa_zfs_skein_block", ":sa_zfs_zstd",
+        ":sa_zfs_blake3", ":sa_zfs_blake3_impl", ":sa_zstd", ":sa_zstdfs",
+    ],
+)
+
+
+# ---- liblua (stand/liblua/Makefile, LIB=lua; MK_LOADER_LUA yes) -------------------------------------------------------
+# The Lua interpreter of the loader: contrib/lua/src, stand/liblua's own glue, and flua's lfs and libhash.
+
+_LUA_F = [
+    "-Icontrib/lua/src",
+    "-Istand/common",
+    "-Istand/liblua",
+    "-DLUA_PATH=\\\"/boot/lua\\\"",
+    "-DLUA_PATH_DEFAULT=\\\"/boot/lua/?.lua\\\"",
+    "-nostdlib",
+    "-DLUA_USE_POSIX",
+    "-D__BSD_VISIBLE",
+    "-Istand/include",
+]
+
+_LUA_HDRS = ["//contrib/lua:headers", "//libexec/flua:lfs/lfs.h", "//libexec/flua:libhash/lhash.h"]
+
+stand_grp(
+    name = "lua_core",
+    srcs = ["//contrib/lua:src/" + f + ".c" for f in [
+        "lapi", "lcode", "lctype", "ldebug", "ldo", "ldump", "lfunc", "lgc", "llex", "lmem", "lobject", "lopcodes",
+        "lparser", "lstate", "lstring", "ltable", "ltm", "lundump", "lvm", "lzio",
+        "lauxlib", "lbaselib", "lstrlib", "loadlib",
+    ]] + [":liblua/" + f for f in ["lerrno.c", "lpager.c", "lstd.c", "lutils.c"]] + ["//libexec/flua:lfs/lfs.c"],
+    hdrs = _LUA_HDRS,
+    copts = _LUA_F,
+)
+
+stand_grp(
+    name = "lua_gfx",
+    srcs = [":liblua/gfx_utils.c"],
+    hdrs = _LUA_HDRS,
+    copts = _LUA_F + ["-Isys/teken", "-Icontrib/pnglite"],
+)
+
+stand_grp(
+    name = "lua_hash",
+    srcs = ["//libexec/flua:libhash/lhash.c"],
+    hdrs = _LUA_HDRS,
+    copts = _LUA_F + ["-Ilibexec/flua/libhash", "-Isys/crypto/sha2"],
+)
+
+cc_library(name = "liblua", deps = [":lua_core", ":lua_gfx", ":lua_hash"])
+
+# ---- ficl (stand/ficl/Makefile, LIB=ficl; MK_FORTH yes) ---------------------------------------------------------------
+# softcore.c: the Forth words in ficl/softwords, run through softcore.awk. The Makefile stamps `LC_ALL=C date`; this
+# uses the date of SOURCE_DATE_EPOCH (1704067200, as stand/efi/Makefile.inc sets it) so that the build is reproducible.
+genrule(
+    name = "ficl_softcore",
+    srcs = [
+        "ficl/softwords/" + f
+        for f in ["softcore.fr", "jhlocal.fr", "marker.fr", "freebsd.fr", "ficllocal.fr", "ifbrack.fr", "softcore.awk"]
+    ],
+    outs = ["ficl/softcore.c"],
+    cmd = "(cat $(location ficl/softwords/softcore.fr) $(location ficl/softwords/jhlocal.fr) $(location ficl/softwords/marker.fr) $(location ficl/softwords/freebsd.fr) $(location ficl/softwords/ficllocal.fr) $(location ficl/softwords/ifbrack.fr) | /usr/bin/awk -f $(location ficl/softwords/softcore.awk) -v datestamp=\"`LC_ALL=C /bin/date -ur 1704067200`\") > $@",
+)
+
+_FICL_F = [
+    "-Istand/ficl",
+    "-Istand/common",
+    "-DBF_DICTSIZE=30000",
+] + select({
+    ":amd64": ["-Istand/ficl/amd64"],
+    ":aarch64": ["-Istand/ficl/aarch64"],
+})
+
+stand_grp(
+    name = "ficl_main",
+    srcs = [":ficl/" + f for f in [
+        "dict.c", "ficl.c", "fileaccess.c", "float.c", "loader.c", "math64.c", "prefix.c", "search.c", "stack.c",
+        "tools.c", "vm.c", "words.c",
+    ]] + select({
+        ":amd64": [":ficl/amd64/sysdep.c"],
+        ":aarch64": [":ficl/aarch64/sysdep.c"],
+    }) + [":ficl_softcore"],
+    copts = _FICL_F,
+)
+
+stand_grp(name = "ficl_gfx", srcs = [":ficl/gfx_loader.c"], copts = _FICL_F + ["-Isys/teken", "-Icontrib/pnglite"])
+
+cc_library(name = "libficl", deps = [":ficl_main", ":ficl_gfx"])
+
+# ---- libfdt and the loader's fdt commands (stand/fdt/Makefile, LIB=fdt; aarch64, MK_FDT yes) -----------------------------
+stand_grp(
+    name = "libfdt",
+    srcs = ["//sys:contrib/libfdt/" + f + ".c" for f in [
+        "fdt", "fdt_ro", "fdt_wip", "fdt_sw", "fdt_rw", "fdt_strerror", "fdt_empty_tree", "fdt_addresses", "fdt_overlay",
+    ]] + [":fdt/fdt_loader_cmd.c"],
+    copts = ["-Isys/contrib/libfdt", "-Istand/common", "-Istand/fdt"],
+    target_compatible_with = ["@platforms//cpu:aarch64"],
+)
+
+exports_files(glob(["**/*.c", "**/*.S", "**/*.ldscript", "**/*.h", "**/version", "**/help.*", "**/merge_help.awk", "**/newvers.sh"], allow_empty = True))
