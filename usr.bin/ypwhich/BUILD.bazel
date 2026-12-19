@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/ypwhich/Makefile: SRCS=yplib_host.c ypwhich.c; yplib_host.c is found on .PATH usr.sbin/ypserv/common, CFLAGS -I the same directory and -I. (yplib_host.h is exported with it).
+
+cc_binary(
+    name = "ypwhich",
+    srcs = ["//usr.sbin/ypserv:common/yplib_host.c", "//usr.sbin/ypserv:common/yplib_host.h", "ypwhich.c"],
+    copts = ["-Iusr.sbin/ypserv/common"],
+    visibility = ["//visibility:public"],
+)

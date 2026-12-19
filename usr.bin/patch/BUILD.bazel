@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/patch/Makefile: SRCS=backupfile.c inp.c mkpath.c patch.c pch.c util.c; no LIBADD.
+
+cc_binary(
+    name = "patch",
+    srcs = [
+        "backupfile.c",
+        "backupfile.h",
+        "common.h",
+        "inp.c",
+        "inp.h",
+        "mkpath.c",
+        "patch.c",
+        "pch.c",
+        "pch.h",
+        "pathnames.h",
+        "util.c",
+        "util.h",
+    ],
+    visibility = ["//visibility:public"],
+)

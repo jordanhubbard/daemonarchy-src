@@ -1,0 +1,33 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/w/Makefile: SRCS=fmt.c pr_time.c proc_compare.c w.c; fmt.c is found along .PATH in bin/ps (exported there with its ps.h and extern.h, which fmt.c includes from its own directory), the others are local.
+# LIBADD=kvm sbuf xo util (shared by path). LINKS (uptime -> w) is an install step.
+_LIBS = [
+        "//lib/libkvm:libkvm.so.7",
+        "//lib/libsbuf:libsbuf.so.6",
+        "//lib/libxo/libxo:libxo.so.0",
+        "//lib/libutil:libutil.so.10",
+    ]
+
+cc_binary(
+    name = "w",
+    srcs = [
+        "//bin/ps:fmt.c",
+        "//bin/ps:ps.h",
+        "//bin/ps:extern.h",
+        "extern.h",
+        "pr_time.c",
+        "proc_compare.c",
+        "w.c",
+    ],
+    deps = [
+        "//lib/libkvm:kvm_headers",
+        "//lib/libsbuf:sbuf_headers",
+        "//lib/libxo/libxo:xo_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/ruptime/Makefile: PROG=ruptime (ruptime.c); no LIBADD.
+
+cc_binary(
+    name = "ruptime",
+    srcs = ["ruptime.c"],
+    visibility = ["//visibility:public"],
+)
