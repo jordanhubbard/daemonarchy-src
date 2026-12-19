@@ -1,0 +1,16 @@
+load("//lib/clang:llvm.bzl", "llvm_prog")
+
+# usr.bin/clang/clang-scan-deps/Makefile, read by hand (lib/clang/gen_bazel.py style): PROG_CXX=clang-scan-deps, SRCDIR=clang/tools/clang-scan-deps, the 2 SRCS below,
+# linked as the non-bootstrap clang.prog.mk does (private LLVM and Clang libraries, libz, libprivatezstd, execinfo, ncursesw, pthread, C++ runtime).
+
+llvm_prog(
+    name = "clang-scan-deps",
+    kind = "clang",
+    srcs = [
+        "//contrib/llvm-project/clang:tools/clang-scan-deps/ClangScanDeps.cpp",
+        "clang-scan-deps-driver.cpp",
+    ],
+    gen = [("Opts.inc", "Opts.td")],
+    gen_root = "contrib/llvm-project/clang/tools/clang-scan-deps",
+    visibility = ["//visibility:public"],
+)

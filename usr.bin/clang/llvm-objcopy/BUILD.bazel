@@ -1,0 +1,19 @@
+load("//lib/clang:llvm.bzl", "llvm_prog")
+
+# usr.bin/clang/llvm-objcopy/Makefile, read by hand (lib/clang/gen_bazel.py style): PROG_CXX=llvm-objcopy, SRCDIR=llvm/tools/llvm-objcopy, the 3 SRCS below,
+# linked as the non-bootstrap llvm.prog.mk does (private LLVM libraries, libz, libprivatezstd, execinfo, tinfow, pthread, C++ runtime).
+
+llvm_prog(
+    name = "llvm-objcopy",
+    kind = "llvm",
+    srcs = [
+        "//contrib/llvm-project/llvm:tools/llvm-objcopy/ObjcopyOptions.cpp",
+        "llvm-objcopy-driver.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-objcopy/llvm-objcopy.cpp",
+    ],
+    gen = [("BitcodeStripOpts.inc", "BitcodeStripOpts.td"), ("InstallNameToolOpts.inc", "InstallNameToolOpts.td"), ("ObjcopyOpts.inc", "ObjcopyOpts.td"), ("StripOpts.inc", "StripOpts.td")],
+    gen_root = "contrib/llvm-project/llvm/tools/llvm-objcopy",
+    gen_extra_incs = ["contrib/llvm-project/llvm/tools/llvm-objcopy"],
+    copts = ["-I", "contrib/llvm-project/llvm/tools/llvm-objcopy"],
+    visibility = ["//visibility:public"],
+)

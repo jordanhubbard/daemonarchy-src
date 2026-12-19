@@ -2,8 +2,10 @@ load("@rules_cc//cc:defs.bzl", "cc_library")
 
 # lib/clang: the checked-in LLVM configuration headers (what CMake's configure_file made for the vendor build) and the shared
 # build settings every LLVM library and program in lib/clang and usr.bin/clang compiles with, from llvm.pre.mk and llvm.build.mk
-# read by hand (no make). Defaults of src.opts.mk: no assertions (-DNDEBUG), targets AArch64 ARM PowerPC RISCV X86, OS_REVISION 16.
+# read by hand (no make). Defaults of src.opts.mk: assertions on (no -DNDEBUG), targets AArch64 ARM PowerPC RISCV X86, OS_REVISION 16.0.
 exports_files(["llvm.bzl"], visibility = ["//visibility:public"])
+
+exports_files(["freebsd_cc_version.h"], visibility = ["//visibility:public"])
 
 filegroup(
     name = "config_headers",

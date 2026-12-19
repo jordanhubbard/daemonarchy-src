@@ -1,0 +1,17 @@
+load("//lib/clang:llvm.bzl", "llvm_prog")
+
+# usr.bin/clang/clang/Makefile, read by hand (lib/clang/gen_bazel.py style): PROG_CXX=clang, SRCDIR=clang/tools/driver, the 5 SRCS below,
+# linked as the non-bootstrap clang.prog.mk does (private LLVM and Clang libraries, libz, libprivatezstd, execinfo, ncursesw, pthread, C++ runtime).
+
+llvm_prog(
+    name = "clang",
+    kind = "clang",
+    srcs = [
+        "//contrib/llvm-project/clang:tools/driver/cc1_main.cpp",
+        "//contrib/llvm-project/clang:tools/driver/cc1as_main.cpp",
+        "//contrib/llvm-project/clang:tools/driver/cc1gen_reproducer_main.cpp",
+        "clang-driver.cpp",
+        "//contrib/llvm-project/clang:tools/driver/driver.cpp",
+    ],
+    visibility = ["//visibility:public"],
+)

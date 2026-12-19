@@ -1,0 +1,16 @@
+load("//lib/clang:llvm.bzl", "llvm_prog")
+
+# usr.bin/clang/llvm-cxxfilt/Makefile, read by hand (lib/clang/gen_bazel.py style): PROG_CXX=llvm-cxxfilt, SRCDIR=llvm/tools/llvm-cxxfilt, the 2 SRCS below,
+# linked as the non-bootstrap llvm.prog.mk does (private LLVM libraries, libz, libprivatezstd, execinfo, tinfow, pthread, C++ runtime).
+
+llvm_prog(
+    name = "llvm-cxxfilt",
+    kind = "llvm",
+    srcs = [
+        "llvm-cxxfilt-driver.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-cxxfilt/llvm-cxxfilt.cpp",
+    ],
+    gen = [("Opts.inc", "Opts.td")],
+    gen_root = "contrib/llvm-project/llvm/tools/llvm-cxxfilt",
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,16 @@
+load("//lib/clang:llvm.bzl", "llvm_prog")
+
+# usr.bin/clang/llvm-size/Makefile, read by hand (lib/clang/gen_bazel.py style): PROG_CXX=llvm-size, SRCDIR=llvm/tools/llvm-size, the 2 SRCS below,
+# linked as the non-bootstrap llvm.prog.mk does (private LLVM libraries, libz, libprivatezstd, execinfo, tinfow, pthread, C++ runtime).
+
+llvm_prog(
+    name = "llvm-size",
+    kind = "llvm",
+    srcs = [
+        "llvm-size-driver.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-size/llvm-size.cpp",
+    ],
+    gen = [("Opts.inc", "Opts.td")],
+    gen_root = "contrib/llvm-project/llvm/tools/llvm-size",
+    visibility = ["//visibility:public"],
+)

@@ -2,7 +2,7 @@
 # This package holds only the LLVM part (llvm/); the rest of the project is built from its own packages.
 exports_files(
     glob(
-        ["lib/**/*.cpp", "lib/**/*.c", "utils/TableGen/**/*.cpp", "tools/**/*.cpp"],
+        ["lib/**/*.cpp", "lib/**/*.c", "lib/**/*.S", "utils/TableGen/**/*.cpp", "tools/**/*.cpp"],
         allow_empty = True,
     ),
     visibility = ["//visibility:public"],
@@ -12,8 +12,15 @@ exports_files(
 filegroup(
     name = "headers",
     srcs = glob(
-        ["include/**", "lib/**/*.h", "lib/**/*.def", "lib/**/*.inc", "lib/**/*.td", "utils/TableGen/**/*.h", "utils/TableGen/**/*.inc", "utils/TableGen/**/*.def"],
+        ["include/**", "lib/**/*.h", "lib/**/*.def", "lib/**/*.inc", "lib/**/*.td", "utils/TableGen/**/*.h", "utils/TableGen/**/*.inc", "utils/TableGen/**/*.def", "tools/**/*.h", "tools/**/*.def", "tools/**/*.inc", "tools/**/*.td"],
         allow_empty = True,
     ),
+    visibility = ["//visibility:public"],
+)
+
+# The tablegen definitions the generators read.
+filegroup(
+    name = "td_files",
+    srcs = glob(["include/**/*.td", "lib/**/*.td", "tools/**/*.td"], allow_empty = True),
     visibility = ["//visibility:public"],
 )

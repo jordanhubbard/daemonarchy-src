@@ -1,0 +1,16 @@
+load("//lib/clang:llvm.bzl", "llvm_prog")
+
+# usr.bin/clang/llvm-symbolizer/Makefile, read by hand (lib/clang/gen_bazel.py style): PROG_CXX=llvm-symbolizer, SRCDIR=llvm/tools/llvm-symbolizer, the 2 SRCS below,
+# linked as the non-bootstrap llvm.prog.mk does (private LLVM libraries, libz, libprivatezstd, execinfo, tinfow, pthread, C++ runtime).
+
+llvm_prog(
+    name = "llvm-symbolizer",
+    kind = "llvm",
+    srcs = [
+        "llvm-symbolizer-driver.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-symbolizer/llvm-symbolizer.cpp",
+    ],
+    gen = [("Opts.inc", "Opts.td")],
+    gen_root = "contrib/llvm-project/llvm/tools/llvm-symbolizer",
+    visibility = ["//visibility:public"],
+)

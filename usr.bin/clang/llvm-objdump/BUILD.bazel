@@ -1,0 +1,24 @@
+load("//lib/clang:llvm.bzl", "llvm_prog")
+
+# usr.bin/clang/llvm-objdump/Makefile, read by hand (lib/clang/gen_bazel.py style): PROG_CXX=llvm-objdump, SRCDIR=llvm/tools/llvm-objdump, the 9 SRCS below,
+# linked as the non-bootstrap llvm.prog.mk does (private LLVM libraries, libz, libprivatezstd, execinfo, tinfow, pthread, C++ runtime).
+
+llvm_prog(
+    name = "llvm-objdump",
+    kind = "llvm",
+    srcs = [
+        "//contrib/llvm-project/llvm:tools/llvm-objdump/COFFDump.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-objdump/ELFDump.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-objdump/MachODump.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-objdump/OffloadDump.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-objdump/SourcePrinter.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-objdump/WasmDump.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-objdump/XCOFFDump.cpp",
+        "llvm-objdump-driver.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-objdump/llvm-objdump.cpp",
+    ],
+    gen = [("ObjdumpOpts.inc", "ObjdumpOpts.td"), ("OtoolOpts.inc", "OtoolOpts.td")],
+    gen_root = "contrib/llvm-project/llvm/tools/llvm-objdump",
+    gen_extra_incs = ["contrib/llvm-project/llvm/tools/llvm-objcopy"],
+    visibility = ["//visibility:public"],
+)

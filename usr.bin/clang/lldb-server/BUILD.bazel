@@ -1,0 +1,20 @@
+load("//lib/clang:llvm.bzl", "llvm_prog")
+
+# usr.bin/clang/lldb-server/Makefile, read by hand (lib/clang/gen_bazel.py style): PROG_CXX=lldb-server, SRCDIR=lldb/tools/lldb-server, the 5 SRCS below,
+# linked as the non-bootstrap llvm.prog.mk does (private LLVM libraries, libz, libprivatezstd, execinfo, tinfow, pthread, C++ runtime).
+
+llvm_prog(
+    name = "lldb-server",
+    kind = "lldb",
+    srcs = [
+        "//contrib/llvm-project/lldb:tools/lldb-server/LLDBServerUtilities.cpp",
+        "//contrib/llvm-project/lldb:tools/lldb-server/SystemInitializerLLGS.cpp",
+        "//contrib/llvm-project/lldb:tools/lldb-server/lldb-gdbserver.cpp",
+        "//contrib/llvm-project/lldb:tools/lldb-server/lldb-platform.cpp",
+        "//contrib/llvm-project/lldb:tools/lldb-server/lldb-server.cpp",
+    ],
+    gen = [("LLGSOptions.inc", "LLGSOptions.td")],
+    gen_root = "contrib/llvm-project/lldb/tools/lldb-server",
+    copts = ["-I", "contrib/llvm-project/lldb/include", "-I", "contrib/llvm-project/lldb/source"],
+    visibility = ["//visibility:public"],
+)
