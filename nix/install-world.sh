@@ -8,6 +8,9 @@
 set -e
 W=$1; D=$2
 NIXOPTS="--option sandbox false --option build-users-group ''"
+# NIX_CACHE=1: substitute from the shared build cache of this host's ABI (build/cache/nix-pull; the development cache is
+# unsigned, see build/cache/README.md) instead of rebuilding what a builder with the same ABI already pushed.
+if [ -n "$NIX_CACHE" ]; then NIXOPTS="$NIXOPTS $("$(dirname "$0")/../build/cache/nix-pull" -o)"; fi
 SUDO=${SUDO-sudo -n}
 mkdir -p "$D"
 # NO_NIX=1 (a host without Nix): take the staged files and install.list straight from the Bazel output, which is what the
@@ -15,7 +18,7 @@ mkdir -p "$D"
 if [ -n "$NO_NIX" ]; then
   outs=$(for d in $(dirname "$W")/*/install.list; do dirname "$d"; done)
 else
-  outs=$($SUDO sh -c "nix-build --no-out-link --option sandbox false --option build-users-group '' -E 'builtins.attrValues (import $W {})'")
+  outs=$($SUDO sh -c "nix-build --no-out-link $NIXOPTS -E 'builtins.attrValues (import $W {})'")
 fi
 for o in $outs; do
   if [ -n "$NO_NIX" ]; then m=$o/install.list; F=$o/files; else m=$o/nix-support/install-manifest; F=$o; fi

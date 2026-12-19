@@ -1,0 +1,49 @@
+#!/bin/sh
+# nix-pull [-a ABI] [-o | -c | -w FILE | -k]
+#
+# Configure Nix to substitute from the shared binary cache of this host's ABI (written by nix-push):
+#   -o   print Nix command-line options: `--option extra-substituters file://... --option require-sigs false`
+#        (for nix-build, nix-store, nix copy: NIXOPTS="$(build/cache/nix-pull -o)"; nix/install-world.sh and
+#        scripts/nix-set-export.sh take it from the environment variable NIX_CACHE=1)
+#   -c   print the nix.conf lines (default)
+#   -w FILE   write them to FILE (for example /etc/nix/nix.conf.d/daemonarchy-cache.conf, with `!include` in nix.conf)
+#   -k   check only: the cache directory exists and has paths; exit status 0 if so
+#   -a ABI   use this ABI id instead of running abi-id
+#
+# SIGNATURES. The development cache is unsigned, so `require-sigs = false` is set, and ONLY with this one file:// substituter
+# named; it is meant for build workers that trust the shared dataset (all clients write to it as one user). Do not use
+# it where the cache is not trusted. For a signed release cache, set NIX_CACHE_PUBLIC_KEY to the PUBLIC key string
+# (name:base64, from the key holder) and signatures are then required: require-sigs stays true and the key goes to
+# trusted-public-keys. No private key is read here, or anywhere in these scripts.
+#
+# Environment: DAEMONARCHY_CACHE (default /mnt/daemonarchy-cache), NIX_CACHE_URL (a different substituter URL, e.g. a
+# signed release cache), NIX_CACHE_PUBLIC_KEY.
+set -e
+HERE=$(cd "$(dirname "$0")" && pwd)
+C=${DAEMONARCHY_CACHE:-/mnt/daemonarchy-cache}
+ABI=${DAEMONARCHY_ABI:-}; mode=c; out=
+while getopts a:ocw:k o; do
+  case $o in a) ABI=$OPTARG ;; o) mode=o ;; c) mode=c ;; w) mode=w; out=$OPTARG ;; k) mode=k ;; *) sed -n '2,20p' "$0"; exit 2 ;; esac
+done
+[ -n "$ABI" ] || ABI=$("$HERE/abi-id")
+D=$C/nix/$ABI
+URL=${NIX_CACHE_URL:-file://$D}
+if [ -n "${NIX_CACHE_PUBLIC_KEY:-}" ]; then
+  KEYOPT="trusted-public-keys = $NIX_CACHE_PUBLIC_KEY"; REQ=true
+else
+  KEYOPT=; REQ=false
+fi
+case $mode in
+  k) [ -d "$D" ] && [ -n "$(ls "$D"/*.narinfo 2>/dev/null | head -1)" ] && { : > "$D/.last-used" 2>/dev/null || true; echo "$D: ok"; exit 0; }
+     echo "$D: no cache for this ABI" >&2; exit 1 ;;
+  o) printf '%s' "--option extra-substituters $URL --option require-sigs $REQ"
+     [ -z "$KEYOPT" ] || printf '%s' " --option extra-trusted-public-keys $NIX_CACHE_PUBLIC_KEY"
+     echo ;;
+  *) conf="# Daemonarchy shared build cache, ABI $ABI (build/cache/nix-pull).
+extra-substituters = $URL
+require-sigs = $REQ
+${KEYOPT:+$KEYOPT
+}"
+     if [ $mode = w ]; then printf '%s' "$conf" > "$out"; echo "wrote $out"; else printf '%s' "$conf"; fi ;;
+esac
+if [ -d "$D" ]; then : > "$D/.last-used" 2>/dev/null || true; fi

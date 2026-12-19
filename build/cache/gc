@@ -1,0 +1,58 @@
+#!/bin/sh
+# gc [-n] [-s MAX_MB] [-a MAX_AGE_DAYS] [-i IDLE_DAYS] [-r ROOT]
+#
+# Garbage collection for the shared build cache. Run from cron on ONE host (the file server or one builder), not from
+# every builder; the policy is per ABI partition:
+#   1. Bazel disk cache bazel/<abi>/{ac,cas}: delete files not modified (Bazel touches an entry when it serves it)
+#      for MAX_AGE_DAYS (default 60); then, if the partition is still larger than MAX_MB (default 409600, 400 GB), delete the
+#      least recently used files until it is 10 percent below the limit. Action-cache entries (ac) and content (cas)
+#      are collected by the same age rule; a dangling action entry only costs one rebuild, Bazel treats the missing
+#      blob as a miss.
+#   2. A whole partition (bazel/<abi> or nix/<abi>) whose .last-used marker (touched by bz, nix-push and nix-pull) is
+#      older than IDLE_DAYS (default 180) is removed. The ABI of a retired image or sysroot therefore disappears.
+#   3. Nix binary caches nix/<abi> are never trimmed file by file (a narinfo and its nar must stay together; a
+#      half-collected cache would fail substitution). They are bounded by rule 2 and by the dataset quota.
+# -n only prints what would be removed. The 8 TB dataset quota is the hard limit; MAX_MB multiplied by the number of
+# live ABIs should stay well below it.
+# Portable to FreeBSD and Linux (needs find, sort, awk, du, stat).
+set -e
+ROOT=${DAEMONARCHY_CACHE:-/mnt/daemonarchy-cache}
+MAXMB=409600; AGE=60; IDLE=180; DRY=0
+while getopts ns:a:i:r: o; do
+  case $o in
+    n) DRY=1 ;; s) MAXMB=$OPTARG ;; a) AGE=$OPTARG ;; i) IDLE=$OPTARG ;; r) ROOT=$OPTARG ;;
+    *) sed -n '2,20p' "$0"; exit 2 ;;
+  esac
+done
+[ -d "$ROOT/bazel" ] || { echo "gc: $ROOT/bazel missing" >&2; exit 1; }
+if stat -f %m / >/dev/null 2>&1; then st() { stat -f '%m %z %N' "$@"; }; else st() { stat -c '%Y %s %n' "$@"; }; fi
+now=$(date +%s)
+# apparent size in KB (the file system may compress): FreeBSD du -A, GNU du --apparent-size
+dusk() { du -skA "$1" 2>/dev/null || du -sk --apparent-size "$1"; }
+rm_() { if [ $DRY = 1 ]; then echo "would remove $1"; else rm -rf "$1"; fi; }
+
+for kind in bazel nix; do
+  for p in "$ROOT/$kind"/*/; do
+    p=${p%/}; [ -d "$p" ] || continue
+    # Rule 2: idle partition.
+    if [ -e "$p/.last-used" ]; then
+      m=$(st "$p/.last-used" | cut -d' ' -f1)
+      if [ $((now - m)) -gt $((IDLE * 86400)) ]; then echo "idle partition $p"; rm_ "$p"; continue; fi
+    fi
+    [ "$kind" = bazel ] || continue
+    # Rule 1: age, then size.
+    n=$(find "$p" -type f ! -name '.last-used' -mtime +"$AGE" | wc -l | tr -d ' ')
+    echo "$p: $n files older than $AGE days"
+    if [ $DRY = 1 ]; then :; else find "$p" -type f ! -name '.last-used' -mtime +"$AGE" -exec rm -f {} +; fi
+    kb=$(dusk "$p" | cut -f1)
+    limit=$((MAXMB * 1024)); target=$((limit * 9 / 10))
+    echo "$p: $((kb / 1024)) MB, limit $MAXMB MB"
+    if [ "$kb" -gt "$limit" ] && [ $DRY = 0 ]; then
+      over=$(( (kb - target) * 1024 ))
+      find "$p" -type f ! -name '.last-used' -exec sh -c 'for f; do if stat -f %m / >/dev/null 2>&1; then stat -f "%m %z %N" "$f"; else stat -c "%Y %s %n" "$f"; fi; done' sh {} + 2>/dev/null | sort -n |
+        awk -v over="$over" '{ if (freed >= over) exit; freed += $2; $1 = ""; $2 = ""; sub(/^  */, ""); print }' |
+        while read -r f; do rm -f "$f"; done
+      echo "$p: trimmed to $(( $(dusk "$p" | cut -f1) / 1024 )) MB"
+    elif [ "$kb" -gt "$limit" ]; then echo "$p: would trim to $((MAXMB * 9 / 10)) MB"; fi
+  done
+done
