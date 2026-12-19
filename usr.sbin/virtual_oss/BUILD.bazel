@@ -85,3 +85,10 @@ cc_binary(
     linkopts = shared_link(_BT_LIBS)[0],
     additional_linker_inputs = shared_link(_BT_LIBS)[1],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "virtual_bt_speaker/virtual_bt_speaker.8",
+    "virtual_oss/virtual_oss.8",
+    "virtual_oss_cmd/virtual_oss_cmd.8",
+])

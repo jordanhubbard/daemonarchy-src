@@ -34,12 +34,6 @@ filegroup(
     ]),
     visibility = ["//visibility:public"],
 )
-
-# nix: source files installed by the Makefile (nix/gen-components.py)
-exports_files([
-    "dev/usb/usbdevs",
-])
-
 # lib/libc/tests/net builds aton_ether_subr.c from it.
 exports_files(["net/if_ethersubr.c"], visibility = ["//visibility:public"])
 
@@ -67,3 +61,8 @@ kplan_check(name = "kplan_check_amd64", arch = "amd64")
 
 kplan_check(name = "kplan_check_arm64", arch = "arm64")
 # --- end kernel ---
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "dev/usb/usbdevs",
+])

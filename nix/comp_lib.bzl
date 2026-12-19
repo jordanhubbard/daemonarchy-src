@@ -95,12 +95,93 @@ COMPONENTS = [
             "//contrib/atf:atf-c++/macros.hpp": "usr/include/atf-c++:444",
             "//contrib/atf:atf-c++/tests.hpp": "usr/include/atf-c++:444",
             "//contrib/atf:atf-c++/utils.hpp": "usr/include/atf-c++:444",
+            "//lib/atf/libatf-c++:libprivateatf-c++.so.2": "usr/lib:444",
         },
         "man": [
             "//contrib/atf:atf-c++/atf-c++.3",
         ],
         "mlinks": [
             "atf-c++.3 atf-c-api++.3",
+        ],
+        "symlinks": [
+            "usr/lib/libprivateatf-c++.so:libprivateatf-c++.so.2",
+        ],
+    },
+    # review: conditional LIB
+    # review: conditional SHLIB_MAJOR
+    {
+        "dir": "lib/clang/libclang",
+        "files": {
+            "//lib/clang/libclang:libprivateclang.so.21": "usr/lib:444",
+        },
+        "symlinks": [
+            "usr/lib/libprivateclang.so:libprivateclang.so.21",
+        ],
+    },
+    {
+        "dir": "lib/clang/liblldb",
+        "files": {
+            "//lib/clang/liblldb:libprivatelldb.so.21": "usr/lib:444",
+        },
+        "symlinks": [
+            "usr/lib/libprivatelldb.so:libprivatelldb.so.21",
+        ],
+    },
+    # review: conditional LIB
+    # review: conditional SHLIB_MAJOR
+    {
+        "dir": "lib/clang/libllvm",
+        "files": {
+            "//lib/clang/libllvm:libprivatellvm.so.21": "usr/lib:444",
+        },
+        "symlinks": [
+            "usr/lib/libprivatellvm.so:libprivatellvm.so.21",
+        ],
+    },
+    {
+        "dir": "lib/csu/tests",
+        "tests_tree": "//lib/csu/tests:tree",
+        "tests_dir": "usr/tests/lib/csu",
+    },
+    {
+        "dir": "lib/csu/tests/errno",
+        "tests_tree": "//lib/csu/tests/errno:tree",
+        "tests_dir": "usr/tests/lib/csu/errno",
+    },
+    {
+        "dir": "lib/googletest/gmock",
+        "files": {
+            "//lib/googletest/gmock:libprivategmock.so.0": "usr/lib:444",
+        },
+        "symlinks": [
+            "usr/lib/libprivategmock.so:libprivategmock.so.0",
+        ],
+    },
+    {
+        "dir": "lib/googletest/gmock_main",
+        "files": {
+            "//lib/googletest/gmock_main:libprivategmock_main.so.0": "usr/lib:444",
+        },
+        "symlinks": [
+            "usr/lib/libprivategmock_main.so:libprivategmock_main.so.0",
+        ],
+    },
+    {
+        "dir": "lib/googletest/gtest",
+        "files": {
+            "//lib/googletest/gtest:libprivategtest.so.0": "usr/lib:444",
+        },
+        "symlinks": [
+            "usr/lib/libprivategtest.so:libprivategtest.so.0",
+        ],
+    },
+    {
+        "dir": "lib/googletest/gtest_main",
+        "files": {
+            "//lib/googletest/gtest_main:libprivategtest_main.so.0": "usr/lib:444",
+        },
+        "symlinks": [
+            "usr/lib/libprivategtest_main.so:libprivategtest_main.so.0",
         ],
     },
     {
@@ -420,6 +501,11 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libarchive/tests",
+        "tests_tree": "//lib/libarchive/tests:tree",
+        "tests_dir": "usr/tests/lib/libarchive",
+    },
+    {
         "dir": "lib/libauditd",
         "files": {
             "//lib/libauditd:libprivateauditd.so.5": "usr/lib:444",
@@ -477,6 +563,11 @@ COMPONENTS = [
         "symlinks": [
             "usr/lib/libbe.so:../../lib/libbe.so.1",
         ],
+    },
+    {
+        "dir": "lib/libbe/tests",
+        "tests_tree": "//lib/libbe/tests:tree",
+        "tests_dir": "usr/tests/lib/libbe",
     },
     # review: man page rpoll.3 not found (generated?)
     {
@@ -908,6 +999,11 @@ COMPONENTS = [
         "symlinks": [
             "usr/lib/libbsnmp.so:libbsnmp.so.7",
         ],
+    },
+    {
+        "dir": "lib/libbsnmp/tests",
+        "tests_tree": "//lib/libbsnmp/tests:tree",
+        "tests_dir": "usr/tests/lib/libbsnmp",
     },
     {
         "dir": "lib/libbz2",
@@ -2349,6 +2445,11 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libc/tests",
+        "tests_tree": "//lib/libc/tests:tree",
+        "tests_dir": "usr/tests/lib/libc",
+    },
+    {
         "dir": "lib/libcalendar",
         "files": {
             "//lib/libcalendar:calendar.h": "usr/include:444",
@@ -2411,6 +2512,11 @@ COMPONENTS = [
             "usr/lib/libcam.so:../../lib/libcam.so.7",
         ],
     },
+    {
+        "dir": "lib/libcam/tests",
+        "tests_tree": "//lib/libcam/tests:tree",
+        "tests_dir": "usr/tests/lib/libcam",
+    },
     # review: conditional SHLIB_MAJOR
     {
         "dir": "lib/libcasper/libcasper",
@@ -2461,6 +2567,11 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libcasper/services/cap_dns/tests",
+        "tests_tree": "//lib/libcasper/services/cap_dns/tests:tree",
+        "tests_dir": "usr/tests/lib/libcasper/services/cap_dns",
+    },
+    {
         "dir": "lib/libcasper/services/cap_fileargs",
         "files": {
             "//lib/libcasper/services/cap_fileargs:cap_fileargs.h": "usr/include/casper:444",
@@ -2484,6 +2595,11 @@ COMPONENTS = [
         "symlinks": [
             "usr/lib/libcap_fileargs.so:../../lib/libcap_fileargs.so.1",
         ],
+    },
+    {
+        "dir": "lib/libcasper/services/cap_fileargs/tests",
+        "tests_tree": "//lib/libcasper/services/cap_fileargs/tests:tree",
+        "tests_dir": "usr/tests/lib/libcasper/services/cap_fileargs",
     },
     {
         "dir": "lib/libcasper/services/cap_grp",
@@ -2512,6 +2628,11 @@ COMPONENTS = [
         "symlinks": [
             "usr/lib/libcap_grp.so:../../lib/libcap_grp.so.1",
         ],
+    },
+    {
+        "dir": "lib/libcasper/services/cap_grp/tests",
+        "tests_tree": "//lib/libcasper/services/cap_grp/tests:tree",
+        "tests_dir": "usr/tests/lib/libcasper/services/cap_grp",
     },
     {
         "dir": "lib/libcasper/services/cap_net",
@@ -2546,6 +2667,11 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libcasper/services/cap_net/tests",
+        "tests_tree": "//lib/libcasper/services/cap_net/tests:tree",
+        "tests_dir": "usr/tests/lib/libcasper/services/cap_net",
+    },
+    {
         "dir": "lib/libcasper/services/cap_netdb",
         "files": {
             "//lib/libcasper/services/cap_netdb:cap_netdb.h": "usr/include/casper:444",
@@ -2561,6 +2687,11 @@ COMPONENTS = [
         "symlinks": [
             "usr/lib/libcap_netdb.so:../../lib/libcap_netdb.so.1",
         ],
+    },
+    {
+        "dir": "lib/libcasper/services/cap_netdb/tests",
+        "tests_tree": "//lib/libcasper/services/cap_netdb/tests:tree",
+        "tests_dir": "usr/tests/lib/libcasper/services/cap_netdb",
     },
     {
         "dir": "lib/libcasper/services/cap_pwd",
@@ -2591,6 +2722,11 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libcasper/services/cap_pwd/tests",
+        "tests_tree": "//lib/libcasper/services/cap_pwd/tests:tree",
+        "tests_dir": "usr/tests/lib/libcasper/services/cap_pwd",
+    },
+    {
         "dir": "lib/libcasper/services/cap_sysctl",
         "files": {
             "//lib/libcasper/services/cap_sysctl:cap_sysctl.h": "usr/include/casper:444",
@@ -2613,6 +2749,11 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libcasper/services/cap_sysctl/tests",
+        "tests_tree": "//lib/libcasper/services/cap_sysctl/tests:tree",
+        "tests_dir": "usr/tests/lib/libcasper/services/cap_sysctl",
+    },
+    {
         "dir": "lib/libcasper/services/cap_syslog",
         "files": {
             "//lib/libcasper/services/cap_syslog:cap_syslog.h": "usr/include/casper:444",
@@ -2633,6 +2774,11 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libcasper/tests",
+        "tests_tree": "//lib/libcasper/tests:tree",
+        "tests_dir": "usr/tests/lib/libcasper",
+    },
+    {
         "dir": "lib/libcbor",
         "files": {
             "//lib/libcbor:libprivatecbor.so.5": "usr/lib:444",
@@ -2645,6 +2791,13 @@ COMPONENTS = [
         "dir": "lib/libclang_rt/asan",
         "files": {
             "//contrib/llvm-project/compiler-rt:lib/asan/asan_ignorelist.txt": "usr/lib/clang/21/share:444",
+        },
+    },
+    {
+        "dir": "lib/libclang_rt/asan_dynamic",
+        "files": {
+            "//lib/libclang_rt/asan_dynamic:libclang_rt.asan-aarch64.so": "usr/bin:555",
+            "//lib/libclang_rt/asan_dynamic:libclang_rt.asan-x86_64.so": "usr/bin:555",
         },
     },
     {
@@ -2710,6 +2863,11 @@ COMPONENTS = [
         "symlinks": [
             "usr/lib/libcrypt.so:../../lib/libcrypt.so.5",
         ],
+    },
+    {
+        "dir": "lib/libcrypt/tests",
+        "tests_tree": "//lib/libcrypt/tests:tree",
+        "tests_dir": "usr/tests/lib/libcrypt",
     },
     {
         "dir": "lib/libcuse",
@@ -2782,7 +2940,16 @@ COMPONENTS = [
             "//lib/libdevdctl:event_factory.h": "usr/include/devdctl:444",
             "//lib/libdevdctl:exception.h": "usr/include/devdctl:444",
             "//lib/libdevdctl:guid.h": "usr/include/devdctl:444",
+            "//lib/libdevdctl:libprivatedevdctl.so.0": "usr/lib:444",
         },
+        "symlinks": [
+            "usr/lib/libprivatedevdctl.so:libprivatedevdctl.so.0",
+        ],
+    },
+    {
+        "dir": "lib/libdevdctl/tests",
+        "tests_tree": "//lib/libdevdctl/tests:tree",
+        "tests_dir": "usr/tests/lib/libdevdctl",
     },
     {
         "dir": "lib/libdevinfo",
@@ -2840,6 +3007,11 @@ COMPONENTS = [
         "symlinks": [
             "usr/lib/libdevstat.so:../../lib/libdevstat.so.7",
         ],
+    },
+    {
+        "dir": "lib/libdiff/tests",
+        "tests_tree": "//lib/libdiff/tests:tree",
+        "tests_dir": "usr/tests/lib/libdiff",
     },
     {
         "dir": "lib/libdl",
@@ -3335,6 +3507,11 @@ COMPONENTS = [
             "usr/lib/libexecinfo.so:libexecinfo.so.1",
         ],
     },
+    {
+        "dir": "lib/libexecinfo/tests",
+        "tests_tree": "//lib/libexecinfo/tests:tree",
+        "tests_dir": "usr/tests/lib/libexecinfo",
+    },
     # review: INCS bsdxml.h not found (generated?)
     # review: INCS bsdxml_external.h not found (generated?)
     {
@@ -3409,6 +3586,15 @@ COMPONENTS = [
         },
         "symlinks": [
             "usr/lib/libprivatefido2.so:libprivatefido2.so.5",
+        ],
+    },
+    {
+        "dir": "lib/libgcc_s",
+        "files": {
+            "//lib/libgcc_s:libgcc_s.so.1": "lib:444",
+        },
+        "symlinks": [
+            "usr/lib/libgcc_s.so:../../lib/libgcc_s.so.1",
         ],
     },
     {
@@ -3687,6 +3873,11 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libkvm/tests",
+        "tests_tree": "//lib/libkvm/tests:tree",
+        "tests_dir": "usr/tests/lib/libkvm",
+    },
+    {
         "dir": "lib/libldns",
         "files": {
             "//lib/libldns:libprivateldns.so.5": "usr/lib:444",
@@ -3853,6 +4044,11 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libmd/tests",
+        "tests_tree": "//lib/libmd/tests:tree",
+        "tests_dir": "usr/tests/lib/libmd",
+    },
+    {
         "dir": "lib/libmemstat",
         "files": {
             "//lib/libmemstat:libmemstat.so.3": "usr/lib:444",
@@ -3941,6 +4137,12 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libmp/tests",
+        "files": {
+            "//lib/libmp/tests:legacy_test": "usr/bin:555",
+        },
+    },
+    {
         "dir": "lib/libmt",
         "files": {
             "//lib/libmt:libmt.so.5": "lib:444",
@@ -4001,6 +4203,11 @@ COMPONENTS = [
             "usr/lib/libnv.so:../../lib/libnv.so.1",
         ],
     },
+    {
+        "dir": "lib/libnv/tests",
+        "tests_tree": "//lib/libnv/tests:tree",
+        "tests_dir": "usr/tests/lib/libnv",
+    },
     # review: has INTERNALLIB
     {
         "dir": "lib/libnvmf",
@@ -4011,6 +4218,7 @@ COMPONENTS = [
     {
         "dir": "lib/libomp",
         "files": {
+            "//lib/libomp:libomp.so": "usr/bin:555",
             "//lib/libomp:omp.h": "usr/include:444",
         },
         "symlinks": [
@@ -4160,62 +4368,24 @@ COMPONENTS = [
             "usr/lib/libpathconv.so:libpathconv.so.1",
         ],
     },
+    {
+        "dir": "lib/libpathconv/tests",
+        "files": {
+            "//lib/libpathconv/tests:abs2rel": "usr/bin:555",
+            "//lib/libpathconv/tests:rel2abs": "usr/bin:555",
+        },
+    },
     # review: man page pcap.3 not found (generated?)
-    # review: man page pcap_activate.3 not found (generated?)
-    # review: man page pcap_breakloop.3 not found (generated?)
-    # review: man page pcap_can_set_rfmon.3 not found (generated?)
-    # review: man page pcap_close.3 not found (generated?)
     # review: man page pcap_compile.3 not found (generated?)
-    # review: man page pcap_create.3 not found (generated?)
     # review: man page pcap_datalink.3 not found (generated?)
-    # review: man page pcap_datalink_name_to_val.3 not found (generated?)
-    # review: man page pcap_datalink_val_to_name.3 not found (generated?)
-    # review: man page pcap_dump.3 not found (generated?)
-    # review: man page pcap_dump_close.3 not found (generated?)
-    # review: man page pcap_dump_file.3 not found (generated?)
-    # review: man page pcap_dump_flush.3 not found (generated?)
-    # review: man page pcap_dump_ftell.3 not found (generated?)
     # review: man page pcap_dump_open.3 not found (generated?)
-    # review: man page pcap_file.3 not found (generated?)
-    # review: man page pcap_fileno.3 not found (generated?)
-    # review: man page pcap_findalldevs.3 not found (generated?)
-    # review: man page pcap_freecode.3 not found (generated?)
-    # review: man page pcap_get_required_select_timeout.3 not found (generated?)
-    # review: man page pcap_get_selectable_fd.3 not found (generated?)
     # review: man page pcap_get_tstamp_precision.3 not found (generated?)
-    # review: man page pcap_geterr.3 not found (generated?)
-    # review: man page pcap_init.3 not found (generated?)
-    # review: man page pcap_inject.3 not found (generated?)
-    # review: man page pcap_is_swapped.3 not found (generated?)
-    # review: man page pcap_lib_version.3 not found (generated?)
     # review: man page pcap_list_datalinks.3 not found (generated?)
     # review: man page pcap_list_tstamp_types.3 not found (generated?)
-    # review: man page pcap_lookupdev.3 not found (generated?)
-    # review: man page pcap_lookupnet.3 not found (generated?)
-    # review: man page pcap_loop.3 not found (generated?)
-    # review: man page pcap_major_version.3 not found (generated?)
-    # review: man page pcap_next_ex.3 not found (generated?)
-    # review: man page pcap_offline_filter.3 not found (generated?)
     # review: man page pcap_open_dead.3 not found (generated?)
-    # review: man page pcap_open_live.3 not found (generated?)
     # review: man page pcap_open_offline.3 not found (generated?)
-    # review: man page pcap_set_buffer_size.3 not found (generated?)
-    # review: man page pcap_set_datalink.3 not found (generated?)
-    # review: man page pcap_set_promisc.3 not found (generated?)
-    # review: man page pcap_set_rfmon.3 not found (generated?)
-    # review: man page pcap_set_snaplen.3 not found (generated?)
-    # review: man page pcap_set_timeout.3 not found (generated?)
     # review: man page pcap_set_tstamp_precision.3 not found (generated?)
     # review: man page pcap_set_tstamp_type.3 not found (generated?)
-    # review: man page pcap_setdirection.3 not found (generated?)
-    # review: man page pcap_setfilter.3 not found (generated?)
-    # review: man page pcap_setnonblock.3 not found (generated?)
-    # review: man page pcap_snapshot.3 not found (generated?)
-    # review: man page pcap_stats.3 not found (generated?)
-    # review: man page pcap_statustostr.3 not found (generated?)
-    # review: man page pcap_strerror.3 not found (generated?)
-    # review: man page pcap_tstamp_type_name_to_val.3 not found (generated?)
-    # review: man page pcap_tstamp_type_val_to_name.3 not found (generated?)
     # review: man page pcap-savefile.5 not found (generated?)
     {
         "dir": "lib/libpcap",
@@ -4226,6 +4396,54 @@ COMPONENTS = [
             "//contrib/libpcap:pcap.h": "usr/include:444",
             "//lib/libpcap:libpcap.so.8": "lib:444",
         },
+        "renames": {"pcap_activate.3pcap": "pcap_activate.3", "pcap_breakloop.3pcap": "pcap_breakloop.3", "pcap_can_set_rfmon.3pcap": "pcap_can_set_rfmon.3", "pcap_close.3pcap": "pcap_close.3", "pcap_create.3pcap": "pcap_create.3", "pcap_datalink_name_to_val.3pcap": "pcap_datalink_name_to_val.3", "pcap_datalink_val_to_name.3pcap": "pcap_datalink_val_to_name.3", "pcap_dump.3pcap": "pcap_dump.3", "pcap_dump_close.3pcap": "pcap_dump_close.3", "pcap_dump_file.3pcap": "pcap_dump_file.3", "pcap_dump_flush.3pcap": "pcap_dump_flush.3", "pcap_dump_ftell.3pcap": "pcap_dump_ftell.3", "pcap_file.3pcap": "pcap_file.3", "pcap_fileno.3pcap": "pcap_fileno.3", "pcap_findalldevs.3pcap": "pcap_findalldevs.3", "pcap_freecode.3pcap": "pcap_freecode.3", "pcap_get_required_select_timeout.3pcap": "pcap_get_required_select_timeout.3", "pcap_get_selectable_fd.3pcap": "pcap_get_selectable_fd.3", "pcap_geterr.3pcap": "pcap_geterr.3", "pcap_init.3pcap": "pcap_init.3", "pcap_inject.3pcap": "pcap_inject.3", "pcap_is_swapped.3pcap": "pcap_is_swapped.3", "pcap_lib_version.3pcap": "pcap_lib_version.3", "pcap_lookupdev.3pcap": "pcap_lookupdev.3", "pcap_lookupnet.3pcap": "pcap_lookupnet.3", "pcap_loop.3pcap": "pcap_loop.3", "pcap_major_version.3pcap": "pcap_major_version.3", "pcap_next_ex.3pcap": "pcap_next_ex.3", "pcap_offline_filter.3pcap": "pcap_offline_filter.3", "pcap_open_live.3pcap": "pcap_open_live.3", "pcap_set_buffer_size.3pcap": "pcap_set_buffer_size.3", "pcap_set_datalink.3pcap": "pcap_set_datalink.3", "pcap_set_promisc.3pcap": "pcap_set_promisc.3", "pcap_set_rfmon.3pcap": "pcap_set_rfmon.3", "pcap_set_snaplen.3pcap": "pcap_set_snaplen.3", "pcap_set_timeout.3pcap": "pcap_set_timeout.3", "pcap_setdirection.3pcap": "pcap_setdirection.3", "pcap_setfilter.3pcap": "pcap_setfilter.3", "pcap_setnonblock.3pcap": "pcap_setnonblock.3", "pcap_snapshot.3pcap": "pcap_snapshot.3", "pcap_stats.3pcap": "pcap_stats.3", "pcap_statustostr.3pcap": "pcap_statustostr.3", "pcap_strerror.3pcap": "pcap_strerror.3", "pcap_tstamp_type_name_to_val.3pcap": "pcap_tstamp_type_name_to_val.3", "pcap_tstamp_type_val_to_name.3pcap": "pcap_tstamp_type_val_to_name.3"},
+        "man": [
+            "//contrib/libpcap:pcap_activate.3pcap",
+            "//contrib/libpcap:pcap_breakloop.3pcap",
+            "//contrib/libpcap:pcap_can_set_rfmon.3pcap",
+            "//contrib/libpcap:pcap_close.3pcap",
+            "//contrib/libpcap:pcap_create.3pcap",
+            "//contrib/libpcap:pcap_datalink_name_to_val.3pcap",
+            "//contrib/libpcap:pcap_datalink_val_to_name.3pcap",
+            "//contrib/libpcap:pcap_dump.3pcap",
+            "//contrib/libpcap:pcap_dump_close.3pcap",
+            "//contrib/libpcap:pcap_dump_file.3pcap",
+            "//contrib/libpcap:pcap_dump_flush.3pcap",
+            "//contrib/libpcap:pcap_dump_ftell.3pcap",
+            "//contrib/libpcap:pcap_file.3pcap",
+            "//contrib/libpcap:pcap_fileno.3pcap",
+            "//contrib/libpcap:pcap_findalldevs.3pcap",
+            "//contrib/libpcap:pcap_freecode.3pcap",
+            "//contrib/libpcap:pcap_get_required_select_timeout.3pcap",
+            "//contrib/libpcap:pcap_get_selectable_fd.3pcap",
+            "//contrib/libpcap:pcap_geterr.3pcap",
+            "//contrib/libpcap:pcap_init.3pcap",
+            "//contrib/libpcap:pcap_inject.3pcap",
+            "//contrib/libpcap:pcap_is_swapped.3pcap",
+            "//contrib/libpcap:pcap_lib_version.3pcap",
+            "//contrib/libpcap:pcap_lookupdev.3pcap",
+            "//contrib/libpcap:pcap_lookupnet.3pcap",
+            "//contrib/libpcap:pcap_loop.3pcap",
+            "//contrib/libpcap:pcap_major_version.3pcap",
+            "//contrib/libpcap:pcap_next_ex.3pcap",
+            "//contrib/libpcap:pcap_offline_filter.3pcap",
+            "//contrib/libpcap:pcap_open_live.3pcap",
+            "//contrib/libpcap:pcap_set_buffer_size.3pcap",
+            "//contrib/libpcap:pcap_set_datalink.3pcap",
+            "//contrib/libpcap:pcap_set_promisc.3pcap",
+            "//contrib/libpcap:pcap_set_rfmon.3pcap",
+            "//contrib/libpcap:pcap_set_snaplen.3pcap",
+            "//contrib/libpcap:pcap_set_timeout.3pcap",
+            "//contrib/libpcap:pcap_setdirection.3pcap",
+            "//contrib/libpcap:pcap_setfilter.3pcap",
+            "//contrib/libpcap:pcap_setnonblock.3pcap",
+            "//contrib/libpcap:pcap_snapshot.3pcap",
+            "//contrib/libpcap:pcap_stats.3pcap",
+            "//contrib/libpcap:pcap_statustostr.3pcap",
+            "//contrib/libpcap:pcap_strerror.3pcap",
+            "//contrib/libpcap:pcap_tstamp_type_name_to_val.3pcap",
+            "//contrib/libpcap:pcap_tstamp_type_val_to_name.3pcap",
+        ],
         "mlinks": [
             "pcap_datalink_val_to_name.3 pcap_datalink_val_to_description.3",
             "pcap_dump_open.3 pcap_dump_fopen.3",
@@ -4375,6 +4593,11 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libproc/tests",
+        "tests_tree": "//lib/libproc/tests:tree",
+        "tests_dir": "usr/tests/lib/libproc",
+    },
+    {
         "dir": "lib/libprocstat",
         "files": {
             "//lib/libprocstat:libprocstat.h": "usr/include:444",
@@ -4481,6 +4704,11 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libregex/tests",
+        "tests_tree": "//lib/libregex/tests:tree",
+        "tests_dir": "usr/tests/lib/libregex",
+    },
+    {
         "dir": "lib/librpcsec_gss",
         "files": {
             "//lib/librpcsec_gss:librpcsec_gss.so.1": "usr/lib:444",
@@ -4540,6 +4768,11 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/librt/tests",
+        "tests_tree": "//lib/librt/tests:tree",
+        "tests_dir": "usr/tests/lib/librt",
+    },
+    {
         "dir": "lib/librtld_db",
         "files": {
             "//lib/librtld_db:librtld_db.so.2": "usr/lib:444",
@@ -4570,6 +4803,11 @@ COMPONENTS = [
         "symlinks": [
             "usr/lib/libsbuf.so:../../lib/libsbuf.so.6",
         ],
+    },
+    {
+        "dir": "lib/libsbuf/tests",
+        "tests_tree": "//lib/libsbuf/tests:tree",
+        "tests_dir": "usr/tests/lib/libsbuf",
     },
     {
         "dir": "lib/libsdp",
@@ -4614,6 +4852,15 @@ COMPONENTS = [
         "files": {
             "//lib/libsecureboot:h/libsecureboot.h": "usr/include:444",
         },
+    },
+    {
+        "dir": "lib/libsmb",
+        "files": {
+            "//lib/libsmb:libsmb.so.4": "usr/lib:444",
+        },
+        "symlinks": [
+            "usr/lib/libsmb.so:libsmb.so.4",
+        ],
     },
     {
         "dir": "lib/libsqlite3",
@@ -4813,6 +5060,11 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libsysdecode/tests",
+        "tests_tree": "//lib/libsysdecode/tests:tree",
+        "tests_dir": "usr/tests/lib/libsysdecode",
+    },
+    {
         "dir": "lib/libtacplus",
         "files": {
             "//lib/libtacplus:libtacplus.so.5": "usr/lib:444",
@@ -4838,6 +5090,11 @@ COMPONENTS = [
         "symlinks": [
             "usr/lib/libthr.so:../../lib/libthr.so.3",
         ],
+    },
+    {
+        "dir": "lib/libthr/tests",
+        "tests_tree": "//lib/libthr/tests:tree",
+        "tests_dir": "usr/tests/lib/libthr",
     },
     {
         "dir": "lib/libthread_db",
@@ -5345,6 +5602,16 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "lib/libutil++/tests",
+        "tests_tree": "//lib/libutil++/tests:tree",
+        "tests_dir": "usr/tests/lib/libutil++",
+    },
+    {
+        "dir": "lib/libutil/tests",
+        "tests_tree": "//lib/libutil/tests:tree",
+        "tests_dir": "usr/tests/lib/libutil",
+    },
+    {
         "dir": "lib/libuvmem",
         "files": {
             "//lib/libuvmem:libuvmem.so.1": "usr/lib:444",
@@ -5541,6 +5808,18 @@ COMPONENTS = [
         "symlinks": [
             "usr/lib/libxo.so:../../lib/libxo.so.0",
         ],
+    },
+    {
+        "dir": "lib/libxo/tests",
+        "tests_tree": "//lib/libxo/tests:tree",
+        "tests_dir": "usr/tests/lib/libxo",
+    },
+    # review: symlinks dropped: usr/lib/libxo/encoder/test.enc:${TESTSBASE}/lib/libxo/libenc_test.so
+    {
+        "dir": "lib/libxo/tests/encoder",
+        "files": {
+            "//lib/libxo/tests/encoder:libenc_test.so": "usr/bin:555",
+        },
     },
     {
         "dir": "lib/libyaml",
@@ -5915,6 +6194,11 @@ COMPONENTS = [
         "symlinks": [
             "usr/lib/libm.so:../../lib/libm.so.5",
         ],
+    },
+    {
+        "dir": "lib/msun/tests",
+        "tests_tree": "//lib/msun/tests:tree",
+        "tests_dir": "usr/tests/lib/msun",
     },
     # review: man page form.3 not found (generated?)
     # review: man page form_cursor.3 not found (generated?)
@@ -7050,5 +7334,12 @@ COMPONENTS = [
         "symlinks": [
             "usr/lib/libosmvendor.so:libosmvendor.so.4",
         ],
+    },
+    {
+        "dir": "lib/virtual_oss",
+        "files": {
+            "//lib/virtual_oss:voss_null.so": "usr/bin:555",
+            "//lib/virtual_oss:voss_oss.so": "usr/bin:555",
+        },
     },
 ]

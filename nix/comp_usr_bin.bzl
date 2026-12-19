@@ -346,9 +346,58 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "usr.bin/clang/clang",
+        "files": {
+            "//usr.bin/clang/clang:CC.sh": "usr/bin:555",
+            "//usr.bin/clang/clang:clang": "usr/bin:555",
+        },
+        "renames": {"CC.sh": "CC"},
+        "mlinks": [
+            "clang.1 clang++.1",
+            "clang.1 clang-cpp.1",
+            "clang.1 cc.1",
+            "clang.1 c++.1",
+            "clang.1 CC.1",
+            "clang.1 cpp.1",
+        ],
+        "links": [
+            "usr/bin/clang++:usr/bin/clang",
+            "usr/bin/clang-cpp:usr/bin/clang",
+            "usr/bin/cc:usr/bin/clang",
+            "usr/bin/c++:usr/bin/clang",
+            "usr/bin/cpp:usr/bin/clang",
+        ],
+    },
+    {
+        "dir": "usr.bin/clang/clang-scan-deps",
+        "files": {
+            "//usr.bin/clang/clang-scan-deps:clang-scan-deps": "usr/bin:555",
+        },
+    },
+    {
         "dir": "usr.bin/clang/clang-tblgen",
         "files": {
             "//usr.bin/clang/clang-tblgen:clang-tblgen": "usr/bin:555",
+        },
+    },
+    # review: conditional MLINKS
+    # review: conditional SYMLINKS
+    {
+        "dir": "usr.bin/clang/lld",
+        "files": {
+            "//usr.bin/clang/lld:ld.lld": "usr/bin:555",
+        },
+    },
+    {
+        "dir": "usr.bin/clang/lldb",
+        "files": {
+            "//usr.bin/clang/lldb:lldb": "usr/bin:555",
+        },
+    },
+    {
+        "dir": "usr.bin/clang/lldb-server",
+        "files": {
+            "//usr.bin/clang/lldb-server:lldb-server": "usr/bin:555",
         },
     },
     {
@@ -358,10 +407,100 @@ COMPONENTS = [
         },
     },
     {
+        "dir": "usr.bin/clang/llvm-ar",
+        "files": {
+            "//usr.bin/clang/llvm-ar:llvm-ar": "usr/bin:555",
+        },
+        "man": [
+            "//usr.bin/clang/llvm-ar:llvm-ar.1",
+            "//usr.bin/clang/llvm-ar:llvm-ranlib.1",
+        ],
+        "links": [
+            "usr/bin/llvm-ranlib:usr/bin/llvm-ar",
+        ],
+    },
+    {
+        "dir": "usr.bin/clang/llvm-cov",
+        "files": {
+            "//usr.bin/clang/llvm-cov:llvm-cov": "usr/bin:555",
+        },
+    },
+    {
+        "dir": "usr.bin/clang/llvm-cxxfilt",
+        "files": {
+            "//usr.bin/clang/llvm-cxxfilt:llvm-cxxfilt": "usr/bin:555",
+        },
+    },
+    {
         "dir": "usr.bin/clang/llvm-min-tblgen",
         "files": {
             "//usr.bin/clang/llvm-min-tblgen:llvm-min-tblgen": "usr/bin:555",
         },
+    },
+    {
+        "dir": "usr.bin/clang/llvm-nm",
+        "files": {
+            "//usr.bin/clang/llvm-nm:llvm-nm": "usr/bin:555",
+        },
+    },
+    {
+        "dir": "usr.bin/clang/llvm-objcopy",
+        "files": {
+            "//usr.bin/clang/llvm-objcopy:llvm-objcopy": "usr/bin:555",
+        },
+        "links": [
+            "usr/bin/llvm-strip:usr/bin/llvm-objcopy",
+        ],
+    },
+    {
+        "dir": "usr.bin/clang/llvm-objdump",
+        "files": {
+            "//usr.bin/clang/llvm-objdump:llvm-objdump": "usr/bin:555",
+        },
+    },
+    {
+        "dir": "usr.bin/clang/llvm-profdata",
+        "files": {
+            "//usr.bin/clang/llvm-profdata:llvm-profdata": "usr/bin:555",
+        },
+    },
+    {
+        "dir": "usr.bin/clang/llvm-readobj",
+        "files": {
+            "//usr.bin/clang/llvm-readobj:llvm-readobj": "usr/bin:555",
+        },
+        "man": [
+            "//usr.bin/clang/llvm-readobj:llvm-readobj.1",
+            "//usr.bin/clang/llvm-readobj:llvm-readelf.1",
+        ],
+        "links": [
+            "usr/bin/llvm-readelf:usr/bin/llvm-readobj",
+        ],
+    },
+    {
+        "dir": "usr.bin/clang/llvm-size",
+        "files": {
+            "//usr.bin/clang/llvm-size:llvm-size": "usr/bin:555",
+        },
+    },
+    {
+        "dir": "usr.bin/clang/llvm-strings",
+        "files": {
+            "//usr.bin/clang/llvm-strings:llvm-strings": "usr/bin:555",
+        },
+    },
+    {
+        "dir": "usr.bin/clang/llvm-symbolizer",
+        "files": {
+            "//usr.bin/clang/llvm-symbolizer:llvm-symbolizer": "usr/bin:555",
+        },
+        "man": [
+            "//usr.bin/clang/llvm-symbolizer:llvm-symbolizer.1",
+            "//usr.bin/clang/llvm-symbolizer:llvm-addr2line.1",
+        ],
+        "links": [
+            "usr/bin/llvm-addr2line:usr/bin/llvm-symbolizer",
+        ],
     },
     {
         "dir": "usr.bin/clang/llvm-tblgen",
@@ -850,6 +989,10 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "usr.bin/getconf/tests",
+        "tests": ["//usr.bin/getconf/tests:install", "//usr.bin/getconf/tests:data", "usr/tests/usr.bin/getconf"],
+    },
+    {
         "dir": "usr.bin/getent",
         "files": {
             "//usr.bin/getent:getent": "usr/bin:555",
@@ -1275,6 +1418,10 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "usr.bin/localedef/tests",
+        "tests": ["//usr.bin/localedef/tests:install", "//usr.bin/localedef/tests:data", "usr/tests/usr.bin/localedef"],
+    },
+    {
         "dir": "usr.bin/locate/bigram",
         "files": {
             "//usr.bin/locate/bigram:locate.bigram": "usr/libexec:555",
@@ -1423,6 +1570,10 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "usr.bin/mail/tests",
+        "tests": ["//usr.bin/mail/tests:install", "//usr.bin/mail/tests:data", "usr/tests/usr.bin/mail"],
+    },
+    {
         "dir": "usr.bin/man",
         "files": {
             "//usr.bin/man:man.sh": "usr/bin:555",
@@ -1503,6 +1654,12 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "usr.bin/mkcsmapper_static",
+        "files": {
+            "//usr.bin/mkcsmapper_static:mkcsmapper_static": "usr/bin:555",
+        },
+    },
+    {
         "dir": "usr.bin/mkdep",
         "files": {
             "//usr.bin/mkdep:mkdep.gcc.sh": "usr/bin:555",
@@ -1520,6 +1677,12 @@ COMPONENTS = [
         "man": [
             "//usr.bin/mkesdb:mkesdb.1",
         ],
+    },
+    {
+        "dir": "usr.bin/mkesdb_static",
+        "files": {
+            "//usr.bin/mkesdb_static:mkesdb_static": "usr/bin:555",
+        },
     },
     {
         "dir": "usr.bin/mkfifo",
@@ -1555,6 +1718,15 @@ COMPONENTS = [
         },
         "man": [
             "//usr.bin/mktemp:mktemp.1",
+        ],
+    },
+    {
+        "dir": "usr.bin/mkuzip",
+        "files": {
+            "//usr.bin/mkuzip:mkuzip": "usr/bin:555",
+        },
+        "man": [
+            "//usr.bin/mkuzip:mkuzip.8",
         ],
     },
     {
@@ -1966,12 +2138,14 @@ COMPONENTS = [
             "//contrib/ofed/librdmacm:man/udaddy.1",
         ],
     },
-    # review: man page opensm.8 not found (generated?)
     {
         "dir": "usr.bin/ofed/opensm",
         "files": {
             "//usr.bin/ofed/opensm:opensm": "usr/bin:555",
         },
+        "man": [
+            "//contrib/ofed/opensm:man/opensm.8",
+        ],
     },
     {
         "dir": "usr.bin/pagesize",
@@ -2138,6 +2312,10 @@ COMPONENTS = [
             "usr/bin/penv:usr/bin/procstat",
             "usr/bin/pwdx:usr/bin/procstat",
         ],
+    },
+    {
+        "dir": "usr.bin/procstat/tests",
+        "tests": ["//usr.bin/procstat/tests:install", "//usr.bin/procstat/tests:data", "usr/tests/usr.bin/procstat"],
     },
     {
         "dir": "usr.bin/protect",
@@ -2359,6 +2537,15 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "usr.bin/smbutil",
+        "files": {
+            "//usr.bin/smbutil:smbutil": "usr/bin:555",
+        },
+        "man": [
+            "//contrib/smbfs:smbutil/smbutil.1",
+        ],
+    },
+    {
         "dir": "usr.bin/sockstat",
         "files": {
             "//usr.bin/sockstat:sockstat": "usr/bin:555",
@@ -2366,6 +2553,10 @@ COMPONENTS = [
         "man": [
             "//usr.bin/sockstat:sockstat.1",
         ],
+    },
+    {
+        "dir": "usr.bin/sockstat/tests",
+        "tests": ["//usr.bin/sockstat/tests:install", "//usr.bin/sockstat/tests:data", "usr/tests/usr.bin/sockstat"],
     },
     {
         "dir": "usr.bin/soelim",
@@ -2704,6 +2895,21 @@ COMPONENTS = [
         },
         "man": [
             "//contrib/unvis:unvis.1",
+        ],
+    },
+    {
+        "dir": "usr.bin/unzip",
+        "files": {
+            "//usr.bin/unzip:bsdunzip": "usr/bin:555",
+        },
+        "man": [
+            "//contrib/libarchive:unzip/bsdunzip.1",
+        ],
+        "mlinks": [
+            "bsdunzip.1 unzip.1",
+        ],
+        "symlinks": [
+            "usr/bin/unzip:bsdunzip",
         ],
     },
     {

@@ -450,6 +450,18 @@ COMPONENTS = [
         },
     },
     {
+        "dir": "share/examples/tests/tests/atf",
+        "tests": ["//share/examples/tests/tests/atf:install", "//share/examples/tests/tests/atf:data", "usr/tests/share/examples/tests/atf"],
+    },
+    {
+        "dir": "share/examples/tests/tests/plain",
+        "tests": ["//share/examples/tests/tests/plain:install", "//share/examples/tests/tests/plain:data", "usr/tests/share/examples/tests/plain"],
+    },
+    {
+        "dir": "share/examples/tests/tests/tap",
+        "tests": ["//share/examples/tests/tests/tap:install", "//share/examples/tests/tests/tap:data", "usr/tests/share/examples/tests/tap"],
+    },
+    {
         "dir": "share/i18n/csmapper",
         "files": {
             "//share/i18n/csmapper:charset.pivot": "usr/share/i18n/csmapper:444",

@@ -271,6 +271,10 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "bin/pkill/tests",
+        "tests": ["//bin/pkill/tests:install", "//bin/pkill/tests:data", "usr/tests/bin/pkill"],
+    },
+    {
         "dir": "bin/ps",
         "files": {
             "//bin/ps:ps": "bin:555",
@@ -287,6 +291,10 @@ COMPONENTS = [
         "man": [
             "//bin/pwait:pwait.1",
         ],
+    },
+    {
+        "dir": "bin/pwait/tests",
+        "tests": ["//bin/pwait/tests:install", "//bin/pwait/tests:data", "usr/tests/bin/pwait"],
     },
     {
         "dir": "bin/pwd",

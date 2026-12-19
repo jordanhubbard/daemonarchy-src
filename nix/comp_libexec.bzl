@@ -205,6 +205,10 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "libexec/nuageinit/tests",
+        "tests": ["//libexec/nuageinit/tests:install", "//libexec/nuageinit/tests:data", "usr/tests/libexec/nuageinit"],
+    },
+    {
         "dir": "libexec/phttpget",
         "files": {
             "//libexec/phttpget:phttpget": "usr/libexec:555",
@@ -239,6 +243,23 @@ COMPONENTS = [
         "man": [
             "//libexec/rbootd:rbootd.8",
         ],
+    },
+    {
+        "dir": "libexec/rc",
+        "files": {
+            "//libexec/rc:netstart": "etc:755",
+            "//libexec/rc:network.subr": "etc:644",
+            "//libexec/rc:pccard_ether": "etc:755",
+            "//libexec/rc:rc": "etc:644",
+            "//libexec/rc:rc.bsdextended": "etc:644",
+            "//libexec/rc:rc.conf": "etc/defaults:644",
+            "//libexec/rc:rc.firewall": "etc:644",
+            "//libexec/rc:rc.initdiskless": "etc:644",
+            "//libexec/rc:rc.resume": "etc:755",
+            "//libexec/rc:rc.shutdown": "etc:644",
+            "//libexec/rc:rc.subr": "etc:644",
+            "//libexec/rc:rc.suspend": "etc:755",
+        },
     },
     {
         "dir": "libexec/revnetgroup",
@@ -363,6 +384,10 @@ COMPONENTS = [
         "man": [
             "//libexec/tftpd:tftpd.8",
         ],
+    },
+    {
+        "dir": "libexec/tftpd/tests",
+        "tests": ["//libexec/tftpd/tests:install", "//libexec/tftpd/tests:data", "usr/tests/libexec/tftpd"],
     },
     {
         "dir": "libexec/ulog-helper",

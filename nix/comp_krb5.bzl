@@ -85,12 +85,14 @@ COMPONENTS = [
             "usr/lib/libgssrpc.so:libgssrpc.so.122",
         ],
     },
-    # review: man page kadmind.8 not found (generated?)
     {
         "dir": "krb5/libexec/kadmind",
         "files": {
             "//krb5/libexec/kadmind:kadmind": "usr/libexec:555",
         },
+        "man": [
+            "//crypto/heimdal:kadmin/kadmind.8",
+        ],
     },
     # review: man page krb5kdc.8 not found (generated?)
     {
@@ -201,33 +203,41 @@ COMPONENTS = [
             "kadmin.1 kadmin.local.8",
         ],
     },
-    # review: man page kdestroy.1 not found (generated?)
     {
         "dir": "krb5/usr.bin/kdestroy",
         "files": {
             "//krb5/usr.bin/kdestroy:kdestroy": "usr/bin:555",
         },
+        "man": [
+            "//crypto/heimdal:kuser/kdestroy.1",
+        ],
     },
-    # review: man page kinit.1 not found (generated?)
     {
         "dir": "krb5/usr.bin/kinit",
         "files": {
             "//krb5/usr.bin/kinit:kinit": "usr/bin:555",
         },
+        "man": [
+            "//crypto/heimdal:kuser/kinit.1",
+        ],
     },
-    # review: man page klist.1 not found (generated?)
     {
         "dir": "krb5/usr.bin/klist",
         "files": {
             "//krb5/usr.bin/klist:klist": "usr/bin:555",
         },
+        "man": [
+            "//crypto/heimdal:kuser/klist.1",
+        ],
     },
-    # review: man page kpasswd.1 not found (generated?)
     {
         "dir": "krb5/usr.bin/kpasswd",
         "files": {
             "//krb5/usr.bin/kpasswd:kpasswd": "usr/bin:555",
         },
+        "man": [
+            "//crypto/heimdal:kpasswd/kpasswd.1",
+        ],
     },
     # review: man page ksu.1 not found (generated?)
     # review: conditional BINMODE
@@ -237,12 +247,14 @@ COMPONENTS = [
             "//krb5/usr.bin/ksu:ksu": "usr/bin:555",
         },
     },
-    # review: man page kswitch.1 not found (generated?)
     {
         "dir": "krb5/usr.bin/kswitch",
         "files": {
             "//krb5/usr.bin/kswitch:kswitch": "usr/bin:555",
         },
+        "man": [
+            "//crypto/heimdal:kuser/kswitch.1",
+        ],
     },
     # review: man page ktutil.1 not found (generated?)
     {
@@ -303,13 +315,15 @@ COMPONENTS = [
             "//krb5/usr.sbin/sserver:sserver": "usr/sbin:555",
         },
     },
-    # review: man page krb5-config.1 not found (generated?)
     {
         "dir": "krb5/util/build-tools",
         "files": {
             "//krb5/util/build-tools:krb5-config.sh": "usr/bin:555",
         },
         "renames": {"krb5-config.sh": "krb5-config"},
+        "man": [
+            "//crypto/heimdal:tools/krb5-config.1",
+        ],
     },
     # review: script compile_et not found
     {

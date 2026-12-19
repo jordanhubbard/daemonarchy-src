@@ -54,16 +54,33 @@ def _nix_install_impl(ctx):
             rows.append("f %s %s %s" % (_mode_store(mode), mode, dest))
             if ".so." in name:
                 sonames.append(name)
+    if ctx.attr.tests:  # a tests directory: the :install files of atf_tests, data and Kyuafile 0444, programs and scripts 0555
+        datas = {f.path: True for f in ctx.attr.tests_data[DefaultInfo].files.to_list()} if ctx.attr.tests_data else {}
+        for f in ctx.attr.tests[DefaultInfo].files.to_list():
+            mode = "444" if (f.path in datas or f.basename == "Kyuafile") else "555"
+            dest = ctx.attr.tests_dir + "/" + f.basename
+            if dest in seen:
+                continue
+            seen[dest] = True
+            inputs.append(f)
+            stg.append("cp\t%s\t%s\t%s" % (f.path, dest, _mode_store(mode)))
+            rows.append("f %s %s %s" % (_mode_store(mode), mode, dest))
     for target in ctx.attr.man:
         for f in target[DefaultInfo].files.to_list():
-            sec = f.basename.rpartition(".")[2]
-            dest = "usr/share/man/man%s/%s.gz" % (sec, f.basename)
+            nm = ctx.attr.renames.get(f.basename, f.basename)
+            sec = nm.rpartition(".")[2]
+            dest = "usr/share/man/man%s/%s.gz" % (sec, nm)
             if dest in seen:
                 fail("%s: %s installed twice" % (ctx.label, dest))
             seen[dest] = True
             inputs.append(f)
             stg.append("gz\t%s\t%s\t0444" % (f.path, dest))
             rows.append("f 0444 0444 " + dest)
+    has_tree = ctx.attr.tests_tree != None
+    if has_tree:
+        for f in ctx.attr.tests_tree[DefaultInfo].files.to_list():
+            inputs.append(f)
+            stg.append("tree\t%s\t%s\t0" % (f.path, ctx.attr.tests_dir))
     dropped = []
     for pair in ctx.attr.mlinks:  # "a.1 b.1": b.1 is a hard link to a.1, in the directory of its own section
         s, t = pair.split(" ")
@@ -89,18 +106,46 @@ def _nix_install_impl(ctx):
         rows.append("s %s %s" % (t, s))
     dropped_file = ctx.actions.declare_file(d + "/dropped.txt")
     ctx.actions.write(dropped_file, "".join([x + "\n" for x in dropped]))
-    ctx.actions.write(manifest, "\n".join(rows) + "\n")
+    if has_tree:
+        manifest_static = ctx.actions.declare_file(d + "/install.list.static")
+        ctx.actions.write(manifest_static, "\n".join(rows) + "\n")
+        inputs.append(manifest_static)
+    else:
+        manifest_static = None
+        ctx.actions.write(manifest, "\n".join(rows) + "\n")
     ctx.actions.write(stage, "\n".join(stg) + "\n")
     ctx.actions.write(provides, "".join([s + "\n" for s in sorted(sonames)]))
     ctx.actions.run_shell(
         inputs = inputs + [stage],
-        outputs = [tree, needs, tarball],
+        outputs = [tree, needs, tarball] + ([manifest] if has_tree else []),
         mnemonic = "NixStage",
         progress_message = "Staging Nix package %s" % ctx.attr.pname,
         command = """set -e
 T="$1"; mkdir -p "$T"; : > "$2"
+M="$5"; [ -z "$M" ] || cat "$6" > "$M"
 while IFS="$(printf '\\t')" read -r kind src dest mode; do
   [ -n "$kind" ] || continue
+  if [ "$kind" = tree ]; then
+    # a directory artifact: the files and symlinks under it are the package's, listed into install.list as they are found
+    # Bazel shows a directory artifact to an action as symlinks to its files: those are copied, a relative symlink is a symlink of the package
+    mkdir -p "$T/$dest"
+    (cd "$src" && find . \\( -type f -o -type l \\) | sort) | while read -r f; do
+      f="${f#./}"; mkdir -p "$T/$dest/$(dirname "$f")"
+      if [ -L "$src/$f" ]; then
+        tg=$(readlink "$src/$f")
+        case "$tg" in /*) ;; *) ln -s "$tg" "$T/$dest/$f"; echo "s $dest/$f $tg" >> "$M"; continue ;; esac
+      fi
+      cp -L "$src/$f" "$T/$dest/$f"; chmod u+w "$T/$dest/$f"
+      readelf -d "$T/$dest/$f" 2>/dev/null | awk '/\\(NEEDED\\)/ { gsub(/[][]/, "", $NF); print $NF }' >> "$2" || true
+      m=$(stat -L -f %Lp "$src/$f" 2>/dev/null || stat -L -c %a "$src/$f")
+      # Bazel makes every output 0555: what is neither an ELF file nor a script is data (bsd.test.mk: 0444)
+      if ! readelf -h "$src/$f" >/dev/null 2>&1 && [ "$(head -c 2 "$src/$f")" != "#!" ]; then m=444; fi
+      sm=$(printf '%o' $(( (0$m & 0700) | (0$m & 055) )))
+      echo "f 0$sm $m $dest/$f" >> "$M"
+      chmod "$sm" "$T/$dest/$f"
+    done
+    continue
+  fi
   mkdir -p "$T/$(dirname "$dest")"
   if [ "$kind" = gz ]; then gzip -cn9 "$src" > "$T/$dest"; else cp "$src" "$T/$dest"; fi
   chmod u+w "$T/$dest"
@@ -113,7 +158,7 @@ TAR="$(pwd)/$4"
 (cd "$T" && find . -type f | sort > "$TAR.list" && { find . -type f -exec touch -t 197001010000 {} + 2>/dev/null || true; } && tar -cf "$TAR" --uid 0 --gid 0 --uname "" --gname "" -T "$TAR.list") || exit 1
 rm -f "$TAR.list"
 """,
-        arguments = [tree.path, needs.path, stage.path, tarball.path],
+        arguments = [tree.path, needs.path, stage.path, tarball.path, manifest.path if has_tree else "", manifest_static.path if has_tree else ""],
     )
     builder = ctx.actions.declare_file(d + "/builder.sh")
     ctx.actions.expand_template(template = ctx.file._builder, output = builder, substitutions = {})
@@ -139,6 +184,10 @@ nix_install = rule(
         "version": attr.string(default = "0"),
         "system": attr.string(default = "x86_64-freebsd", doc = "Nix system: x86_64-freebsd or aarch64-freebsd."),
         "files": attr.label_keyed_string_dict(allow_files = True, doc = "Target -> 'dir[:mode]' (DESTDIR-relative dir, octal mode, default 444). Every file of the target goes there under its own name."),
+        "tests": attr.label(doc = "The :install group of an atf_tests directory."),
+        "tests_data": attr.label(doc = "Its :data group."),
+        "tests_tree": attr.label(doc = "The tests_tree directory artifact of a tests directory (build/ltest.bzl); its files are listed when it is staged."),
+        "tests_dir": attr.string(doc = "DESTDIR-relative testsdir."),
         "renames": attr.string_dict(doc = "Basename of a built file -> name it is installed under (PROGNAME)."),
         "man": attr.label_list(allow_files = True, doc = "Man pages, installed gzip'd in usr/share/man/man<section>."),
         "mlinks": attr.string_list(doc = "MLINKS pairs 'a.1 b.1'."),
