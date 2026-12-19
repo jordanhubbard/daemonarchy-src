@@ -1,0 +1,5 @@
+# The tftp-proxy sources libexec/tftp-proxy builds from here through .PATH.
+exports_files(
+    glob(["*.c", "*.h"]),
+    visibility = ["//visibility:public"],
+)

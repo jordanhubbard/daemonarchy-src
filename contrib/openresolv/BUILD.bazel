@@ -1,0 +1,5 @@
+# The openresolv templates sbin/resolvconf builds from here through .PATH.
+exports_files(
+    glob(["*.in"]),
+    visibility = ["//visibility:public"],
+)

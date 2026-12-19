@@ -1,0 +1,7 @@
+# usr.sbin/fwget/Makefile, read by hand: SCRIPTS=fwget (fwget.sh by the .sh rule), SUBDIR=pci usb, MAN=fwget.8. A script has no build step; each filegroup is named for the install name.
+
+filegroup(
+    name = "fwget",
+    srcs = ["fwget.sh"],
+    visibility = ["//visibility:public"],
+)

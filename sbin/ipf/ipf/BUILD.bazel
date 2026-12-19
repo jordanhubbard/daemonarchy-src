@@ -1,0 +1,50 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+load("//sbin/ipf/common:ipf.bzl", "ipf_parser")
+
+# sbin/ipf/ipf/Makefile + sbin/ipf/Makefile.inc, read by hand: PROG=ipf, SRCS=ipf.c ipfcomp.c ipf_y.c ipf_l.c bpf_filter.c (ipf_y.y,
+# lexer.c and lexer.h of sbin/ipf/common made into ipf_y.[ch] and ipf_l.[ch], see ipf_parser), CFLAGS -I. -DIPFILTER_BPF -DHAS_SYS_MD5_H and
+# the Makefile.inc flags, LIBADD=pcap ipf kvm (ipf is the INTERNALLIB archive linked in; pcap and kvm linked shared by path, as shipped).
+_LIBS = [
+    "//lib/libpcap:libpcap.so.8",
+    "//lib/libkvm:libkvm.so.7",
+]
+
+ipf_parser("ipf", "//sbin/ipf/common:ipf_y.y")
+
+cc_binary(
+    name = "ipf",
+    srcs = [
+        "bpf-ipf.h",
+        "bpf_filter.c",
+        "ipf.c",
+        "ipfcomp.c",
+        ":ipf_l_c",
+        ":ipf_l_h",
+        ":ipf_y_c",
+        ":ipf_y_h",
+        "//sbin/ipf/common:hdrs",
+        "//sys/netpfil/ipfilter/netinet:hdrs",
+    ],
+    copts = [
+        "-Isbin/ipf/ipf",
+        "-I$(BINDIR)/sbin/ipf/ipf",
+        "-DIPFILTER_BPF",
+        "-DHAS_SYS_MD5_H",
+        "-Isys",
+        "-Isys/netpfil/ipfilter",
+        "-Isbin/ipf/common",
+        "-DSTATETOP",
+        "-D__UIO_EXPOSE",
+        "-DUSE_INET6",
+        "-Wno-error=unused-but-set-variable",
+    ],
+    deps = [
+        "//contrib/libpcap:headers",
+        "//lib/libkvm:kvm_headers",
+        "//sbin/ipf/libipf:ipf",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,6 @@
+# usr.sbin/lpr/filters.ru/Makefile: FILES=bjc-240.sh.sample (installed to /usr/libexec/lpr/ru), SUBDIR=koi2alt koi2855.
+
+exports_files(
+    ["bjc-240.sh.sample"],
+    visibility = ["//visibility:public"],
+)

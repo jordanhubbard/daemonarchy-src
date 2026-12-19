@@ -1,0 +1,11 @@
+# The IPFilter sources and headers sbin/ipf/* compile against (CFLAGS+=-I sys/netpfil/ipfilter, and ipftest's .PATH).
+exports_files(
+    glob(["*.c"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

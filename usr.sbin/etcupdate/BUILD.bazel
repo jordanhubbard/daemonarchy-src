@@ -1,0 +1,7 @@
+# usr.sbin/etcupdate/Makefile, read by hand: SCRIPTS=etcupdate.sh, MAN=etcupdate.8 (the tests subdirectory is not built). A script has no build step; each filegroup is named for the install name.
+
+filegroup(
+    name = "etcupdate",
+    srcs = ["etcupdate.sh"],
+    visibility = ["//visibility:public"],
+)

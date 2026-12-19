@@ -1,0 +1,26 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# usr.sbin/fifolog/lib/Makefile, read by hand: LIB=fifolog, INTERNALLIB (a static archive linked into the three programs),
+# SRCS=fifolog_int.c fifolog_create.c fifolog_write_poll.c fifolog_reader.c getdate.y, CFLAGS+=-I., LIBADD=z (linked shared by
+# the programs through usr.sbin/fifolog/..., see their BUILD files). getdate.y is run through yacc as bsd.dep.mk does.
+genrule(
+    name = "getdate_c",
+    srcs = ["getdate.y"],
+    outs = ["getdate.c"],
+    cmd = "/usr/bin/yacc -o $@ $(location getdate.y)",
+)
+
+cc_library(
+    name = "fifolog",
+    srcs = [
+        "fifolog_create.c",
+        "fifolog_int.c",
+        "fifolog_reader.c",
+        "fifolog_write_poll.c",
+        ":getdate_c",
+    ] + glob(["*.h"]),
+    copts = ["-Iusr.sbin/fifolog/lib"],
+    includes = ["."],
+    hdrs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,2 @@
+# The praliases source usr.sbin/praliases builds from here through .PATH.
+exports_files(["praliases.c"], visibility = ["//visibility:public"])

@@ -1,0 +1,33 @@
+# libexec/hyperv/Makefile, read by hand: SCRIPTS=hv_set_ifconfig hv_get_dns_info hv_get_dhcp_info hyperv_vfattach hyperv_vfup,
+# from contrib/hyperv/tools/scripts on .PATH, BINDIR=/usr/libexec/hyperv. A script has no build step; each filegroup is named for the
+# install name.
+
+filegroup(
+    name = "hv_get_dhcp_info",
+    srcs = ["//contrib/hyperv/tools:scripts/hv_get_dhcp_info"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hv_get_dns_info",
+    srcs = ["//contrib/hyperv/tools:scripts/hv_get_dns_info"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hv_set_ifconfig",
+    srcs = ["//contrib/hyperv/tools:scripts/hv_set_ifconfig"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hyperv_vfattach",
+    srcs = ["//contrib/hyperv/tools:scripts/hyperv_vfattach"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hyperv_vfup",
+    srcs = ["//contrib/hyperv/tools:scripts/hyperv_vfup"],
+    visibility = ["//visibility:public"],
+)

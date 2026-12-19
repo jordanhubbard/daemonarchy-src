@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/efiwake/Makefile, read by hand: PROG=efiwake, SRCS=efiwake.c, CFLAGS -I stand/efi/include, no LIBADD.
+cc_binary(
+    name = "efiwake",
+    srcs = ["efiwake.c"],
+    copts = ["-Istand/efi/include"],
+    visibility = ["//visibility:public"],
+)

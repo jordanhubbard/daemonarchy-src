@@ -2,4 +2,9 @@
 exports_files([
     "hv_kvp_daemon.c",
     "hv_vss_daemon.c",
+    "scripts/hv_get_dhcp_info",
+    "scripts/hv_get_dns_info",
+    "scripts/hv_set_ifconfig",
+    "scripts/hyperv_vfattach",
+    "scripts/hyperv_vfup",
 ])

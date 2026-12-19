@@ -1,0 +1,7 @@
+# libexec/nuageinit/Makefile, read by hand: SCRIPTS=nuageinit, FILES=nuage.lua (installed to /usr/share/flua), MAN=nuageinit.7
+# (the tests subdirectory is not built). A script has no build step; the install name is the file itself (exports_files) or a filegroup of it.
+
+exports_files(
+    ["nuageinit", "nuage.lua"],
+    visibility = ["//visibility:public"],
+)

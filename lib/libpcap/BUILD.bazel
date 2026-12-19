@@ -94,3 +94,6 @@ cc_library(
         "-lmlx5",
     ],
 )
+
+# config.h is included by sbin/pflogd (CFLAGS+=-include lib/libpcap/config.h).
+exports_files(["config.h"])

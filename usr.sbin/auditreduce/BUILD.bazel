@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/auditreduce/Makefile, read by hand: PROG=auditreduce, SRCS=auditreduce.c (contrib/openbsm/bin/auditreduce
+# on .PATH), CFLAGS -I contrib/openbsm, LIBADD=bsm (linked shared by path, as shipped).
+_LIBS = ["//lib/libbsm:libbsm.so.3"]
+
+cc_binary(
+    name = "auditreduce",
+    srcs = [
+        "//contrib/openbsm:bin/auditreduce/auditreduce.c",
+        "//contrib/openbsm:bin/auditreduce/auditreduce.h",
+    ],
+    copts = ["-Icontrib/openbsm"],
+    deps = ["//lib/libbsm:bsm_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

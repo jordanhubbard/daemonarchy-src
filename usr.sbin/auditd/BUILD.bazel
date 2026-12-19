@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/auditd/Makefile, read by hand: PROG=auditd, SRCS=auditd.c audit_warn.c auditd_fbsd.c (contrib/openbsm/bin/auditd on .PATH),
+# CFLAGS -I contrib/openbsm, LIBADD=auditd bsm (libprivateauditd and libbsm, linked shared by path as shipped). The CONFS (audit_class and
+# the other /etc/security files) and the man pages are install steps.
+_LIBS = [
+    "//lib/libauditd:libprivateauditd.so.5",
+    "//lib/libbsm:libbsm.so.3",
+]
+
+cc_binary(
+    name = "auditd",
+    srcs = [
+        "//contrib/openbsm:bin/auditd/audit_warn.c",
+        "//contrib/openbsm:bin/auditd/auditd.c",
+        "//contrib/openbsm:bin/auditd/auditd.h",
+        "//contrib/openbsm:bin/auditd/auditd_fbsd.c",
+    ],
+    copts = ["-Icontrib/openbsm"],
+    deps = [
+        "//lib/libauditd:auditd_headers",
+        "//lib/libbsm:bsm_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

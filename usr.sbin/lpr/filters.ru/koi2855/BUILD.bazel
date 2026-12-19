@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/lpr/filters.ru/koi2855/Makefile: PROG=koi2855 (koi2855.c), BINDIR=/usr/libexec/lpr/ru (filters.ru/Makefile.inc), MAN empty,
+# CFLAGS+=-I../../common_source (lp.cdefs.h).
+cc_binary(
+    name = "koi2855",
+    srcs = ["koi2855.c"],
+    deps = ["//usr.sbin/lpr/common_source:lpr_headers"],
+    visibility = ["//visibility:public"],
+)

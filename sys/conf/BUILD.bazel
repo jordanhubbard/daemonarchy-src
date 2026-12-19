@@ -1,0 +1,2 @@
+# newvers.sh is run by bin/freebsd-version (`sh sys/conf/newvers.sh -v`) for TYPE, REVISION and BRANCH.
+exports_files(["newvers.sh"], visibility = ["//visibility:public"])

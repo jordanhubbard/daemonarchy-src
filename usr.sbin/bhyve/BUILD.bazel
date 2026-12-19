@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Headers of usr.sbin/bhyve that usr.sbin/bhyvectl compiles against (CFLAGS+=-I usr.sbin/bhyve).
+cc_library(
+    name = "headers",
+    hdrs = glob(["*.h"]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)

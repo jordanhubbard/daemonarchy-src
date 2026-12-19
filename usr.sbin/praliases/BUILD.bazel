@@ -1,0 +1,32 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+# usr.sbin/praliases/Makefile: PROG=praliases, SRCS=praliases.c (contrib/sendmail/praliases on .PATH) sm_os.h, CFLAGS+=-I contrib/sendmail/src
+# -I contrib/sendmail/include -I. "-DNEWDB", "-DNOT_SENDMAIL", LIBADD=sm smdb smutil (static archives linked in from source). sm_os.h is the
+# Makefile's symlink, made as a copy.
+genrule(
+    name = "sm_os_h",
+    srcs = ["//contrib/sendmail/include:sm/os/sm_os_freebsd.h"],
+    outs = ["sm_os.h"],
+    cmd = "cp $< $@",
+)
+
+cc_library(
+    name = "sm_os_headers",
+    hdrs = [":sm_os_h"],
+    includes = ["."],
+)
+
+cc_binary(
+    name = "praliases",
+    srcs = ["//contrib/sendmail/praliases:praliases.c"],
+    copts = ["-DNEWDB", "-DNOT_SENDMAIL"],
+    deps = [
+        ":sm_os_headers",
+        "//contrib/sendmail/include",
+        "//contrib/sendmail/src:headers",
+        "//lib/libsm:sm",
+        "//lib/libsmdb:smdb",
+        "//lib/libsmutil:smutil",
+    ],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,77 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/auditdistd/Makefile, read by hand: PROG=auditdistd, SRCS=auditdistd.c parse.y pjdlog.c proto.c proto_common.c proto_socketpair.c
+# proto_tcp.c proto_tls.c receiver.c sandbox.c sender.c subr.c token.l trail.c (contrib/openbsm/bin/auditdistd on .PATH), CFLAGS -I contrib/openbsm
+# -I contrib/openbsm/bin/auditdistd, YFLAGS=-v, LIBADD=pthread util crypto ssl (libthr, libutil, libcrypto and libssl linked shared by path;
+# NEEDED libutil libcrypto libssl libthr as shipped). parse.y is run through yacc and token.l through lex, as bsd.dep.mk does.
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//secure/lib/libssl:libssl.so.35",
+    "//lib/libthr:libthr.so.3",
+]
+
+genrule(
+    name = "parse_c",
+    srcs = ["//contrib/openbsm:bin/auditdistd/parse.y"],
+    outs = [
+        "parse.c",
+        "parse.h",
+    ],
+    cmd = "/usr/bin/yacc -v -d -o $(location parse.c) $(location //contrib/openbsm:bin/auditdistd/parse.y)",
+)
+
+genrule(
+    name = "token_c",
+    srcs = ["//contrib/openbsm:bin/auditdistd/token.l"],
+    outs = ["token.c"],
+    cmd = "/usr/bin/lex -o $@ $(location //contrib/openbsm:bin/auditdistd/token.l)",
+)
+
+cc_binary(
+    name = "auditdistd",
+    srcs = [
+        "//contrib/openbsm:bin/auditdistd/auditdistd.c",
+        "//contrib/openbsm:bin/auditdistd/auditdistd.h",
+        "//contrib/openbsm:bin/auditdistd/faccessat.h",
+        "//contrib/openbsm:bin/auditdistd/fstatat.h",
+        "//contrib/openbsm:bin/auditdistd/openat.h",
+        "//contrib/openbsm:bin/auditdistd/pjdlog.c",
+        "//contrib/openbsm:bin/auditdistd/pjdlog.h",
+        "//contrib/openbsm:bin/auditdistd/proto.c",
+        "//contrib/openbsm:bin/auditdistd/proto.h",
+        "//contrib/openbsm:bin/auditdistd/proto_common.c",
+        "//contrib/openbsm:bin/auditdistd/proto_impl.h",
+        "//contrib/openbsm:bin/auditdistd/proto_socketpair.c",
+        "//contrib/openbsm:bin/auditdistd/proto_tcp.c",
+        "//contrib/openbsm:bin/auditdistd/proto_tls.c",
+        "//contrib/openbsm:bin/auditdistd/receiver.c",
+        "//contrib/openbsm:bin/auditdistd/renameat.h",
+        "//contrib/openbsm:bin/auditdistd/sandbox.c",
+        "//contrib/openbsm:bin/auditdistd/sandbox.h",
+        "//contrib/openbsm:bin/auditdistd/sender.c",
+        "//contrib/openbsm:bin/auditdistd/sigtimedwait.h",
+        "//contrib/openbsm:bin/auditdistd/strndup.h",
+        "//contrib/openbsm:bin/auditdistd/subr.c",
+        "//contrib/openbsm:bin/auditdistd/subr.h",
+        "//contrib/openbsm:bin/auditdistd/synch.h",
+        "//contrib/openbsm:bin/auditdistd/trail.c",
+        "//contrib/openbsm:bin/auditdistd/trail.h",
+        "//contrib/openbsm:bin/auditdistd/unlinkat.h",
+        ":parse_c",
+        ":token_c",
+    ],
+    copts = [
+        "-Icontrib/openbsm",
+        "-Icontrib/openbsm/bin/auditdistd",
+        "-I$(BINDIR)/usr.sbin/auditdistd",
+    ],
+    deps = [
+        "//lib/libbsm:bsm_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

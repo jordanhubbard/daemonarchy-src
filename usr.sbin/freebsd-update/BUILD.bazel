@@ -1,0 +1,12 @@
+# usr.sbin/freebsd-update/Makefile, read by hand: SCRIPTS=freebsd-update.sh, CONFS=freebsd-update.conf (installed to /etc), MAN=freebsd-update.8. A script has no build step; the install name is the file itself (exports_files) or a filegroup of it.
+
+filegroup(
+    name = "freebsd-update",
+    srcs = ["freebsd-update.sh"],
+    visibility = ["//visibility:public"],
+)
+
+exports_files(
+    ["freebsd-update.conf"],
+    visibility = ["//visibility:public"],
+)

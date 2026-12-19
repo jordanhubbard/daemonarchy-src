@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/kbdmap/Makefile, read by hand: PROG=kbdmap (kbdmap.c), CFLAGS -I contrib/bsddialog/lib, LIBADD=bsddialog (libprivatebsddialog,
+# linked shared by path, as shipped). LINKS=kbdmap -> vidfont is an install step.
+_LIBS = ["//lib/libbsddialog:libprivatebsddialog.so.0"]
+
+cc_binary(
+    name = "kbdmap",
+    srcs = [
+        "kbdmap.c",
+        "kbdmap.h",
+    ],
+    copts = ["-Icontrib/bsddialog/lib"],
+    deps = ["//lib/libbsddialog:bsddialog_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

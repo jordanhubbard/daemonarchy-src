@@ -1,0 +1,27 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/ftp-proxy/Makefile, read by hand: PROG=ftp-proxy, SRCS=ftp-proxy.c filter.c (contrib/pf/ftp-proxy on .PATH),
+# CFLAGS -I contrib/pf/libevent -I lib/libpfctl, LIBADD=event1 pfctl (event1 linked shared by path, as shipped:
+# libprivateevent1; pfctl is an INTERNALLIB archive linked in from source, and its LIBADD=nv is linked shared too).
+_LIBS = [
+    "//lib/libevent1:libprivateevent1.so.1",
+    "//lib/libnv:libnv.so.1",
+]
+
+cc_binary(
+    name = "ftp-proxy",
+    srcs = [
+        "//contrib/pf/ftp-proxy:filter.c",
+        "//contrib/pf/ftp-proxy:filter.h",
+        "//contrib/pf/ftp-proxy:ftp-proxy.c",
+    ],
+    deps = [
+        "//contrib/pf/libevent:headers",
+        "//lib/libnv:nv_headers",
+        "//lib/libpfctl:pfctl",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

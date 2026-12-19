@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/lpr/filters.ru/koi2alt/Makefile: PROG=koi2alt (koi2alt.c), BINDIR=/usr/libexec/lpr/ru (filters.ru/Makefile.inc), MAN empty,
+# CFLAGS+=-I../../common_source (lp.cdefs.h).
+cc_binary(
+    name = "koi2alt",
+    srcs = ["koi2alt.c"],
+    deps = ["//usr.sbin/lpr/common_source:lpr_headers"],
+    visibility = ["//visibility:public"],
+)

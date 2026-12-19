@@ -1,0 +1,21 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/fifolog/fifolog_create/Makefile, read by hand: PROG=fifolog_create, CFLAGS+=-I ../lib, LIBADD=util fifolog (util shared by
+# path as shipped; fifolog is the INTERNALLIB archive, linked in, with its LIBADD=z shared), MAN=fifolog.1.
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+    "//lib/libz:libz.so.6",
+]
+
+cc_binary(
+    name = "fifolog_create",
+    srcs = ["fifolog_create.c"],
+    deps = [
+        "//lib/libutil:util_headers",
+        "//usr.sbin/fifolog/lib:fifolog",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

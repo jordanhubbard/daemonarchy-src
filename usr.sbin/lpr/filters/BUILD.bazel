@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/lpr/filters/Makefile: PROG=lpf (lpf.c), BINDIR=/usr/libexec/lpr, MAN empty, CFLAGS+=-I../common_source (lp.cdefs.h).
+cc_binary(
+    name = "lpf",
+    srcs = ["lpf.c"],
+    deps = ["//usr.sbin/lpr/common_source:lpr_headers"],
+    visibility = ["//visibility:public"],
+)

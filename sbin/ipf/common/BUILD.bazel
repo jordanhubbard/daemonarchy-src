@@ -1,0 +1,12 @@
+# The sources and headers sbin/ipf/* build from here through .PATH (${SRCTOP}/sbin/ipf/common) and -I sbin/ipf/common: the shared parser
+# and lexer templates (ipf_y.y, lexer.c, lexer.h, which each program turns into its own prefixed copy with sed, see ipf.bzl) and the headers.
+exports_files(
+    glob(["*.c", "*.h", "*.y", "*.bzl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

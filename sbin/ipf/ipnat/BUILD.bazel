@@ -1,0 +1,41 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+load("//sbin/ipf/common:ipf.bzl", "ipf_parser")
+
+# sbin/ipf/ipnat/Makefile + sbin/ipf/Makefile.inc, read by hand: PROG=ipnat, SRCS=ipnat.c ipnat_y.c ipnat_l.c (ipnat_y.y here, lexer.c and
+# lexer.h of sbin/ipf/common, made into ipnat_y.[ch] and ipnat_l.[ch], see ipf_parser), CFLAGS -I. and the Makefile.inc flags, LIBADD=ipf kvm
+# (ipf is the INTERNALLIB archive linked in; kvm linked shared by path, as shipped).
+_LIBS = ["//lib/libkvm:libkvm.so.7"]
+
+ipf_parser("ipnat", "ipnat_y.y", fix_names = True)
+
+cc_binary(
+    name = "ipnat",
+    srcs = [
+        "ipnat.c",
+        ":ipnat_l_c",
+        ":ipnat_l_h",
+        ":ipnat_y_c",
+        ":ipnat_y_h",
+        "//sbin/ipf/common:hdrs",
+        "//sys/netpfil/ipfilter/netinet:hdrs",
+    ],
+    copts = [
+        "-Isbin/ipf/ipnat",
+        "-I$(BINDIR)/sbin/ipf/ipnat",
+        "-Isys",
+        "-Isys/netpfil/ipfilter",
+        "-Isbin/ipf/common",
+        "-DSTATETOP",
+        "-D__UIO_EXPOSE",
+        "-DUSE_INET6",
+        "-Wno-error=unused-but-set-variable",
+    ],
+    deps = [
+        "//lib/libkvm:kvm_headers",
+        "//sbin/ipf/libipf:ipf",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
