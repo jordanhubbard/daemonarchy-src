@@ -1,0 +1,38 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# libexec/getty/Makefile: SRCS=main.c init.c subr.c chat.c, LIBADD=util (linked shared by path, as shipped).
+_LIBS = ["//lib/libutil:libutil.so.10"]
+
+cc_binary(
+    name = "getty",
+    srcs = [
+        "chat.c",
+        "extern.h",
+        "gettytab.h",
+        "init.c",
+        "main.c",
+        "pathnames.h",
+        "subr.c",
+    ],
+    deps = ["//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = [
+        "getty.8",
+        "gettytab.5",
+        "ttys.5",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "conf",
+    srcs = ["gettytab"],
+    visibility = ["//visibility:public"],
+)

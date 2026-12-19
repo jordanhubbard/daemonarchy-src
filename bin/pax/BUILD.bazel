@@ -1,0 +1,31 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# bin/pax/Makefile: SRCS=ar_io.c ... tty_subs.c (the 16 .c files below), no LIBADD.
+cc_binary(
+    name = "pax",
+    srcs = glob(["*.h"]) + [
+        "ar_io.c",
+        "ar_subs.c",
+        "buf_subs.c",
+        "cache.c",
+        "cpio.c",
+        "file_subs.c",
+        "ftree.c",
+        "gen_subs.c",
+        "getoldopt.c",
+        "options.c",
+        "pat_rep.c",
+        "pax.c",
+        "sel_subs.c",
+        "tables.c",
+        "tar.c",
+        "tty_subs.c",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["pax.1"],
+    visibility = ["//visibility:public"],
+)

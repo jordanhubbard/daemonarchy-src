@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# libexec/bootpd/tools/bootptest/Makefile: SRCS=bootptest.c getether.c getif.c print-bootp.c report.c; sources
+# from libexec/bootpd via .PATH, -I there. No CFLAGS of its own.
+cc_binary(
+    name = "bootptest",
+    srcs = [
+        "bootptest.c",
+        "bootptest.h",
+        "print-bootp.c",
+        "//libexec/bootpd:getether.c",
+        "//libexec/bootpd:getif.c",
+        "//libexec/bootpd:report.c",
+    ],
+    deps = ["//libexec/bootpd:bootp_headers"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["bootptest.8"],
+    visibility = ["//visibility:public"],
+)
