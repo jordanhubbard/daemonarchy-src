@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/ul/Makefile: PROG=ul (ul.c), LIBADD=tinfow (shared by path).
+_LIBS = ["//lib/ncurses/tinfo:libtinfow.so.9"]
+
+cc_binary(
+    name = "ul",
+    srcs = ["ul.c"],
+    deps = ["//lib/ncurses/tinfo:tinfow_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

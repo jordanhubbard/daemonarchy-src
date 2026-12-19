@@ -1,0 +1,30 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/talk/Makefile: SRCS=ctl.c ctl_transact.c display.c get_addrs.c get_iface.c get_names.c init_disp.c invite.c io.c look_up.c msgs.c talk.c,
+# LIBADD=tinfow ncursesw (shared by path).
+_LIBS = ["//lib/ncurses/tinfo:libtinfow.so.9", "//lib/ncurses/ncurses:libncursesw.so.9"]
+
+cc_binary(
+    name = "talk",
+    srcs = [
+        "ctl.c",
+        "ctl_transact.c",
+        "display.c",
+        "get_addrs.c",
+        "get_iface.c",
+        "get_names.c",
+        "init_disp.c",
+        "invite.c",
+        "io.c",
+        "look_up.c",
+        "msgs.c",
+        "talk.c",
+        "talk.h",
+        "talk_ctl.h",
+    ],
+    deps = ["//lib/ncurses/tinfo:tinfow_headers", "//lib/ncurses/ncurses:ncursesw_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

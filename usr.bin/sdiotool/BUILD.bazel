@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/sdiotool/Makefile: SRCS=sdiotool.c cam_sdio.c linux_sdio_compat.c, LIBADD=cam util (shared by path).
+_LIBS = ["//lib/libcam:libcam.so.7", "//lib/libutil:libutil.so.10"]
+
+cc_binary(
+    name = "sdiotool",
+    srcs = [
+        "brcmfmac_bus.h",
+        "brcmfmac_sdio.h",
+        "cam_sdio.c",
+        "cam_sdio.h",
+        "linux_compat.h",
+        "linux_sdio_compat.c",
+        "linux_sdio_compat.h",
+        "sdiotool.c",
+    ],
+    deps = ["//lib/libcam:cam_headers", "//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

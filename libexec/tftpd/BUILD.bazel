@@ -32,3 +32,17 @@ filegroup(
     srcs = ["tftpd.8"],
     visibility = ["//visibility:public"],
 )
+
+# usr.bin/tftp takes these through .PATH libexec/tftpd.
+exports_files([
+    "tftp-file.c",
+    "tftp-file.h",
+    "tftp-io.c",
+    "tftp-io.h",
+    "tftp-options.c",
+    "tftp-options.h",
+    "tftp-transfer.c",
+    "tftp-transfer.h",
+    "tftp-utils.c",
+    "tftp-utils.h",
+])

@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/msgs/Makefile: PROG=msgs (msgs.c), LIBADD=tinfow (shared by path).
+_LIBS = ["//lib/ncurses/tinfo:libtinfow.so.9"]
+
+cc_binary(
+    name = "msgs",
+    srcs = ["msgs.c", "pathnames.h"],
+    deps = ["//lib/ncurses/tinfo:tinfow_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

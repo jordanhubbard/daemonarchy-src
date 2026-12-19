@@ -1,0 +1,47 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/procstat/Makefile: SRCS=procstat.c and procstat_{advlock,args,auxv,basic,bin,cred,cs,files,kqueue,kstack,penv,ptlwpinfo,pwdx,rlimit,rlimitusage,rusage,sigs,threads,vm}.c,
+# LIBADD=procstat xo util sbuf (shared by path). LINKS (pargs, penv, pwdx) are install steps.
+_LIBS = [
+        "//lib/libprocstat:libprocstat.so.1",
+        "//lib/libxo/libxo:libxo.so.0",
+        "//lib/libutil:libutil.so.10",
+        "//lib/libsbuf:libsbuf.so.6",
+    ]
+
+cc_binary(
+    name = "procstat",
+    srcs = [
+        "procstat.c",
+        "procstat_advlock.c",
+        "procstat_args.c",
+        "procstat_auxv.c",
+        "procstat_basic.c",
+        "procstat_bin.c",
+        "procstat_cred.c",
+        "procstat_cs.c",
+        "procstat_files.c",
+        "procstat_kqueue.c",
+        "procstat_kstack.c",
+        "procstat_penv.c",
+        "procstat_ptlwpinfo.c",
+        "procstat_pwdx.c",
+        "procstat_rlimit.c",
+        "procstat_rlimitusage.c",
+        "procstat_rusage.c",
+        "procstat_sigs.c",
+        "procstat_threads.c",
+        "procstat_vm.c",
+        "procstat.h",
+    ],
+    deps = [
+        "//lib/libprocstat:procstat_headers",
+        "//lib/libxo/libxo:xo_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libsbuf:sbuf_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
