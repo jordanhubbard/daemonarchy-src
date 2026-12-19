@@ -1,0 +1,17 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libvgl/Makefile: SHLIB_MAJOR=6, CFLAGS+=-Wall -I${.CURDIR}, WARNS?=2, no LIBADD, no symbol map.
+freebsd_lib(
+    name = "vgl",
+    shlib_major = 6,
+    srcs = [
+        "bitmap.c",
+        "keyboard.c",
+        "main.c",
+        "mouse.c",
+        "simple.c",
+        "text.c",
+    ],
+    hdrs = ["vgl.h"],
+    copts = ["-Wall"],
+)

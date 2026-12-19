@@ -1,0 +1,9 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/librss/Makefile: SHLIB_MAJOR=1, SRCS=librss.c, INCS=librss.h, no LIBADD, no symbol map.
+freebsd_lib(
+    name = "rss",
+    shlib_major = 1,
+    srcs = ["librss.c"],
+    hdrs = ["librss.h"],
+)

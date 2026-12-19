@@ -1,0 +1,12 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libstats/Makefile: SHLIBDIR=/lib, SHLIB_MAJOR=0, SRCS=subr_stats.c (.PATH sys/kern) tcp_stats.c (.PATH sys/netinet),
+# WITHOUT_ASSERT_DEBUG. No LIBADD, no symbol map.
+freebsd_lib(
+    name = "stats",
+    shlib_major = 0,
+    srcs = [
+        "//sys/kern:subr_stats.c",
+        "//sys:netinet/tcp_stats.c",
+    ],
+)

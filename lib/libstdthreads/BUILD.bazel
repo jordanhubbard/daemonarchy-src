@@ -1,0 +1,18 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libstdthreads/Makefile: SHLIB_MAJOR=0, SRCS=threads.h call_once.c cnd.c mtx.c thrd.c tss.c, LIBADD=pthread
+# (libthr.so.3, shared by path), SYMBOL_MAPS=Symbol.map with libc/Versions.def.
+freebsd_lib(
+    name = "stdthreads",
+    shlib_major = 0,
+    srcs = [
+        "call_once.c",
+        "cnd.c",
+        "mtx.c",
+        "thrd.c",
+        "tss.c",
+    ],
+    hdrs = ["threads.h"],
+    shared_deps = ["//lib/libthr:libthr.so.3"],
+    symbol_map = "Symbol.map",
+)

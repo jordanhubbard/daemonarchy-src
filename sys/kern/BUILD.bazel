@@ -1,4 +1,4 @@
-exports_files(["subr_prf.c", "subr_sbuf.c", "subr_capability.c", "subr_acl_nfs4.c", "syscalls.c"])
+exports_files(["subr_prf.c", "subr_sbuf.c", "subr_capability.c", "subr_acl_nfs4.c", "syscalls.c", "subr_vmem.c", "subr_stats.c"])
 
 # --- stand/ (Daemonarchy 1.7 BAZEL-001): sources and headers the boot loaders compile ---
 exports_files(["subr_boot.c"], visibility = ["//visibility:public"])
