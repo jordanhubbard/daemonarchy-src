@@ -1,0 +1,64 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/systat/Makefile: SRCS=cmds.c cmdtab.c devs.c fetch.c iolat.c iostat.c keyboard.c main.c sysput.c netcmds.c netstat.c pigs.c proc.c swap.c icmp.c
+# mode.c ip.c sctp.c tcp.c zarc.c vmstat.c convtbl.c ifcmds.c ifstat.c, with MK_INET6_SUPPORT (on by default) icmp6.c ip6.c and -DINET6,
+# CFLAGS -Wno-cast-align -Wno-cast-qual, LIBADD=tinfow ncursesw m devstat kvm util procstat (shared by path).
+_LIBS = [
+        "//lib/ncurses/tinfo:libtinfow.so.9",
+        "//lib/ncurses/ncurses:libncursesw.so.9",
+        "//lib/msun:libm.so.5",
+        "//lib/libdevstat:libdevstat.so.7",
+        "//lib/libkvm:libkvm.so.7",
+        "//lib/libutil:libutil.so.10",
+        "//lib/libprocstat:libprocstat.so.1",
+    ]
+
+cc_binary(
+    name = "systat",
+    srcs = [
+        "cmds.c",
+        "cmdtab.c",
+        "devs.c",
+        "fetch.c",
+        "iolat.c",
+        "iostat.c",
+        "keyboard.c",
+        "main.c",
+        "sysput.c",
+        "netcmds.c",
+        "netstat.c",
+        "pigs.c",
+        "proc.c",
+        "swap.c",
+        "icmp.c",
+        "mode.c",
+        "ip.c",
+        "sctp.c",
+        "tcp.c",
+        "zarc.c",
+        "vmstat.c",
+        "convtbl.c",
+        "ifcmds.c",
+        "ifstat.c",
+        "icmp6.c",
+        "ip6.c",
+        "convtbl.h",
+        "devs.h",
+        "extern.h",
+        "mode.h",
+        "systat.h",
+    ],
+    copts = ["-DINET6", "-Wno-cast-align", "-Wno-cast-qual"],
+    deps = [
+        "//lib/ncurses/tinfo:tinfow_headers",
+        "//lib/ncurses/ncurses:ncursesw_headers",
+        "//lib/libdevstat:devstat_headers",
+        "//lib/libkvm:kvm_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libprocstat:procstat_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

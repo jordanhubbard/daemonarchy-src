@@ -1,0 +1,30 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/tftp/Makefile: SRCS=main.c tftp-file.c tftp-io.c tftp-options.c tftp-transfer.c tftp-utils.c tftp.c; the tftp-* files are found on .PATH libexec/tftpd
+# (exported there), CFLAGS -I libexec/tftpd, LIBADD=edit (shared by path).
+_LIBS = ["//lib/libedit:libedit.so.8"]
+
+cc_binary(
+    name = "tftp",
+    srcs = [
+        "main.c",
+        "tftp.c",
+        "tftp.h",
+        "//libexec/tftpd:tftp-file.c",
+        "//libexec/tftpd:tftp-file.h",
+        "//libexec/tftpd:tftp-io.c",
+        "//libexec/tftpd:tftp-io.h",
+        "//libexec/tftpd:tftp-options.c",
+        "//libexec/tftpd:tftp-options.h",
+        "//libexec/tftpd:tftp-transfer.c",
+        "//libexec/tftpd:tftp-transfer.h",
+        "//libexec/tftpd:tftp-utils.c",
+        "//libexec/tftpd:tftp-utils.h",
+    ],
+    copts = ["-Ilibexec/tftpd"],
+    deps = ["//lib/libedit:edit_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

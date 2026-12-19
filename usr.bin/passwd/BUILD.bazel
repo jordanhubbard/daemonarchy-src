@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/passwd/Makefile: PROG=passwd (passwd.c), LIBADD=pam (shared by path). BINOWN=root BINMODE=4555 are install attributes; MK_NIS adds only the yppasswd symlink.
+_LIBS = ["//lib/libpam/libpam:libpam.so.6"]
+
+cc_binary(
+    name = "passwd",
+    srcs = ["passwd.c"],
+    deps = ["//lib/libpam/libpam:pam_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

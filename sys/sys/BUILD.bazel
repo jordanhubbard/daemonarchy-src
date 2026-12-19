@@ -1,1 +1,9 @@
 exports_files(["elf32.h", "elf64.h", "elf_common.h", "md5.h"])
+
+# usr.bin/mkimg compiles with -I sys/sys/disk and includes these as <apm.h> and so on.
+exports_files([
+    "disk/apm.h",
+    "disk/bsd.h",
+    "disk/gpt.h",
+    "disk/mbr.h",
+])

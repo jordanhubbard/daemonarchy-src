@@ -1,0 +1,44 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/top/Makefile: SRCS=commands.c display.c machine.c screen.c top.c username.c utils.c, LIBADD=tinfow m kvm jail util sbuf (shared by path).
+_LIBS = [
+        "//lib/ncurses/tinfo:libtinfow.so.9",
+        "//lib/msun:libm.so.5",
+        "//lib/libkvm:libkvm.so.7",
+        "//lib/libjail:libjail.so.1",
+        "//lib/libutil:libutil.so.10",
+        "//lib/libsbuf:libsbuf.so.6",
+    ]
+
+cc_binary(
+    name = "top",
+    srcs = [
+        "commands.c",
+        "commands.h",
+        "display.c",
+        "display.h",
+        "layout.h",
+        "loadavg.h",
+        "machine.c",
+        "machine.h",
+        "screen.c",
+        "screen.h",
+        "top.c",
+        "top.h",
+        "username.c",
+        "username.h",
+        "utils.c",
+        "utils.h",
+    ],
+    deps = [
+        "//lib/ncurses/tinfo:tinfow_headers",
+        "//lib/libkvm:kvm_headers",
+        "//lib/libjail:jail_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libsbuf:sbuf_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

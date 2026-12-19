@@ -1,0 +1,42 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/mkimg/Makefile: SRCS=format.c image.c mkimg.c scheme.c uuid.c qcow.c raw.c vhd.c vhdx.c vmdk.c apm.c bsd.c ebr.c gpt.c mbr.c,
+# CFLAGS -DMKIMG_VERSION=20161016 -DSPARSE_WRITE -I sys/sys/disk (apm.h bsd.h gpt.h mbr.h, exported by sys/sys), LIBADD=util z (shared by path).
+_LIBS = ["//lib/libutil:libutil.so.10", "//lib/libz:libz.so.6"]
+
+cc_binary(
+    name = "mkimg",
+    srcs = [
+        "apm.c",
+        "bsd.c",
+        "ebr.c",
+        "endian.h",
+        "format.c",
+        "format.h",
+        "gpt.c",
+        "image.c",
+        "image.h",
+        "mbr.c",
+        "mkimg.c",
+        "mkimg.h",
+        "qcow.c",
+        "raw.c",
+        "scheme.c",
+        "scheme.h",
+        "uuid.c",
+        "vhd.c",
+        "vhdx.c",
+        "vmdk.c",
+        "//sys/sys:disk/apm.h",
+        "//sys/sys:disk/bsd.h",
+        "//sys/sys:disk/gpt.h",
+        "//sys/sys:disk/mbr.h",
+    ],
+    copts = ["-DMKIMG_VERSION=20161016", "-DSPARSE_WRITE", "-Isys/sys/disk"],
+    deps = ["//lib/libutil:util_headers", "//lib/libz:z_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)
