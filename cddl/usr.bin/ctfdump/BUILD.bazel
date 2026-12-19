@@ -1,0 +1,38 @@
+load("//cddl:zfs.bzl", "CTF_HDRS", "zfs_lib", "zfs_prog")
+
+# cddl/usr.bin/ctfdump/Makefile, read by hand: PROG=ctfdump, SRCS dump.c symbol.c utils.c along .PATH tools/ctf/common and tools/ctf/dump,
+# CFLAGS as listed there and in cddl/Makefile.inc, LIBADD=elf z.
+
+zfs_prog(
+    name = "ctfdump",
+    srcs = [
+        "//cddl/contrib/opensolaris:tools/ctf/dump/dump.c",
+        "//cddl/contrib/opensolaris:tools/ctf/common/symbol.c",
+        "//cddl/contrib/opensolaris:tools/ctf/common/utils.c",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys",
+        "-Icddl/compat/opensolaris/include",
+        "-Icddl/contrib/opensolaris",
+        "-Isys/cddl/contrib/opensolaris",
+        "-Icddl/contrib/opensolaris/head",
+        "-Icddl/contrib/opensolaris/cmd/mdb/tools/common",
+        "-Isys/cddl/compat/opensolaris",
+        "-Icddl/compat/opensolaris/include",
+        "-Icddl/contrib/opensolaris/tools/ctf/common",
+        "-Isys/cddl/contrib/opensolaris/uts/common",
+        "-DHAVE_ISSETUGID",
+    ],
+    shared_deps = [
+        "//lib/libelf:libelf.so.2",
+        "//lib/libz:libz.so.6",
+    ],
+    hdrs = CTF_HDRS,
+)

@@ -1,0 +1,44 @@
+load("//cddl:zfs.bzl", "CTF_HDRS", "zfs_lib", "zfs_prog")
+
+# cddl/usr.sbin/lockstat/Makefile, read by hand: PROG=lockstat, SRCS=lockstat.c sym.c (OpenSolaris cmd/lockstat), CFLAGS as listed there (-DNEED_ERRLOC -g),
+# LIBADD=elf dtrace rt (librt has no Bazel target yet: linked as the system -lrt).
+
+zfs_prog(
+    name = "lockstat",
+    srcs = [
+        "//cddl/contrib/opensolaris:cmd/lockstat/lockstat.c",
+        "//cddl/contrib/opensolaris:cmd/lockstat/sym.c",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-DIN_BASE",
+        "-DSKIP_SPL_SYS_CONDVAR_H",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys",
+        "-Icddl/compat/opensolaris/include",
+        "-Isys/cddl/compat/opensolaris",
+        "-Isys/cddl/compat/opensolaris",
+        "-Icddl/compat/opensolaris/include",
+        "-Icddl/contrib/opensolaris/head",
+        "-Icddl/contrib/opensolaris/lib/libdtrace/common",
+        "-Icddl/contrib/opensolaris/lib/libproc/common",
+        "-Isys/cddl/contrib/opensolaris/uts/common",
+        "-Isys/cddl/contrib/opensolaris/compat",
+        "-Isys",
+        "-DHAVE_ISSETUGID",
+        "-DNEED_ERRLOC",
+        "-g",
+    ],
+    shared_deps = [
+        "//lib/libelf:libelf.so.2",
+        "//cddl/lib/libdtrace:libdtrace.so.2",
+    ],
+    linkopts = [
+        "-lrt",
+    ],
+    hdrs = CTF_HDRS + ["//sys/cddl/dev:hdrs"],
+)

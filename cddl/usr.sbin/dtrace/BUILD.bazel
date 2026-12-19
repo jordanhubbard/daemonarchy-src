@@ -1,0 +1,43 @@
+load("//cddl:zfs.bzl", "CTF_HDRS", "zfs_lib", "zfs_prog")
+
+# cddl/usr.sbin/dtrace/Makefile, read by hand: PROG=dtrace, SRCS=dtrace.c (OpenSolaris cmd/dtrace), CFLAGS as listed there, LIBADD=dtrace ctf elf proc spl xo pthread.
+# libproc has no Bazel target yet: it is linked as the system -lproc. DTRACE_ASAN and the tests subdirectory are not built here.
+
+zfs_prog(
+    name = "dtrace",
+    srcs = [
+        "//cddl/contrib/opensolaris:cmd/dtrace/dtrace.c",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-DIN_BASE",
+        "-DSKIP_SPL_SYS_CONDVAR_H",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys",
+        "-Icddl/compat/opensolaris/include",
+        "-Isys/cddl/compat/opensolaris",
+        "-Icddl/compat/opensolaris/include",
+        "-Icddl/contrib/opensolaris/head",
+        "-Icddl/contrib/opensolaris/lib/libdtrace/common",
+        "-Icddl/contrib/opensolaris/lib/libproc/common",
+        "-Isys/cddl/contrib/opensolaris/uts/common",
+        "-Isys/cddl/contrib/opensolaris/compat",
+        "-DHAVE_ISSETUGID",
+    ],
+    shared_deps = [
+        "//cddl/lib/libdtrace:libdtrace.so.2",
+        "//cddl/lib/libctf:libctf.so.2",
+        "//lib/libelf:libelf.so.2",
+        "//cddl/lib/libspl:libspl.so.2",
+        "//lib/libxo/libxo:libxo.so.0",
+        "//lib/libthr:libthr.so.3",
+    ],
+    linkopts = [
+        "-lproc",
+    ],
+    hdrs = CTF_HDRS + ["//sys/cddl/dev:hdrs"],
+)

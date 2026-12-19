@@ -1,0 +1,6 @@
+# sys/cddl/compat/opensolaris, an include directory of the DTrace and CTF userland (-I ${SRCTOP}/sys/cddl/compat/opensolaris).
+filegroup(
+    name = "hdrs",
+    srcs = glob(["**/*.h"]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,151 @@
+load("//cddl:zfs.bzl", "CTF_HDRS", "zfs_lib", "zfs_prog")
+
+# cddl/lib/libdtrace/Makefile, read by hand: LIB=dtrace, SHLIB_MAJOR=2 (cddl/lib/Makefile.inc), LIBADD=ctf elf proc pthread rtld_db xo, SRCS as listed there along
+# .PATH (lib/libdtrace/common, lib/libgen/common, and per CPU lib/libdtrace/{i386,aarch64} and sys/cddl/dev/dtrace/{amd64,x86,aarch64}),
+# CFLAGS as listed there (the CPU branches become selects: amd64 adds dis_tables.c, instr_size.c and -DDIS_MEM, aarch64 instr_size.c).
+# Generated as the Makefile's rules do: dt_grammar.c/.h from dt_grammar.y with yacc -d -o, dt_lex.c from dt_lex.l with lex -o,
+# dt_errtags.c from dt_errtags.h through mkerrtags.sh, dt_names.c from sys/dtrace.h through mknames.sh. YFLAGS/LFLAGS add nothing else.
+# libproc and librtld_db have no Bazel target yet: they are linked as the system -lproc and -lrtld_db. The .d files the Makefile installs
+# (DSRCS, priv.d) and DTRACE_ASAN are not built here.
+
+exports_files(["libproc_compat.h"])
+
+genrule(
+    name = "gen_dt_grammar",
+    srcs = ["//cddl/contrib/opensolaris:lib/libdtrace/common/dt_grammar.y"],
+    outs = ["dt_grammar.c", "dt_grammar.h"],
+    cmd = "yacc -d -o $(location dt_grammar.c) $(location //cddl/contrib/opensolaris:lib/libdtrace/common/dt_grammar.y)",
+)
+
+genrule(
+    name = "gen_dt_lex",
+    srcs = ["//cddl/contrib/opensolaris:lib/libdtrace/common/dt_lex.l"],
+    outs = ["dt_lex.c"],
+    cmd = "lex -o$@ $(location //cddl/contrib/opensolaris:lib/libdtrace/common/dt_lex.l)",
+)
+
+genrule(
+    name = "gen_dt_errtags",
+    srcs = [
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_errtags.h",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/mkerrtags.sh",
+    ],
+    outs = ["dt_errtags.c"],
+    cmd = "sh $(location //cddl/contrib/opensolaris:lib/libdtrace/common/mkerrtags.sh) < $(location //cddl/contrib/opensolaris:lib/libdtrace/common/dt_errtags.h) > $@",
+)
+
+genrule(
+    name = "gen_dt_names",
+    srcs = [
+        "//sys/cddl/contrib/opensolaris:uts/common/sys/dtrace.h",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/mknames.sh",
+    ],
+    outs = ["dt_names.c"],
+    cmd = "sh $(location //cddl/contrib/opensolaris:lib/libdtrace/common/mknames.sh) < $(location //sys/cddl/contrib/opensolaris:uts/common/sys/dtrace.h) > $@",
+)
+
+zfs_lib(
+    name = "dtrace",
+    shlib_major = 2,
+    srcs = [
+        ":dt_errtags.c",
+        ":dt_grammar.c",
+        ":dt_lex.c",
+        ":dt_names.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_aggregate.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_as.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_buf.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_cc.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_cg.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_consume.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_decl.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_dis.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_dof.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_error.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_handle.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_ident.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_inttab.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_link.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_list.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_map.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_module.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_open.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_options.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_parser.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_pcb.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_pid.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_pq.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_pragma.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_print.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_printf.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_proc.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_program.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_provider.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_regset.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_string.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_strtab.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_subr.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_sugar.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_work.c",
+        "//cddl/contrib/opensolaris:lib/libdtrace/common/dt_xlator.c",
+        "//cddl/contrib/opensolaris:lib/libgen/common/gmatch.c",
+    ] + ["dt_grammar.h", "libproc_compat.h"] + select({
+        "@platforms//cpu:x86_64": [
+            "//cddl/contrib/opensolaris:lib/libdtrace/i386/dt_isadep.c",
+            "//sys/cddl/dev:dtrace/x86/dis_tables.c",
+            "//sys/cddl/dev:dtrace/x86/instr_size.c",
+        ],
+        "@platforms//cpu:aarch64": [
+            "//cddl/contrib/opensolaris:lib/libdtrace/aarch64/dt_isadep.c",
+            "//sys/cddl/dev:dtrace/aarch64/instr_size.c",
+        ],
+    }),
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-DIN_BASE",
+        "-DSKIP_SPL_SYS_CONDVAR_H",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-I$(BINDIR)/cddl/lib/libdtrace",
+        "-Icddl/lib/libdtrace",
+    ] + select({
+        "@platforms//cpu:x86_64": [
+        "-Isys/cddl/dev/dtrace/amd64",
+    ],
+        "@platforms//cpu:aarch64": [
+        "-Isys/cddl/dev/dtrace/aarch64",
+    ],
+    }) + [
+        "-Isys/cddl/dev/kinst",
+        "-Isys/cddl/compat/opensolaris",
+        "-Icddl/compat/opensolaris/include",
+        "-Icddl/contrib/opensolaris/head",
+        "-Icddl/contrib/opensolaris/lib/libctf/common",
+        "-Icddl/contrib/opensolaris/lib/libdtrace/common",
+        "-Isys/cddl/contrib/opensolaris/uts/common",
+    ] + select({
+        "@platforms//cpu:x86_64": [
+        "-Isys/cddl/dev/dtrace/x86",
+        "-Isys/cddl/contrib/opensolaris/uts/intel",
+        "-DDIS_MEM",
+    ],
+        "@platforms//cpu:aarch64": [
+        "-Isys/cddl/contrib/opensolaris/uts/aarch64",
+    ],
+    }),
+    shared_deps = [
+        "//cddl/lib/libctf:libctf.so.2",
+        "//lib/libelf:libelf.so.2",
+        "//lib/libxo/libxo:libxo.so.0",
+        "//lib/libthr:libthr.so.3",
+    ],
+    extra_linkopts = ["-lproc", "-lrtld_db"],
+    hdrs = CTF_HDRS + ["//sys/cddl/dev:hdrs"],
+)
