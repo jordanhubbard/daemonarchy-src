@@ -147,11 +147,67 @@ kernel_objs = rule(
     },
 )
 
+def _kernel_link_impl(ctx):
+    plan = _plan(ctx)
+    gen = ctx.attr.gen[DefaultInfo].files.to_list()[0]
+    objs = {f.basename: f for f in ctx.attr.objs[DefaultInfo].files.to_list()}
+    order = []
+    for (obj, _, kind, _) in list(plan["pre_objs"]) + list(plan["objs"]) + list(plan["post_objs"]):
+        order.append(gen.path + "/" + obj if kind == "special" else objs[obj].path)
+    order.append(objs["force-dynamic-hack.pico"].path)
+    order.append(objs["vers.o"].path)
+    out = ctx.actions.declare_directory(ctx.label.name)
+    rsp = ctx.actions.declare_file(ctx.label.name + ".link.rsp")
+    ctx.actions.write(rsp, "\n".join(order) + "\n")
+    machine = plan["machine"]
+    ld = ["/usr/bin/ld", "-m", _LD_EMULATION[machine], "-Bdynamic", "-L", "sys/conf",
+          "-T", "sys/conf/ldscript." + machine, "--build-id=sha1"]
+    if machine == "amd64":
+        ld += ["-z", "max-page-size=2097152", "-z", "notext", "-z", "ifunc-noplt"]
+    else:
+        # bsd.cpu.mk: MACHINE_CPU defaults to cortexa53, so LDFLAGS gets --fix-cortex-a53-843419 (erratum veneers).
+        ld += ["--fix-cortex-a53-843419", "-zbti-report=error", "--defsym=text_start=kernbase + SIZEOF_HEADERS"]
+    ld += ["--no-warn-mismatch", "--warn-common", "--export-dynamic", "--dynamic-linker", "/red/herring", "-X",
+           "-o", out.path + "/kernel.full", "@" + rsp.path]
+    script = " ".join(["'%s'" % a for a in ld])
+    if machine == "arm64":
+        # Strip the ARM mapping symbols ($a.0, $d.2 ...), as Makefile.arm64's SYSTEM_LD does.
+        script += " && /usr/bin/objcopy --wildcard --strip-symbol='$[adtx]*' %s/kernel.full" % out.path
+    # kern.post.mk, MK_CTF: ${CTFMERGE} ${CTFFLAGS} -o ${.TARGET} ${SYSTEM_OBJS} vers.o (CTFFLAGS=-L VERSION -g).
+    script += " && VERSION=$(cat %s/ctf.version) '%s' -L VERSION -g -o %s/kernel.full $(cat %s)" % (gen.path, ctx.executable._ctfmerge.path, out.path, rsp.path)
+    script += " && /usr/bin/size %s/kernel.full && chmod 755 %s/kernel.full" % (out.path, out.path)
+    # kern.post.mk, DEBUG defined: kernel.debug holds the debug info, kernel is stripped with a debuglink.
+    script += " && /usr/bin/objcopy --only-keep-debug {d}/kernel.full {d}/kernel.debug".format(d = out.path)
+    script += " && /usr/bin/objcopy --strip-debug --add-gnu-debuglink={d}/kernel.debug {d}/kernel.full {d}/kernel".format(d = out.path)
+    ctx.actions.run_shell(
+        outputs = [out],
+        inputs = [rsp, gen, ctx.file._stamp] + objs.values(),
+        tools = [ctx.executable._ctfmerge],
+        command = "mkdir -p %s && %s" % (out.path, script),
+        env = {"PATH": _PATH},
+        execution_requirements = _NOSB,
+        mnemonic = "KernelLink",
+        progress_message = "Linking the %s kernel" % machine,
+    )
+    return [DefaultInfo(files = depset([out]))]
+
+kernel_link = rule(
+    implementation = _kernel_link_impl,
+    attrs = {
+        "arch": attr.string(mandatory = True, values = ["amd64", "arm64"]),
+        "gen": attr.label(mandatory = True),
+        "objs": attr.label(mandatory = True),
+        "_stamp": attr.label(default = "@ksys_stamp//:stamp", allow_single_file = True),
+        "_ctfmerge": attr.label(default = "//cddl/usr.bin/ctfmerge:ctfmerge", executable = True, cfg = "exec"),
+    },
+)
+
 def kernel_build(name, arch, tags = []):
-    """<name>_gen and <name>_objs (stage 2: the link follows)."""
+    """The three rules chained: <name>_gen, <name>_objs and <name> (bazel-bin/<pkg>/<name>/{kernel,kernel.debug,kernel.full})."""
     vis = ["//visibility:public"]
     kernel_gen(name = name + "_gen", arch = arch, visibility = vis, tags = tags)
     kernel_objs(name = name + "_objs", arch = arch, gen = ":" + name + "_gen", visibility = vis, tags = tags)
+    kernel_link(name = name, arch = arch, gen = ":" + name + "_gen", objs = ":" + name + "_objs", visibility = vis, tags = tags)
 
 def kplan_check(name, arch, ident = "GENERIC"):
     """Fails when kplan_<arch>.bzl is not what kplan.py makes from config(8)'s output (reads sys/ unsandboxed)."""
