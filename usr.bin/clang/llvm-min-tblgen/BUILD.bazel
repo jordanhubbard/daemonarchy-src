@@ -1,0 +1,16 @@
+load("//lib/clang:llvm.bzl", "llvm_tool")
+
+# usr.bin/clang/llvm-min-tblgen/Makefile, read by hand: PROG_CXX=llvm-min-tblgen, MAN=, SRCDIR=llvm/utils/TableGen, the SRCS below,
+# linked against libllvmminimal (the bootstrap case of usr.bin/clang/llvm.prog.mk) and execinfo, tinfow, pthread.
+
+llvm_tool(
+    name = "llvm-min-tblgen",
+    srcs = ["//contrib/llvm-project/llvm:utils/TableGen/" + s for s in [
+        "Basic/TableGen.cpp",
+        "Basic/VTEmitter.cpp",
+        "llvm-min-tblgen.cpp",
+    ]],
+    copts = ["-I", "contrib/llvm-project/llvm/utils/TableGen"],
+    deps = ["//lib/clang/libllvmminimal:llvmminimal"],
+    visibility = ["//visibility:public"],
+)
