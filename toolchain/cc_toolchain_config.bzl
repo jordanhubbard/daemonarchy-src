@@ -2,8 +2,11 @@
 
 It drives clang as a C compiler and linker, links only libc by default (no libc++, no
 libcxxrt), builds position-independent executables and hardens them the way bsd.prog.mk does.
-C++ components get their own toolchain later. The compiler is the host clang for now, so
-builds are not hermetic yet.
+C++ components get their own toolchain later. The compiler is the host clang for now; its identity is part of the
+ABI fingerprint (//sysroot:fingerprint).
+
+With hermetic = True (--//sysroot:hermetic) compile actions use -nostdinc and the headers of @freebsd_sysroot (staged from
+this tree, sysroot/repo.bzl) plus the compiler's own headers, not the host's /usr/include.
 """
 
 load("@rules_cc//cc:cc_toolchain_config_lib.bzl", "feature", "flag_group", "flag_set", "tool_path")
@@ -32,7 +35,24 @@ def _impl(ctx):
         tool_path(name = "objdump", path = ctx.attr.objdump),
         tool_path(name = "strip", path = ctx.attr.strip),
     ]
+    hermetic_flags = []
+    if ctx.attr.hermetic:
+        hermetic_flags = [
+            "-nostdinc",
+            "-isystem",
+            ctx.file.compiler_root.dirname + "/include",
+            "-isystem",
+            ctx.file.sysroot_root.dirname + "/include",
+        ]
     features = [
+        feature(
+            name = "freebsd_hermetic_sysroot",
+            enabled = ctx.attr.hermetic,
+            flag_sets = [flag_set(
+                actions = _ALL_COMPILE,
+                flag_groups = [flag_group(flags = hermetic_flags)] if hermetic_flags else [],
+            )],
+        ),
         feature(
             name = "freebsd_compile_flags",
             enabled = True,
@@ -79,7 +99,7 @@ def _impl(ctx):
         abi_version = "unknown",
         abi_libc_version = "unknown",
         tool_paths = tool_paths,
-        cxx_builtin_include_directories = ctx.attr.include_dirs,
+        cxx_builtin_include_directories = [] if ctx.attr.hermetic else ctx.attr.include_dirs,
     )
 
 freebsd_cc_toolchain_config = rule(
@@ -95,6 +115,9 @@ freebsd_cc_toolchain_config = rule(
         "linkopts": attr.string_list(),
         "exe_linkopts": attr.string_list(),
         "include_dirs": attr.string_list(),
+        "hermetic": attr.bool(default = False),
+        "sysroot_root": attr.label(allow_single_file = True),
+        "compiler_root": attr.label(allow_single_file = True),
     },
     provides = [CcToolchainConfigInfo],
 )

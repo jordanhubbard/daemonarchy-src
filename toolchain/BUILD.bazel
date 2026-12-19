@@ -5,6 +5,21 @@ package(default_visibility = ["//visibility:public"])
 
 filegroup(name = "empty")
 
+# The headers a hermetic compile action reads (--//sysroot:hermetic); none otherwise.
+[
+    filegroup(
+        name = "compile_files_" + cpu,
+        srcs = select({
+            "//sysroot:hermetic_on": [
+                "//sysroot:compiler_include",
+                "//sysroot:include_" + ("amd64" if cpu == "x86_64" else "arm64"),
+            ],
+            "//conditions:default": [],
+        }),
+    )
+    for cpu in ["x86_64", "aarch64"]
+]
+
 # One C toolchain per CPU. The flags follow bsd.prog.mk: -O2 -pipe, stack protector, PIE, relro and
 # now, and no C++ runtime. Bazel picks the one whose CPU matches the execution platform.
 [
@@ -19,11 +34,17 @@ filegroup(name = "empty")
             exe_linkopts = ["-pie"],
             linkopts = ["-Wl,-z,relro", "-Wl,-z,now"],
             include_dirs = ["/usr/include", "/usr/lib/clang"],
+            hermetic = select({
+                "//sysroot:hermetic_on": True,
+                "//conditions:default": False,
+            }),
+            sysroot_root = "@freebsd_sysroot//:%s/ROOT" % ("amd64" if cpu == "x86_64" else "arm64"),
+            compiler_root = "@freebsd_sysroot//:compiler/ROOT",
         ),
         cc_toolchain(
             name = "freebsd_c_cc_toolchain_" + cpu,
-            all_files = ":empty",
-            compiler_files = ":empty",
+            all_files = ":compile_files_" + cpu,
+            compiler_files = ":compile_files_" + cpu,
             dwp_files = ":empty",
             linker_files = ":empty",
             objcopy_files = ":empty",

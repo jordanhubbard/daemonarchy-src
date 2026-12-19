@@ -15,3 +15,8 @@ ksys_stamp(name = "ksys_stamp")
 
 systree = use_repo_rule("//sys/modules:systree.bzl", "systree")
 systree(name = "systree")
+
+# The hermetic sysroot (sysroot/repo.bzl): base-system headers staged from this tree, and the compiler's identity.
+freebsd_sysroot = use_repo_rule("//sysroot:repo.bzl", "freebsd_sysroot")
+
+freebsd_sysroot(name = "freebsd_sysroot")

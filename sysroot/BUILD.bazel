@@ -1,0 +1,55 @@
+# The hermetic sysroot: the base-system headers from this tree (sysroot/repo.bzl, manifest.txt) plus the compiler's
+# identity. `bazel build //sysroot:fingerprint` writes bazel-bin/sysroot/fingerprint.<cpu>, the ABI input for a shared
+# build cache. --//sysroot:hermetic makes the C toolchain use it instead of the host's /usr/include.
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+
+package(default_visibility = ["//visibility:public"])
+
+bool_flag(
+    name = "hermetic",
+    build_setting_default = False,
+)
+
+config_setting(
+    name = "hermetic_on",
+    flag_values = {":hermetic": "True"},
+)
+
+filegroup(
+    name = "include_amd64",
+    srcs = ["@freebsd_sysroot//:include_amd64"],
+)
+
+filegroup(
+    name = "include_arm64",
+    srcs = ["@freebsd_sysroot//:include_arm64"],
+)
+
+filegroup(
+    name = "compiler_include",
+    srcs = ["@freebsd_sysroot//:compiler_include"],
+)
+
+[
+    genrule(
+        name = "fingerprint_" + a,
+        srcs = [
+            "@freebsd_sysroot//:%s.fingerprint" % a,
+            "@freebsd_sysroot//:%s.digest" % a,
+            "@freebsd_sysroot//:compiler.id",
+        ],
+        outs = ["fingerprint." + a],
+        cmd = "(cat $(location @freebsd_sysroot//:%s.fingerprint); echo sysroot $$(cat $(location @freebsd_sysroot//:%s.digest)); cat $(location @freebsd_sysroot//:compiler.id)) > $@" % (a, a),
+    )
+    for a in ["amd64", "arm64"]
+]
+
+filegroup(
+    name = "fingerprint",
+    srcs = [
+        ":fingerprint_amd64",
+        ":fingerprint_arm64",
+    ],
+)
+
+exports_files(["manifest.txt"])
