@@ -1,0 +1,6 @@
+# usr.sbin/bhyve/kbdlayout/Makefile: FILES (installed in /usr/share/bhyve/kbdlayout), the keyboard layout definitions.
+filegroup(
+    name = "kbdlayout",
+    srcs = glob(["*"], exclude = ["BUILD.bazel", "Makefile*"]),
+    visibility = ["//visibility:public"],
+)
