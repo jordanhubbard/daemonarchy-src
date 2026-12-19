@@ -9,3 +9,9 @@ filegroup(
     srcs = glob(["lib/**/*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# The zstd program (usr.bin/zstd) takes these from programs/ through .PATH.
+exports_files(
+    glob(["programs/*.c", "programs/*.h"]),
+    visibility = ["//visibility:public"],
+)

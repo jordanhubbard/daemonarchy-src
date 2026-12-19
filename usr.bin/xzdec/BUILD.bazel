@@ -1,0 +1,24 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/xzdec/Makefile, read by hand: PROG=xzdec, SRCS=xzdec.c (contrib/xz/src/xzdec) tuklib_progname.c tuklib_exit.c
+# tuklib_mbstr_nonprint.c (contrib/xz/src/common), CFLAGS -DHAVE_CONFIG_H -I lib/liblzma -I contrib/xz/src/common, LIBADD=lzma (shared by
+# path). The lzdec link is install-time.
+_LIBS = ["//lib/liblzma:liblzma.so.5"]
+
+cc_binary(
+    name = "xzdec",
+    srcs = [
+        "//contrib/xz:src/xzdec/xzdec.c",
+        "//contrib/xz:src/common/tuklib_progname.c",
+        "//contrib/xz:src/common/tuklib_exit.c",
+        "//contrib/xz:src/common/tuklib_mbstr_nonprint.c",
+        "//contrib/xz:liblzma_hdrs",
+        "//lib/liblzma:config.h",
+    ],
+    copts = ["-DHAVE_CONFIG_H", "-Ilib/liblzma", "-Icontrib/xz/src/common"],
+    deps = ["//lib/liblzma:lzma_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

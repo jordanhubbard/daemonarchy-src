@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/ypmatch/Makefile: PROG=ypmatch (ypmatch.c).
+cc_binary(
+    name = "ypmatch",
+    srcs = ["ypmatch.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,6 +1,38 @@
-# usr.bin/chpass: the program is not converted yet (it needs libypclnt, which has no native rule). Files that
-# usr.sbin/rpc.yppasswdd takes from here through .PATH and -I are exported.
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/chpass/Makefile, read by hand: PROG=chpass, SRCS=chpass.c edit.c field.c pw_scan.c table.c util.c (pw_scan.c from lib/libc/gen on
+# .PATH), CFLAGS+=-DYP (MK_NIS) -I lib/libc/gen -I. , LIBADD=crypt util ypclnt (shared by path). BINMODE=4555 and the chfn, chsh and yp* links
+# are install-time. Files that usr.sbin/rpc.yppasswdd takes from here through .PATH and -I are exported.
 exports_files([
     "chpass.h",
     "util.c",
 ])
+
+_LIBS = [
+    "//lib/libcrypt:libcrypt.so.5",
+    "//lib/libutil:libutil.so.10",
+    "//lib/libypclnt:libypclnt.so.4",
+]
+
+cc_binary(
+    name = "chpass",
+    srcs = [
+        "chpass.c",
+        "chpass.h",
+        "edit.c",
+        "field.c",
+        "table.c",
+        "util.c",
+        "//lib/libc:gen_pw_scan.c",
+    ],
+    copts = ["-DYP", "-Ilib/libc/gen", "-Iusr.bin/chpass"],
+    deps = [
+        "//lib/libcrypt:crypt_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libypclnt:ypclnt_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
