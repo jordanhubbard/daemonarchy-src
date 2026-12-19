@@ -253,3 +253,6 @@ filegroup(
     srcs = glob(["iconv/*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# exterr_cat_filenames.h is included by usr.bin/kdump (-I lib/libc/gen).
+exports_files(["gen/exterr_cat_filenames.h"], visibility = ["//visibility:public"])

@@ -12,3 +12,9 @@ filegroup(
     srcs = ["ktrace.1"],
     visibility = ["//visibility:public"],
 )
+
+# subr.c and ktrace.h are shared with usr.bin/kdump.
+exports_files(
+    ["subr.c", "ktrace.h"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,6 @@
+# freebsd32_syscalls.c is included as text by lib/libsysdecode.
+filegroup(
+    name = "syscalls",
+    srcs = ["freebsd32_syscalls.c"],
+    visibility = ["//visibility:public"],
+)

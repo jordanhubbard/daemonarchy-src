@@ -1,0 +1,6 @@
+# Headers and generated-syscall tables that lib/libsysdecode includes with -I sys (the Linux emulation ABI).
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h", "*.inc", "linux*_syscalls.c"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
