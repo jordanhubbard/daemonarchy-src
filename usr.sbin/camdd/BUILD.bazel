@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/camdd/Makefile: PROG=camdd, SRCS=camdd.c, LIBADD=cam mt util pthread (cam, mt and util linked shared by path,
+# pthread as -lthr: libthr has no native rule), NO_WTHREAD_SAFETY.
+_LIBS = [
+    "//lib/libcam:libcam.so.7",
+    "//lib/libmt:libmt.so.5",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "camdd",
+    srcs = ["camdd.c"],
+    copts = ["-Wno-thread-safety-analysis"],
+    deps = [
+        "//lib/libcam:cam_headers",
+        "//lib/libmt:mt_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0] + ["-lthr"],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

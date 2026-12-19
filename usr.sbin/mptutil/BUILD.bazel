@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/mptutil/Makefile: PROG=mptutil, SRCS=mptutil.c mpt_cam.c mpt_cmd.c mpt_config.c mpt_drive.c mpt_evt.c
+# mpt_show.c mpt_volume.c, WARNS?=3, LIBADD=cam util.
+_LIBS = [
+    "//lib/libcam:libcam.so.7",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "mptutil",
+    srcs = [
+        "mpt_cam.c",
+        "mpt_cmd.c",
+        "mpt_config.c",
+        "mpt_drive.c",
+        "mpt_evt.c",
+        "mpt_show.c",
+        "mpt_volume.c",
+        "mptutil.c",
+        "mptutil.h",
+    ],
+    deps = ["//lib/libcam:cam_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,18 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libmt/Makefile: LIB=mt, SHLIBDIR=/lib, SHLIB_MAJOR is lib/Makefile.inc's default 5, SRCS=mtlib.c, INCS=mtlib.h,
+# LIBADD=sbuf bsdxml (NEEDED as in the system libmt.so.5), no Symbol.map.
+freebsd_lib(
+    name = "mt",
+    shlib_major = 5,
+    srcs = ["mtlib.c"],
+    hdrs = glob(["*.h"]),
+    deps = [
+        "//lib/libexpat:bsdxml_headers",
+        "//lib/libsbuf:sbuf_headers",
+    ],
+    shared_deps = [
+        "//lib/libsbuf:libsbuf.so.6",
+        "//lib/libexpat:libbsdxml.so.4",
+    ],
+)

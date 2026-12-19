@@ -1,0 +1,36 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/ctladm/Makefile: PROG=ctladm, SRCS=ctladm.c util.c ctl_util.c ctl_nvme_all.c ctl_scsi_all.c (the last three
+# on .PATH sys/cam/ctl), CFLAGS+=-I sys, -DWANT_ISCSI (MK_ISCSI defaults to yes), LIBADD=cam sbuf bsdxml util nv.
+# The tests subdirectory is not converted here.
+_LIBS = [
+    "//lib/libcam:libcam.so.7",
+    "//lib/libsbuf:libsbuf.so.6",
+    "//lib/libexpat:libbsdxml.so.4",
+    "//lib/libutil:libutil.so.10",
+    "//lib/libnv:libnv.so.1",
+]
+
+cc_binary(
+    name = "ctladm",
+    srcs = [
+        "ctladm.c",
+        "ctladm.h",
+        "util.c",
+        "//sys/cam/ctl:ctl_util.c",
+        "//sys/cam/ctl:ctl_nvme_all.c",
+        "//sys/cam/ctl:ctl_scsi_all.c",
+    ],
+    copts = ["-Isys", "-DWANT_ISCSI"],
+    deps = [
+        "//lib/libcam:cam_headers",
+        "//lib/libexpat:bsdxml_headers",
+        "//lib/libnv:nv_headers",
+        "//lib/libsbuf:sbuf_headers",
+        "//sys/cam/ctl:ctl_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

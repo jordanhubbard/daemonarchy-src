@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/bluetooth/bcmfw/Makefile: PROG=bcmfw, SRCS defaults to bcmfw.c, WARNS?=2, no LIBADD (libc only).
+cc_binary(
+    name = "bcmfw",
+    srcs = ["bcmfw.c"],
+    visibility = ["//visibility:public"],
+)

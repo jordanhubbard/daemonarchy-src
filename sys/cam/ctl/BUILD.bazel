@@ -8,3 +8,6 @@ cc_library(
     strip_include_prefix = "/sys",
     visibility = ["//visibility:public"],
 )
+
+# usr.sbin/ctladm builds these from here (its Makefile .PATH).
+exports_files(["ctl_util.c", "ctl_nvme_all.c", "ctl_scsi_all.c"])

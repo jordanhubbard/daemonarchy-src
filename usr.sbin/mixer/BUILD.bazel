@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/mixer/Makefile: PROG=mixer, SRCS=mixer.c, LDFLAGS+=-lmixer (linked shared by path). The tests subdirectory
+# is not converted here.
+_LIBS = ["//lib/libmixer:libmixer.so.5"]
+
+cc_binary(
+    name = "mixer",
+    srcs = ["mixer.c"],
+    deps = ["//lib/libmixer:mixer_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

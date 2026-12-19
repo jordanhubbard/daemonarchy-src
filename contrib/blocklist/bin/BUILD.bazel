@@ -1,0 +1,9 @@
+# Sources and headers usr.sbin/{blocklistd,blocklistctl,blacklistd,blacklistctl} take from contrib/blocklist/bin
+# through .PATH (the port/ files are exported by //contrib/blocklist).
+exports_files(glob(["*.c"]))
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
