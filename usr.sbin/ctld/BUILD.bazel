@@ -1,0 +1,83 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//lib/libc++:cxx.bzl", "cxx_link")
+
+# usr.sbin/ctld/Makefile, read by hand: PROG_CXX=ctld, MAN=ctld.8 ctl.conf.5, SRCS=ctld.cc conf.cc discovery.cc iscsi.cc isns.cc kernel.cc login.cc nvmf.cc
+# nvmf_discovery.cc parse.y token.l y.tab.h uclparse.cc, CFLAGS -I contrib/libucl/include, -I. -I sys -I sys/cam/ctl -I sys/dev/iscsi
+# -I lib/libiscsiutil -I lib/libutil++ -I lib/libnvmf (ICL_KERNEL_PROXY is off), LIBADD=bsdxml iscsiutil nvmf sbuf util ucl m nv util++.
+# iscsiutil, nvmf and util++ are INTERNALLIBs, linked in as static archives; the others are shared, by path as shipped
+# (NEEDED libbsdxml libmd libnv libsbuf libutil libprivateucl libm), then the C++ driver's libc++, libcxxrt and libgcc_s. As bsd.dep.mk does with
+# y.tab.h in SRCS: `yacc -d parse.y` (y.tab.c becomes parse.c) and `lex -t token.l > token.c`; YFLAGS -v only writes y.output.
+
+genrule(
+    name = "parse_c",
+    srcs = ["parse.y"],
+    outs = [
+        "parse.c",
+        "y.tab.h",
+    ],
+    cmd = "cd $(@D) && /usr/bin/yacc -d $$OLDPWD/$(location parse.y) && mv y.tab.c parse.c",
+)
+
+genrule(
+    name = "token_c",
+    srcs = ["token.l"],
+    outs = ["token.c"],
+    cmd = "/usr/bin/lex -t $(location token.l) > $@",
+)
+
+_LIBS = [
+    "//lib/libexpat:libbsdxml.so.4",
+    "//lib/libmd:libmd.so.7",
+    "//lib/libnv:libnv.so.1",
+    "//lib/libsbuf:libsbuf.so.6",
+    "//lib/libutil:libutil.so.10",
+    "//lib/libucl:libprivateucl.so.1",
+    "//lib/msun:libm.so.5",
+]
+
+cc_binary(
+    name = "ctld",
+    srcs = [
+        "ctld.cc",
+        "conf.cc",
+        "discovery.cc",
+        "iscsi.cc",
+        "isns.cc",
+        "kernel.cc",
+        "login.cc",
+        "nvmf.cc",
+        "nvmf_discovery.cc",
+        "uclparse.cc",
+        ":parse_c",
+        ":token_c",
+        "//contrib/libucl:headers",
+    ] + glob(["*.h", "*.hh"]),
+    copts = [
+        "-Iusr.sbin/ctld",
+        "-I$(BINDIR)/usr.sbin/ctld",
+        "-Icontrib/libucl/include",
+        "-Isys",
+        "-Isys/cam/ctl",
+        "-Isys/dev/iscsi",
+        "-Ilib/libiscsiutil",
+        "-Ilib/libutil++",
+        "-Ilib/libnvmf",
+        "-Wno-missing-variable-declarations",
+    ],
+    cxxopts = ["-std=gnu++17"],
+    deps = [
+        "//lib/libiscsiutil:iscsiutil",
+        "//lib/libutil++:util++",
+        "//lib/libnvmf:nvmf",
+        "//sys/cam/ctl:ctl_headers",
+        "//lib/libexpat:bsdxml_headers",
+        "//lib/libmd:md_headers",
+        "//lib/libnv:nv_headers",
+        "//lib/libsbuf:sbuf_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libucl:ucl_headers",
+    ],
+    linkopts = cxx_link(_LIBS)[0],
+    additional_linker_inputs = cxx_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

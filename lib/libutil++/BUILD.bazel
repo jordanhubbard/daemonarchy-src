@@ -1,0 +1,12 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libutil++/Makefile, read by hand: LIB_CXX=util++, INTERNALLIB (a static archive only, linked into usr.sbin/ctld and the other
+# users), SHLIB_MAJOR=1 (unused for an INTERNALLIB), SRCS=stringf.cc, MAN the freebsd::*.3 pages. The headers-only parts of the library
+# (libutil++.hh) are what programs include. The tests are not built.
+freebsd_lib(
+    name = "util++",
+    shlib_major = None,
+    srcs = ["stringf.cc"],
+    hdrs = ["libutil++.hh"],
+    copts = ["-std=gnu++17"],
+)

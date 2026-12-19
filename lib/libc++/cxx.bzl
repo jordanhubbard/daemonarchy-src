@@ -26,4 +26,5 @@ def cxx_link(extra = [], gcc_s = True):
     gcc_s = False leaves libgcc_s.so.1 out, for programs the installed system has without it (the driver links
     it --as-needed, and pmccontrol and pmcstat use no unwinder symbol).
     """
-    return shared_link(extra + CXX_SHARED + ([GCC_S] if gcc_s else []))
+    libs = extra + [l for l in CXX_SHARED + ([GCC_S] if gcc_s else []) if l not in extra]
+    return shared_link(libs)
