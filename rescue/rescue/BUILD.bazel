@@ -157,18 +157,28 @@ _LIBS = [
     "-lgeom", "-lbsdxml", "-lkiconv", "-lmt", "-lsbuf", "-lufs", "-lz", "-lbz2", "-lprivatezstd", "-lfetch", "-larchive", "-lssl", "-lcrypto", "-lmd", "-lm",
 ]
 
-_NAMES = [n for n, _ in _PROGS]
+# bsdlabel and fdisk are only in the amd64 (and i386) rescue: `.if ${MACHINE_CPUARCH} == "amd64"` in the Makefile.
+_X86 = ["bsdlabel", "fdisk"]
+_PROGS_NO_X86 = [(n, l) for n, l in _PROGS if n not in _X86]
 
-# The conf file crunchgen reads: `special <prog> objs` names an object, so that it does not run make to find the objects (only the entry table
-# is made here, `crunchgen -c`).
+_NAMES = [n for n, _ in _PROGS]
+_NAMES_NO_X86 = [n for n, _ in _PROGS_NO_X86]
+
 genrule(
     name = "rescue_conf",
     outs = ["rescue.conf"],
-    cmd = "(" + "; ".join(
-        ["echo 'progs " + " ".join(_NAMES) + "'"] +
-        ["echo 'special %s objs %s.o'" % (p, p) for p in _NAMES] +
-        ["echo 'ln %s %s'" % (p, a) for p, al in _ALIAS.items() for a in al]
-    ) + ") > $@",
+    cmd = select({
+        "@platforms//cpu:x86_64": "(" + "; ".join(
+            ["echo 'progs " + " ".join(_NAMES) + "'"] +
+            ["echo 'special %s objs %s.o'" % (p, p) for p in _NAMES] +
+            ["echo 'ln %s %s'" % (p, a) for p, al in _ALIAS.items() for a in al if p in _NAMES]
+        ) + ") > $@",
+        "//conditions:default": "(" + "; ".join(
+            ["echo 'progs " + " ".join(_NAMES_NO_X86) + "'"] +
+            ["echo 'special %s objs %s.o'" % (p, p) for p in _NAMES_NO_X86] +
+            ["echo 'ln %s %s'" % (p, a) for p, al in _ALIAS.items() for a in al if p in _NAMES_NO_X86]
+        ) + ") > $@",
+    }),
 )
 
 genrule(
@@ -192,7 +202,10 @@ crunch(
         "//cddl/lib/libicp_rescue:icp_rescue",
         "//cddl/lib/libzfsbootenv:zfsbootenv",
     ],
-    progs = {l: n for n, l in _PROGS},
+    progs = select({
+        "@platforms//cpu:x86_64": {l: n for n, l in _PROGS},
+        "//conditions:default": {l: n for n, l in _PROGS_NO_X86},
+    }),
 )
 
 # The names the installed system has as links to /rescue/rescue, one per line.
