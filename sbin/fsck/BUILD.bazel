@@ -9,3 +9,8 @@ cc_binary(
 )
 
 exports_files(["fsutil.c", "fsutil.h"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "fsck.8",
+])

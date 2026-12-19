@@ -1,1 +1,6 @@
 exports_files(["vacation.c"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "vacation.1",
+])

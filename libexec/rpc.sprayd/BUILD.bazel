@@ -18,3 +18,8 @@ filegroup(
     srcs = ["rpc.sprayd.8"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "rpc.sprayd.8",
+])

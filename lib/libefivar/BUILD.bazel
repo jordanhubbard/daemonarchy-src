@@ -27,3 +27,10 @@ freebsd_lib(
         "//sys/contrib/edk2/Include:edk2_include",
     ],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "efivar-dp.h",
+    "efivar.3",
+    "efivar.h",
+])

@@ -9,3 +9,8 @@ freebsd_lib_ex(
     srcs = ["bsdstat.c"],
     hdrs = ["bsdstat.h"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "bsdstat.h",
+])

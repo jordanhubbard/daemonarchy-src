@@ -6,3 +6,8 @@ cc_binary(
     srcs = ["cmap.c", "cset.c", "str.c", "tr.c", "cmap.h", "cset.h", "extern.h"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "tr.1",
+])

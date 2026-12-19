@@ -1,2 +1,7 @@
 # The sources usr.bin/nc builds from here through .PATH.
 exports_files(["netcat.c", "atomicio.c", "atomicio.h", "socks.c"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "nc.1",
+])

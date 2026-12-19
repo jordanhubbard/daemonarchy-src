@@ -16,3 +16,9 @@ freebsd_lib(
         "//lib/libexpat:libbsdxml.so.4",
     ],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "mt.3",
+    "mtlib.h",
+])

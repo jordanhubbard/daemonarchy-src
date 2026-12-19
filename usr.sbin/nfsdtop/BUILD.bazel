@@ -4,3 +4,9 @@ exports_files(
     ["nfsdtop"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "nfsdtop",
+    "nfsdtop.8",
+])

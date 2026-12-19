@@ -78,3 +78,9 @@ freebsd_lib_ex(
     ],
     symbol_map = "Symbol.map",
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "libprocstat.3",
+    "libprocstat.h",
+])

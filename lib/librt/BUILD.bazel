@@ -22,3 +22,8 @@ freebsd_lib(
     symbol_map = "Symbol.map",
     shared_deps = ["//lib/libthr:libthr.so.3"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "mq_getfd_np.3",
+])

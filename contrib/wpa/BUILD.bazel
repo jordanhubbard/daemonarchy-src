@@ -31,3 +31,11 @@ filegroup(
     ),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "hostapd/hostapd.conf",
+    "hostapd/hostapd.eap_user",
+    "hostapd/hostapd.wpa_psk",
+    "wpa_supplicant/wpa_supplicant.conf",
+])

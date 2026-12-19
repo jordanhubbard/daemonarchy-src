@@ -14,3 +14,9 @@ freebsd_lib(
     ],
     hdrs = glob(["*.h"]),
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "usbhid.3",
+    "usbhid.h",
+])

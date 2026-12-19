@@ -1,1 +1,6 @@
 exports_files(["nm.c"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "nm.1",
+])

@@ -24,3 +24,10 @@ freebsd_lib(
         "//lib/libsbuf:libsbuf.so.6",
     ],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "lib80211.3",
+    "lib80211_ioctl.h",
+    "lib80211_regdomain.h",
+])

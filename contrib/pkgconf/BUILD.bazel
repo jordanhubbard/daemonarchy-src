@@ -16,3 +16,16 @@ filegroup(
     srcs = glob(["libpkgconf/*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "libpkgconf/bsdstubs.h",
+    "libpkgconf/iter.h",
+    "libpkgconf/libpkgconf-api.h",
+    "libpkgconf/libpkgconf.h",
+    "libpkgconf/stdinc.h",
+    "man/bomtool.1",
+    "man/pkg.m4.7",
+    "man/pkgconf.1",
+    "man/spdxtool.1",
+])

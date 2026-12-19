@@ -21,3 +21,8 @@ snmp_module(
     shared_deps = [
     ],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "snmp_lm75.3",
+])

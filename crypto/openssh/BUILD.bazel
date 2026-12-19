@@ -17,3 +17,21 @@ cc_library(
     textual_hdrs = [":headers"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "scp.1",
+    "sftp-server.8",
+    "sftp.1",
+    "ssh-add.1",
+    "ssh-agent.1",
+    "ssh-keygen.1",
+    "ssh-keyscan.1",
+    "ssh-keysign.8",
+    "ssh-pkcs11-helper.8",
+    "ssh-sk-helper.8",
+    "ssh.1",
+    "ssh_config.5",
+    "sshd.8",
+    "sshd_config.5",
+])

@@ -18,3 +18,11 @@ freebsd_lib(
     ],
     hdrs = glob(["*.h"]),
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "bsdconf.3",
+    "bsdconf.h",
+    "bsdconf_format.3",
+    "bsdconf_put.3",
+])

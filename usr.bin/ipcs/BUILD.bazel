@@ -18,3 +18,8 @@ filegroup(
 )
 
 exports_files(["ipc.c", "ipc.h"], visibility = ["//visibility:public"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "ipcs.1",
+])

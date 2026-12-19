@@ -10,12 +10,18 @@ W=$1; D=$2
 NIXOPTS="--option sandbox false --option build-users-group ''"
 SUDO=${SUDO-sudo -n}
 mkdir -p "$D"
-outs=$($SUDO sh -c "nix-build --no-out-link --option sandbox false --option build-users-group '' -E 'builtins.attrValues (import $W {})'")
+# NO_NIX=1 (a host without Nix): take the staged files and install.list straight from the Bazel output, which is what the
+# derivation's builder copies, so the layout can still be compared.
+if [ -n "$NO_NIX" ]; then
+  outs=$(for d in $(dirname "$W")/*/install.list; do dirname "$d"; done)
+else
+  outs=$($SUDO sh -c "nix-build --no-out-link --option sandbox false --option build-users-group '' -E 'builtins.attrValues (import $W {})'")
+fi
 for o in $outs; do
-  m=$o/nix-support/install-manifest
+  if [ -n "$NO_NIX" ]; then m=$o/install.list; F=$o/files; else m=$o/nix-support/install-manifest; F=$o; fi
   while read -r k a b c; do
     case $k in
-    f) mkdir -p "$D/${c%/*}"; rm -f "$D/$c"; cp "$o/$c" "$D/$c"; chmod "$b" "$D/$c" ;;
+    f) mkdir -p "$D/${c%/*}"; rm -f "$D/$c"; cp "$F/$c" "$D/$c"; chmod "$b" "$D/$c" ;;
     esac
   done < "$m"
   while read -r k a b c; do

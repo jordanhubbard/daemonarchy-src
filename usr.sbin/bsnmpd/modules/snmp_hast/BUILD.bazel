@@ -74,3 +74,8 @@ snmp_module(
     deps = ["//lib/libutil:util_headers"],
     shared_deps = ["//lib/libutil:libutil.so.10"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "snmp_hast.3",
+])

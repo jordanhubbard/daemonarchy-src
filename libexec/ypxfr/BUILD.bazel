@@ -66,3 +66,8 @@ exports_files(["yp_dbwrite.c", "ypxfr_extern.h"])
 
 # usr.sbin/yppush also builds these (its Makefile .PATH libexec/ypxfr).
 exports_files(["ypxfr_getmap.c", "ypxfr_misc.c"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "ypxfr.8",
+])

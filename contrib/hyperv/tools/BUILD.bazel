@@ -8,3 +8,9 @@ exports_files([
     "scripts/hyperv_vfattach",
     "scripts/hyperv_vfup",
 ])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "hv_kvp_daemon.8",
+    "hv_vss_daemon.8",
+])

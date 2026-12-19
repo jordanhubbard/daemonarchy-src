@@ -33,3 +33,8 @@ filegroup(
 
 # rfcomm_sdp.c is also built by usr.sbin/bluetooth/rfcomm_pppd (.PATH).
 exports_files(["rfcomm_sdp.c"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "rfcomm_sppd.1",
+])

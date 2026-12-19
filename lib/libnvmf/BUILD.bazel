@@ -27,3 +27,8 @@ cc_library(
     deps = ["//lib/libnv:nv_headers"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "libnvmf.h",
+])

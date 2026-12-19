@@ -6,3 +6,8 @@ cc_binary(
     srcs = ["rm.c"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "rm.1",
+])

@@ -157,3 +157,9 @@ cc_binary(
 )
 
 exports_files(["config.c"], visibility = ["//visibility:public"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "bhyve.8",
+    "bhyve_config.5",
+])

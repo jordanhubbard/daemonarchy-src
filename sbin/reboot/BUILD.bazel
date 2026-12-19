@@ -6,3 +6,9 @@ cc_binary(
     srcs = ["reboot.c"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "nextboot.8",
+    "reboot.8",
+])

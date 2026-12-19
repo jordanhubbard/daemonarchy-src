@@ -3,3 +3,12 @@ exports_files(glob([
     "*.c",
     "*.h",
 ]))
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "hosts_access.3",
+    "tcpd.8",
+    "tcpd.h",
+    "tcpdchk.8",
+    "tcpdmatch.8",
+])

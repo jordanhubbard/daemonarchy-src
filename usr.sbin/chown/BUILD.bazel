@@ -6,3 +6,9 @@ cc_binary(
     srcs = ["chown.c"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "chgrp.1",
+    "chown.8",
+])

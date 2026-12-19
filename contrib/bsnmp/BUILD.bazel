@@ -33,3 +33,22 @@ filegroup(
     srcs = glob(["snmpd/*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "gensnmptree/gensnmptree.1",
+    "lib/asn1.3",
+    "lib/asn1.h",
+    "lib/bsnmpagent.3",
+    "lib/bsnmpclient.3",
+    "lib/bsnmplib.3",
+    "lib/snmp.h",
+    "lib/snmpagent.h",
+    "lib/snmpclient.h",
+    "snmp_mibII/snmp_mibII.3",
+    "snmp_target/snmp_target.3",
+    "snmp_usm/snmp_usm.3",
+    "snmp_vacm/snmp_vacm.3",
+    "snmpd/bsnmpd.1",
+    "snmpd/snmpmod.3",
+])

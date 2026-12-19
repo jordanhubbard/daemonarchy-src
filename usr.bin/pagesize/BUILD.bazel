@@ -10,3 +10,9 @@ filegroup(
     srcs = ["pagesize.1"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "pagesize.1",
+    "pagesize.sh",
+])

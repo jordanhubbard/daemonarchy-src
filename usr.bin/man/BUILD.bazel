@@ -10,3 +10,11 @@ filegroup(
     srcs = ["man.1", "manpath.1", "man.conf.5"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "man.1",
+    "man.conf.5",
+    "man.sh",
+    "manpath.1",
+])

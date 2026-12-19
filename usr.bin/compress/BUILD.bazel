@@ -12,3 +12,8 @@ filegroup(
     srcs = ["compress.1", "zopen.3"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "compress.1",
+])

@@ -21,3 +21,16 @@ filegroup(
         "lib/**/*.def",
     ]),
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "include/fuzzer/FuzzedDataProvider.h",
+    "include/profile/InstrProfData.inc",
+    "include/profile/MemProfData.inc",
+    "include/xray/xray_interface.h",
+    "include/xray/xray_log_interface.h",
+    "include/xray/xray_records.h",
+    "lib/asan/asan_ignorelist.txt",
+    "lib/cfi/cfi_ignorelist.txt",
+    "lib/msan/msan_ignorelist.txt",
+])

@@ -10,3 +10,9 @@ exports_files(
     ["freebsd-update.conf"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "freebsd-update.8",
+    "freebsd-update.sh",
+])

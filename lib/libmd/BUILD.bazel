@@ -200,3 +200,16 @@ freebsd_lib(
     symbol_map = "Symbol.map",
     version_def = "//lib/libc:Versions.def",
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "md4.h",
+    "md5.h",
+    "ripemd.3",
+    "ripemd.h",
+    "sha.3",
+    "sha.h",
+    "sha256.3",
+    "sha512.3",
+    "skein.3",
+])

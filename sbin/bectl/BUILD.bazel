@@ -41,3 +41,8 @@ zfs_prog(
         "//lib/libutil:util_headers",
     ],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "bectl.8",
+])

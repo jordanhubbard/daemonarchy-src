@@ -16,3 +16,8 @@ cc_library(
     hdrs = ["//crypto/openssl:headers"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "krb5-types.h",
+])

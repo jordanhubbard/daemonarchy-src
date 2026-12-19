@@ -1,2 +1,7 @@
 # Sources the smrsh program takes from here through .PATH.
 exports_files(glob(["*.c"]))
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "smrsh.8",
+])

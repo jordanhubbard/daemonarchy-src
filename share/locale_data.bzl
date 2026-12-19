@@ -7,6 +7,7 @@ def locale_grep(category, locales):
     """
     for l in locales:
         native.genrule(
+            visibility = ["//visibility:public"],
             name = "out_" + l,
             srcs = [l + ".src"],
             outs = [l + ".out"],
@@ -27,6 +28,7 @@ def localedef_collate(cldr, locales, mapped):
     entries = [(l, l) for l in locales] + [(t, f) for (f, t) in mapped]
     for (t, f) in entries:
         native.genrule(
+            visibility = ["//visibility:public"],
             name = "collate_" + t,
             srcs = [f + ".src", "//tools/tools/locale/etc:final-maps/map." + _cs(t)],
             outs = [t + ".LC_COLLATE"],
@@ -44,6 +46,7 @@ def localedef_ctype(locales, pairs):
     for l in locales:
         s = pairs.get(l, l)
         native.genrule(
+            visibility = ["//visibility:public"],
             name = "ctype_" + l,
             srcs = [s + ".src", "//tools/tools/locale/etc:final-maps/map." + _cs(l), "//tools/tools/locale/etc:final-maps/widths.txt"],
             outs = [l + ".LC_CTYPE"],

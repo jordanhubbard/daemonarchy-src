@@ -7,3 +7,11 @@ filegroup(
     srcs = glob(["*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "time2posix.3",
+    "tzfile.5",
+    "zdump.8",
+    "zic.8",
+])

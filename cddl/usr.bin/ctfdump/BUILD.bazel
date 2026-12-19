@@ -36,3 +36,8 @@ zfs_prog(
     ],
     hdrs = CTF_HDRS,
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "ctfdump.1",
+])

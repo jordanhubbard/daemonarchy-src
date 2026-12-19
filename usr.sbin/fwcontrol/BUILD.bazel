@@ -14,3 +14,8 @@ cc_binary(
     deps = ["//sys/dev/firewire:fw_headers"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "fwcontrol.8",
+])

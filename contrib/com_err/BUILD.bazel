@@ -12,3 +12,9 @@ filegroup(
     srcs = glob(["*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "com_err.3",
+    "compile_et.1",
+])

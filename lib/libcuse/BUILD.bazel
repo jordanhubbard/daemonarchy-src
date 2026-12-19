@@ -10,3 +10,9 @@ freebsd_lib(
     copts = ["-D_GNU_SOURCE"],
     shared_deps = ["//lib/libthr:libthr.so.3"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "cuse.3",
+    "cuse.h",
+])

@@ -5,3 +5,9 @@ filegroup(
     srcs = ["service.sh"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "service.8",
+    "service.sh",
+])

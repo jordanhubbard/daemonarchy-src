@@ -4,3 +4,9 @@ exports_files(
     ["usb", "usb_ralink"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "usb",
+    "usb_ralink",
+])

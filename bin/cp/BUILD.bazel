@@ -7,3 +7,8 @@ cc_binary(
     copts = ["-D_ACL_PRIVATE"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "cp.1",
+])

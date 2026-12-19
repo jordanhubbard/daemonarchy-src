@@ -31,3 +31,12 @@ filegroup(
     ],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "concatdb.sh",
+    "locate.1",
+    "locate.updatedb.8",
+    "mklocatedb.sh",
+    "updatedb.sh",
+])

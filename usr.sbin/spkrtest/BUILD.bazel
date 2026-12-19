@@ -5,3 +5,9 @@ filegroup(
     srcs = ["spkrtest.sh"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "spkrtest.8",
+    "spkrtest.sh",
+])

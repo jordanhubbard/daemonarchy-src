@@ -10,3 +10,10 @@ freebsd_lib(
     ],
     hdrs = ["pathconv.h"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "abs2rel.3",
+    "pathconv.h",
+    "rel2abs.3",
+])

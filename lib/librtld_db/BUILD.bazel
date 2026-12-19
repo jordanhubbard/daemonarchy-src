@@ -18,3 +18,9 @@ freebsd_lib(
         "//lib/libprocstat:libprocstat.so.1",
     ],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "librtld_db.3",
+    "rtld_db.h",
+])

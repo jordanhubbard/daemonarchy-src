@@ -10,3 +10,8 @@ cc_binary(
 
 # rip6query includes route6d.h (its Makefile has -I../route6d).
 exports_files(["route6d.h"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "route6d.8",
+])

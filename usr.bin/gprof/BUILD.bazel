@@ -12,3 +12,10 @@ filegroup(
     srcs = ["gprof.1"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "gprof.1",
+    "gprof.callg",
+    "gprof.flat",
+])

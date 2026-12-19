@@ -40,3 +40,12 @@ cc_library(
     ]),
     textual_hdrs = glob(["ncurses/**/*.c", "include/*.c", "form/*.c"]),
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "form/form.h",
+    "man/scr_dump.5",
+    "menu/eti.h",
+    "menu/menu.h",
+    "panel/panel.h",
+])

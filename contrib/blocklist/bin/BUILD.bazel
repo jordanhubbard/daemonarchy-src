@@ -7,3 +7,13 @@ filegroup(
     srcs = glob(["*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "blacklistctl.8",
+    "blacklistd.8",
+    "blacklistd.conf.5",
+    "blocklistctl.8",
+    "blocklistd.8",
+    "blocklistd.conf.5",
+])

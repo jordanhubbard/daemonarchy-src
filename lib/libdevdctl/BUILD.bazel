@@ -45,3 +45,12 @@ freebsd_lib_ex(
 )
 
 static_archive(name = "libprivatedevdctl_a", out = "libprivatedevdctl.a", deps = [":devdctl"], visibility = ["//visibility:public"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "consumer.h",
+    "event.h",
+    "event_factory.h",
+    "exception.h",
+    "guid.h",
+])

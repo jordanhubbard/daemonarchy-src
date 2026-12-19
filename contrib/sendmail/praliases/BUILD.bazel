@@ -1,2 +1,7 @@
 # The praliases source usr.sbin/praliases builds from here through .PATH.
 exports_files(["praliases.c"], visibility = ["//visibility:public"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "praliases.8",
+])

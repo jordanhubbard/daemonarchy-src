@@ -10,3 +10,8 @@ genrule(
     cmd = "sed 's|%%SUBURL%%|base_latest|;s|%%KEYSDIR%%|pkg|' < $< > $@",
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "bsdinstall.8",
+])

@@ -10,3 +10,9 @@ freebsd_lib(
     copts = ["-I."],
     shared_deps = ["//lib/libexpat:libbsdxml.so.4", "//lib/libsbuf:libsbuf.so.6"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "libgeom.3",
+    "libgeom.h",
+])

@@ -75,3 +75,24 @@ filegroup(
     ],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "asus.conf",
+    "autofs.conf",
+    "bluetooth.conf",
+    "devd.8",
+    "devd.conf",
+    "devd.conf.5",
+    "devmatch.conf",
+    "dhclient.conf",
+    "growfs_postboot.conf",
+    "hyperv.conf",
+    "moused.conf",
+    "nvmf.conf",
+    "snd.conf",
+    "syscons.conf",
+    "uath.conf",
+    "ulpt.conf",
+    "zfs.conf",
+])

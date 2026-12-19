@@ -8,3 +8,8 @@ cc_binary(
     copts = ["-DINET", "-DINET6"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "mtest.8",
+])

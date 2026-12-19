@@ -10,3 +10,11 @@ cc_library(
 
 # The sources usr.sbin/sendmail builds (its Makefile has .PATH: contrib/sendmail/src).
 exports_files(glob(["*.c"]))
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "aliases.5",
+    "mailq.1",
+    "newaliases.1",
+    "sendmail.8",
+])

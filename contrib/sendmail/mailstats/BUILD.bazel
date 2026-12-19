@@ -1,2 +1,7 @@
 # The source usr.sbin/mailstats builds from here through .PATH.
 exports_files(["mailstats.c"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "mailstats.8",
+])

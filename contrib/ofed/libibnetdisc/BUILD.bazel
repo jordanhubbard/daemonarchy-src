@@ -11,3 +11,10 @@ cc_library(
     textual_hdrs = glob(["**/*.h"], allow_empty = True),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "man/ibnd_discover_fabric.3",
+    "man/ibnd_find_node_guid.3",
+    "man/ibnd_iter_nodes.3",
+])

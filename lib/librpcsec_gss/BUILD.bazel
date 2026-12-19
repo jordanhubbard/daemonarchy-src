@@ -18,3 +18,24 @@ freebsd_lib(
     shared_deps = ["//krb5/lib/gssapi:libgssapi_krb5.so.122"],
     symbol_map = "Symbol.map",
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "rpc_gss_get_error.3",
+    "rpc_gss_get_mech_info.3",
+    "rpc_gss_get_mechanisms.3",
+    "rpc_gss_get_principal_name.3",
+    "rpc_gss_get_versions.3",
+    "rpc_gss_getcred.3",
+    "rpc_gss_is_installed.3",
+    "rpc_gss_max_data_length.3",
+    "rpc_gss_mech_to_oid.3",
+    "rpc_gss_oid_to_mech.3",
+    "rpc_gss_qop_to_num.3",
+    "rpc_gss_seccreate.3",
+    "rpc_gss_set_callback.3",
+    "rpc_gss_set_defaults.3",
+    "rpc_gss_set_svc_name.3",
+    "rpc_gss_svc_max_data_length.3",
+    "rpcsec_gss.3",
+])

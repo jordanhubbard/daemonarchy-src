@@ -94,3 +94,8 @@ shared_object(
 )
 
 static_archive(name = "libthr_a", out = "libthr.a", deps = [":thr", ":thr_rtld"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "libthr.3",
+])

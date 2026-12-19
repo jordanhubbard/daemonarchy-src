@@ -18,3 +18,9 @@ filegroup(
     srcs = ["caesar.6"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "caesar.6",
+    "rot13.sh",
+])

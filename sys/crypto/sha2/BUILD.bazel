@@ -17,3 +17,12 @@ filegroup(
     visibility = ["//visibility:public"],
 )
 # --- end stand/ ---
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "sha224.h",
+    "sha256.h",
+    "sha384.h",
+    "sha512.h",
+    "sha512t.h",
+])

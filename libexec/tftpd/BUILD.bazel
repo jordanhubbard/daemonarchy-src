@@ -46,3 +46,8 @@ exports_files([
     "tftp-utils.c",
     "tftp-utils.h",
 ])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "tftpd.8",
+])
