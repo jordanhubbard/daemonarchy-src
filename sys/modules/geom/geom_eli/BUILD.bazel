@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_eli",
+    srcs = [
+        "s:geom/eli/g_eli.c",
+        "s:geom/eli/g_eli_crypto.c",
+        "s:geom/eli/g_eli_ctl.c",
+        "s:geom/eli/g_eli_hmac.c",
+        "s:geom/eli/g_eli_integrity.c",
+        "s:geom/eli/g_eli_key.c",
+        "s:geom/eli/g_eli_key_cache.c",
+        "s:geom/eli/g_eli_privacy.c",
+        "s:geom/eli/pkcs5v2.c",
+        "g:vnode_if.h",
+    ],
+)

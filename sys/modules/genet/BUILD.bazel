@@ -1,0 +1,29 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "genet",
+    kmod = "if_genet",
+    srcs = [
+        "s:arm64/broadcom/genet/if_genet.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:gpio_if.h",
+        "g:miibus_if.h",
+        "g:ofw_bus_if.h",
+        "g:syscon_if.h",
+        "g:opt_device_polling.h",
+        "g:opt_platform.h",
+        "g:opt_acpi.h",
+        "g:acpi_if.h",
+    ],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "gpio_if": "dev/gpio/gpio_if.m",
+        "miibus_if": "dev/mii/miibus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+        "syscon_if": "dev/syscon/syscon_if.m",
+    },
+    archs = ["arm64"],
+)

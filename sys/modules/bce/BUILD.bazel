@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "bce",
+    kmod = "if_bce",
+    srcs = [
+        "g:opt_platform.h",
+        "g:opt_bce.h",
+        "s:dev/bce/if_bce.c",
+        "g:miibus_if.h",
+        "g:miidevs.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "miibus_if": "dev/mii/miibus_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

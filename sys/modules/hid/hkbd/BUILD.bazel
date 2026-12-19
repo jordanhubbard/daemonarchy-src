@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "hkbd",
+    srcs = [
+        "s:dev/hid/hkbd.c",
+        "g:opt_hid.h",
+        "g:opt_evdev.h",
+        "g:opt_kbd.h",
+        "g:opt_hkbd.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:usbdevs.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

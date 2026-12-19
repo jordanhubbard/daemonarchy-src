@@ -1,0 +1,35 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ahci",
+    srcs = select({
+        "@platforms//cpu:aarch64": [
+            "s:dev/ahci/ahci.c",
+            "s:dev/ahci/ahci_pci.c",
+            "s:dev/ahci/ahciem.c",
+            "g:device_if.h",
+            "g:bus_if.h",
+            "g:pci_if.h",
+            "g:opt_cam.h",
+            "s:dev/ahci/ahci_generic.c",
+            "g:acpi_if.h",
+            "g:ofw_bus_if.h",
+        ],
+        "//conditions:default": [
+            "s:dev/ahci/ahci.c",
+            "s:dev/ahci/ahci_pci.c",
+            "s:dev/ahci/ahciem.c",
+            "g:device_if.h",
+            "g:bus_if.h",
+            "g:pci_if.h",
+            "g:opt_cam.h",
+        ],
+    }),
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

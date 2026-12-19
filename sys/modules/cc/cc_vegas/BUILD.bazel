@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cc_vegas",
+    srcs = ["s:netinet/cc/cc_vegas.c", "g:opt_kern_tls.h"],
+)

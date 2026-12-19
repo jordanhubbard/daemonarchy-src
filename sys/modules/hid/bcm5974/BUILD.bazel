@@ -1,0 +1,18 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "bcm5974",
+    srcs = [
+        "s:dev/hid/bcm5974.c",
+        "g:opt_hid.h",
+        "g:opt_kbd.h",
+        "g:opt_usb.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:usbdevs.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

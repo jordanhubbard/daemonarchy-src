@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "acpi_sbl_wmi",
+    srcs = [
+        "s:dev/acpi_support/acpi_sbl_wmi.c",
+        "g:opt_acpi.h",
+        "g:acpi_if.h",
+        "g:acpi_wmi_if.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+    ],
+    incs = ["-I$S/dev/acpi_support"],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "acpi_wmi_if": "dev/acpi_support/acpi_wmi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+    archs = ["amd64"],
+)

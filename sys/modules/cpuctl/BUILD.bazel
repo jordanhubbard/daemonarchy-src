@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cpuctl",
+    srcs = ["s:dev/cpuctl/cpuctl.c"],
+    archs = ["amd64"],
+)

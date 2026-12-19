@@ -1,0 +1,11 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "autofs",
+    srcs = [
+        "g:vnode_if.h",
+        "s:fs/autofs/autofs.c",
+        "s:fs/autofs/autofs_vnops.c",
+        "s:fs/autofs/autofs_vfsops.c",
+    ],
+)

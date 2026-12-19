@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_label",
+    srcs = [
+        "s:geom/label/g_label.c",
+        "s:geom/label/g_label_disk_ident.c",
+        "s:geom/label/g_label_ext2fs.c",
+        "s:geom/label/g_label_flashmap.c",
+        "s:geom/label/g_label_gpt.c",
+        "s:geom/label/g_label_iso9660.c",
+        "s:geom/label/g_label_msdosfs.c",
+        "s:geom/label/g_label_ntfs.c",
+        "s:geom/label/g_label_ufs.c",
+        "s:geom/label/g_label_swaplinux.c",
+        "g:opt_geom.h",
+        "g:vnode_if.h",
+    ],
+    gen_rules = {
+        "opt_geom.h": "echo \"#define GEOM_LABEL 1\" > opt_geom.h",
+    },
+)

@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_uzip",
+    srcs = [
+        "s:geom/uzip/g_uzip.c",
+        "s:geom/uzip/g_uzip_zlib.c",
+        "s:geom/uzip/g_uzip_lzma.c",
+        "s:geom/uzip/g_uzip_wrkthr.c",
+        "g:opt_geom.h",
+        "g:opt_zstdio.h",
+        "s:geom/uzip/g_uzip_zstd.c",
+    ],
+    file_copts = {
+        "g_uzip_lzma.c": [
+            "-I$S/contrib/xz-embedded/freebsd",
+            "-I$S/contrib/xz-embedded/linux/lib/xz/",
+        ],
+        "g_uzip_zstd.c": ["-I$S/contrib/zstd/lib/freebsd"],
+    },
+)

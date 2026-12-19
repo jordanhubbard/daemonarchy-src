@@ -1,0 +1,20 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "evdev",
+    srcs = [
+        "s:dev/evdev/cdev.c",
+        "s:dev/evdev/evdev.c",
+        "s:dev/evdev/evdev_mt.c",
+        "s:dev/evdev/evdev_utils.c",
+        "g:opt_evdev.h",
+        "g:opt_kbd.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

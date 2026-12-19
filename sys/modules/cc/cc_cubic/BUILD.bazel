@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cc_cubic",
+    srcs = ["s:netinet/cc/cc_cubic.c", "g:opt_kern_tls.h"],
+)

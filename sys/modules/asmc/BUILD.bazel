@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "asmc",
+    srcs = [
+        "s:dev/asmc/asmc.c",
+        "s:dev/asmc/asmc_pio.c",
+        "s:dev/asmc/asmc_sysctl.c",
+        "s:dev/asmc/asmc_mmio.c",
+        "g:opt_acpi.h",
+        "g:opt_asmc.h",
+        "g:acpi_if.h",
+        "g:backlight_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+    ],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "backlight_if": "dev/backlight/backlight_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+    archs = ["amd64"],
+)

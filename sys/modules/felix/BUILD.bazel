@@ -1,0 +1,25 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "felix",
+    srcs = [
+        "s:dev/etherswitch/felix/felix.c",
+        "s:dev/enetc/enetc_mdio.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:etherswitch_if.h",
+        "g:miibus_if.h",
+        "g:ofw_bus_if.h",
+        "g:pci_if.h",
+        "g:opt_platform.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "etherswitch_if": "dev/etherswitch/etherswitch_if.m",
+        "miibus_if": "dev/mii/miibus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["arm64"],
+)

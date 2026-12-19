@@ -1,0 +1,18 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "acpi_ged",
+    srcs = [
+        "s:dev/acpica/acpi_ged.c",
+        "g:opt_acpi.h",
+        "g:opt_evdev.h",
+        "g:acpi_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+    ],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

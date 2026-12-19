@@ -1,0 +1,20 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "dummynet",
+    srcs = [
+        "s:netpfil/ipfw/ip_dummynet.c",
+        "s:netpfil/ipfw/ip_dn_io.c",
+        "s:netpfil/ipfw/dn_aqm_codel.c",
+        "s:netpfil/ipfw/dn_aqm_pie.c",
+        "s:netpfil/ipfw/dn_heap.c",
+        "s:netpfil/ipfw/dn_sched_fifo.c",
+        "s:netpfil/ipfw/dn_sched_qfq.c",
+        "s:netpfil/ipfw/dn_sched_rr.c",
+        "s:netpfil/ipfw/dn_sched_wf2q.c",
+        "s:netpfil/ipfw/dn_sched_prio.c",
+        "s:netpfil/ipfw/dn_sched_fq_codel.c",
+        "s:netpfil/ipfw/dn_sched_fq_pie.c",
+        "g:opt_inet6.h",
+    ],
+)

@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "utilities",
+    kmod = "hv_utils",
+    srcs = [
+        "s:dev/hyperv/utilities/vmbus_ic.c",
+        "s:dev/hyperv/utilities/hv_kvp.c",
+        "s:dev/hyperv/utilities/vmbus_heartbeat.c",
+        "s:dev/hyperv/utilities/vmbus_shutdown.c",
+        "s:dev/hyperv/utilities/vmbus_timesync.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:vmbus_if.h",
+    ],
+    incs = ["-I$S/dev/hyperv/include", "-I$S/dev/hyperv/vmbus"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "vmbus_if": "dev/hyperv/vmbus/vmbus_if.m",
+    },
+)

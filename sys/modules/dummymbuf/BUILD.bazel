@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "dummymbuf",
+    srcs = ["s:net/dummymbuf.c", "g:opt_inet.h", "g:opt_inet6.h"],
+    export_syms_kind = "yes",
+)

@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "if_ccv",
+    srcs = ["s:dev/cxgbe/if_ccv.c"],
+)

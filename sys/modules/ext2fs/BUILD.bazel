@@ -1,0 +1,27 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ext2fs",
+    srcs = [
+        "g:opt_ddb.h",
+        "g:opt_directio.h",
+        "g:opt_quota.h",
+        "g:opt_suiddir.h",
+        "g:vnode_if.h",
+        "s:fs/ext2fs/ext2_acl.c",
+        "s:fs/ext2fs/ext2_alloc.c",
+        "s:fs/ext2fs/ext2_balloc.c",
+        "s:fs/ext2fs/ext2_bmap.c",
+        "s:fs/ext2fs/ext2_csum.c",
+        "s:fs/ext2fs/ext2_extattr.c",
+        "s:fs/ext2fs/ext2_extents.c",
+        "s:fs/ext2fs/ext2_hash.c",
+        "s:fs/ext2fs/ext2_htree.c",
+        "s:fs/ext2fs/ext2_inode.c",
+        "s:fs/ext2fs/ext2_inode_cnv.c",
+        "s:fs/ext2fs/ext2_lookup.c",
+        "s:fs/ext2fs/ext2_subr.c",
+        "s:fs/ext2fs/ext2_vfsops.c",
+        "s:fs/ext2fs/ext2_vnops.c",
+    ],
+)

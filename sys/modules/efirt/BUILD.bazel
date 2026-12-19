@@ -1,0 +1,41 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "efirt",
+    srcs = select({
+        "@platforms//cpu:aarch64": [
+            "s:dev/efidev/efirt.c",
+            "s:arm64/arm64/efirt_machdep.c",
+            "s:dev/efidev/efidev.c",
+            "s:dev/efidev/efirtc.c",
+            "s:arm64/arm64/efirt_support.S",
+            "g:device_if.h",
+            "g:bus_if.h",
+            "g:clock_if.h",
+            "g:assym.inc",
+        ],
+        "//conditions:default": [
+            "s:dev/efidev/efirt.c",
+            "s:amd64/amd64/efirt_machdep.c",
+            "s:dev/efidev/efidev.c",
+            "s:dev/efidev/efirtc.c",
+            "s:amd64/amd64/efirt_support.S",
+            "g:device_if.h",
+            "g:bus_if.h",
+            "g:clock_if.h",
+            "g:opt_acpi.h",
+            "g:opt_hwpmc_hooks.h",
+            "g:opt_kstack_pages.h",
+            "g:assym.inc",
+        ],
+    }),
+    file_copts = {
+        "efirt_support.S": ["-x", "assembler-with-cpp", "-DLOCORE"],
+    },
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "clock_if": "kern/clock_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ahc_pci",
+    srcs = [
+        "s:dev/aic7xxx/ahc_pci.c",
+        "s:dev/aic7xxx/aic7xxx_pci.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:opt_scsi.h",
+        "g:opt_cam.h",
+        "g:opt_aic7xxx.h",
+    ],
+    incs = ["-I$S/dev/aic7xxx", "-I.."],
+    file_copts = {
+        "ahc_pci.c": ["-Wno-error=constant-conversion"],
+    },
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "backlight",
+    srcs = [
+        "s:dev/backlight/backlight.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_platform.h",
+        "g:backlight_if.h",
+        "g:backlight_if.c",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "backlight_if": "dev/backlight/backlight_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

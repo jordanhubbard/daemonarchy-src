@@ -1,0 +1,25 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "systrace_linux",
+    srcs = ["s:cddl/dev/systrace/systrace.c", "g:vnode_if.h"],
+    copts_pre = [
+        "-D_SYS_VMEM_H_",
+        "-D__KERNEL__",
+        "-nostdinc",
+        "-DSMP",
+        "-include",
+        "$S/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DLINUX_SYSTRACE",
+    ],
+    incs = [
+        "-I$S/contrib/openzfs/include",
+        "-I$S/contrib/openzfs/include/os/freebsd",
+        "-I$S/contrib/openzfs/include/os/freebsd/spl",
+        "-I$S/contrib/openzfs/include/os/freebsd/zfs",
+        "-I$S/cddl/compat/opensolaris",
+        "-I$S/cddl/contrib/opensolaris/uts/common",
+    ],
+    copts = ["-include", "$S/cddl/compat/opensolaris/sys/debug_compat.h"],
+    archs = ["amd64"],
+)

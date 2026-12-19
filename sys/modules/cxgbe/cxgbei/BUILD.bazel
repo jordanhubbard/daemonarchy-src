@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cxgbei",
+    srcs = [
+        "s:dev/cxgbe/cxgbei/cxgbei.c",
+        "s:dev/cxgbe/cxgbei/icl_cxgbei.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_kern_tls.h",
+        "g:pci_if.h",
+        "g:opt_cam.h",
+        "g:icl_conn_if.h",
+    ],
+    incs = ["-I$S/dev/cxgbe"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "icl_conn_if": "dev/iscsi/icl_conn_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

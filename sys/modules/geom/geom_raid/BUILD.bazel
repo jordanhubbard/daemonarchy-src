@@ -1,0 +1,32 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_raid",
+    srcs = [
+        "s:geom/raid/g_raid.c",
+        "s:geom/raid/g_raid_ctl.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:g_raid_md_if.h",
+        "g:g_raid_md_if.c",
+        "g:g_raid_tr_if.h",
+        "g:g_raid_tr_if.c",
+        "s:geom/raid/md_ddf.c",
+        "s:geom/raid/md_intel.c",
+        "s:geom/raid/md_jmicron.c",
+        "s:geom/raid/md_nvidia.c",
+        "s:geom/raid/md_promise.c",
+        "s:geom/raid/md_sii.c",
+        "s:geom/raid/tr_concat.c",
+        "s:geom/raid/tr_raid0.c",
+        "s:geom/raid/tr_raid1.c",
+        "s:geom/raid/tr_raid1e.c",
+        "s:geom/raid/tr_raid5.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "g_raid_md_if": "geom/raid/g_raid_md_if.m",
+        "g_raid_tr_if": "geom/raid/g_raid_tr_if.m",
+    },
+)

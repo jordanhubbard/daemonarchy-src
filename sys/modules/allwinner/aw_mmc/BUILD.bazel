@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "aw_mmc",
+    srcs = [
+        "s:arm/allwinner/aw_mmc.c",
+        "g:bus_if.h",
+        "g:clknode_if.h",
+        "g:device_if.h",
+        "g:mmc_pwrseq_if.h",
+        "g:ofw_bus_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "clknode_if": "dev/clk/clknode_if.m",
+        "device_if": "kern/device_if.m",
+        "mmc_pwrseq_if": "dev/mmc/mmc_pwrseq_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+    },
+    archs = ["arm64"],
+)

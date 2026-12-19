@@ -1,0 +1,30 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "bhndb_pci",
+    srcs = [
+        "s:dev/bhnd/bhndb/bhndb_pci.c",
+        "s:dev/bhnd/bhndb/bhndb_pci_hwdata.c",
+        "s:dev/bhnd/bhndb/bhndb_pci_sprom.c",
+        "g:bhnd_bus_if.h",
+        "g:bhndb_bus_if.h",
+        "g:bhndb_if.h",
+        "g:bhnd_erom_if.h",
+        "g:bhnd_nvram_if.h",
+        "g:bhnd_pwrctl_hostb_if.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+    ],
+    m_files = {
+        "bhnd_bus_if": "dev/bhnd/bhnd_bus_if.m",
+        "bhnd_erom_if": "dev/bhnd/bhnd_erom_if.m",
+        "bhnd_nvram_if": "dev/bhnd/nvram/bhnd_nvram_if.m",
+        "bhnd_pwrctl_hostb_if": "dev/bhnd/cores/chipc/pwrctl/bhnd_pwrctl_hostb_if.m",
+        "bhndb_bus_if": "dev/bhnd/bhndb/bhndb_bus_if.m",
+        "bhndb_if": "dev/bhnd/bhndb/bhndb_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "aw_rsb",
+    srcs = [
+        "s:arm/allwinner/aw_rsb.c",
+        "g:bus_if.h",
+        "g:clknode_if.h",
+        "g:device_if.h",
+        "g:ofw_bus_if.h",
+        "g:iicbus_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "clknode_if": "dev/clk/clknode_if.m",
+        "device_if": "kern/device_if.m",
+        "iicbus_if": "dev/iicbus/iicbus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+    },
+    archs = ["arm64"],
+)

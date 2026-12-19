@@ -1,0 +1,25 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "gpiospi",
+    srcs = [
+        "s:dev/gpio//gpiospi.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:gpio_if.h",
+        "g:gpiobus_if.h",
+        "g:spibus_if.h",
+        "g:ofw_bus_if.h",
+        "g:opt_gpio.h",
+        "g:opt_platform.h",
+    ],
+    incs = ["-I.", "-I$S/dev/gpio/"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "gpio_if": "dev/gpio/gpio_if.m",
+        "gpiobus_if": "dev/gpio/gpiobus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+        "spibus_if": "dev/spibus/spibus_if.m",
+    },
+)

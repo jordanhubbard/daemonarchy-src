@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "hidbus",
+    srcs = [
+        "s:dev/hid/hidbus.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:hid_if.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "hid_if": "dev/hid/hid_if.m",
+    },
+)

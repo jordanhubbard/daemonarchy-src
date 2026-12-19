@@ -1,0 +1,23 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "firewire",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:pci_if.h",
+        "s:dev/firewire/firewire.c",
+        "s:dev/firewire/fwohci.c",
+        "s:dev/firewire/fwohci_pci.c",
+        "s:dev/firewire/fwcrom.c",
+        "s:dev/firewire/fwdev.c",
+        "s:dev/firewire/fwmem.c",
+        "s:dev/firewire/fwdma.c",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

@@ -1,0 +1,23 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "dtnfscl",
+    srcs = ["s:fs/nfsclient/nfs_clkdtrace.c", "g:vnode_if.h"],
+    copts_pre = [
+        "-D_SYS_VMEM_H_",
+        "-D__KERNEL__",
+        "-nostdinc",
+        "-DSMP",
+        "-include",
+        "$S/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+    ],
+    incs = [
+        "-I$S/contrib/openzfs/include",
+        "-I$S/contrib/openzfs/include/os/freebsd",
+        "-I$S/contrib/openzfs/include/os/freebsd/spl",
+        "-I$S/contrib/openzfs/include/os/freebsd/zfs",
+        "-I$S/cddl/compat/opensolaris",
+        "-I$S/cddl/contrib/opensolaris/uts/common",
+    ],
+    copts = ["-include", "$S/cddl/compat/opensolaris/sys/debug_compat.h"],
+)

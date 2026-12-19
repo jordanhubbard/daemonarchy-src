@@ -1,0 +1,48 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "fbt",
+    srcs = select({
+        "@platforms//cpu:aarch64": [
+            "s:cddl/dev/fbt/fbt.c",
+            "s:cddl/dev/fbt/aarch64/fbt_isa.c",
+            "g:vnode_if.h",
+        ],
+        "//conditions:default": [
+            "s:cddl/dev/fbt/fbt.c",
+            "s:cddl/dev/fbt/x86/fbt_isa.c",
+            "g:vnode_if.h",
+        ],
+    }),
+    copts_pre = [
+        "-D_SYS_VMEM_H_",
+        "-D__KERNEL__",
+        "-nostdinc",
+        "-DSMP",
+        "-include",
+        "$S/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+    ],
+    incs = select({
+        "@platforms//cpu:aarch64": [
+            "-I$S/cddl/dev/fbt/aarch64",
+            "-I$S/contrib/openzfs/include",
+            "-I$S/contrib/openzfs/include/os/freebsd",
+            "-I$S/contrib/openzfs/include/os/freebsd/spl",
+            "-I$S/contrib/openzfs/include/os/freebsd/zfs",
+            "-I$S/cddl/compat/opensolaris",
+            "-I$S/cddl/contrib/opensolaris/uts/common",
+            "-I$S/cddl/dev/fbt",
+        ],
+        "//conditions:default": [
+            "-I$S/cddl/dev/fbt/x86",
+            "-I$S/contrib/openzfs/include",
+            "-I$S/contrib/openzfs/include/os/freebsd",
+            "-I$S/contrib/openzfs/include/os/freebsd/spl",
+            "-I$S/contrib/openzfs/include/os/freebsd/zfs",
+            "-I$S/cddl/compat/opensolaris",
+            "-I$S/cddl/contrib/opensolaris/uts/common",
+            "-I$S/cddl/dev/fbt",
+        ],
+    }),
+    copts = ["-include", "$S/cddl/compat/opensolaris/sys/debug_compat.h"],
+)

@@ -1,0 +1,11 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "dcons_crom",
+    srcs = ["s:dev/dcons/dcons_crom.c", "g:bus_if.h", "g:device_if.h"],
+    incs = ["-I$S"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

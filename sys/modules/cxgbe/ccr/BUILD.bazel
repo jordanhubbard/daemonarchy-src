@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ccr",
+    srcs = [
+        "s:dev/cxgbe/crypto/t4_crypto.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:cryptodev_if.h",
+        "g:pci_if.h",
+    ],
+    incs = ["-I$S/dev/cxgbe"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "cryptodev_if": "opencrypto/cryptodev_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

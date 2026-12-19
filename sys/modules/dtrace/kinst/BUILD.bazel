@@ -1,0 +1,50 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "kinst",
+    srcs = select({
+        "@platforms//cpu:aarch64": [
+            "s:cddl/dev/kinst/kinst.c",
+            "s:cddl/dev/kinst/aarch64/kinst_isa.c",
+            "s:cddl/dev/kinst/trampoline.c",
+        ],
+        "//conditions:default": [
+            "s:cddl/dev/kinst/kinst.c",
+            "s:cddl/dev/kinst/amd64/kinst_isa.c",
+            "s:cddl/dev/kinst/trampoline.c",
+        ],
+    }),
+    copts_pre = [
+        "-D_SYS_VMEM_H_",
+        "-D__KERNEL__",
+        "-nostdinc",
+        "-DSMP",
+        "-include",
+        "$S/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+    ],
+    incs = select({
+        "@platforms//cpu:aarch64": [
+            "-I$S/contrib/openzfs/include",
+            "-I$S/contrib/openzfs/include/os/freebsd",
+            "-I$S/contrib/openzfs/include/os/freebsd/spl",
+            "-I$S/contrib/openzfs/include/os/freebsd/zfs",
+            "-I$S/cddl/compat/opensolaris",
+            "-I$S/cddl/contrib/opensolaris/uts/common",
+            "-I$S/cddl/dev/kinst",
+            "-I$S/cddl/dev/kinst/aarch64",
+            "-I$S/cddl/dev/dtrace/aarch64",
+        ],
+        "//conditions:default": [
+            "-I$S/contrib/openzfs/include",
+            "-I$S/contrib/openzfs/include/os/freebsd",
+            "-I$S/contrib/openzfs/include/os/freebsd/spl",
+            "-I$S/contrib/openzfs/include/os/freebsd/zfs",
+            "-I$S/cddl/compat/opensolaris",
+            "-I$S/cddl/contrib/opensolaris/uts/common",
+            "-I$S/cddl/dev/kinst",
+            "-I$S/cddl/dev/kinst/amd64",
+            "-I$S/cddl/dev/dtrace/x86",
+        ],
+    }),
+    copts = ["-include", "$S/cddl/compat/opensolaris/sys/debug_compat.h"],
+)

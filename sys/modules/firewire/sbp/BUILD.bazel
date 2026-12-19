@@ -1,0 +1,16 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "sbp",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_cam.h",
+        "g:opt_scsi.h",
+        "s:dev/firewire/sbp.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

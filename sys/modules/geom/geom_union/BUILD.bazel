@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_union",
+    srcs = ["s:geom/union/g_union.c"],
+)

@@ -1,0 +1,23 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "atacore",
+    kmod = "ata",
+    srcs = [
+        "s:dev/ata/ata-all.c",
+        "g:ata_if.c",
+        "s:dev/ata/ata-lowlevel.c",
+        "g:ata_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_cam.h",
+        "g:pci_if.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "ata_if": "dev/ata/ata_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

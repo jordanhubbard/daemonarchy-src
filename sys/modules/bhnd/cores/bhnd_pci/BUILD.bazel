@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "bhnd_pci",
+    srcs = [
+        "s:dev/bhnd/cores/pci/bhnd_pci.c",
+        "s:dev/bhnd/cores/pcie2/bhnd_pcie2.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:bhnd_bus_if.h",
+    ],
+    m_files = {
+        "bhnd_bus_if": "dev/bhnd/bhnd_bus_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

@@ -1,0 +1,9 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cfiscsi",
+    srcs = ["s:cam/ctl/ctl_frontend_iscsi.c", "g:icl_conn_if.h"],
+    m_files = {
+        "icl_conn_if": "dev/iscsi/icl_conn_if.m",
+    },
+)

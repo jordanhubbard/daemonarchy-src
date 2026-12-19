@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cd9660_iconv",
+    srcs = ["s:fs/cd9660/cd9660_iconv.c"],
+)

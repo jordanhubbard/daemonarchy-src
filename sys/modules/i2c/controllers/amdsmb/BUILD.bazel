@@ -1,0 +1,18 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "amdsmb",
+    srcs = [
+        "s:dev/amdsmb/amdsmb.c",
+        "g:device_if.h",
+        "g:smbus_if.h",
+        "g:pci_if.h",
+        "g:bus_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+        "smbus_if": "dev/smbus/smbus_if.m",
+    },
+)

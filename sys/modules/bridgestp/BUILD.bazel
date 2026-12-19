@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "bridgestp",
+    srcs = ["s:net/bridgestp.c"],
+    export_syms_kind = "yes",
+)

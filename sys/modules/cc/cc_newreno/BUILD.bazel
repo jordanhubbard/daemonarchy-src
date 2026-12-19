@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cc_newreno",
+    srcs = ["s:netinet/cc/cc_newreno.c", "g:opt_kern_tls.h"],
+)

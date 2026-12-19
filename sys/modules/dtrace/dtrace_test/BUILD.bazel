@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "dtrace_test",
+    srcs = ["s:cddl/dev/dtrace/dtrace_test.c", "g:vnode_if.h"],
+    incs = ["-I$S"],
+    copts = ["-include", "$S/cddl/compat/opensolaris/sys/debug_compat.h"],
+)

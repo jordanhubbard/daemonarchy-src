@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geni_iic",
+    srcs = [
+        "s:dev/iicbus/controller/qcom/geni_iic.c",
+        "s:dev/iicbus/controller/qcom/geni_iic_acpi.c",
+        "g:acpi_if.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:iicbus_if.h",
+        "g:opt_acpi.h",
+        "g:opt_platform.h",
+    ],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "iicbus_if": "dev/iicbus/iicbus_if.m",
+    },
+    archs = ["arm64"],
+)

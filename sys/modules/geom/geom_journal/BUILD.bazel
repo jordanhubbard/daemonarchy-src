@@ -1,0 +1,10 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_journal",
+    srcs = [
+        "s:geom/journal/g_journal.c",
+        "s:geom/journal/g_journal_ufs.c",
+        "g:vnode_if.h",
+    ],
+)

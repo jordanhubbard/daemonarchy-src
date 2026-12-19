@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ccp",
+    srcs = [
+        "s:crypto/ccp/ccp.c",
+        "s:crypto/ccp/ccp_hardware.c",
+        "s:crypto/ccp/ccp_lsb.c",
+        "g:opt_ddb.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:cryptodev_if.h",
+        "g:pci_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "cryptodev_if": "opencrypto/cryptodev_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)
