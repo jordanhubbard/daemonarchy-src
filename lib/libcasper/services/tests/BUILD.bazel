@@ -1,0 +1,5 @@
+load("//build:ltest.bzl", "tests_tree")
+
+# lib/libcasper/services/tests/Makefile, read by hand: PACKAGE=tests, KYUAFILE=yes with .PATH of tests/, so /usr/tests/lib/libcasper/services/Kyuafile is
+# the checked-in tests/Kyuafile.
+tests_tree(name = "tree", srcs = [], files = [("Kyuafile", "//tests:Kyuafile", "")])

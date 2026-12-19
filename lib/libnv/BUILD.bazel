@@ -11,3 +11,6 @@ freebsd_lib(
 )
 
 exports_files(["Version.map"])
+
+# lib/libnv/tests builds nvlist_send_recv_test from msgio.c as well.
+exports_files(["msgio.c"], visibility = ["//visibility:public"])

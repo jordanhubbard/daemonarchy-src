@@ -1,0 +1,6 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/librt/tests/Makefile, read by hand: NETBSD_ATF_TESTS_C=sched_test sem_test (contrib/netbsd-tests/lib/librt), LIBADD=rt.
+T = atf_tests("", netbsd_c = ["sched_test", "sem_test"], netbsd_dir = "lib/librt", libadd = {"*": ["rt"]})
+
+tests_tree(name = "tree", srcs = T)

@@ -36,3 +36,6 @@ freebsd_lib(
 exports_files([
     "crypt.3",
 ])
+
+# lib/libcrypt/tests compile with -I lib/libcrypt.
+exports_files(["crypt.h"], visibility = ["//visibility:public"])

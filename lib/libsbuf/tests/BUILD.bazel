@@ -1,0 +1,6 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/libsbuf/tests/Makefile, read by hand: ATF_TESTS_C=sbuf_core_test sbuf_stdio_test sbuf_string_test, LIBADD=sbuf util.
+T = atf_tests("", c = ["sbuf_core_test", "sbuf_stdio_test", "sbuf_string_test"], libadd = {"*": ["sbuf", "util"]})
+
+tests_tree(name = "tree", srcs = T)

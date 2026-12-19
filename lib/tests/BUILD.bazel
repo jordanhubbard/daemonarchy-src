@@ -1,0 +1,5 @@
+load("//build:ltest.bzl", "tests_tree")
+
+# lib/tests/Makefile, read by hand: KYUAFILE=yes with .PATH of tests/, so /usr/tests/lib/Kyuafile is the checked-in tests/Kyuafile (it include()s
+# every directory's Kyuafile, so the trees of the lib/*/tests packages complete it).
+tests_tree(name = "tree", srcs = [], files = [("Kyuafile", "//tests:Kyuafile", "")])

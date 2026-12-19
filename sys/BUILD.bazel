@@ -37,3 +37,6 @@ filegroup(
 exports_files([
     "dev/usb/usbdevs",
 ])
+
+# lib/libc/tests/net builds aton_ether_subr.c from it.
+exports_files(["net/if_ethersubr.c"], visibility = ["//visibility:public"])

@@ -1,0 +1,80 @@
+load("//build:ltest.bzl", "atf_tests", "kyuafile", "test_so", "tests_tree")
+
+# lib/csu/tests, read by hand (Makefile, Makefile.tests, Makefile.inc and the dso, dynamic, dynamiclib, dynamicpie and static Makefiles). Makefile.tests:
+# ATF_TESTS_C=init_test fini_test, ATF_TESTS_CXX=cxx_constructors (sources in this directory, .PATH ${.CURDIR:H}), WARNS?=3, CFLAGS+=-I lib/csu/<arch>.
+# TESTS_SUBDIRS=dynamic dynamiclib dynamicpie errno static; SUBDIR=dso (libh_csu.so, installed beside the dynamiclib tests).
+#   dynamic:    MK_PIE=no, so non-PIE executables.        dynamicpie: MK_PIE=yes, PIE executables (the toolchain default).
+#   static:     NO_SHARED (bsd.prog.mk turns PIE off for it), linked -static non-PIE against the static ATF archives.
+#   dynamiclib: -DDSO_BASE, linked against libh_csu.so (by path, -Wl,-rpath=/usr/tests/lib/csu/dynamiclib); init_test and fini_test are moved to
+#               ATF_TESTS_CXX there (C sources, C++ link).
+#   dso:        SHLIB=h_csu, SHLIB_NAME=libh_csu.so (soname libh_csu.so), -DDSO_LIB, SRCS=init_test.c fini_test.c cxx_constructors.cc.
+#   errno/ is its own package (PLAIN_TESTS_C); its Kyuafile and tree are there, and the Kyuafile of this directory includes it.
+_ARCH = select({
+    "@platforms//cpu:x86_64": ["-Ilib/csu/amd64"],
+    "//conditions:default": ["-Ilib/csu/aarch64"],
+})
+
+_SRCS = {"init_test": [":init_test.c"], "fini_test": [":fini_test.c"], "cxx_constructors": [":cxx_constructors.cc"]}
+
+_HDRS = ["//lib/csu:test_headers"]
+
+T = atf_tests(
+    "dynamic",
+    c = ["init_test", "fini_test"],
+    cxx = ["cxx_constructors"],
+    copts = _ARCH + ["-fno-PIE"],
+    ldopts = ["-no-pie"],
+    features = ["-freebsd_exe_link_flags"],
+    extra_srcs = _HDRS,
+    srcs = _SRCS,
+)
+
+T += atf_tests(
+    "dynamicpie",
+    c = ["init_test", "fini_test"],
+    cxx = ["cxx_constructors"],
+    copts = _ARCH,
+    extra_srcs = _HDRS,
+    srcs = _SRCS,
+)
+
+T += atf_tests(
+    "static",
+    c = ["init_test", "fini_test"],
+    cxx = ["cxx_constructors"],
+    copts = _ARCH + ["-fno-PIE"],
+    ldopts = ["-no-pie"],
+    features = ["-freebsd_exe_link_flags"],
+    static = True,
+    extra_srcs = _HDRS,
+    srcs = _SRCS,
+)
+
+test_so(
+    "dynamiclib/libh_csu.so",
+    "libh_csu.so",
+    [":init_test.c", ":fini_test.c", ":cxx_constructors.cc"] + _HDRS,
+    copts = _ARCH + ["-DDSO_LIB"],
+    deps = ["//lib/atf/libatf-c:atf-c_headers", "//lib/atf/libatf-c++:atf-c++_headers"],
+)
+T += ["dynamiclib/libh_csu.so"]
+
+T += atf_tests(
+    "dynamiclib",
+    cxx = ["init_test", "fini_test", "cxx_constructors"],
+    copts = _ARCH + ["-DDSO_BASE"],
+    ldopts = ["-Wl,-rpath,/usr/tests/lib/csu/dynamiclib"],
+    libadd = {"*": [":dynamiclib/libh_csu.so"]},
+    extra_srcs = _HDRS,
+    srcs = _SRCS,
+    subdirs = [],
+)
+
+kyuafile(
+    name = "Kyuafile",
+    out = "Kyuafile",
+    subdirs = ["dynamic", "dynamiclib", "dynamicpie", "errno", "static"],
+)
+
+# bazel build //lib/csu/tests:tree is the /usr/tests/lib/csu directory (errno/ comes from //lib/csu/tests/errno:tree).
+tests_tree(name = "tree", srcs = T + ["Kyuafile"], subtrees = {"errno": "//lib/csu/tests/errno:tree"})

@@ -1,0 +1,6 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/libsysdecode/tests/Makefile, read by hand: ATF_TESTS_C=sysdecode_test, LIBADD=sysdecode.
+T = atf_tests("", c = ["sysdecode_test"], libadd = {"*": ["sysdecode"]})
+
+tests_tree(name = "tree", srcs = T)

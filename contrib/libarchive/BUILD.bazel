@@ -80,3 +80,6 @@ exports_files([
     "libarchive/libarchive_internals.3",
     "tar/bsdtar.1",
 ])
+
+# The uuencoded data files lib/libarchive/tests installs beside libarchive_test.
+exports_files(glob(["libarchive/test/*.uu", "libarchive/test/README"]))

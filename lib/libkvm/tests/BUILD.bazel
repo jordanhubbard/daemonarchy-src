@@ -1,0 +1,21 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/libkvm/tests/Makefile, read by hand: ATF_TESTS_C=kvm_close_test kvm_geterr_test kvm_open_test kvm_open2_test kvm_read_test (BINDIR=TESTSDIR),
+# SRCS=<test>.c kvm_test_common.c for all but kvm_close_test, CFLAGS.kvm_geterr_test and kvm_read_test += -I lib/libkvm, LIBADD=kvm.
+T = atf_tests(
+    "",
+    c = ["kvm_close_test", "kvm_geterr_test", "kvm_open_test", "kvm_open2_test", "kvm_read_test"],
+    libadd = {"*": ["kvm"]},
+    per_copts = {
+        "kvm_geterr_test": ["-Ilib/libkvm"],
+        "kvm_read_test": ["-Ilib/libkvm"],
+    },
+    srcs = {
+        "kvm_geterr_test": ["kvm_geterr_test.c", "kvm_test_common.c"],
+        "kvm_open_test": ["kvm_open_test.c", "kvm_test_common.c"],
+        "kvm_open2_test": ["kvm_open2_test.c", "kvm_test_common.c"],
+        "kvm_read_test": ["kvm_read_test.c", "kvm_test_common.c"],
+    },
+)
+
+tests_tree(name = "tree", srcs = T)

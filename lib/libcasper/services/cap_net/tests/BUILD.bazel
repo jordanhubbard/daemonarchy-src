@@ -1,0 +1,11 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/libcasper/services/cap_net/tests/Makefile, read by hand: ATF_TESTS_C=net_test, MK_CASPER on: LIBADD+=casper cap_net and CFLAGS+=-DWITH_CASPER; LIBADD+=nv.
+T = atf_tests(
+    "",
+    c = ["net_test"],
+    copts = ["-DWITH_CASPER"],
+    libadd = {"*": ["casper", "cap_net", "nv"]},
+)
+
+tests_tree(name = "tree", srcs = T)

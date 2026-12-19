@@ -1,23 +1,13 @@
-load("@rules_cc//cc:defs.bzl", "cc_binary")
-load("//build:lib.bzl", "shared_link")
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
 
-# lib/libutil/tests/Makefile, read by hand: TAP_TESTS_C=flopen_test grp_test humanize_number_test pidfile_test trimdomain_test
-# trimdomain-nodomain_test (a program per file, installed in /usr/tests/lib/libutil), LIBADD=util (shared, by path). The ATF_TESTS_C
-# (cpuset_test expand_number_test forkpty_test getlocalbase_test openpty_test) link libatf-c, which is converted separately, and are not here.
-_LIBS = ["//lib/libutil:libutil.so.10"]
+# lib/libutil/tests/Makefile, read by hand: TAP_TESTS_C=flopen_test grp_test humanize_number_test pidfile_test trimdomain_test trimdomain-nodomain_test,
+# ATF_TESTS_C=cpuset_test expand_number_test forkpty_test getlocalbase_test openpty_test (one program per file, installed in /usr/tests/lib/libutil),
+# LIBADD=util (shared, by path), openpty_test also links pthread (libthr).
+T = atf_tests(
+    "",
+    tap = ["flopen_test", "grp_test", "humanize_number_test", "pidfile_test", "trimdomain_test", "trimdomain-nodomain_test"],
+    c = ["cpuset_test", "expand_number_test", "forkpty_test", "getlocalbase_test", "openpty_test"],
+    libadd = {"*": ["util"], "openpty_test": ["pthread"]},
+)
 
-[cc_binary(
-    name = t,
-    srcs = [t + ".c"],
-    deps = ["//lib/libutil:util_headers"],
-    linkopts = shared_link(_LIBS)[0],
-    additional_linker_inputs = shared_link(_LIBS)[1],
-    visibility = ["//visibility:public"],
-) for t in [
-    "flopen_test",
-    "grp_test",
-    "humanize_number_test",
-    "pidfile_test",
-    "trimdomain_test",
-    "trimdomain-nodomain_test",
-]]
+tests_tree(name = "tree", srcs = T)

@@ -1,0 +1,13 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/libexecinfo/tests/Makefile, read by hand: TESTSRC=contrib/netbsd-tests/lib/libexecinfo, STRIP= (not stripped), NETBSD_ATF_TESTS_C=backtrace_test,
+# ATF_TESTS_C=sigtramp_test, LIBADD=execinfo for both.
+T = atf_tests(
+    "",
+    c = ["sigtramp_test"],
+    netbsd_c = ["backtrace_test"],
+    netbsd_dir = "lib/libexecinfo",
+    libadd = {"*": ["execinfo"]},
+)
+
+tests_tree(name = "tree", srcs = T)

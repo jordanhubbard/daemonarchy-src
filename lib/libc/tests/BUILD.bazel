@@ -1,59 +1,455 @@
-load("//build:ltest.bzl", "test_prog", "test_so")
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//lib/libc++:cxx.bzl", "CXX_SHARED", "GCC_S")
+load("//build:ltest.bzl", "atf_tests", "kyuafile", "test_files", "test_prog", "test_so", "tests_tree")
 
-# The helper programs and libraries of the lib/libc/tests subdirectories that do not link libatf-c (that library is converted separately, so none
-# of the ATF_TESTS_C / NETBSD_ATF_TESTS_C programs, nor the c063, gen, iconv, inet, locale, net, nss, resolv, rpc, secure, setjmp, stdbit,
-# stdio, stdlib, stdtime, string, sys, termios, time, tls and ttyio tests themselves, are here). Directory by directory, from the Makefiles
-# read by hand (Makefile.netbsd-tests: TESTSRC=contrib/netbsd-tests/lib/libc/<dir>, WARNS?=2):
-#   ssp:        PROGS=h_fgets h_gets h_getcwd h_memcpy h_memmove h_memset h_read h_readlink h_snprintf h_sprintf h_stpcpy h_stpncpy h_strcat h_strcpy
-#               h_strncat h_strncpy h_vsnprintf h_vsprintf, LIBADD+=sys (COMPILER_TYPE clang; linked with -lsys from the system, the tree's libsys target does not link on its own). h_raw needs libclang_rt's ubsan runtime, which is
-#               owned by another conversion, and is left out.
-#   db:         PROGS=h_db h_lfsr. h_db includes lib/libc/db/btree/btree.h, which //lib/libc does not export, so only h_lfsr is here.
-#   hash:       PROGS=h_hash, LIBADD=md, CFLAGS.h_hash+=-I lib/libnetbsd.
-#   net/getaddrinfo: PROGS=h_gai.
-#   gen/posix_spawn: PROGS=h_fileactions h_spawn h_spawnattr (the SCRIPTS h_nonexec and h_zero are data).
-#   gen/libdummy: SHLIB=dummy, SHLIB_MAJOR=0 (libdummy.so.0), SRCS=libdummy.c.
-#   stdlib/dynthr_mod: SHLIB_NAME=dynthr_mod.so (soname dynthr_mod.so), LIBADD=pthread.
-#   tls/dso: SHLIB_NAME=h_tls_dlopen.so, SRCS=h_tls_dlopen.c from contrib/netbsd-tests.
+T = []  # targets of the /usr/tests/lib/libc tree
+
+F = []  # data files of it
+
+# lib/libc/tests and its subdirectories, read by hand from the Makefiles (Makefile.netbsd-tests: TESTSRC=contrib/netbsd-tests/lib/libc/<dir>,
+# TESTSDIR=/usr/tests/lib/libc/<dir>, WARNS?=2; netbsd-tests.test.mk: a NETBSD_ATF_TESTS_C program <x>_test is built from t_<x>.c with
+# -I lib/libnetbsd -I contrib/netbsd-tests and libnetbsd, a NETBSD_ATF_TESTS_SH one from t_<x>.sh). This is one package: a program <dir>/<name>
+# is the target "<dir>/<name>", so that bazel-bin/lib/libc/tests is the /usr/tests/lib/libc tree, with a Kyuafile per directory (the text
+# bsd.test.mk writes: sorted *_test_program lines, then include() for TESTS_SUBDIRS). Shell tests are the script prefixed with
+# "#! /usr/libexec/atf-sh". The ATF programs link libprivateatf-c (libatf-c++ for ATF_TESTS_CXX), by path as shipped.
+# Left out, for a stated reason: ssp/h_raw (links libclang_rt.ubsan_standalone, which the lib/libclang_rt conversion owns, as a static archive
+# that the test link has no path to yet); gen/test-fnmatch (built only by the sh-tests target, not by "all"); the -fsanitize=address variants of
+# gen scandir_test and realpath2_test (COMPILER_FEATURES asan is a toolchain probe; the programs are built without it);
+# secure/ lua-generated fortify tests are built as checked in.
+
 _N = "//contrib/netbsd-tests:"
 
+# --- c063 -------------------------------------------------------------------------------------------------------------------------------
+T += atf_tests(
+    "c063",
+    netbsd_c = [
+        "faccessat_test", "fchmodat_test", "fchownat_test", "fexecve_test", "fstatat_test", "linkat_test", "mkdirat_test",
+        "mkfifoat_test", "mknodat_test", "o_search_test", "openat_test", "readlinkat_test", "renameat_test", "symlinkat_test",
+        "unlinkat_test", "utimensat_test",
+    ],
+    netbsd_dir = "lib/libc/c063",
+    copts = ["-D_INCOMPLETE_XOPEN_C063"],
+)
+
+# --- db ---------------------------------------------------------------------------------------------------------------------------------
+test_prog("db/h_lfsr", [_N + "lib/libc/db/h_lfsr.c", _N + "headers"])
+test_prog(
+    "db/h_db",
+    [_N + "lib/libc/db/h_db.c", _N + "headers", "//lib/libc:db_headers"],
+    copts = ["-Ilib/libc/db/btree", "-Ilib/libc/db/hash"],
+)
+T += atf_tests(
+    "db",
+    c = ["dbm_open_test", "dbm_perm_test", "dbm_nextkey_test", "db_hash_tamper_test"],
+    netbsd_c = ["db_hash_seq_test"],
+    netbsd_sh = ["db_test"],
+    netbsd_dir = "lib/libc/db",
+    copts = ["-Ilib/libc/db/btree", "-Ilib/libc/db/hash"],
+    sed = {"db_test": ["-e", "s,/bin/csh,/bin/cat,g"]},
+    extra_srcs = ["//lib/libc:db_headers"],
+    srcs = {"db_hash_seq_test": ["t_db_hash_seq.c"]},
+)
+F += test_files("db", [_N + "lib/libc/db/README"])
+
+# --- gen --------------------------------------------------------------------------------------------------------------------------------
+T += atf_tests(
+    "gen",
+    c = [
+        "arc4random_test", "dir2_test", "dlopen_empty_test", "fmtcheck2_test", "fmtmsg_test", "fnmatch2_test", "fpclassify_test",
+        "fpclassify2_test", "fts_blocks_test", "fts_capsicum_test", "fts_children_test", "fts_misc_test", "fts_open_test",
+        "fts_openat_test", "fts_options_test", "fts_regress_test", "fts_set_test", "fpsetmask_test", "fpsetround_test", "ftw_test",
+        "getentropy_test", "getmntinfo_test", "glob2_test", "glob_blocks_test", "limits_test", "makecontext_test", "opendir_test",
+        "popen_test", "posix_spawn_test", "realpath2_test", "scandir_test", "scandir_blocks_test", "sig2str_test", "sigsetops_test",
+        "timespec_getres_test", "wordexp_test",
+    ],
+    netbsd_c = [
+        "alarm_test", "assert_test", "basedirname_test", "cpuset_test", "dir_test", "floatunditf_test", "fnmatch_test", "ftok_test",
+        "getcwd_test", "getgrent_test", "glob_test", "humanize_number_test", "isnan_test", "nice_test", "pause_test", "raise_test",
+        "realpath_test", "setdomainname_test", "sethostname_test", "sleep_test", "syslog_test", "time_test", "ttyname_test",
+        "vis_test",
+    ],
+    netbsd_dir = "lib/libc/gen",
+    copts = ["-Ilib/libc/tests/gen", "-DTEST_LONG_DOUBLE", "-D__HAVE_LONG_DOUBLE"],
+    per_copts = {
+        "getentropy_test": ["-Iinclude"],
+        "fts_blocks_test": ["-fblocks"],
+        "glob_blocks_test": ["-fblocks"],
+        "scandir_blocks_test": ["-fblocks"],
+    },
+    libadd = {
+        "humanize_number_test": ["util"],
+        "fpclassify_test": ["m"],
+        "fpsetround_test": ["m"],
+        "nice_test": ["pthread"],
+        "fts_regress_test": ["pthread"],
+        "syslog_test": ["pthread"],
+        "fts_blocks_test": ["BlocksRuntime"],
+        "glob_blocks_test": ["BlocksRuntime"],
+        "scandir_blocks_test": ["BlocksRuntime"],
+    },
+    srcs = {"fmtcheck2_test": ["fmtcheck_test.c"], "fnmatch2_test": ["fnmatch_test.c"]},
+    metadata = {"setdomainname_test": ["is_exclusive=true"]},
+    subdirs = ["execve", "posix_spawn"],
+)
+F += test_files("gen", ["gen/spawnp_enoexec.sh"], mode = 0o755)
+test_so("gen/libdummy.so.0", "libdummy.so.0", ["gen/libdummy/libdummy.c"])
+T += atf_tests("gen/execve", netbsd_c = ["execve_test"], netbsd_dir = "lib/libc/gen/execve")
+T += atf_tests(
+    "gen/posix_spawn",
+    netbsd_c = ["fileactions_test", "spawn_test", "spawnattr_test"],
+    progs = ["h_fileactions", "h_spawn", "h_spawnattr"],
+    progs_nb = True,
+    netbsd_dir = "lib/libc/gen/posix_spawn",
+)
+F += test_files("gen/posix_spawn", [(_N + "lib/libc/gen/posix_spawn/h_nonexec.sh", "h_nonexec")], mode = 0o755)
+genrule(
+    name = "gen/posix_spawn/h_zero_gen",
+    outs = ["gen/posix_spawn/h_zero"],
+    cmd = "dd if=/dev/zero of=$@ bs=1k count=2 2>/dev/null; chmod a+x $@",
+)
+
+# --- hash -------------------------------------------------------------------------------------------------------------------------------
+test_prog("hash/h_hash", [_N + "lib/libc/hash/h_hash.c", _N + "headers"], copts = ["-Ilib/libnetbsd"], shared = ["//lib/libmd:libmd.so.7"], deps = ["//lib/libnetbsd:netbsd_headers", "//lib/libmd:md_headers"])
+T += atf_tests(
+    "hash",
+    netbsd_c = ["sha2_test"],
+    netbsd_sh = ["hash_test"],
+    netbsd_dir = "lib/libc/hash",
+    libadd = {"sha2_test": ["md", "crypto"]},
+)
+F += test_files("hash/data", [_N + "lib/libc/hash/data/" + f for f in ["md5test-in", "md5test-out", "sha1test-in", "sha1test-out", "sha1test2-out"]])
+
+# --- iconv ------------------------------------------------------------------------------------------------------------------------------
+T += atf_tests("iconv", c = ["iconvctl_test"])
+
+# --- inet -------------------------------------------------------------------------------------------------------------------------------
+T += atf_tests("inet", netbsd_c = ["inet_addr_test", "inet_network_test"], netbsd_dir = "lib/libc/inet")
+
+# --- locale -----------------------------------------------------------------------------------------------------------------------------
+T += atf_tests(
+    "locale",
+    c = [
+        "btowc_test", "c16rtomb_test", "iswctype_test", "mblen_test", "mbrlen_test", "mbrtoc16_test", "mbrtowc_2_test",
+        "mbsnrtowcs_2_test", "mbsrtowcs_test", "mbstowcs_2_test", "mbtowc_2_test", "newlocale_test", "towctrans_test", "wcrtomb_test",
+        "wcsnrtombs_test", "wcsrtombs_test", "wcstombs_test", "wctomb_2_test",
+    ],
+    netbsd_c = [
+        "iconv_test", "mbrtowc_test", "mbstowcs_test", "mbsnrtowcs_test", "mbtowc_test", "wcscspn_test", "wcspbrk_test", "wcsspn_test",
+        "wcstod_test", "wctomb_test",
+    ],
+    netbsd_dir = "lib/libc/locale",
+    srcs = {
+        "mbrtowc_2_test": ["mbrtowc_test.c"],
+        "mbsnrtowcs_2_test": ["mbsnrtowcs_test.c"],
+        "mbstowcs_2_test": ["mbstowcs_test.c"],
+        "mbtowc_2_test": ["mbtowc_test.c"],
+        "wctomb_2_test": ["wctomb_test.c"],
+    },
+)
+
+# --- net --------------------------------------------------------------------------------------------------------------------------------
+genrule(
+    name = "net/aton_ether_subr.c_gen",
+    srcs = [_N + "lib/libc/net/gen_ether_subr", "//sys:net/if_ethersubr.c"],
+    outs = ["net/aton_ether_subr.c"],
+    cmd = "/bin/sh $(location " + _N + "lib/libc/net/gen_ether_subr) $(location //sys:net/if_ethersubr.c) $@",
+)
+T += atf_tests(
+    "net",
+    c = ["ether_test", "eui64_aton_test", "eui64_ntoa_test"],
+    cxx = ["link_addr_test", "inet_net_test"],
+    netbsd_c = ["getprotoent_test", "ether_aton_test"],
+    netbsd_sh = ["nsdispatch_test", "protoent_test", "servent_test"],
+    progs = ["h_nsd_recurse", "h_protoent", "h_servent", "h_dns_server"],
+    progs_nb = True,
+    netbsd_dir = "lib/libc/net",
+    copts = ["-Ilib/libc/tests/net"],
+    cxxstd = {"link_addr_test": "c++20", "inet_net_test": "c++20"},
+    libadd = {"h_nsd_recurse": ["pthread"]},
+    srcs = {"ether_aton_test": [":net/aton_ether_subr.c", "t_ether_aton.c"]},
+    sed = {"servent_test": ["-e", "s,services.cdb,services.db,g"]},
+    subdirs = ["getaddrinfo"],
+)
+F += test_files("net", [_N + "lib/libc/net/hosts", _N + "lib/libc/net/resolv.conf"])
+T += atf_tests(
+    "net/getaddrinfo",
+    c = ["getaddrinfo"],
+    sh = ["getaddrinfo_test"],
+    progs = ["h_gai"],
+    progs_nb = True,
+    netbsd_dir = "lib/libc/net/getaddrinfo",
+)
+F += test_files("net/getaddrinfo/data", glob(["net/getaddrinfo/data/*.exp"]))
+
+# --- nss --------------------------------------------------------------------------------------------------------------------------------
+T += atf_tests(
+    "nss",
+    c = ["getaddrinfo_test", "getgr_test", "gethostby_test", "getpw_test", "getproto_test", "getrpc_test", "getserv_test", "getusershell_test"],
+    copts = ["-Itests", "-Ilib/libc/tests/nss"],
+    extra_srcs = ["//tests:freebsd_test_suite/macros.h"],
+    metadata = {"gethostby_test": ['timeout="1200"']},
+)
+F += test_files("nss", ["resolv/mach"])
+
+# --- regex ------------------------------------------------------------------------------------------------------------------------------
+test_prog(
+    "regex/h_regex",
+    [_N + "lib/libc/regex/" + f for f in ["main.c", "split.c", "debug.c"]] + [_N + "headers", "//lib/libc:regex_headers"],
+    copts = ["-Icontrib/netbsd-tests/lib/libc/regex", "-Ilib/libc/regex", "-DREGEX_SPENCER", "-DSKIP_LEFTASSOC"],
+)
+T += atf_tests(
+    "regex",
+    sh = ["multibyte"],
+    netbsd_c = ["exhaust_test", "regex_att_test"],
+    netbsd_sh = ["regex_test"],
+    netbsd_dir = "lib/libc/regex",
+    copts = ["-Icontrib/netbsd-tests/lib/libc/regex", "-DREGEX_SPENCER", "-DSKIP_LEFTASSOC"],
+    libadd = {"regex_att_test": ["util"]},
+    extra_srcs = ["//lib/libc:regex_headers"],
+)
+F += test_files("regex", [_N + "lib/libc/regex/README"])
+F += test_files("regex/data", [_N + "lib/libc/regex/data/" + f + ".in" for f in [
+    "anchor", "backref", "basic", "bracket", "c_comments", "complex", "error", "meta", "nospec", "paren", "regress", "repet_bounded",
+    "repet_multi", "repet_ordinary", "startend", "subexp", "subtle", "word_bound", "zero",
+]])
+F += test_files("regex/data", [_N + "lib/libc/regex/data/att/" + f + ".dat" for f in [
+    "basic", "categorization", "forcedassoc", "leftassoc", "nullsubexpr", "repetition", "rightassoc",
+]])
+
+# --- resolv -----------------------------------------------------------------------------------------------------------------------------
+T += atf_tests("resolv", c = ["resolv_test"], libadd = {"resolv_test": ["pthread"]})
+F += test_files("resolv", ["resolv/mach"])
+
+# --- rpc --------------------------------------------------------------------------------------------------------------------------------
+genrule(
+    name = "rpc/h_testbits.h_gen",
+    srcs = [_N + "lib/libc/rpc/h_testbits.x"],
+    outs = ["rpc/h_testbits.h"],
+    cmd = "RPCGEN_CPP=cpp $(location //usr.bin/rpcgen:rpcgen) -L -C -h -o $@ $(SRCS)",
+    tools = ["//usr.bin/rpcgen:rpcgen"],
+)
+genrule(
+    name = "rpc/h_testbits_xdr.c_gen",
+    srcs = [_N + "lib/libc/rpc/h_testbits.x"],
+    outs = ["rpc/h_testbits_xdr.c"],
+    cmd = "RPCGEN_CPP=cpp $(location //usr.bin/rpcgen:rpcgen) -L -C -c -o $@ $(location " + _N + "lib/libc/rpc/h_testbits.x)",
+    tools = ["//usr.bin/rpcgen:rpcgen"],
+)
+cc_library(name = "rpc_gen", hdrs = [":rpc/h_testbits.h"], includes = ["rpc"])
+
+T += atf_tests(
+    "rpc",
+    netbsd_c = ["rpc_test", "xdr_test"],
+    netbsd_dir = "lib/libc/rpc",
+    libadd = {"*": ["rpcsvc", "util"]},
+    srcs = {"xdr_test": [":rpc/h_testbits_xdr.c", "t_xdr.c"]},
+    deps = [":rpc_gen"],
+)
+
+# --- secure -----------------------------------------------------------------------------------------------------------------------------
+T += atf_tests(
+    "secure",
+    c = ["fortify_" + t + "_test" for t in ["random", "select", "socket", "uio", "poll", "signal", "stdlib", "stdio", "string", "strings", "unistd", "wchar"]],
+)
+
+# --- setjmp -----------------------------------------------------------------------------------------------------------------------------
+T += atf_tests("setjmp", netbsd_c = ["setjmp_test", "threadjmp_test"], netbsd_dir = "lib/libc/setjmp", libadd = {"threadjmp_test": ["pthread"]})
+
+# --- ssp --------------------------------------------------------------------------------------------------------------------------------
 [test_prog(
-    name = t,
+    name = "ssp/" + t,
     srcs = [_N + "lib/libc/ssp/" + t + ".c", _N + "headers"],
     linkopts = ["-lsys"],
 ) for t in [
-    "h_fgets",
-    "h_gets",
-    "h_getcwd",
-    "h_memcpy",
-    "h_memmove",
-    "h_memset",
-    "h_read",
-    "h_readlink",
-    "h_snprintf",
-    "h_sprintf",
-    "h_stpcpy",
-    "h_stpncpy",
-    "h_strcat",
-    "h_strcpy",
-    "h_strncat",
-    "h_strncpy",
-    "h_vsnprintf",
-    "h_vsprintf",
+    "h_fgets", "h_gets", "h_getcwd", "h_memcpy", "h_memmove", "h_memset", "h_read", "h_readlink", "h_snprintf", "h_sprintf",
+    "h_stpcpy", "h_stpncpy", "h_strcat", "h_strcpy", "h_strncat", "h_strncpy", "h_vsnprintf", "h_vsprintf",
+]]
+T += atf_tests("ssp", netbsd_sh = ["ssp_test"], netbsd_dir = "lib/libc/ssp")
+
+# --- stdbit -----------------------------------------------------------------------------------------------------------------------------
+T += atf_tests(
+    "stdbit",
+    c = ["stdc_" + t + "_test" for t in [
+        "bit_ceil", "bit_floor", "bit_width", "count_ones", "count_zeros", "first_leading_one", "first_leading_zero",
+        "first_trailing_one", "first_trailing_zero", "has_single_bit", "leading_ones", "leading_zeros", "trailing_ones", "trailing_zeros",
+    ]],
+    copts = ["-fno-builtin"],
+)
+
+# --- stdio ------------------------------------------------------------------------------------------------------------------------------
+T += atf_tests(
+    "stdio",
+    c = [
+        "eintr_test", "fdopen_test", "flushlbuf_test", "fmemopen2_test", "fopen2_test", "freopen_test", "getdelim_test", "gets_s_test",
+        "mkostemp_test", "open_memstream2_test", "open_wmemstream_test", "perror_test", "print_positional_test", "printbasic_test",
+        "printfloat_test", "scanfloat_test", "snprintf_test", "sscanf_test", "swprintf_test", "swscanf_test",
+    ],
+    netbsd_c = [
+        "clearerr_test", "fflush_test", "fmemopen_test", "fopen_test", "fputc_test", "mktemp_test", "open_memstream_test", "popen_test",
+        "printf_test", "scanf_test",
+    ],
+    netbsd_dir = "lib/libc/stdio",
+    srcs = {"fopen2_test": ["fopen_test.c"]},
+    libadd = {"eintr_test": ["md"], "printfloat_test": ["m"], "scanfloat_test": ["m"]},
+    per_copts = {
+        "snprintf_test": ["-Wno-format"],
+        "sscanf_test": ["-Wno-format"],
+        "swprintf_test": ["-Wno-format"],
+        "swscanf_test": ["-Wno-format"],
+    },
+)
+
+# --- stdlib -----------------------------------------------------------------------------------------------------------------------------
+T += atf_tests(
+    "stdlib",
+    c = [
+        "bsearch_test", "bsearch_b_test", "bsearch_s_test", "clearenv_test", "cxa_atexit_test", "dynthr_test", "getenv_r_test",
+        "heapsort_test", "libc_exit_test", "mergesort_test", "qsort_test", "qsort_b_test", "qsort_r_compat_test", "qsort_r_test",
+        "qsort_s_test", "qsort_bench", "set_constraint_handler_s_test", "strfmon_test", "strfrom_test", "system_test", "tsearch_test",
+    ],
+    cxx = ["cxa_thread_atexit_test", "cxa_thread_atexit_nothr_test"],
+    netbsd_c = [
+        "abs_test", "atoi_test", "div_test", "getenv_test", "exit_test", "hsearch_test", "posix_memalign_test", "random_test",
+        "strtod_test", "strtol_test",
+    ],
+    netbsd_sh = ["getopt_test"],
+    progs = ["h_getopt", "h_getopt_long"],
+    progs_nb = True,
+    netbsd_dir = "lib/libc/stdlib",
+    copts = ["-D__HAVE_FENV", "-D__HAVE_LONG_DOUBLE", "-Ilib/libc/tests/stdlib"],
+    per_copts = {
+        "bsearch_b_test": ["-fblocks"],
+        "qsort_b_test": ["-fblocks"],
+        "h_getopt": ["-Ilib/libnetbsd", "-Icontrib/netbsd-tests"],
+        "h_getopt_long": ["-Ilib/libnetbsd", "-Icontrib/netbsd-tests"],
+    },
+    libadd = {
+        "cxa_thread_atexit_test": ["pthread"],
+        "bsearch_b_test": ["BlocksRuntime"],
+        "qsort_b_test": ["BlocksRuntime"],
+        "libc_exit_test": ["pthread"],
+        "strtod_test": ["m"],
+        "system_test": ["pthread"],
+        "h_getopt": ["util"],
+        "h_getopt_long": ["util"],
+    },
+    deps = ["//lib/libnetbsd:netbsd"],
+)
+test_so("stdlib/dynthr_mod.so", "dynthr_mod.so", ["stdlib/dynthr_mod/dynthr_mod.c"], shared = ["//lib/libthr:libthr.so.3"])
+test_so("stdlib/libatexit.so", "libatexit.so", ["stdlib/libatexit/libatexit.cc"], shared = CXX_SHARED + [GCC_S])
+
+# --- stdtime ----------------------------------------------------------------------------------------------------------------------------
+T += atf_tests(
+    "stdtime",
+    c = ["strptime_test", "detect_tz_changes_test", "localtime_test"],
+    per_copts = {"detect_tz_changes_test": ["-Icontrib/tzcode", "-DDETECT_TZ_CHANGES"]},
+    extra_srcs = ["//contrib/tzcode:tzcode_headers"],
+)
+
+# --- string -----------------------------------------------------------------------------------------------------------------------------
+T += atf_tests(
+    "string",
+    c = [
+        "bcmp_test", "ffs_test", "ffsl_test", "ffsll_test", "fls_test", "flsl_test", "flsll_test", "memccpy_test", "memcmp_test",
+        "memrchr_test", "memset2_test", "memset_s_test", "strncmp_test", "stpncpy_test", "strnlen_test", "strcmp2_test", "strcspn_test",
+        "strerror2_test", "strlcpy_test", "strrchr2_test", "strspn_test", "strverscmp_test", "strxfrm_test", "timingsafe_bcmp_test",
+        "timingsafe_memcmp_test", "wcscasecmp_test", "wcscoll_test", "wcsnlen_test",
+    ],
+    netbsd_c = [
+        "memchr_test", "memcpy_test", "memmem_test", "memset_test", "strcat_test", "strchr_test", "strchrnul_test", "strcmp_test",
+        "strcpy_test", "strerror_test", "strlen_test", "strpbrk_test", "strrchr_test", "swab_test",
+    ],
+    netbsd_dir = "lib/libc/string",
+    copts = ["-fno-builtin"],
+    srcs = {
+        "memset2_test": ["memset_test.c"],
+        "strcmp2_test": ["strcmp_test.c"],
+        "strerror2_test": ["strerror_test.c"],
+        "strrchr2_test": ["strrchr_test.c"],
+    },
+    libadd = {"memchr_test": ["md"], "memcpy_test": ["md"]},
+)
+
+T += [
+    "db/h_lfsr", "db/h_db", "gen/libdummy.so.0", "gen/posix_spawn/h_zero", "hash/h_hash", "regex/h_regex",
+    "stdlib/dynthr_mod.so", "stdlib/libatexit.so",
+] + ["ssp/" + t for t in [
+    "h_fgets", "h_gets", "h_getcwd", "h_memcpy", "h_memmove", "h_memset", "h_read", "h_readlink", "h_snprintf", "h_sprintf",
+    "h_stpcpy", "h_stpncpy", "h_strcat", "h_strcpy", "h_strncat", "h_strncpy", "h_vsnprintf", "h_vsprintf",
 ]]
 
-test_prog("h_lfsr", [_N + "lib/libc/db/h_lfsr.c", _N + "headers"])
-test_prog("h_hash", [_N + "lib/libc/hash/h_hash.c", _N + "headers"], copts = ["-Ilib/libnetbsd"], shared = ["//lib/libmd:libmd.so.7"], deps = ["//lib/libnetbsd:netbsd_headers", "//lib/libmd:md_headers"])
-test_prog("h_gai", [_N + "lib/libc/net/getaddrinfo/h_gai.c", _N + "headers"])
+# --- tls (needs the dso of tls_dso and tls/dso) -----------------------------------------------------------------------------------------
+test_so("tls/libh_tls_dynamic.so.1", "libh_tls_dynamic.so.1", [_N + "lib/libc/tls_dso/h_tls_dynamic.c", _N + "headers"])
+test_so("tls/h_tls_dlopen.so", "h_tls_dlopen.so.1", [_N + "lib/libc/tls/dso/h_tls_dlopen.c", _N + "headers"])
+T += ["tls/libh_tls_dynamic.so.1", "tls/h_tls_dlopen.so"]
+T += atf_tests(
+    "tls",
+    netbsd_c = ["tls_dlopen_test", "tls_dynamic_test"],
+    netbsd_dir = "lib/libc/tls",
+    libadd = {"*": ["pthread"], "tls_dynamic_test": [":tls/libh_tls_dynamic.so.1"]},
+    per_ldopts = {
+        "tls_dynamic_test": ["-Wl,-rpath,/usr/tests/lib/libc/tls"],
+        "tls_dlopen_test": ["-Wl,-rpath,/usr/tests/lib/libc/tls", "-Wl,-export-dynamic"],
+    },
+)
 
-[test_prog(
-    name = t,
-    srcs = [_N + "lib/libc/gen/posix_spawn/" + t + ".c", _N + "headers"],
-) for t in [
-    "h_fileactions",
-    "h_spawn",
-    "h_spawnattr",
-]]
+# --- sys, termios, time, ttyio ----------------------------------------------------------------------------------------------------------
+T += atf_tests(
+    "sys",
+    c = ["cpuset_test", "errno_test", "swapcontext_test", "queue_test", "sendfile_test"],
+    c_x86 = ["brk_test"],
+    netbsd_c = [
+        "access_test", "bind_test", "chroot_test", "clock_gettime_test", "clock_nanosleep_test", "connect_test", "dup_test",
+        "fsync_test", "getcontext_test", "getgroups_test", "getitimer_test", "getlogin_test", "getpid_test", "getrusage_test",
+        "getsid_test", "getsockname_test", "gettimeofday_test", "issetugid_test", "kevent_test", "kill_test", "link_test",
+        "listen_test", "mincore_test", "mkdir_test", "mkfifo_test", "mknod_test", "mlock_test", "mmap_test", "mprotect_test",
+        "msgctl_test", "msgget_test", "msgrcv_test", "msgsnd_test", "msync_test", "nanosleep_test", "pipe_test", "pipe2_test",
+        "poll_test", "posix_fallocate_test", "revoke_test", "select_test", "setrlimit_test", "setuid_test", "sigaction_test",
+        "sigqueue_test", "sigtimedwait_test", "socketpair_test", "stat_test", "timer_create_test", "truncate_test", "ucontext_test",
+        "umask_test", "unlink_test", "wait_test", "wait_noproc_test", "wait_noproc_wnohang_test", "write_test",
+    ],
+    netbsd_dir = "lib/libc/sys",
+    libadd = {"getpid_test": ["pthread"], "timer_create_test": ["rt"]},
+    metadata = {
+        "msgctl_test": ['is_exclusive="true"'],
+        "msgget_test": ['is_exclusive="true"'],
+        "msgsnd_test": ['is_exclusive="true"'],
+        "msgrcv_test": ['is_exclusive="true"'],
+    },
+    srcs = {
+        "mlock_test": ["t_mlock.c", ":sys/mlock_helper.c"],
+        "setrlimit_test": ["t_setrlimit.c", ":sys/mlock_helper.c"],
+    },
+)
+F += [("sys/truncate_test.root_owned", ":sys/truncate_test.root_owned", "600")]
+genrule(
+    name = "sys/truncate_test.root_owned_gen",
+    outs = ["sys/truncate_test.root_owned"],
+    cmd = "dd if=/dev/null bs=1 count=1 of=$@ 2>/dev/null",
+)
 
-test_so("libdummy.so.0", "libdummy.so.0", ["gen/libdummy/libdummy.c"])
-test_so("dynthr_mod.so", "dynthr_mod.so", ["stdlib/dynthr_mod/dynthr_mod.c"], shared = ["//lib/libthr:libthr.so.3"])
-test_so("h_tls_dlopen.so", "h_tls_dlopen.so", [_N + "lib/libc/tls/dso/h_tls_dlopen.c", _N + "headers"])
+# --- termios, time, ttyio ---------------------------------------------------------------------------------------------------------------
+T += atf_tests("termios", netbsd_c = ["tcsetpgrp_test"], netbsd_dir = "lib/libc/termios")
+T += atf_tests("time", netbsd_c = ["mktime_test", "strptime_test"], netbsd_dir = "lib/libc/time")
+T += atf_tests("ttyio", netbsd_c = ["ttyio_test"], netbsd_dir = "lib/libc/ttyio", libadd = {"ttyio_test": ["util"]})
+
+# The Kyuafile of lib/libc/tests: TESTS_SUBDIRS in Makefile order (iconv, locale and ssp are the MK_ICONV, MK_LOCALES and MK_SSP ones).
+kyuafile(
+    name = "Kyuafile",
+    out = "Kyuafile",
+    subdirs = [
+        "c063", "db", "gen", "hash", "inet", "net", "nss", "regex", "resolv", "rpc", "secure", "setjmp", "stdbit", "stdio", "stdlib",
+        "stdtime", "string", "sys", "termios", "time", "tls", "ttyio", "iconv", "locale", "ssp",
+    ],
+)
+
+# bazel build //lib/libc/tests:tree is the /usr/tests/lib/libc directory.
+tests_tree(
+    name = "tree",
+    srcs = T + ["Kyuafile"],
+    files = F,
+    symlinks = {
+        "gen/libdummy.so": "libdummy.so.0",  # bsd.lib.mk: libdummy.so -> libdummy.so.0
+        "tls/libh_tls_dynamic.so": "libh_tls_dynamic.so.1",
+    },
+)

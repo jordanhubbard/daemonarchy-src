@@ -1,0 +1,38 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+load("//cddl:zfs.bzl", "HDRS")
+
+# lib/libbe/tests/Makefile, read by hand: ATF_TESTS_SH=be_create, PROGS=target_prog (SRCS_target_prog=target_prog.c, BINDIR_target_prog=${TESTSDIR}),
+# LIBADD+=zfs spl nvpair be pthread (shared, by path; pthread is libthr), CFLAGS+=-I lib/libbe -DIN_BASE -DHAVE_RPC_TYPES, the OpenZFS include set
+# (-I <ZFSTOP>/include, lib/libspl/include, lib/libspl/include/os/freebsd, sys, cddl/compat/opensolaris/include, -include ccompile.h) and
+# -DHAVE_ISSETUGID -DHAVE_STRLCAT -DHAVE_STRLCPY. The headers are those cddl/zfs.bzl's HDRS names (the include set of every OpenZFS compile).
+T = atf_tests(
+    "",
+    sh = ["be_create"],
+    progs = ["target_prog"],
+    copts = [
+        "-Ilib/libbe",
+        "-DIN_BASE",
+        "-DHAVE_RPC_TYPES",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/contrib/openzfs/include/os/freebsd",
+        "-Isys",
+        "-Icddl/compat/opensolaris/include",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+    ],
+    extra_srcs = HDRS + ["//lib/libbe:be.h"],
+    libadd = {"*": [
+        "//cddl/lib/libzfs:libzfs.so.4",
+        "//cddl/lib/libspl:libspl.so.2",
+        "//cddl/lib/libnvpair:libnvpair.so.2",
+        "be",
+        "pthread",
+    ]},
+)
+
+tests_tree(name = "tree", srcs = T)

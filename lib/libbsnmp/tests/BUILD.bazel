@@ -1,0 +1,6 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/libbsnmp/tests/Makefile, read by hand: ATF_TESTS_C=bsnmpd_test, LIBADD=bsnmp.
+T = atf_tests("", c = ["bsnmpd_test"], libadd = {"*": ["bsnmp"]})
+
+tests_tree(name = "tree", srcs = T)
