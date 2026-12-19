@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+load("//secure:ssh.bzl", "SSH_COPTS", "SKSRCS")
+
+# secure/libexec/ssh-keysign/Makefile, read by hand: SRCS=ssh-keysign.c readconf.c uidswap.c $(SKSRCS), LIBADD=crypto ssh, CFLAGS of secure/ssh.mk (secure/ssh.bzl); BINMODE=4555 is an install matter. Linked shared by path as shipped.
+_LIBS = [
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//secure/lib/libssh:libprivatessh.so.5",
+]
+
+cc_binary(
+    name = "ssh-keysign",
+    srcs = [
+        "//crypto/openssh:ssh-keysign.c",
+        "//crypto/openssh:readconf.c",
+        "//crypto/openssh:uidswap.c",
+    ] + SKSRCS,
+    copts = SSH_COPTS,
+    deps = ["//crypto/openssh:openssh_hdrs"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

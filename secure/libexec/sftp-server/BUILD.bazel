@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+load("//secure:ssh.bzl", "SSH_COPTS", "SKSRCS")
+
+# secure/libexec/sftp-server/Makefile, read by hand: SRCS=sftp-common.c sftp-server.c sftp-server-main.c ssherr-nolibcrypto.c $(SKSRCS), CFLAGS of secure/ssh.mk (secure/ssh.bzl), LIBADD=ssh, linked shared by path as shipped.
+_LIBS = [
+    "//secure/lib/libssh:libprivatessh.so.5",
+]
+
+cc_binary(
+    name = "sftp-server",
+    srcs = [
+        "//crypto/openssh:sftp-common.c",
+        "//crypto/openssh:sftp-server.c",
+        "//crypto/openssh:sftp-server-main.c",
+        "//crypto/openssh:ssherr-nolibcrypto.c",
+    ] + SKSRCS,
+    copts = SSH_COPTS,
+    deps = ["//crypto/openssh:openssh_hdrs"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

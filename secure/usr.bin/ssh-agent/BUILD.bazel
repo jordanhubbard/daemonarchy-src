@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+load("//secure:ssh.bzl", "SSH_COPTS", "SKSRCS")
+
+# secure/usr.bin/ssh-agent/Makefile, read by hand: SRCS=ssh-agent.c ssh-pkcs11-client.c $(SKSRCS), LIBADD=crypto ssh, and because LOCALBASE is /usr/local, -DDEFAULT_PKCS11_WHITELIST='"/usr/lib*/*,/usr/local/lib*/*"'; CFLAGS of secure/ssh.mk (secure/ssh.bzl); linked shared by path as shipped.
+_LIBS = [
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//secure/lib/libssh:libprivatessh.so.5",
+]
+
+cc_binary(
+    name = "ssh-agent",
+    srcs = [
+        "//crypto/openssh:ssh-agent.c",
+        "//crypto/openssh:ssh-pkcs11-client.c",
+    ] + SKSRCS,
+    copts = SSH_COPTS + ["-DDEFAULT_PKCS11_WHITELIST=\\\"/usr/lib*/*,/usr/local/lib*/*\\\""],
+    deps = ["//crypto/openssh:openssh_hdrs"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

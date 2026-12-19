@@ -1,0 +1,81 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+load("//secure:ssh.bzl", "SKSRCS", "SSH_COPTS")
+
+# secure/libexec/sshd-auth/Makefile, read by hand (SRCS as listed there, MAN= empty); CFLAGS of secure/ssh.mk (secure/ssh.bzl).
+# LIBADD=pam ssh util, + bsm (MK_AUDIT on: -DUSE_BSM_AUDIT=1 -DHAVE_GETAUDIT_ADDR=1), + blocklist (MK_BLOCKLIST_SUPPORT on:
+# -DUSE_BLOCKLIST=1 -I contrib/blocklist/include, blocklist.c), + gssapi_krb5 krb5 (MK_KERBEROS_SUPPORT, MK_MITKRB5 on), + crypto.
+# The krb5 libraries are not native Bazel targets yet (crypto/krb5 is not converted): -lgssapi_krb5 -lkrb5 are the host's
+# libgssapi_krb5.so.122 and libkrb5.so.122, and the Makefile's -I${KRB5_DIR}/include -I${KRB5_SRCTOP}/include -I${KRB5_OBJTOP}/lib
+# (the krb5 tree and its generated headers) are the host's installed <krb5.h> and <gssapi/...> here. The rest are linked shared
+# by path as shipped. gss-genr.c is compiled into the program, not libssh.
+_PRE = [
+    "//lib/libpam/libpam:libpam.so.6",
+    "//secure/lib/libssh:libprivatessh.so.5",
+    "//lib/libutil:libutil.so.10",
+    "//lib/libbsm:libbsm.so.3",
+    "//lib/libblocklist:libblocklist.so.0",
+]
+_POST = ["//secure/lib/libcrypto:libcrypto.so.35"]
+
+cc_binary(
+    name = "sshd-auth",
+    srcs = [
+        "//crypto/openssh:sshd-auth.c",
+        "//crypto/openssh:auth-rhosts.c",
+        "//crypto/openssh:auth-passwd.c",
+        "//crypto/openssh:audit.c",
+        "//crypto/openssh:audit-bsm.c",
+        "//crypto/openssh:audit-linux.c",
+        "//crypto/openssh:platform.c",
+        "//crypto/openssh:sshpty.c",
+        "//crypto/openssh:sshlogin.c",
+        "//crypto/openssh:servconf.c",
+        "//crypto/openssh:serverloop.c",
+        "//crypto/openssh:auth.c",
+        "//crypto/openssh:auth2.c",
+        "//crypto/openssh:auth2-methods.c",
+        "//crypto/openssh:auth-options.c",
+        "//crypto/openssh:session.c",
+        "//crypto/openssh:auth2-chall.c",
+        "//crypto/openssh:groupaccess.c",
+        "//crypto/openssh:auth-bsdauth.c",
+        "//crypto/openssh:auth2-hostbased.c",
+        "//crypto/openssh:auth2-kbdint.c",
+        "//crypto/openssh:auth2-none.c",
+        "//crypto/openssh:auth2-passwd.c",
+        "//crypto/openssh:auth2-pubkey.c",
+        "//crypto/openssh:auth2-pubkeyfile.c",
+        "//crypto/openssh:monitor_wrap.c",
+        "//crypto/openssh:auth-krb5.c",
+        "//crypto/openssh:auth2-gss.c",
+        "//crypto/openssh:gss-serv.c",
+        "//crypto/openssh:gss-serv-krb5.c",
+        "//crypto/openssh:loginrec.c",
+        "//crypto/openssh:auth-pam.c",
+        "//crypto/openssh:auth-shadow.c",
+        "//crypto/openssh:auth-sia.c",
+        "//crypto/openssh:sftp-server.c",
+        "//crypto/openssh:sftp-common.c",
+        "//crypto/openssh:uidswap.c",
+        "//crypto/openssh:gss-genr.c",
+        "//crypto/openssh:blocklist.c",
+        "//crypto/openssh:sandbox-null.c",
+        "//crypto/openssh:sandbox-rlimit.c",
+        "//crypto/openssh:sandbox-darwin.c",
+        "//crypto/openssh:sandbox-seccomp-filter.c",
+        "//crypto/openssh:sandbox-capsicum.c",
+        "//crypto/openssh:sandbox-solaris.c",
+        "//contrib/blocklist:include/blocklist.h",
+    ] + SKSRCS,
+    copts = SSH_COPTS + [
+        "-DUSE_BSM_AUDIT=1",
+        "-DHAVE_GETAUDIT_ADDR=1",
+        "-DUSE_BLOCKLIST=1",
+        "-Icontrib/blocklist/include",
+    ],
+    deps = ["//crypto/openssh:openssh_hdrs"],
+    linkopts = shared_link(_PRE)[0] + ["-lgssapi_krb5", "-lkrb5"] + shared_link(_POST)[0],
+    additional_linker_inputs = _PRE + _POST,
+    visibility = ["//visibility:public"],
+)
