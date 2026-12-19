@@ -1,0 +1,24 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/cxxfilt/Makefile, read by hand: PROG=c++filt, SRCS=cxxfilt.c (on .PATH in contrib/elftoolchain/cxxfilt),
+# LIBADD=elftc (internal, a static archive), CFLAGS+=-I contrib/elftoolchain/libelftc and /common. The system's
+# c++filt is LLVM's (MK_LLVM_BINUTILS), so this is not what a stock image ships.
+cc_binary(
+    name = "c++filt",
+    srcs = [
+        "//contrib/elftoolchain:libelf_inputs",
+        "//contrib/elftoolchain/cxxfilt:cxxfilt.c",
+    ],
+    copts = [
+        "-Icontrib/elftoolchain/libelftc",
+        "-Icontrib/elftoolchain/common",
+    ],
+    deps = ["//lib/libelftc:elftc"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["//contrib/elftoolchain/cxxfilt:c++filt.1"],
+    visibility = ["//visibility:public"],
+)

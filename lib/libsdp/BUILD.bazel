@@ -1,0 +1,16 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libsdp/Makefile, read by hand: LIB=sdp, SHLIB_MAJOR=4, SRCS=search.c service.c session.c util.c, INCS=sdp.h, no
+# LIBADD, no symbol map, CFLAGS+=-I.CURDIR.
+freebsd_lib(
+    name = "sdp",
+    shlib_major = 4,
+    srcs = [
+        "search.c",
+        "sdp-int.h",
+        "service.c",
+        "session.c",
+        "util.c",
+    ],
+    hdrs = ["sdp.h"],
+)

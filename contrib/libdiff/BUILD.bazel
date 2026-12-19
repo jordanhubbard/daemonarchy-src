@@ -1,0 +1,33 @@
+# libdiff sources and headers for lib/libdiff (its Makefile has .PATH of contrib/libdiff/compat and contrib/libdiff/lib
+# and -I of contrib/libdiff/compat/include and contrib/libdiff/include).
+exports_files(
+    [
+        "lib/diff_atomize_text.c",
+        "lib/diff_main.c",
+        "lib/diff_myers.c",
+        "lib/diff_output.c",
+        "lib/diff_output_edscript.c",
+        "lib/diff_output_plain.c",
+        "lib/diff_output_unidiff.c",
+        "lib/diff_patience.c",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "lib_hdrs",
+    srcs = glob(["lib/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "include_hdrs",
+    srcs = glob(["include/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "compat_hdrs",
+    srcs = glob(["compat/include/**/*.h"]),
+    visibility = ["//visibility:public"],
+)
