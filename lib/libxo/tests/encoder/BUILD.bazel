@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//build:lib.bzl", "shared_link")
+
+# lib/libxo/tests/encoder/Makefile: SHLIB_NAME=libenc_test.so (SONAME libenc_test.so; the Makefile installs it under the tests
+# directory and symlinks it as /usr/lib/libxo/encoder/test.enc), SRCS=enc_test.c from contrib/libxo/encoder/test,
+# CFLAGS+=-I contrib/libxo/libxo, LIBADD=xo (by path).
+_LIBS = ["//lib/libxo/libxo:libxo.so.0"]
+
+cc_library(
+    name = "enc_test",
+    srcs = ["//contrib/libxo/encoder:test/enc_test.c"],
+    deps = ["//lib/libxo/libxo:xo_headers"],
+    alwayslink = True,
+)
+
+cc_binary(
+    name = "libenc_test.so",
+    linkshared = True,
+    linkopts = ["-Wl,-soname,libenc_test.so"] + shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    deps = [":enc_test"],
+    visibility = ["//visibility:public"],
+)

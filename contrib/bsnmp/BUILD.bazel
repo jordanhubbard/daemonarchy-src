@@ -1,0 +1,17 @@
+# Sources of bsnmp (the SNMP library, gensnmptree and, later, the daemon and its modules), named by label from lib/libbsnmp,
+# usr.sbin/bsnmpd/gensnmptree and the programs that include its headers. tc.def is also installed as /usr/share/snmp/defs/tc.def.
+exports_files(
+    glob([
+        "lib/*.c",
+        "lib/*.h",
+        "lib/tc.def",
+        "gensnmptree/*.c",
+    ]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "lib_headers",
+    srcs = glob(["lib/*.h"]),
+    visibility = ["//visibility:public"],
+)

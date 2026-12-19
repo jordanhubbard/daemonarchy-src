@@ -1,0 +1,15 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libveriexec/Makefile: SHLIB_MAJOR defaults to 5, SRCS=exec_script.c gbl_check.c veriexec_check.c veriexec_get.c,
+# INCS=libveriexec.h, WARNS?=2. No LIBADD, no symbol map. Only built where MK_VERIEXEC is on, so the default image has no copy.
+freebsd_lib(
+    name = "veriexec",
+    shlib_major = 5,
+    srcs = [
+        "exec_script.c",
+        "gbl_check.c",
+        "veriexec_check.c",
+        "veriexec_get.c",
+    ],
+    hdrs = ["libveriexec.h"],
+)
