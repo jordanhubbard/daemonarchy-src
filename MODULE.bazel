@@ -12,3 +12,6 @@ bazel_dep(name = "bazel_skylib", version = "1.8.1")
 ksys_stamp = use_repo_rule("//sys/conf:ksrc.bzl", "ksys_stamp")
 
 ksys_stamp(name = "ksys_stamp")
+
+systree = use_repo_rule("//sys/modules:systree.bzl", "systree")
+systree(name = "systree")

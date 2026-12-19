@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "acpi_apple",
+    srcs = [
+        "s:dev/acpi_apple/acpi_apple.c",
+        "s:dev/acpi_apple/acpi_apple_platform.c",
+        "s:dev/acpi_apple/acpi_apple_bl.c",
+        "g:opt_acpi.h",
+        "g:acpi_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:pci_if.h",
+        "g:backlight_if.h",
+    ],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "backlight_if": "dev/backlight/backlight_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)
