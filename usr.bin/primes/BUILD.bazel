@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/primes/Makefile: SRCS=pattern.c pr_tbl.c primes.c spsp.c, LIBADD=m (shared by path).
+_LIBS = ["//lib/msun:libm.so.5"]
+
+cc_binary(
+    name = "primes",
+    srcs = [
+        "pattern.c",
+        "pr_tbl.c",
+        "primes.c",
+        "primes.h",
+        "spsp.c",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

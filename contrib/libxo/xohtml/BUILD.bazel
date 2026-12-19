@@ -1,0 +1,15 @@
+# Sources usr.bin/xohtml installs from here (its Makefile has .PATH contrib/libxo/xohtml; xohtml.sh itself is in usr.bin/xohtml).
+exports_files(["xohtml.1"])
+
+# FILES of usr.bin/xohtml (installed in /usr/share/xohtml).
+filegroup(
+    name = "files",
+    srcs = [
+        "external/jquery.js",
+        "external/jquery.qtip.css",
+        "external/jquery.qtip.js",
+        "xohtml.css",
+        "xohtml.js",
+    ],
+    visibility = ["//visibility:public"],
+)

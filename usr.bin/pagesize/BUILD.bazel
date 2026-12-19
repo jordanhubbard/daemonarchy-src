@@ -1,0 +1,12 @@
+# usr.bin/pagesize/Makefile: SCRIPTS=pagesize.sh, MAN=pagesize.1. A script has no build step; the install name (pagesize) is the script name without .sh.
+filegroup(
+    name = "pagesize",
+    srcs = ["pagesize.sh"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["pagesize.1"],
+    visibility = ["//visibility:public"],
+)

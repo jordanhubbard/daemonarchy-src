@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/whois/Makefile: PROG=whois (whois.c). The SOCKS branch (defined(SOCKS)) is not used.
+
+cc_binary(
+    name = "whois",
+    srcs = ["whois.c"],
+    visibility = ["//visibility:public"],
+)

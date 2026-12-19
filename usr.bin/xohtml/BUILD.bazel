@@ -1,0 +1,19 @@
+# usr.bin/xohtml/Makefile: SCRIPTS=xohtml.sh (usr.bin/xohtml/xohtml.sh comes first on .PATH), MAN=xohtml.1 from contrib/libxo/xohtml,
+# FILES=xohtml.js xohtml.css and external/jquery.js jquery.qtip.css jquery.qtip.js (FILESDIR /usr/share/xohtml). A script has no build step.
+filegroup(
+    name = "xohtml",
+    srcs = ["xohtml.sh"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "files",
+    srcs = ["//contrib/libxo/xohtml:files"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["//contrib/libxo/xohtml:xohtml.1"],
+    visibility = ["//visibility:public"],
+)

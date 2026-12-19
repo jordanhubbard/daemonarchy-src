@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/mdo/Makefile: PROG=mdo, SRCS=mdo.c; no LIBADD.
+
+cc_binary(
+    name = "mdo",
+    srcs = ["mdo.c"],
+    visibility = ["//visibility:public"],
+)

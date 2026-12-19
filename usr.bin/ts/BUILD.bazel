@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/ts/Makefile: .PATH contrib/ts, SRCS=ts.c, no LIBADD.
+
+cc_binary(
+    name = "ts",
+    srcs = ["//contrib/ts:ts.c"],
+    visibility = ["//visibility:public"],
+)

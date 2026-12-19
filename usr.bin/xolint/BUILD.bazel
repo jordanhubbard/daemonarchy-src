@@ -1,0 +1,13 @@
+# usr.bin/xolint/Makefile: SCRIPTS=xolint.pl (found on .PATH contrib/libxo/xolint; installed as xolint), MAN=xolint.1.
+# A script has no build step.
+filegroup(
+    name = "xolint",
+    srcs = ["//contrib/libxo/xolint:xolint.pl"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["//contrib/libxo/xolint:xolint.1"],
+    visibility = ["//visibility:public"],
+)

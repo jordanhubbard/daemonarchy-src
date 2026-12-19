@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/pr/Makefile: SRCS=pr.c egetopt.c; no LIBADD.
+
+cc_binary(
+    name = "pr",
+    srcs = [
+        "egetopt.c",
+        "extern.h",
+        "pr.c",
+        "pr.h",
+    ],
+    visibility = ["//visibility:public"],
+)

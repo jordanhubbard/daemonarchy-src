@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/write/Makefile: PROG=write (write.c). BINGRP=tty BINMODE=2555 are install attributes, not rule inputs.
+
+cc_binary(
+    name = "write",
+    srcs = ["write.c"],
+    visibility = ["//visibility:public"],
+)

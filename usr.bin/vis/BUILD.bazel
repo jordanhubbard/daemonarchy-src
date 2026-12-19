@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/vis/Makefile: SRCS=vis.c foldit.c from contrib/vis (.PATH), CFLAGS -I contrib/vis (extern.h is found beside the sources).
+
+cc_binary(
+    name = "vis",
+    srcs = ["//contrib/vis:vis.c", "//contrib/vis:foldit.c", "//contrib/vis:extern.h"],
+    visibility = ["//visibility:public"],
+)

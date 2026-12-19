@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/unvis/Makefile: .PATH contrib/unvis, PROG=unvis (unvis.c), no LIBADD.
+
+cc_binary(
+    name = "unvis",
+    srcs = ["//contrib/unvis:unvis.c"],
+    visibility = ["//visibility:public"],
+)

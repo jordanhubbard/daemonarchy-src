@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/sdiff/Makefile: SRCS=edit.c sdiff.c; no LIBADD.
+
+cc_binary(
+    name = "sdiff",
+    srcs = ["edit.c", "extern.h", "sdiff.c"],
+    visibility = ["//visibility:public"],
+)
