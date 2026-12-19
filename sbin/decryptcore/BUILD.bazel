@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/decryptcore/Makefile: SRCS=decryptcore.c (default), CFLAGS+=-DOPENSSL_API_COMPAT=0x10100000L
+# -I${SRCTOP}/lib/libpjdlog, LIBADD=crypto pjdlog, both linked shared by path as shipped.
+_LIBS = [
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//lib/libpjdlog:libpjdlog.so.0",
+]
+
+cc_binary(
+    name = "decryptcore",
+    srcs = ["decryptcore.c"],
+    copts = ["-DOPENSSL_API_COMPAT=0x10100000L"],
+    deps = ["//lib/libpjdlog:pjdlog_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
