@@ -1,0 +1,30 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# contrib/smart/Makefile: PROG=smart, SRCS=smart.c libsmart.c libsmart_desc.c freebsd_dev.c, LIBADD=cam xo (by path),
+# CFLAGS+=-DLIBXO. LINKS installs it also as diskhealth (the installed /usr/sbin/diskhealth is a link to smart).
+_LIBS = [
+    "//lib/libcam:libcam.so.7",
+    "//lib/libxo/libxo:libxo.so.0",
+]
+
+cc_binary(
+    name = "smart",
+    srcs = [
+        "freebsd_dev.c",
+        "libsmart.c",
+        "libsmart.h",
+        "libsmart_desc.c",
+        "libsmart_dev.h",
+        "libsmart_priv.h",
+        "smart.c",
+    ],
+    copts = ["-DLIBXO"],
+    deps = [
+        "//lib/libcam:cam_headers",
+        "//lib/libxo/libxo:xo_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

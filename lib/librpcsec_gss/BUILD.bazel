@@ -1,0 +1,20 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/librpcsec_gss/Makefile: SHLIB_MAJOR=1, SRCS=rpcsec_gss.c rpcsec_gss_prot.c rpcsec_gss_conf.c rpcsec_gss_misc.c
+# svc_rpcsec_gss.c, LIBADD=gssapi_krb5 (MK_MITKRB5 is on; the native MIT krb5 library, by path),
+# SYMBOL_MAPS=Symbol.map with libc/Versions.def, CFLAGS+=-I include -I lib/libc_rpc (no such directory).
+freebsd_lib(
+    name = "rpcsec_gss",
+    shlib_major = 1,
+    srcs = [
+        "rpcsec_gss.c",
+        "rpcsec_gss_conf.c",
+        "rpcsec_gss_misc.c",
+        "rpcsec_gss_prot.c",
+        "svc_rpcsec_gss.c",
+    ],
+    hdrs = ["rpcsec_gss_int.h"],
+    deps = ["//krb5/lib/gssapi:gssapi_krb5_headers"],
+    shared_deps = ["//krb5/lib/gssapi:libgssapi_krb5.so.122"],
+    symbol_map = "Symbol.map",
+)

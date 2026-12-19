@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//build:lib.bzl", "shared_link")
+
+# lib/nss_tacplus/Makefile: LIB=nss_tacplus, SHLIB_NAME=nss_tacplus.so.1 (no lib prefix; MK_INSTALLLIB=no so no static archive),
+# SRCS=nss_tacplus.c, LIBADD=tacplus (libtacplus.so.5, by path). No symbol map.
+_LIBS = ["//lib/libtacplus:libtacplus.so.5"]
+
+cc_library(
+    name = "nss_tacplus",
+    srcs = ["nss_tacplus.c"],
+    deps = ["//lib/libtacplus:tacplus_headers"],
+    alwayslink = True,
+)
+
+cc_binary(
+    name = "nss_tacplus.so.1",
+    linkshared = True,
+    linkopts = ["-Wl,-soname,nss_tacplus.so.1"] + shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    deps = [":nss_tacplus"],
+    visibility = ["//visibility:public"],
+)

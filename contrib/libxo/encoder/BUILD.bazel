@@ -1,0 +1,8 @@
+# Sources of the libxo encoders, named by label from lib/libxo/encoder/csv and lib/libxo/tests/encoder.
+exports_files(
+    [
+        "csv/enc_csv.c",
+        "test/enc_test.c",
+    ],
+    visibility = ["//visibility:public"],
+)

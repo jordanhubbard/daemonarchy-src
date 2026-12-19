@@ -1,0 +1,39 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//build:lib.bzl", "shared_link")
+
+# lib/libxo/encoder/csv/Makefile: SHLIB_NAME=csv.enc (SONAME csv.enc, installed in /usr/lib/libxo/encoder), SRCS=enc_csv.c from
+# contrib/libxo/encoder/csv, CFLAGS+=-I contrib/libxo/libxo -DXO_ENCODERDIR=\"/usr/lib/libxo/encoder\", LIBADD=util xo (by path),
+# WARNS?=5.
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+    "//lib/libxo/libxo:libxo.so.0",
+]
+
+cc_library(
+    name = "csv",
+    srcs = ["//contrib/libxo/encoder:csv/enc_csv.c"],
+    copts = ["-DXO_ENCODERDIR=\\\"/usr/lib/libxo/encoder\\\""],
+    deps = [
+        "//lib/libutil:util_headers",
+        "//lib/libxo/libxo:xo_headers",
+    ],
+    alwayslink = True,
+)
+
+cc_binary(
+    name = "csv_enc_so",
+    linkshared = True,
+    linkopts = ["-Wl,-soname,csv.enc"] + shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    deps = [":csv"],
+    visibility = ["//visibility:private"],
+)
+
+# Bazel names a shared object lib<name>.so unless the name already has that form, so it is copied to its installed name.
+genrule(
+    name = "csv_enc",
+    srcs = [":csv_enc_so"],
+    outs = ["csv.enc"],
+    cmd = "cp $< $@",
+    visibility = ["//visibility:public"],
+)

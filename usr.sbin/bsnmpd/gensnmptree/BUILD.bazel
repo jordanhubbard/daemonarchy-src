@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/bsnmpd/gensnmptree/Makefile: PROG=gensnmptree from contrib/bsnmp/gensnmptree (.PATH), WARNS?=5,
+# CFLAGS+=-I contrib/bsnmp/lib -DQUADFMT="llu" -DQUADXFMT="llx" -DHAVE_STDINT_H -DHAVE_INTTYPES_H.
+cc_binary(
+    name = "gensnmptree",
+    srcs = [
+        "//contrib/bsnmp:gensnmptree/gensnmptree.c",
+        "//contrib/bsnmp:lib_headers",
+    ],
+    copts = [
+        "-Icontrib/bsnmp/lib",
+        "-DQUADFMT=\\\"llu\\\"",
+        "-DQUADXFMT=\\\"llx\\\"",
+        "-DHAVE_STDINT_H",
+        "-DHAVE_INTTYPES_H",
+    ],
+    visibility = ["//visibility:public"],
+)
