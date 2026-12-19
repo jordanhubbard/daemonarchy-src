@@ -23,3 +23,12 @@ exports_files(["opencrypto/xform_aes_xts.c", "teken/teken.c", "teken/sequences",
 
 # lib/libfdt compiles against these headers.
 exports_files(["contrib/libfdt/fdt.h", "contrib/libfdt/libfdt.h", "contrib/libfdt/libfdt_env.h", "contrib/libfdt/libfdt_internal.h"], visibility = ["//visibility:public"])
+
+# usr.sbin/bhyve compiles against these kernel headers with CFLAGS+=-I sys (and -I sys/amd64).
+filegroup(
+    name = "bhyve_hdrs",
+    srcs = glob([
+        "dev/virtio/**/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)

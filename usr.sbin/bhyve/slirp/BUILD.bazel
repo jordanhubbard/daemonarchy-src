@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/bhyve/slirp/Makefile: PROG=bhyve-slirp-helper (BINDIR /usr/libexec), SRCS=slirp-helper.c and ../config.c, CFLAGS+=-I .., LIBADD=nv.
+_LIBS = ["//lib/libnv:libnv.so.1"]
+
+cc_binary(
+    name = "bhyve-slirp-helper",
+    srcs = [
+        "libslirp.h",
+        "slirp-helper.c",
+        "//usr.sbin/bhyve:config.c",
+    ],
+    copts = ["-Iusr.sbin/bhyve"],
+    deps = [
+        "//lib/libnv:nv_headers",
+        "//usr.sbin/bhyve:headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

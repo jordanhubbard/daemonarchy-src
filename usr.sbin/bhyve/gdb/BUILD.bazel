@@ -1,0 +1,16 @@
+# usr.sbin/bhyve/gdb/Makefile: FILES (installed in /usr/share/bhyve/gdb) are target.xml, generated for the architecture, and its register
+# description (amd64.xml or aarch64-core.xml).
+genrule(
+    name = "target_xml",
+    srcs = select({
+        "@platforms//cpu:x86_64": ["amd64.xml"],
+        "@platforms//cpu:aarch64": ["aarch64-core.xml"],
+    }),
+    outs = ["target.xml"],
+    cmd = select({
+        "@platforms//cpu:x86_64": "printf '<?xml version=\"1.0\"?>\\n<!DOCTYPE target SYSTEM \"gdb-target.dtd\">\\n<target>\\n  <architecture>i386:x86-64</architecture>\\n  <xi:include href=\"amd64.xml\"/>\\n</target>\\n' > $@",
+        "@platforms//cpu:aarch64": "printf '<?xml version=\"1.0\"?>\\n<!DOCTYPE target SYSTEM \"gdb-target.dtd\">\\n<target>\\n  <architecture>aarch64</architecture>\\n  <xi:include href=\"aarch64-core.xml\"/>\\n</target>\\n' > $@",
+    }),
+)
+
+exports_files(["amd64.xml", "aarch64-core.xml"], visibility = ["//visibility:public"])

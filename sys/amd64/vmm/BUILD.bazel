@@ -7,3 +7,5 @@ cc_library(
     includes = ["."],
     visibility = ["//visibility:public"],
 )
+
+exports_files(["vmm_instruction_emul.c"], visibility = ["//visibility:public"])
