@@ -1,0 +1,34 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/bootparamd/callbootd/Makefile: SRCS=callbootd.c bootparam_prot.h bootparam_prot_clnt.c
+# bootparam_prot_xdr.c, CFLAGS+=-I. The generated files come from `rpcgen -C -l|-c|-h` on the installed
+# /usr/include/rpcsvc/bootparam_prot.x with RPCGEN_CPP set to the C preprocessor, as in the Makefile rules.
+genrule(
+    name = "bootparam_prot_clnt",
+    outs = ["bootparam_prot_clnt.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -C -l -o $@ /usr/include/rpcsvc/bootparam_prot.x",
+)
+
+genrule(
+    name = "bootparam_prot_xdr",
+    outs = ["bootparam_prot_xdr.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -C -c -o $@ /usr/include/rpcsvc/bootparam_prot.x",
+)
+
+genrule(
+    name = "bootparam_prot_h",
+    outs = ["bootparam_prot.h"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -C -h -o $@ /usr/include/rpcsvc/bootparam_prot.x",
+)
+
+cc_binary(
+    name = "callbootd",
+    srcs = [
+        "callbootd.c",
+        ":bootparam_prot_clnt",
+        ":bootparam_prot_h",
+        ":bootparam_prot_xdr",
+    ],
+    copts = ["-I$(BINDIR)/usr.sbin/bootparamd/callbootd"],
+    visibility = ["//visibility:public"],
+)

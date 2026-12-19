@@ -1,0 +1,16 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/ip6addrctl/Makefile: PROG=ip6addrctl, SRCS=ip6addrctl.c, LIBADD=jail and -DJAIL (MK_JAIL, on by
+# default). Library linked shared, by path, as shipped.
+_LIBS = ["//lib/libjail:libjail.so.1"]
+
+cc_binary(
+    name = "ip6addrctl",
+    srcs = ["ip6addrctl.c"],
+    copts = ["-DJAIL"],
+    deps = ["//lib/libjail:jail_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

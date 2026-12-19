@@ -1,0 +1,26 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+# usr.sbin/crunch/crunchide/Makefile: SRCS=crunchide.c exec_elf32.c exec_elf64.c, CFLAGS+=-DNLIST_ELF32
+# -DNLIST_ELF64. exec_elf64.c includes exec_elf32.c as text (exec_elf64.o depends on it) and exec_elf32.c is
+# also compiled on its own, so it is a textual header for the first and a source of the second.
+cc_library(
+    name = "exec_elf32_text",
+    textual_hdrs = ["exec_elf32.c"],
+)
+
+cc_binary(
+    name = "crunchide",
+    srcs = [
+        "crunchide.c",
+        "exec_elf32.c",
+        "exec_elf64.c",
+        "extern.h",
+    ],
+    deps = [":exec_elf32_text"],
+    copts = [
+        "-Iusr.sbin/crunch/crunchide",
+        "-DNLIST_ELF32",
+        "-DNLIST_ELF64",
+    ],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/crunch/crunchgen/Makefile: SRCS=crunchgen.c crunched_skel.c, where crunched_skel.c is made by
+# `sh -e mkskel.sh crunched_main.c`.
+genrule(
+    name = "crunched_skel_c",
+    srcs = [
+        "crunched_main.c",
+        "mkskel.sh",
+    ],
+    outs = ["crunched_skel.c"],
+    cmd = "sh -e $(location mkskel.sh) $(location crunched_main.c) > $@",
+)
+
+cc_binary(
+    name = "crunchgen",
+    srcs = [
+        "crunchgen.c",
+        ":crunched_skel_c",
+    ],
+    visibility = ["//visibility:public"],
+)

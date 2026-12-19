@@ -1,0 +1,56 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/jail/Makefile: SRCS=jail.c command.c config.c state.c jailp.h jaillex.l jailparse.y y.tab.h,
+# LIBADD=jail kvm util, CFLAGS+=-I. -I${.CURDIR}, and -DINET6 -DINET (MK_INET6_SUPPORT, MK_INET_SUPPORT on by
+# default). YFLAGS is -d (sys.mk) with y.tab.h in SRCS, so bsd.dep.mk runs `yacc -d` and copies y.tab.c to
+# jailparse.c; here that is `yacc -d -o jailparse.c` with the header renamed to y.tab.h (-v only writes
+# y.output). The .l.c rule is `lex -t`. Libraries linked shared, by path, as shipped.
+_LIBS = [
+    "//lib/libjail:libjail.so.1",
+    "//lib/libkvm:libkvm.so.7",
+    "//lib/libutil:libutil.so.10",
+]
+
+genrule(
+    name = "jailparse_c",
+    srcs = ["jailparse.y"],
+    outs = [
+        "jailparse.c",
+        "y.tab.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location jailparse.c) $(location jailparse.y) && mv $(@D)/jailparse.h $(location y.tab.h)",
+)
+
+genrule(
+    name = "jaillex_c",
+    srcs = ["jaillex.l"],
+    outs = ["jaillex.c"],
+    cmd = "/usr/bin/lex -t $(location jaillex.l) > $@",
+)
+
+cc_binary(
+    name = "jail",
+    srcs = [
+        "command.c",
+        "config.c",
+        "jail.c",
+        "jailp.h",
+        ":jaillex_c",
+        ":jailparse_c",
+        "state.c",
+    ],
+    copts = [
+        "-Iusr.sbin/jail",
+        "-DINET6",
+        "-DINET",
+    ],
+    deps = [
+        "//lib/libjail:jail_headers",
+        "//lib/libkvm:kvm_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
