@@ -49,12 +49,14 @@ COMPONENTS = [
             "atf-sh.3 atf_test_case.3",
         ],
     },
-    # review: man page atrun.8 not found (generated?)
     {
         "dir": "libexec/atrun",
         "files": {
             "//libexec/atrun:atrun": "usr/libexec:555",
         },
+        "man": [
+            "//nix:atrun.8",
+        ],
     },
     # review: script ${BLOCKLIST_DIR}/libexec/blocklistd-helper not found
     {

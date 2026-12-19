@@ -369,13 +369,15 @@ COMPONENTS = [
             "usr/lib/libkadm5srv.so:libkadm5srv.so.11",
         ],
     },
-    # review: man page kafs5.3 not found (generated?)
     {
         "dir": "kerberos5/lib/libkafs5",
         "files": {
             "//crypto/heimdal:lib/kafs/kafs.h": "usr/include:444",
             "//kerberos5/lib/libkafs5:libkafs5.so.11": "usr/lib:444",
         },
+        "man": [
+            "//nix:kafs5.3",
+        ],
         "mlinks": [
             "kafs5.3 k_afs_cell_of_file.3",
             "kafs5.3 k_hasafs.3",

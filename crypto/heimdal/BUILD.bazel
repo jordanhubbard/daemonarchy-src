@@ -144,6 +144,7 @@ exports_files([
     "lib/kadm5/kadm5-pwcheck.h",
     "lib/kadm5/kadm5_pwcheck.3",
     "lib/kadm5/private.h",
+    "lib/kafs/kafs.3",
     "lib/kafs/kafs.h",
     "lib/krb5/kerberos.8",
     "lib/krb5/krb5-private.h",
