@@ -6,3 +6,4 @@ filegroup(
     srcs = glob(["*.h", "gsb_crc32.c"], allow_empty = True),
     visibility = ["//visibility:public"],
 )
+# --- end stand/ ---
