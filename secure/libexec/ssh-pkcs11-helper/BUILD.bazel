@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+load("//secure:ssh.bzl", "SSH_COPTS", "SKSRCS")
+
+# secure/libexec/ssh-pkcs11-helper/Makefile, read by hand: SRCS=ssh-pkcs11-helper.c ssh-pkcs11.c $(SKSRCS), LIBADD=crypto ssh, CFLAGS of secure/ssh.mk (secure/ssh.bzl), linked shared by path as shipped.
+_LIBS = [
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//secure/lib/libssh:libprivatessh.so.5",
+]
+
+cc_binary(
+    name = "ssh-pkcs11-helper",
+    srcs = [
+        "//crypto/openssh:ssh-pkcs11-helper.c",
+        "//crypto/openssh:ssh-pkcs11.c",
+    ] + SKSRCS,
+    copts = SSH_COPTS,
+    deps = ["//crypto/openssh:openssh_hdrs"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

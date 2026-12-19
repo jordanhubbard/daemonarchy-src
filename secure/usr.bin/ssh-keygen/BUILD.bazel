@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+load("//secure:ssh.bzl", "SSH_COPTS", "SKSRCS")
+
+# secure/usr.bin/ssh-keygen/Makefile, read by hand: SRCS=ssh-keygen.c sshsig.c $(SKSRCS) (.PATH: ${SSHDIR}), CFLAGS of secure/ssh.mk (secure/ssh.bzl), LIBADD=crypto ssh, linked shared by path as shipped.
+_LIBS = [
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//secure/lib/libssh:libprivatessh.so.5",
+]
+
+cc_binary(
+    name = "ssh-keygen",
+    srcs = [
+        "//crypto/openssh:ssh-keygen.c",
+        "//crypto/openssh:sshsig.c",
+    ] + SKSRCS,
+    copts = SSH_COPTS,
+    deps = ["//crypto/openssh:openssh_hdrs"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

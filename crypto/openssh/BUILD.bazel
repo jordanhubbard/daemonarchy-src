@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Sources and headers of the vendored OpenSSH that secure/lib/libssh and the programs of secure/usr.bin, secure/usr.sbin
+# and secure/libexec build (Daemonarchy 1.7 BAZEL-001). Sources (including openbsd-compat/*.c) are exported as files;
+# the headers, with the checked-in config.h, ssh_namespace.h, krb5_config.h and sk_config.h, are one filegroup.
+exports_files(glob(["*.c", "openbsd-compat/*.c"]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["*.h", "openbsd-compat/**/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+# The same headers as a dependency of a cc_binary, which has no textual_hdrs of its own.
+cc_library(
+    name = "openssh_hdrs",
+    textual_hdrs = [":headers"],
+    visibility = ["//visibility:public"],
+)

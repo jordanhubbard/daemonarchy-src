@@ -1,0 +1,30 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+load("//secure:ssh.bzl", "SKSRCS", "SSH_COPTS")
+
+# secure/usr.bin/ssh/Makefile, read by hand: SRCS=ssh.c readconf.c clientloop.c sshtty.c sshconnect.c sshconnect2.c mux.c
+# $(SKSRCS) and gss-genr.c (compiled into the program, not into libssh), CFLAGS of secure/ssh.mk (secure/ssh.bzl), and
+# LIBADD=ssh gssapi_krb5 crypto (MK_KERBEROS_SUPPORT and MK_MITKRB5 are on by default). The krb5 libraries are not native
+# Bazel targets yet (crypto/krb5 is not converted), so -lgssapi_krb5 is the host's libgssapi_krb5.so.122 until it is.
+# ssh and crypto are linked shared by path as shipped. The CONFS ssh_config and the slogin link are install matters.
+_SSH = ["//secure/lib/libssh:libprivatessh.so.5"]
+_CRYPTO = ["//secure/lib/libcrypto:libcrypto.so.35"]
+
+cc_binary(
+    name = "ssh",
+    srcs = [
+        "//crypto/openssh:ssh.c",
+        "//crypto/openssh:readconf.c",
+        "//crypto/openssh:clientloop.c",
+        "//crypto/openssh:sshtty.c",
+        "//crypto/openssh:sshconnect.c",
+        "//crypto/openssh:sshconnect2.c",
+        "//crypto/openssh:mux.c",
+        "//crypto/openssh:gss-genr.c",
+    ] + SKSRCS,
+    copts = SSH_COPTS,
+    deps = ["//crypto/openssh:openssh_hdrs"],
+    linkopts = shared_link(_SSH)[0] + ["-lgssapi_krb5"] + shared_link(_CRYPTO)[0],
+    additional_linker_inputs = _SSH + _CRYPTO,
+    visibility = ["//visibility:public"],
+)
