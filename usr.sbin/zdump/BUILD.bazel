@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/zdump/Makefile: SRCS=zdump.c, .PATH contrib/tzcode (zdump.c is there; filegroups exported by //contrib/tzcode); CFLAGS -I contrib/tzcode -include tzconfig.h; no LIBADD.
+cc_binary(
+    name = "zdump",
+    srcs = ["//contrib/tzcode:zdump.c", "//contrib/tzcode:tzcode_headers"],
+    copts = ["-Icontrib/tzcode", "-include", "tzconfig.h"],
+    visibility = ["//visibility:public"],
+)

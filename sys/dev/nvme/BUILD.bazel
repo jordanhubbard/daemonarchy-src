@@ -1,0 +1,8 @@
+# lib/libcam builds nvme_util.c from here (its Makefile .PATH, -I sys), and compiles against these headers.
+exports_files(["nvme_util.c"])
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)

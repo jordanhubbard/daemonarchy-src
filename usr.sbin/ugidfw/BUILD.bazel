@@ -1,0 +1,16 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/ugidfw/Makefile: PROG=ugidfw, no SRCS (ugidfw.c), LIBADD=ugidfw (linked shared by path as shipped).
+_LIBS = [
+    "//lib/libugidfw:libugidfw.so.5",
+]
+
+cc_binary(
+    name = "ugidfw",
+    srcs = ["ugidfw.c"],
+    deps = ["//lib/libugidfw:ugidfw_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

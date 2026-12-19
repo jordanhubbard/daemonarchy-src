@@ -1,0 +1,8 @@
+# lib/libcam builds cam.c from here (its Makefile .PATH, -I sys), and compiles against these headers.
+exports_files(["cam.c"])
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/sndctl/Makefile: SRCS=sndctl.c, LDFLAGS += -lnv -lmixer -lxo -lsbuf, linked shared by path as shipped.
+_LIBS = [
+    "//lib/libnv:libnv.so.1",
+    "//lib/libmixer:libmixer.so.5",
+    "//lib/libxo/libxo:libxo.so.0",
+    "//lib/libsbuf:libsbuf.so.6",
+]
+
+cc_binary(
+    name = "sndctl",
+    srcs = ["sndctl.c"],
+    deps = ["//lib/libnv:nv_headers", "//lib/libmixer:mixer_headers", "//lib/libxo/libxo:xo_headers", "//lib/libsbuf:sbuf_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

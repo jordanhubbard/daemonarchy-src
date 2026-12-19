@@ -1,0 +1,8 @@
+# lib/libcam builds scsi_all.c, scsi_da.c, scsi_sa.c, smp_all.c from here (its Makefile .PATH, -I sys), and compiles against these headers.
+exports_files(["scsi_all.c", "scsi_da.c", "scsi_sa.c", "smp_all.c"])
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
