@@ -1,1 +1,1 @@
-exports_files(["subr_prf.c", "subr_sbuf.c", "subr_capability.c", "subr_acl_nfs4.c"])
+exports_files(["subr_prf.c", "subr_sbuf.c", "subr_capability.c", "subr_acl_nfs4.c", "syscalls.c"])

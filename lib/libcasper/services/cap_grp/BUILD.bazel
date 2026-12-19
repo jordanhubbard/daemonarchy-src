@@ -1,0 +1,16 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libcasper/services/cap_grp/Makefile, read by hand: SHLIB=cap_grp, SHLIB_MAJOR=1 (MK_CASPER on by default),
+# SRCS=cap_grp.c, LIBADD=nv (linked shared by path), CFLAGS+=-I. and -DWITH_CASPER (lib/libcasper/Makefile.inc). Needs libcasper's headers (libcasper.h).
+freebsd_lib(
+    name = "cap_grp",
+    shlib_major = 1,
+    srcs = ["cap_grp.c"],
+    hdrs = ["cap_grp.h"],
+    copts = ["-DWITH_CASPER"],
+    deps = [
+        "//lib/libcasper/libcasper:casper_headers",
+        "//lib/libnv:nv_headers",
+    ],
+    shared_deps = ["//lib/libnv:libnv.so.1"],
+)
