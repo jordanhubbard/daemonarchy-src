@@ -4377,18 +4377,6 @@ COMPONENTS = [
             "//lib/libpathconv/tests:rel2abs": "usr/bin:555",
         },
     },
-    # review: man page pcap.3 not found (generated?)
-    # review: man page pcap_compile.3 not found (generated?)
-    # review: man page pcap_datalink.3 not found (generated?)
-    # review: man page pcap_dump_open.3 not found (generated?)
-    # review: man page pcap_get_tstamp_precision.3 not found (generated?)
-    # review: man page pcap_list_datalinks.3 not found (generated?)
-    # review: man page pcap_list_tstamp_types.3 not found (generated?)
-    # review: man page pcap_open_dead.3 not found (generated?)
-    # review: man page pcap_open_offline.3 not found (generated?)
-    # review: man page pcap_set_tstamp_precision.3 not found (generated?)
-    # review: man page pcap_set_tstamp_type.3 not found (generated?)
-    # review: man page pcap-savefile.5 not found (generated?)
     {
         "dir": "lib/libpcap",
         "files": {
@@ -4398,53 +4386,64 @@ COMPONENTS = [
             "//contrib/libpcap:pcap.h": "usr/include:444",
             "//lib/libpcap:libpcap.so.8": "lib:444",
         },
-        "renames": {"pcap_activate.3pcap": "pcap_activate.3", "pcap_breakloop.3pcap": "pcap_breakloop.3", "pcap_can_set_rfmon.3pcap": "pcap_can_set_rfmon.3", "pcap_close.3pcap": "pcap_close.3", "pcap_create.3pcap": "pcap_create.3", "pcap_datalink_name_to_val.3pcap": "pcap_datalink_name_to_val.3", "pcap_datalink_val_to_name.3pcap": "pcap_datalink_val_to_name.3", "pcap_dump.3pcap": "pcap_dump.3", "pcap_dump_close.3pcap": "pcap_dump_close.3", "pcap_dump_file.3pcap": "pcap_dump_file.3", "pcap_dump_flush.3pcap": "pcap_dump_flush.3", "pcap_dump_ftell.3pcap": "pcap_dump_ftell.3", "pcap_file.3pcap": "pcap_file.3", "pcap_fileno.3pcap": "pcap_fileno.3", "pcap_findalldevs.3pcap": "pcap_findalldevs.3", "pcap_freecode.3pcap": "pcap_freecode.3", "pcap_get_required_select_timeout.3pcap": "pcap_get_required_select_timeout.3", "pcap_get_selectable_fd.3pcap": "pcap_get_selectable_fd.3", "pcap_geterr.3pcap": "pcap_geterr.3", "pcap_init.3pcap": "pcap_init.3", "pcap_inject.3pcap": "pcap_inject.3", "pcap_is_swapped.3pcap": "pcap_is_swapped.3", "pcap_lib_version.3pcap": "pcap_lib_version.3", "pcap_lookupdev.3pcap": "pcap_lookupdev.3", "pcap_lookupnet.3pcap": "pcap_lookupnet.3", "pcap_loop.3pcap": "pcap_loop.3", "pcap_major_version.3pcap": "pcap_major_version.3", "pcap_next_ex.3pcap": "pcap_next_ex.3", "pcap_offline_filter.3pcap": "pcap_offline_filter.3", "pcap_open_live.3pcap": "pcap_open_live.3", "pcap_set_buffer_size.3pcap": "pcap_set_buffer_size.3", "pcap_set_datalink.3pcap": "pcap_set_datalink.3", "pcap_set_promisc.3pcap": "pcap_set_promisc.3", "pcap_set_rfmon.3pcap": "pcap_set_rfmon.3", "pcap_set_snaplen.3pcap": "pcap_set_snaplen.3", "pcap_set_timeout.3pcap": "pcap_set_timeout.3", "pcap_setdirection.3pcap": "pcap_setdirection.3", "pcap_setfilter.3pcap": "pcap_setfilter.3", "pcap_setnonblock.3pcap": "pcap_setnonblock.3", "pcap_snapshot.3pcap": "pcap_snapshot.3", "pcap_stats.3pcap": "pcap_stats.3", "pcap_statustostr.3pcap": "pcap_statustostr.3", "pcap_strerror.3pcap": "pcap_strerror.3", "pcap_tstamp_type_name_to_val.3pcap": "pcap_tstamp_type_name_to_val.3", "pcap_tstamp_type_val_to_name.3pcap": "pcap_tstamp_type_val_to_name.3"},
         "man": [
-            "//contrib/libpcap:pcap_activate.3pcap",
-            "//contrib/libpcap:pcap_breakloop.3pcap",
-            "//contrib/libpcap:pcap_can_set_rfmon.3pcap",
-            "//contrib/libpcap:pcap_close.3pcap",
-            "//contrib/libpcap:pcap_create.3pcap",
-            "//contrib/libpcap:pcap_datalink_name_to_val.3pcap",
-            "//contrib/libpcap:pcap_datalink_val_to_name.3pcap",
-            "//contrib/libpcap:pcap_dump.3pcap",
-            "//contrib/libpcap:pcap_dump_close.3pcap",
-            "//contrib/libpcap:pcap_dump_file.3pcap",
-            "//contrib/libpcap:pcap_dump_flush.3pcap",
-            "//contrib/libpcap:pcap_dump_ftell.3pcap",
-            "//contrib/libpcap:pcap_file.3pcap",
-            "//contrib/libpcap:pcap_fileno.3pcap",
-            "//contrib/libpcap:pcap_findalldevs.3pcap",
-            "//contrib/libpcap:pcap_freecode.3pcap",
-            "//contrib/libpcap:pcap_get_required_select_timeout.3pcap",
-            "//contrib/libpcap:pcap_get_selectable_fd.3pcap",
-            "//contrib/libpcap:pcap_geterr.3pcap",
-            "//contrib/libpcap:pcap_init.3pcap",
-            "//contrib/libpcap:pcap_inject.3pcap",
-            "//contrib/libpcap:pcap_is_swapped.3pcap",
-            "//contrib/libpcap:pcap_lib_version.3pcap",
-            "//contrib/libpcap:pcap_lookupdev.3pcap",
-            "//contrib/libpcap:pcap_lookupnet.3pcap",
-            "//contrib/libpcap:pcap_loop.3pcap",
-            "//contrib/libpcap:pcap_major_version.3pcap",
-            "//contrib/libpcap:pcap_next_ex.3pcap",
-            "//contrib/libpcap:pcap_offline_filter.3pcap",
-            "//contrib/libpcap:pcap_open_live.3pcap",
-            "//contrib/libpcap:pcap_set_buffer_size.3pcap",
-            "//contrib/libpcap:pcap_set_datalink.3pcap",
-            "//contrib/libpcap:pcap_set_promisc.3pcap",
-            "//contrib/libpcap:pcap_set_rfmon.3pcap",
-            "//contrib/libpcap:pcap_set_snaplen.3pcap",
-            "//contrib/libpcap:pcap_set_timeout.3pcap",
-            "//contrib/libpcap:pcap_setdirection.3pcap",
-            "//contrib/libpcap:pcap_setfilter.3pcap",
-            "//contrib/libpcap:pcap_setnonblock.3pcap",
-            "//contrib/libpcap:pcap_snapshot.3pcap",
-            "//contrib/libpcap:pcap_stats.3pcap",
-            "//contrib/libpcap:pcap_statustostr.3pcap",
-            "//contrib/libpcap:pcap_strerror.3pcap",
-            "//contrib/libpcap:pcap_tstamp_type_name_to_val.3pcap",
-            "//contrib/libpcap:pcap_tstamp_type_val_to_name.3pcap",
+            "//nix:pcap.3",
+            "//nix:pcap_activate.3",
+            "//nix:pcap_breakloop.3",
+            "//nix:pcap_can_set_rfmon.3",
+            "//nix:pcap_close.3",
+            "//nix:pcap_compile.3",
+            "//nix:pcap_create.3",
+            "//nix:pcap_datalink.3",
+            "//nix:pcap_datalink_name_to_val.3",
+            "//nix:pcap_datalink_val_to_name.3",
+            "//nix:pcap_dump.3",
+            "//nix:pcap_dump_close.3",
+            "//nix:pcap_dump_file.3",
+            "//nix:pcap_dump_flush.3",
+            "//nix:pcap_dump_ftell.3",
+            "//nix:pcap_dump_open.3",
+            "//nix:pcap_file.3",
+            "//nix:pcap_fileno.3",
+            "//nix:pcap_findalldevs.3",
+            "//nix:pcap_freecode.3",
+            "//nix:pcap_get_required_select_timeout.3",
+            "//nix:pcap_get_selectable_fd.3",
+            "//nix:pcap_get_tstamp_precision.3",
+            "//nix:pcap_geterr.3",
+            "//nix:pcap_init.3",
+            "//nix:pcap_inject.3",
+            "//nix:pcap_is_swapped.3",
+            "//nix:pcap_lib_version.3",
+            "//nix:pcap_list_datalinks.3",
+            "//nix:pcap_list_tstamp_types.3",
+            "//nix:pcap_lookupdev.3",
+            "//nix:pcap_lookupnet.3",
+            "//nix:pcap_loop.3",
+            "//nix:pcap_major_version.3",
+            "//nix:pcap_next_ex.3",
+            "//nix:pcap_offline_filter.3",
+            "//nix:pcap_open_dead.3",
+            "//nix:pcap_open_live.3",
+            "//nix:pcap_open_offline.3",
+            "//nix:pcap_set_buffer_size.3",
+            "//nix:pcap_set_datalink.3",
+            "//nix:pcap_set_promisc.3",
+            "//nix:pcap_set_rfmon.3",
+            "//nix:pcap_set_snaplen.3",
+            "//nix:pcap_set_timeout.3",
+            "//nix:pcap_set_tstamp_precision.3",
+            "//nix:pcap_set_tstamp_type.3",
+            "//nix:pcap_setdirection.3",
+            "//nix:pcap_setfilter.3",
+            "//nix:pcap_setnonblock.3",
+            "//nix:pcap_snapshot.3",
+            "//nix:pcap_stats.3",
+            "//nix:pcap_statustostr.3",
+            "//nix:pcap_strerror.3",
+            "//nix:pcap_tstamp_type_name_to_val.3",
+            "//nix:pcap_tstamp_type_val_to_name.3",
+            "//nix:pcap-savefile.5",
         ],
         "mlinks": [
             "pcap_datalink_val_to_name.3 pcap_datalink_val_to_description.3",
@@ -6202,30 +6201,6 @@ COMPONENTS = [
         "tests_tree": "//lib/msun/tests:tree",
         "tests_dir": "usr/tests/lib/msun",
     },
-    # review: man page form.3 not found (generated?)
-    # review: man page form_cursor.3 not found (generated?)
-    # review: man page form_data.3 not found (generated?)
-    # review: man page form_driver.3 not found (generated?)
-    # review: man page form_field.3 not found (generated?)
-    # review: man page form_field_attributes.3 not found (generated?)
-    # review: man page form_field_buffer.3 not found (generated?)
-    # review: man page form_field_info.3 not found (generated?)
-    # review: man page form_field_just.3 not found (generated?)
-    # review: man page form_field_new.3 not found (generated?)
-    # review: man page form_field_opts.3 not found (generated?)
-    # review: man page form_field_userptr.3 not found (generated?)
-    # review: man page form_field_validation.3 not found (generated?)
-    # review: man page form_fieldtype.3 not found (generated?)
-    # review: man page form_hook.3 not found (generated?)
-    # review: man page form_new.3 not found (generated?)
-    # review: man page form_new_page.3 not found (generated?)
-    # review: man page form_opts.3 not found (generated?)
-    # review: man page form_page.3 not found (generated?)
-    # review: man page form_post.3 not found (generated?)
-    # review: man page form_requestname.3 not found (generated?)
-    # review: man page form_userptr.3 not found (generated?)
-    # review: man page form_variables.3 not found (generated?)
-    # review: man page form_win.3 not found (generated?)
     # review: conditional SYMLINKS
     {
         "dir": "lib/ncurses/form",
@@ -6233,6 +6208,33 @@ COMPONENTS = [
             "//contrib/ncurses:form/form.h": "usr/include:444",
             "//lib/ncurses/form:libformw.so.6": "usr/lib:444",
         },
+        "renames": {"form.3x": "form.3", "form_cursor.3x": "form_cursor.3", "form_data.3x": "form_data.3", "form_driver.3x": "form_driver.3", "form_field.3x": "form_field.3", "form_field_attributes.3x": "form_field_attributes.3", "form_field_buffer.3x": "form_field_buffer.3", "form_field_info.3x": "form_field_info.3", "form_field_just.3x": "form_field_just.3", "form_field_new.3x": "form_field_new.3", "form_field_opts.3x": "form_field_opts.3", "form_field_userptr.3x": "form_field_userptr.3", "form_field_validation.3x": "form_field_validation.3", "form_fieldtype.3x": "form_fieldtype.3", "form_hook.3x": "form_hook.3", "form_new.3x": "form_new.3", "form_new_page.3x": "form_new_page.3", "form_opts.3x": "form_opts.3", "form_page.3x": "form_page.3", "form_post.3x": "form_post.3", "form_requestname.3x": "form_requestname.3", "form_userptr.3x": "form_userptr.3", "form_variables.3x": "form_variables.3", "form_win.3x": "form_win.3"},
+        "man": [
+            "//contrib/ncurses:man/form.3x",
+            "//contrib/ncurses:man/form_cursor.3x",
+            "//contrib/ncurses:man/form_data.3x",
+            "//contrib/ncurses:man/form_driver.3x",
+            "//contrib/ncurses:man/form_field.3x",
+            "//contrib/ncurses:man/form_field_attributes.3x",
+            "//contrib/ncurses:man/form_field_buffer.3x",
+            "//contrib/ncurses:man/form_field_info.3x",
+            "//contrib/ncurses:man/form_field_just.3x",
+            "//contrib/ncurses:man/form_field_new.3x",
+            "//contrib/ncurses:man/form_field_opts.3x",
+            "//contrib/ncurses:man/form_field_userptr.3x",
+            "//contrib/ncurses:man/form_field_validation.3x",
+            "//contrib/ncurses:man/form_fieldtype.3x",
+            "//contrib/ncurses:man/form_hook.3x",
+            "//contrib/ncurses:man/form_new.3x",
+            "//contrib/ncurses:man/form_new_page.3x",
+            "//contrib/ncurses:man/form_opts.3x",
+            "//contrib/ncurses:man/form_page.3x",
+            "//contrib/ncurses:man/form_post.3x",
+            "//contrib/ncurses:man/form_requestname.3x",
+            "//contrib/ncurses:man/form_userptr.3x",
+            "//contrib/ncurses:man/form_variables.3x",
+            "//contrib/ncurses:man/form_win.3x",
+        ],
         "mlinks": [
             "form_cursor.3 pos_form_cursor.3",
             "form_data.3 data_ahead.3",
@@ -6307,29 +6309,6 @@ COMPONENTS = [
             "usr/lib/libformw.so:libformw.so.6",
         ],
     },
-    # review: man page menu.3 not found (generated?)
-    # review: man page menu_attributes.3 not found (generated?)
-    # review: man page menu_cursor.3 not found (generated?)
-    # review: man page menu_driver.3 not found (generated?)
-    # review: man page menu_format.3 not found (generated?)
-    # review: man page menu_hook.3 not found (generated?)
-    # review: man page menu_items.3 not found (generated?)
-    # review: man page menu_mark.3 not found (generated?)
-    # review: man page menu_new.3 not found (generated?)
-    # review: man page menu_opts.3 not found (generated?)
-    # review: man page menu_pattern.3 not found (generated?)
-    # review: man page menu_post.3 not found (generated?)
-    # review: man page menu_requestname.3 not found (generated?)
-    # review: man page menu_spacing.3 not found (generated?)
-    # review: man page menu_userptr.3 not found (generated?)
-    # review: man page menu_win.3 not found (generated?)
-    # review: man page mitem_current.3 not found (generated?)
-    # review: man page mitem_name.3 not found (generated?)
-    # review: man page mitem_new.3 not found (generated?)
-    # review: man page mitem_opts.3 not found (generated?)
-    # review: man page mitem_userptr.3 not found (generated?)
-    # review: man page mitem_value.3 not found (generated?)
-    # review: man page mitem_visible.3 not found (generated?)
     # review: conditional SYMLINKS
     {
         "dir": "lib/ncurses/menu",
@@ -6338,6 +6317,32 @@ COMPONENTS = [
             "//contrib/ncurses:menu/menu.h": "usr/include:444",
             "//lib/ncurses/menu:libmenuw.so.6": "usr/lib:444",
         },
+        "renames": {"menu.3x": "menu.3", "menu_attributes.3x": "menu_attributes.3", "menu_cursor.3x": "menu_cursor.3", "menu_driver.3x": "menu_driver.3", "menu_format.3x": "menu_format.3", "menu_hook.3x": "menu_hook.3", "menu_items.3x": "menu_items.3", "menu_mark.3x": "menu_mark.3", "menu_new.3x": "menu_new.3", "menu_opts.3x": "menu_opts.3", "menu_pattern.3x": "menu_pattern.3", "menu_post.3x": "menu_post.3", "menu_requestname.3x": "menu_requestname.3", "menu_spacing.3x": "menu_spacing.3", "menu_userptr.3x": "menu_userptr.3", "menu_win.3x": "menu_win.3", "mitem_current.3x": "mitem_current.3", "mitem_name.3x": "mitem_name.3", "mitem_new.3x": "mitem_new.3", "mitem_opts.3x": "mitem_opts.3", "mitem_userptr.3x": "mitem_userptr.3", "mitem_value.3x": "mitem_value.3", "mitem_visible.3x": "mitem_visible.3"},
+        "man": [
+            "//contrib/ncurses:man/menu.3x",
+            "//contrib/ncurses:man/menu_attributes.3x",
+            "//contrib/ncurses:man/menu_cursor.3x",
+            "//contrib/ncurses:man/menu_driver.3x",
+            "//contrib/ncurses:man/menu_format.3x",
+            "//contrib/ncurses:man/menu_hook.3x",
+            "//contrib/ncurses:man/menu_items.3x",
+            "//contrib/ncurses:man/menu_mark.3x",
+            "//contrib/ncurses:man/menu_new.3x",
+            "//contrib/ncurses:man/menu_opts.3x",
+            "//contrib/ncurses:man/menu_pattern.3x",
+            "//contrib/ncurses:man/menu_post.3x",
+            "//contrib/ncurses:man/menu_requestname.3x",
+            "//contrib/ncurses:man/menu_spacing.3x",
+            "//contrib/ncurses:man/menu_userptr.3x",
+            "//contrib/ncurses:man/menu_win.3x",
+            "//contrib/ncurses:man/mitem_current.3x",
+            "//contrib/ncurses:man/mitem_name.3x",
+            "//contrib/ncurses:man/mitem_new.3x",
+            "//contrib/ncurses:man/mitem_opts.3x",
+            "//contrib/ncurses:man/mitem_userptr.3x",
+            "//contrib/ncurses:man/mitem_value.3x",
+            "//contrib/ncurses:man/mitem_visible.3x",
+        ],
         "mlinks": [
             "menu_attributes.3 menu_back.3",
             "menu_attributes.3 menu_fore.3",
@@ -6409,7 +6414,6 @@ COMPONENTS = [
             "usr/lib/libncursesw.so:../../lib/libncursesw.so.9",
         ],
     },
-    # review: man page panel.3 not found (generated?)
     # review: conditional SYMLINKS
     {
         "dir": "lib/ncurses/panel",
@@ -6417,6 +6421,10 @@ COMPONENTS = [
             "//contrib/ncurses:panel/panel.h": "usr/include:444",
             "//lib/ncurses/panel:libpanelw.so.6": "usr/lib:444",
         },
+        "renames": {"panel.3x": "panel.3"},
+        "man": [
+            "//contrib/ncurses:man/panel.3x",
+        ],
         "mlinks": [
             "panel.3 bottom_panel.3",
             "panel.3 del_panel.3",
@@ -6438,78 +6446,6 @@ COMPONENTS = [
             "usr/lib/libpanelw.so:libpanelw.so.6",
         ],
     },
-    # review: man page curs_addch.3 not found (generated?)
-    # review: man page curs_addchstr.3 not found (generated?)
-    # review: man page curs_addstr.3 not found (generated?)
-    # review: man page curs_attr.3 not found (generated?)
-    # review: man page curs_beep.3 not found (generated?)
-    # review: man page curs_bkgd.3 not found (generated?)
-    # review: man page curs_bkgrnd.3 not found (generated?)
-    # review: man page curs_border.3 not found (generated?)
-    # review: man page curs_border_set.3 not found (generated?)
-    # review: man page curs_clear.3 not found (generated?)
-    # review: man page curs_color.3 not found (generated?)
-    # review: man page curs_delch.3 not found (generated?)
-    # review: man page curs_deleteln.3 not found (generated?)
-    # review: man page curs_extend.3 not found (generated?)
-    # review: man page curs_getcchar.3 not found (generated?)
-    # review: man page curs_getch.3 not found (generated?)
-    # review: man page curs_getstr.3 not found (generated?)
-    # review: man page curs_getyx.3 not found (generated?)
-    # review: man page curs_inch.3 not found (generated?)
-    # review: man page curs_inchstr.3 not found (generated?)
-    # review: man page curs_initscr.3 not found (generated?)
-    # review: man page curs_inopts.3 not found (generated?)
-    # review: man page curs_insch.3 not found (generated?)
-    # review: man page curs_insstr.3 not found (generated?)
-    # review: man page curs_instr.3 not found (generated?)
-    # review: man page curs_inwstr.3 not found (generated?)
-    # review: man page curs_kernel.3 not found (generated?)
-    # review: man page curs_legacy.3 not found (generated?)
-    # review: man page curs_memleaks.3 not found (generated?)
-    # review: man page curs_mouse.3 not found (generated?)
-    # review: man page curs_move.3 not found (generated?)
-    # review: man page curs_opaque.3 not found (generated?)
-    # review: man page curs_outopts.3 not found (generated?)
-    # review: man page curs_overlay.3 not found (generated?)
-    # review: man page curs_pad.3 not found (generated?)
-    # review: man page curs_print.3 not found (generated?)
-    # review: man page curs_refresh.3 not found (generated?)
-    # review: man page curs_scr_dump.3 not found (generated?)
-    # review: man page curs_scroll.3 not found (generated?)
-    # review: man page curs_slk.3 not found (generated?)
-    # review: man page curs_sp_funcs.3 not found (generated?)
-    # review: man page curs_termattrs.3 not found (generated?)
-    # review: man page curs_termcap.3 not found (generated?)
-    # review: man page curs_terminfo.3 not found (generated?)
-    # review: man page curs_threads.3 not found (generated?)
-    # review: man page curs_touch.3 not found (generated?)
-    # review: man page curs_trace.3 not found (generated?)
-    # review: man page curs_util.3 not found (generated?)
-    # review: man page curs_variables.3 not found (generated?)
-    # review: man page curs_window.3 not found (generated?)
-    # review: man page default_colors.3 not found (generated?)
-    # review: man page define_key.3 not found (generated?)
-    # review: man page key_defined.3 not found (generated?)
-    # review: man page keybound.3 not found (generated?)
-    # review: man page keyok.3 not found (generated?)
-    # review: man page legacy_coding.3 not found (generated?)
-    # review: man page ncurses.3 not found (generated?)
-    # review: man page new_pair.3 not found (generated?)
-    # review: man page resizeterm.3 not found (generated?)
-    # review: man page term_variables.3 not found (generated?)
-    # review: man page wresize.3 not found (generated?)
-    # review: man page curs_add_wch.3 not found (generated?)
-    # review: man page curs_add_wchstr.3 not found (generated?)
-    # review: man page curs_addwstr.3 not found (generated?)
-    # review: man page curs_get_wch.3 not found (generated?)
-    # review: man page curs_get_wstr.3 not found (generated?)
-    # review: man page curs_in_wch.3 not found (generated?)
-    # review: man page curs_in_wchstr.3 not found (generated?)
-    # review: man page curs_ins_wch.3 not found (generated?)
-    # review: man page curs_ins_wstr.3 not found (generated?)
-    # review: man page curs_printw.3 not found (generated?)
-    # review: man page curs_scanw.3 not found (generated?)
     # review: INCS token ${HEADERS}
     # review: INCS token ${SRCHDRS}
     # review: conditional SYMLINKS
@@ -6525,7 +6461,80 @@ COMPONENTS = [
             "//lib/ncurses/tinfo:make_hash": "usr/bin:555",
             "//lib/ncurses/tinfo:make_keys": "usr/bin:555",
         },
+        "renames": {"curs_add_wch.3x": "curs_add_wch.3", "curs_add_wchstr.3x": "curs_add_wchstr.3", "curs_addch.3x": "curs_addch.3", "curs_addchstr.3x": "curs_addchstr.3", "curs_addstr.3x": "curs_addstr.3", "curs_addwstr.3x": "curs_addwstr.3", "curs_attr.3x": "curs_attr.3", "curs_beep.3x": "curs_beep.3", "curs_bkgd.3x": "curs_bkgd.3", "curs_bkgrnd.3x": "curs_bkgrnd.3", "curs_border.3x": "curs_border.3", "curs_border_set.3x": "curs_border_set.3", "curs_clear.3x": "curs_clear.3", "curs_color.3x": "curs_color.3", "curs_delch.3x": "curs_delch.3", "curs_deleteln.3x": "curs_deleteln.3", "curs_extend.3x": "curs_extend.3", "curs_get_wch.3x": "curs_get_wch.3", "curs_get_wstr.3x": "curs_get_wstr.3", "curs_getcchar.3x": "curs_getcchar.3", "curs_getch.3x": "curs_getch.3", "curs_getstr.3x": "curs_getstr.3", "curs_getyx.3x": "curs_getyx.3", "curs_in_wch.3x": "curs_in_wch.3", "curs_in_wchstr.3x": "curs_in_wchstr.3", "curs_inch.3x": "curs_inch.3", "curs_inchstr.3x": "curs_inchstr.3", "curs_initscr.3x": "curs_initscr.3", "curs_inopts.3x": "curs_inopts.3", "curs_ins_wch.3x": "curs_ins_wch.3", "curs_ins_wstr.3x": "curs_ins_wstr.3", "curs_insch.3x": "curs_insch.3", "curs_insstr.3x": "curs_insstr.3", "curs_instr.3x": "curs_instr.3", "curs_inwstr.3x": "curs_inwstr.3", "curs_kernel.3x": "curs_kernel.3", "curs_legacy.3x": "curs_legacy.3", "curs_memleaks.3x": "curs_memleaks.3", "curs_mouse.3x": "curs_mouse.3", "curs_move.3x": "curs_move.3", "curs_opaque.3x": "curs_opaque.3", "curs_outopts.3x": "curs_outopts.3", "curs_overlay.3x": "curs_overlay.3", "curs_pad.3x": "curs_pad.3", "curs_print.3x": "curs_print.3", "curs_printw.3x": "curs_printw.3", "curs_refresh.3x": "curs_refresh.3", "curs_scanw.3x": "curs_scanw.3", "curs_scr_dump.3x": "curs_scr_dump.3", "curs_scroll.3x": "curs_scroll.3", "curs_slk.3x": "curs_slk.3", "curs_sp_funcs.3x": "curs_sp_funcs.3", "curs_termattrs.3x": "curs_termattrs.3", "curs_termcap.3x": "curs_termcap.3", "curs_terminfo.3x": "curs_terminfo.3", "curs_threads.3x": "curs_threads.3", "curs_touch.3x": "curs_touch.3", "curs_trace.3x": "curs_trace.3", "curs_util.3x": "curs_util.3", "curs_variables.3x": "curs_variables.3", "curs_window.3x": "curs_window.3", "default_colors.3x": "default_colors.3", "define_key.3x": "define_key.3", "key_defined.3x": "key_defined.3", "keybound.3x": "keybound.3", "keyok.3x": "keyok.3", "legacy_coding.3x": "legacy_coding.3", "ncurses.3x": "ncurses.3", "new_pair.3x": "new_pair.3", "resizeterm.3x": "resizeterm.3", "term_variables.3x": "term_variables.3", "wresize.3x": "wresize.3"},
         "man": [
+            "//contrib/ncurses:man/curs_addch.3x",
+            "//contrib/ncurses:man/curs_addchstr.3x",
+            "//contrib/ncurses:man/curs_addstr.3x",
+            "//contrib/ncurses:man/curs_attr.3x",
+            "//contrib/ncurses:man/curs_beep.3x",
+            "//contrib/ncurses:man/curs_bkgd.3x",
+            "//contrib/ncurses:man/curs_bkgrnd.3x",
+            "//contrib/ncurses:man/curs_border.3x",
+            "//contrib/ncurses:man/curs_border_set.3x",
+            "//contrib/ncurses:man/curs_clear.3x",
+            "//contrib/ncurses:man/curs_color.3x",
+            "//contrib/ncurses:man/curs_delch.3x",
+            "//contrib/ncurses:man/curs_deleteln.3x",
+            "//contrib/ncurses:man/curs_extend.3x",
+            "//contrib/ncurses:man/curs_getcchar.3x",
+            "//contrib/ncurses:man/curs_getch.3x",
+            "//contrib/ncurses:man/curs_getstr.3x",
+            "//contrib/ncurses:man/curs_getyx.3x",
+            "//contrib/ncurses:man/curs_inch.3x",
+            "//contrib/ncurses:man/curs_inchstr.3x",
+            "//contrib/ncurses:man/curs_initscr.3x",
+            "//contrib/ncurses:man/curs_inopts.3x",
+            "//contrib/ncurses:man/curs_insch.3x",
+            "//contrib/ncurses:man/curs_insstr.3x",
+            "//contrib/ncurses:man/curs_instr.3x",
+            "//contrib/ncurses:man/curs_inwstr.3x",
+            "//contrib/ncurses:man/curs_kernel.3x",
+            "//contrib/ncurses:man/curs_legacy.3x",
+            "//contrib/ncurses:man/curs_memleaks.3x",
+            "//contrib/ncurses:man/curs_mouse.3x",
+            "//contrib/ncurses:man/curs_move.3x",
+            "//contrib/ncurses:man/curs_opaque.3x",
+            "//contrib/ncurses:man/curs_outopts.3x",
+            "//contrib/ncurses:man/curs_overlay.3x",
+            "//contrib/ncurses:man/curs_pad.3x",
+            "//contrib/ncurses:man/curs_print.3x",
+            "//contrib/ncurses:man/curs_refresh.3x",
+            "//contrib/ncurses:man/curs_scr_dump.3x",
+            "//contrib/ncurses:man/curs_scroll.3x",
+            "//contrib/ncurses:man/curs_slk.3x",
+            "//contrib/ncurses:man/curs_sp_funcs.3x",
+            "//contrib/ncurses:man/curs_termattrs.3x",
+            "//contrib/ncurses:man/curs_termcap.3x",
+            "//contrib/ncurses:man/curs_terminfo.3x",
+            "//contrib/ncurses:man/curs_threads.3x",
+            "//contrib/ncurses:man/curs_touch.3x",
+            "//contrib/ncurses:man/curs_trace.3x",
+            "//contrib/ncurses:man/curs_util.3x",
+            "//contrib/ncurses:man/curs_variables.3x",
+            "//contrib/ncurses:man/curs_window.3x",
+            "//contrib/ncurses:man/default_colors.3x",
+            "//contrib/ncurses:man/define_key.3x",
+            "//contrib/ncurses:man/key_defined.3x",
+            "//contrib/ncurses:man/keybound.3x",
+            "//contrib/ncurses:man/keyok.3x",
+            "//contrib/ncurses:man/legacy_coding.3x",
+            "//contrib/ncurses:man/ncurses.3x",
+            "//contrib/ncurses:man/new_pair.3x",
+            "//contrib/ncurses:man/resizeterm.3x",
+            "//contrib/ncurses:man/term_variables.3x",
+            "//contrib/ncurses:man/wresize.3x",
+            "//contrib/ncurses:man/curs_add_wch.3x",
+            "//contrib/ncurses:man/curs_add_wchstr.3x",
+            "//contrib/ncurses:man/curs_addwstr.3x",
+            "//contrib/ncurses:man/curs_get_wch.3x",
+            "//contrib/ncurses:man/curs_get_wstr.3x",
+            "//contrib/ncurses:man/curs_in_wch.3x",
+            "//contrib/ncurses:man/curs_in_wchstr.3x",
+            "//contrib/ncurses:man/curs_ins_wch.3x",
+            "//contrib/ncurses:man/curs_ins_wstr.3x",
+            "//contrib/ncurses:man/curs_printw.3x",
+            "//contrib/ncurses:man/curs_scanw.3x",
             "//contrib/ncurses:man/scr_dump.5",
         ],
         "mlinks": [

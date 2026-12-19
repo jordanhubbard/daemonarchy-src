@@ -42,12 +42,14 @@ COMPONENTS = [
             "//usr.bin/asa:asa.1",
         ],
     },
-    # review: man page at.1 not found (generated?)
     {
         "dir": "usr.bin/at",
         "files": {
             "//usr.bin/at:at": "usr/bin:4555",
         },
+        "man": [
+            "//usr.bin/at:man",
+        ],
         "mlinks": [
             "at.1 batch.1",
             "at.1 atq.1",

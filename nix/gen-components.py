@@ -97,7 +97,7 @@ def generated(pkg, name):
 def man_extra():
     """man pages that nix/BUILD.bazel makes with genrules (the Makefile recipes: cat, sed)"""
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "man_extra.txt")
-    return set(open(f).read().split()) if os.path.exists(f) else set()
+    return {l.split("=")[0]: (l.split("=")[1] if "=" in l else "//nix:" + l) for l in open(f).read().split()} if os.path.exists(f) else {}
 
 _MANIDX = {}
 def man_index():
@@ -321,10 +321,13 @@ def component(pkg, mems):
                 if len(cand) == 1:
                     c["man"].append(label(cand[0]))
                 else:
-                    var = idx.get(p + "pcap", []) if p.endswith(".3") else []
+                    var = []
+                    for sfx in ("x",):  # ncurses: .3x is cat'd to .3 by the Makefile
+                        var = idx.get(p + sfx, []) if p.endswith(".3") else []
+                        if var: break
                     if len(var) == 1:
                         c["man"].append(label(var[0])); c["renames"][os.path.basename(var[0])] = p
-                    elif p in man_extra(): c["man"].append("//nix:" + p)
+                    elif p in man_extra(): c["man"].append(man_extra()[p])
                     else: review.append("man page %s not found (generated?)" % p)
     ml = [sub(expand(x, v, dflt)) for x in v.get("MLINKS", [])]
     if len(ml) % 2: review.append("odd MLINKS")

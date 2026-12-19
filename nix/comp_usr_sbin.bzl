@@ -2565,12 +2565,14 @@ COMPONENTS = [
             "//usr.sbin/tcpdrop:tcpdrop.8",
         ],
     },
-    # review: man page tcpdump.1 not found (generated?)
     {
         "dir": "usr.sbin/tcpdump/tcpdump",
         "files": {
             "//usr.sbin/tcpdump/tcpdump:tcpdump": "usr/sbin:555",
         },
+        "man": [
+            "//nix:tcpdump.1",
+        ],
     },
     {
         "dir": "usr.sbin/tcpsso",
