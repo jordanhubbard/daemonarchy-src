@@ -1,0 +1,12 @@
+# usr.bin/man/Makefile: SCRIPTS=man.sh, MAN=man.1 manpath.1 man.conf.5; LINKS (manpath) is an install step. A script has no build step.
+filegroup(
+    name = "man",
+    srcs = ["man.sh"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "manpages",
+    srcs = ["man.1", "manpath.1", "man.conf.5"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,12 @@
+# usr.bin/ssh-copy-id/Makefile: SCRIPTS=ssh-copy-id.sh, MAN=ssh-copy-id.1. A script has no build step.
+filegroup(
+    name = "ssh-copy-id",
+    srcs = ["ssh-copy-id.sh"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["ssh-copy-id.1"],
+    visibility = ["//visibility:public"],
+)

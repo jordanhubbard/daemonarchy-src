@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/mididump/Makefile: SRCS=${PROG}.c (mididump.c), LIBADD=m (shared by path).
+_LIBS = ["//lib/msun:libm.so.5"]
+
+cc_binary(
+    name = "mididump",
+    srcs = ["mididump.c"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,6 @@
+exports_files([
+        "unifdef.c",
+        "unifdef.h",
+        "version.h",
+        "unifdefall.sh",
+    ])

@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/mkstr/Makefile: PROG=mkstr (mkstr.c); no LIBADD.
+
+cc_binary(
+    name = "mkstr",
+    srcs = ["mkstr.c"],
+    visibility = ["//visibility:public"],
+)

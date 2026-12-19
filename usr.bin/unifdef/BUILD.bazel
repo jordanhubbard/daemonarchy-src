@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/unifdef/Makefile: .PATH contrib/unifdef, PROG=unifdef (unifdef.c). SCRIPTS=unifdefall.sh (installed as unifdefall, no build step) is the filegroup below.
+
+cc_binary(
+    name = "unifdef",
+    srcs = ["//contrib/unifdef:unifdef.c", "//contrib/unifdef:unifdef.h", "//contrib/unifdef:version.h"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "unifdefall",
+    srcs = ["//contrib/unifdef:unifdefall.sh"],
+    visibility = ["//visibility:public"],
+)

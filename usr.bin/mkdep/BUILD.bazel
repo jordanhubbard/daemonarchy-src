@@ -1,0 +1,12 @@
+# usr.bin/mkdep/Makefile: SCRIPTS=mkdep.gcc.sh, SCRIPTSNAME=mkdep (the install name), MAN=mkdep.1. A script has no build step.
+filegroup(
+    name = "mkdep",
+    srcs = ["mkdep.gcc.sh"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["mkdep.1"],
+    visibility = ["//visibility:public"],
+)
