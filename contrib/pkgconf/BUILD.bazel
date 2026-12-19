@@ -4,6 +4,7 @@ exports_files(
         "libpkgconf/*.c",
         "cli/*.c",
         "cli/*.h",
+        "cli/bomtool/*.c",
     ]),
     visibility = ["//visibility:public"],
 )

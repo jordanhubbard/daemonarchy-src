@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/prometheus_sysctl_exporter/Makefile, read by hand: PROG=prometheus_sysctl_exporter, SRCS defaults to
+# prometheus_sysctl_exporter.c, LIBADD=m z (linked shared by path, as shipped).
+_LIBS = [
+    "//lib/msun:libm.so.5",
+    "//lib/libz:libz.so.6",
+]
+
+cc_binary(
+    name = "prometheus_sysctl_exporter",
+    srcs = ["prometheus_sysctl_exporter.c"],
+    deps = ["//lib/libz:z_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
