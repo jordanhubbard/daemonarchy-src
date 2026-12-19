@@ -616,3 +616,11 @@ freebsd_lib(
     includes = [],
     symbol_map = ":symbol_maps",
 )
+
+# What lib/libc reaches into lib/msun for: gen/ldexp.c includes ../../msun/src/s_scalbn.c, and -I lib/msun/src,
+# -I lib/msun/<arch> (-I lib/msun/x86 on amd64).
+filegroup(
+    name = "libc_includes",
+    srcs = glob(["src/*.h", "src/s_scalbn.c", "amd64/*.h", "x86/*.h", "aarch64/*.h", "ld80/*.h", "ld128/*.h"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)

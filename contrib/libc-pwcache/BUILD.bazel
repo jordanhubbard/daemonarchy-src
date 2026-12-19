@@ -1,0 +1,8 @@
+# lib/libc/gen builds pwcache.c from here.
+exports_files(glob(["*.c"]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

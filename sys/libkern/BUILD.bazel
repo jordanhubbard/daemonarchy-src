@@ -1,1 +1,1 @@
-exports_files(["gsb_crc32.c"])
+exports_files(["gsb_crc32.c", "explicit_bzero.c"])

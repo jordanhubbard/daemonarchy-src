@@ -1,0 +1,125 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//lib/libc:libc.bzl", "shared_object", "static_archive", "symver_map")
+load(":libsys.bzl", "libsys_stubs")
+
+# Native libsys (Daemonarchy 1.7 BAZEL-001), written by hand from lib/libsys/Makefile, Makefile.sys,
+# <arch>/Makefile.sys, <arch>/Makefile.thr and x86/Makefile.sys. No make is run.
+#
+#   :sys            the objects (alwayslink), static libsys.a content
+#   :libsys.so.7    the shared object, soname libsys.so.7
+#
+# SRCS: memcpy.c memset.c strlcpy.c from lib/libc/string (the generic C), auxv.c interposing_table.c, then
+# Makefile.sys: clock_gettime.c gettimeofday.c __vdso_gettimeofday.c __error.c __getosreldate.c getpagesize.c
+# getpagesizes.c libsys_sigwait.c, the machine dependent files, and the generated system call stubs
+# (libsys.bzl: names from sys/sys/syscall.mk minus MDASM and PSEUDO). The Symbol.thr.map symbol _umtx_op_err
+# comes from _umtx_op_err.S (amd64, via Makefile.thr) or _umtx_op_err.c (any other CPU).
+# CFLAGS: -DLIBSYS, -I libc/include, -I <arch> of libsys and libc, -ftls-model=initial-exec; MK_SSP=no, so no
+# stack protector (the toolchain's default is switched off).
+# Link: -nodefaultlibs -Wl,-Bsymbolic, libcompiler_rt.a (LIBADD=compiler_rt).
+
+config_setting(name = "amd64", constraint_values = ["@platforms//cpu:x86_64"])
+
+config_setting(name = "aarch64", constraint_values = ["@platforms//cpu:aarch64"])
+
+exports_files(glob(["*.c", "*.h", "amd64/*", "aarch64/*", "x86/*", "Symbol*.map", "syscalls.map"]))
+
+libsys_stubs("stubs_amd64", "amd64")
+
+libsys_stubs("stubs_aarch64", "aarch64")
+
+filegroup(
+    name = "headers",
+    srcs = glob(["*.h", "amd64/*.h", "aarch64/*.h"]) + ["//lib/libc:include_hdrs"],
+    visibility = ["//visibility:public"],
+)
+
+COMMON = [
+    "auxv.c",
+    "interposing_table.c",
+    "clock_gettime.c",
+    "gettimeofday.c",
+    "__vdso_gettimeofday.c",
+    "__error.c",
+    "__getosreldate.c",
+    "getpagesize.c",
+    "getpagesizes.c",
+    "libsys_sigwait.c",
+    "//lib/libc:string/memcpy.c",
+    "//lib/libc:string/memset.c",
+    "//lib/libc:string/strlcpy.c",
+]
+
+cc_library(
+    name = "sys",
+    srcs = COMMON + select({
+        ":amd64": [
+            "amd64/amd64_get_fsbase.c",
+            "amd64/amd64_get_gsbase.c",
+            "amd64/amd64_set_fsbase.c",
+            "amd64/amd64_set_gsbase.c",
+            "amd64/amd64_set_tlsbase.c",
+            "amd64/rfork_thread.S",
+            "amd64/pdrfork_thread.S",
+            "amd64/vfork.S",
+            "amd64/cerror.S",
+            "amd64/getcontext.S",
+            "amd64/_umtx_op_err.S",
+            "x86/__vdso_gettc.c",
+            "x86/pkru.c",
+            "x86/sched_getcpu_x86.c",
+            ":stubs_amd64",
+        ],
+        ":aarch64": [
+            "aarch64/__vdso_gettc.c",
+            "pdrfork_thread_gen.c",
+            "rfork_thread_gen.c",
+            "sched_getcpu_gen.c",
+            "aarch64/vfork.S",
+            "aarch64/cerror.S",
+            "_umtx_op_err.c",
+            ":stubs_aarch64",
+        ],
+    }),
+    textual_hdrs = [":headers", "//lib/libc:string/bcopy.c"],
+    copts = [
+        "-DLIBSYS",
+        "-Ilib/libc/include",
+        "-ftls-model=initial-exec",
+        "-fno-stack-protector",
+        "-w",
+    ] + select({
+        ":amd64": ["-Ilib/libsys/amd64", "-Ilib/libc/amd64", "-DWANT_HYPERV"],
+        ":aarch64": ["-Ilib/libsys/aarch64", "-Ilib/libc/aarch64"],
+    }),
+    alwayslink = True,
+    visibility = ["//visibility:public"],
+)
+
+symver_map(
+    name = "sys_version_map",
+    maps = [
+        "Symbol.map",
+        "syscalls.map",
+        "Symbol.sys.map",
+        "Symbol.thr.map",
+    ] + select({
+        ":amd64": ["amd64/Symbol.sys.map"],
+        ":aarch64": [],
+    }),
+)
+
+shared_object(
+    name = "libsys.so.7",
+    soname = "libsys.so.7",
+    deps = [":sys"],
+    version_map = ":sys_version_map",
+    linkopts = ["-Wl,-Bsymbolic", "-lcompiler_rt"],
+)
+
+
+# libsys.a: every object of :sys in one archive (lib/libsys/Makefile builds the static library from the same SRCS).
+static_archive(
+    name = "libsys_a",
+    out = "libsys.a",
+    deps = [":sys"],
+)

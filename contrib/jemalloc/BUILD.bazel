@@ -1,0 +1,8 @@
+# lib/libc builds src/*.c as jemalloc_<name>.c (lib/libc/stdlib/malloc/jemalloc/Makefile.inc links them in).
+exports_files(glob(["src/*.c"]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["include/**/*.h"]),
+    visibility = ["//visibility:public"],
+)

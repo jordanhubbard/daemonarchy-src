@@ -4,3 +4,10 @@ filegroup(
     srcs = glob(["math/**/*.c", "math/**/*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# What lib/libc/aarch64/string reaches into (-I contrib/arm-optimized-routines/string).
+filegroup(
+    name = "string",
+    srcs = glob(["string/**/*.S", "string/**/*.h"]),
+    visibility = ["//visibility:public"],
+)

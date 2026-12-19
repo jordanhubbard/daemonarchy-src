@@ -19,3 +19,230 @@ filegroup(
     srcs = glob(["include/*.h", "aarch64/*.h"], allow_empty = True),
     visibility = ["//visibility:public"],
 )
+
+# --- native libc (Daemonarchy 1.7 BAZEL-001): see the design comment in libc.bzl and BUILD below ---
+
+filegroup(
+    name = "include_hdrs",
+    srcs = glob(["include/*.h", "include/isc/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+exports_files(["string/memcpy.c", "string/memset.c", "string/strlcpy.c", "string/bcopy.c"])
+
+# ======================================================================================================
+# Native libc (Daemonarchy 1.7 BAZEL-001). Written by hand from lib/libc/Makefile and the Makefile.inc
+# files it includes; no make, no `make -V`. Targets (new; nothing existing is repointed):
+#   //lib/libc:libc.so.7      libc.so.7 (soname libc.so.7, AUXILIARY and NEEDED libsys.so.7)
+#   //lib/libc:libc_a         libc.a
+#   //lib/libc:libc_nonshared_a  libc_nonshared.a (the iconv wrappers, lib/libc_nonshared)
+#   //lib/libsys:libsys.so.7, //lib/libsys:libsys_a   (lib/libsys, see its BUILD)
+#
+# Design.
+#  * Source lists live in libc_srcs.bzl: the SRCS/MISRCS/MDSRCS names of each Makefile.inc, resolved along the
+#    .PATH list that Makefile declares (arch directory first, then the generic one, then other trees). Machine
+#    dependent lists differ per CPU and are chosen with select() on the CPU; MDSRCS replace the machine
+#    independent file of the same stem, as the end of lib/libc/Makefile does.
+#  * make's CFLAGS is global, so every -D/-I any Makefile.inc adds applies to every file: COPTS below is that
+#    union for the default MK_* options (ICONV, INET6, NIS, NS_CACHING, NLS, MACHDEP_OPTIMIZATIONS, SSP,
+#    jemalloc with LG_VADDR_WIDE yes; HESIOD, DETECT_TZ_CHANGES, MALLOC_PRODUCTION no).
+#  * Per-file flags (CFLAGS.<file>) become small separate cc_library groups: tzcode, gdtoa (-w), jemalloc,
+#    sem*.c (-fexceptions, the cancel points), libc_stack_protector.c (no SSP), fts.c/glob.c (-fblocks),
+#    arc4random.c, sysconf.c, dlfcn.c and tls.c (extra -I), nslexer.c.
+#  * Generated sources are native genrules: lex/yacc for nslexer/nsparser, rpcgen for crypt and yp, and the
+#    libsys system call stubs written from sys/sys/syscall.mk names (lib/libsys/libsys.bzl).
+#  * The static libc.a compiles the stubs with real bodies and adds auxv.c, interposing_table.c and the iconv
+#    wrappers (STATICOBJS). The shared libc.so.7 compiles the same stubs with -D_SYSCALL_BODY(name)= (empty,
+#    the real ones are in libsys.so.7, which libc names as AUXILIARY) and adds libc_stubs.c (SOBJS).
+#  * Each group is a cc_library; the toolchain compiles PIC objects for the .so and PIE objects for the .a.
+#    The version script is the cpp-ed concatenation of every Symbol.map, run through share/mk/version_gen.awk
+#    with Versions.def (symver_map in libc.bzl).
+#  * Headers: the build uses the host's installed /usr/include for sys/ and machine/ headers (not hermetic yet,
+#    same as the toolchain); libc's own and the contrib headers are declared as inputs.
+#  * Not built here: HESIOD, other CPUs, libc's tests, man pages, NLS catalogs, installed configuration files.
+# ======================================================================================================
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//lib/libc:libc.bzl", "COPTS", "flatten", "grp", "not_special", "shared_object", "static_archive", "symver_map")
+load("//lib/libc:libc_srcs.bzl", "AARCH64", "AMD64", "COMMON")
+
+config_setting(name = "amd64", constraint_values = ["@platforms//cpu:x86_64"])
+
+config_setting(name = "aarch64", constraint_values = ["@platforms//cpu:aarch64"])
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["**/*.h"], exclude = ["tests/**"]) + glob(["string/*.c", "stdlib/*.c", "gen/*.c", "regex/*.c", "csu/*/*.c", "**/*.S"], exclude = ["tests/**"]) + [
+        "//lib/msun:libc_includes",
+        "//contrib/arm-optimized-routines:string",
+        "//contrib/gdtoa:headers",
+        "//contrib/jemalloc:headers",
+        "//contrib/libc-vis:headers",
+        "//contrib/libc-pwcache:headers",
+        "//contrib/tzcode:tzcode_headers",
+        "//lib/libsys:headers",
+    ],
+)
+
+# aarch64/string/Makefile.inc: AARCH64_STRING_FUNCS are Arm Optimized Routines files wrapped in a generated
+# <func>.S (when libc/aarch64/string has no <func>.S of its own: memmove, strchr and strrchr have), and the
+# *-mops.S ifunc files are generated the same way. They replace the machine independent <func>.c.
+_A64_FUNCS = ["memcmp", "memmove", "memrchr", "stpcpy", "strchr", "strchrnul", "strcpy", "strnlen", "strrchr"]
+_A64_GENERATED = ["memcmp", "memrchr", "stpcpy", "strchrnul", "strcpy", "strnlen"]
+_A64_MOPS = ["memcpy-mops", "memmove-mops", "memset-mops"]
+
+genrule(
+    name = "gen_aarch64_string",
+    outs = ["gen_aarch64_string/" + n + ".S" for n in _A64_GENERATED + _A64_MOPS],
+    cmd = "for f in " + " ".join(_A64_GENERATED) + "; do printf '/* %sgenerated by libc/aarch64/string/Makefile.inc */\\n' @ > $(@D)/gen_aarch64_string/$$f.S; printf '#define\\t__%s_aarch64 %s\\n' $$f $$f >> $(@D)/gen_aarch64_string/$$f.S; printf '#include \"aarch64/%s.S\"\\n' $$f >> $(@D)/gen_aarch64_string/$$f.S; done; " +
+          "for f in " + " ".join(_A64_MOPS) + "; do printf '/* %sgenerated by libc/aarch64/string/Makefile.inc */\\n' @ > $(@D)/gen_aarch64_string/$$f.S; printf '#include \"aarch64/%s.S\"\\n' $$f >> $(@D)/gen_aarch64_string/$$f.S; done",
+)
+
+_A64_STRING = [s for s in AARCH64["string_mi"] if s.split("/")[-1].rsplit(".", 1)[0] not in _A64_FUNCS] + [
+    "aarch64/string/memmove.S", "aarch64/string/strchr.S", "aarch64/string/strrchr.S",
+] + [":gen_aarch64_string/" + n + ".S" for n in _A64_GENERATED + _A64_MOPS]
+
+_MAIN_COMMON = ["csu", "db", "compat43", "gdtoa", "gmon", "iconv", "inet", "isc", "locale", "nameser", "net", "nls", "posix1e", "regex", "resolv", "stdbit", "stdio", "secure", "uuid", "rpc", "xdr", "yp", "capability", "sys_c", "stdlib_c99exit", "malloc", "stdtime"]
+_MAIN_MD = ["gen", "libsys", "md", "stdlib", "string_mi"]
+
+# Generated sources.
+genrule(
+    name = "gen_net_parser",
+    srcs = ["net/nsparser.y"],
+    outs = ["gen_net/nsparser.c", "gen_net/nsparser.h"],
+    cmd = "/usr/bin/yacc -d -p_nsyy -o $(@D)/gen_net/nsparser.c $(location net/nsparser.y)",
+)
+
+genrule(
+    name = "gen_net_lexer",
+    srcs = ["net/nslexer.l", ":gen_net/nsparser.h"],
+    outs = ["gen_net/nslexer.c"],
+    cmd = "/usr/bin/lex -P_nsyy -o $@ $(location net/nslexer.l)",
+)
+
+genrule(
+    name = "gen_rpc_crypt",
+    srcs = ["//include/rpcsvc:crypt.x"],
+    outs = ["gen_rpc/crypt.h", "gen_rpc/crypt_clnt.c", "gen_rpc/crypt_xdr.c"],
+    cmd = "export RPCGEN_CPP=/usr/bin/cpp; /usr/bin/rpcgen -C -h -o $(@D)/gen_rpc/crypt.h $< && /usr/bin/rpcgen -C -l -o $(@D)/gen_rpc/crypt_clnt.c $< && /usr/bin/rpcgen -C -c -o $(@D)/gen_rpc/crypt_xdr.c $<",
+)
+
+genrule(
+    name = "gen_yp",
+    srcs = ["//include/rpcsvc:yp.x"],
+    outs = ["gen_yp/yp.h", "gen_yp/yp_xdr.c"],
+    cmd = "export RPCGEN_CPP=/usr/bin/cpp; /usr/bin/rpcgen -C -h -o $(@D)/gen_yp/yp.h $< && /usr/bin/rpcgen -C -c -o $(@D)/gen_yp/yp_xdr.c $<",
+)
+
+grp("c_main", not_special(flatten([COMMON[k] for k in _MAIN_COMMON])) + [
+    ":gen_net/nsparser.c",
+    ":gen_rpc/crypt_clnt.c",
+    ":gen_rpc/crypt_xdr.c",
+    ":gen_yp/yp_xdr.c",
+] + select({
+    ":amd64": not_special(flatten([AMD64[k] for k in _MAIN_MD])) + ["gdtoa/machdep_ldisx.c"],
+    ":aarch64": not_special(flatten([AARCH64[k] for k in _MAIN_MD if k != "string_mi"])) + _A64_STRING + ["gdtoa/machdep_ldisQ.c"],
+}), extra_hdrs = [":gen_net/nsparser.h", ":gen_rpc/crypt.h", ":gen_yp/yp.h"],
+     copts = ["-I$(BINDIR)/lib/libc/gen_net", "-I$(BINDIR)/lib/libc/gen_rpc", "-I$(BINDIR)/lib/libc/gen_yp"])
+
+grp("c_nslexer", [":gen_net/nslexer.c"], copts = ["-DYY_BUF_SIZE=1024", "-I$(BINDIR)/lib/libc/gen_net"], extra_hdrs = [":gen_net/nsparser.h"])
+
+# lib/libc/stdtime/Makefile.inc: asctime.c difftime.c localtime.c (contrib/tzcode) and strftime.c strptime.c timelocal.c.
+grp("c_tz", [
+    "//contrib/tzcode:asctime.c", "//contrib/tzcode:difftime.c", "//contrib/tzcode:localtime.c",
+    "stdtime/strftime.c", "stdtime/strptime.c", "stdtime/timelocal.c",
+], copts = ["-Icontrib/tzcode", "-include", "tzconfig.h", "-Ilib/libc/stdtime", "-DALL_STATE", "-DTHREAD_SAFE"])
+
+# lib/libc/gdtoa/Makefile.inc: GDTOASRCS from contrib/gdtoa, plus the per-CPU strtorx.c / strtorQ.c.
+grp("c_gdtoa", select({":amd64": AMD64["gdtoa_contrib"], ":aarch64": AARCH64["gdtoa_contrib"]}), copts = ["-fno-strict-aliasing"])
+
+grp("c_jemalloc", COMMON["jemalloc"])
+
+# CANCELPOINTS_SRCS=sem.c sem_new.c, built with -fexceptions.
+grp("c_cancel", COMMON["cancel"], copts = ["-fexceptions"])
+
+# SSP_CFLAGS is dropped for libc_stack_protector.c.
+grp("c_nossp", ["secure/libc_stack_protector.c"], copts = ["-fno-stack-protector"])
+
+grp("c_blocks", ["gen/fts.c", "gen/glob.c"], copts = ["-fblocks"])
+
+grp("c_arc4random", ["gen/arc4random.c"], copts = ["-Isys", "-Isys/crypto/chacha20"], extra_hdrs = ["//sys/crypto/chacha20"])
+
+grp("c_sysconf", ["gen/sysconf.c"], copts = ["-Icontrib/tzcode"])
+
+grp("c_rtld", ["gen/dlfcn.c", "gen/tls.c"], copts = select({
+    ":amd64": ["-Ilibexec/rtld-elf/amd64", "-Ilibexec/rtld-elf"],
+    ":aarch64": ["-Ilibexec/rtld-elf/aarch64", "-Ilibexec/rtld-elf"],
+}), extra_hdrs = ["//libexec/rtld-elf:rtld_headers"])
+
+# System call stubs: lib/libsys/Makefile.sys compiled with libc's flags. Static: real bodies.
+_STUBS = select({":amd64": ["//lib/libsys:stubs_amd64"], ":aarch64": ["//lib/libsys:stubs_aarch64"]})
+
+grp("c_stubs", _STUBS, shared = False)
+
+# Shared: libc/sys/Makefile.inc SHARED_CFLAGS+= -D'_SYSCALL_BODY(name)='.
+cc_library(
+    name = "c_stubs_so",
+    srcs = _STUBS,
+    textual_hdrs = [":hdrs"],
+    copts = COPTS + ["-fPIC", "-DPIC", "-D_SYSCALL_BODY(name)="],
+    alwayslink = True,
+)
+
+# Static only (STATICOBJS): auxv.c, interposing_table.c and the iconv wrappers of lib/libc_nonshared/Makefile.iconv.
+_ICONV_NONSHARED = ["iconv/" + n for n in ["__iconv.c", "__iconv_free_list.c", "__iconv_get_list.c", "iconv.c", "iconv_canonicalize.c", "iconv_close.c", "iconv_open.c", "iconv_open_into.c", "iconv_set_relocation_prefix.c", "iconvctl.c", "iconvlist.c"]]
+
+grp("c_static_only", shared = False, srcs = ["//lib/libsys:auxv.c", "//lib/libsys:interposing_table.c"] + _ICONV_NONSHARED, copts = ["-Ilib/libc/iconv"])
+
+# Shared only (SOBJS): libc_stubs.c, the trapping stubs libsys filters.
+grp("c_shared_only", ["//lib/libsys:libc_stubs.c"], shared = False)
+
+# libc_nonshared.a: PIC, -fvisibility=hidden, the same iconv files (lib/libc_nonshared/Makefile).
+cc_library(
+    name = "c_nonshared",
+    srcs = _ICONV_NONSHARED,
+    textual_hdrs = [":hdrs"],
+    copts = COPTS + ["-fPIC", "-DPIC", "-fvisibility=hidden", "-Ilib/libc/iconv"],
+    alwayslink = True,
+)
+
+_COMMON_NAMES = ["c_main", "c_nslexer", "c_tz", "c_gdtoa", "c_jemalloc", "c_cancel", "c_nossp", "c_blocks", "c_arc4random", "c_sysconf", "c_rtld"]
+
+cc_library(name = "c_static", deps = [":" + n for n in _COMMON_NAMES] + [":c_stubs", ":c_static_only"], alwayslink = True)
+
+cc_library(name = "c_shared", deps = [":" + n + "_so" for n in _COMMON_NAMES] + [":c_stubs_so", ":c_shared_only"], alwayslink = True)
+
+# SYM_MAPS in the order the Makefile.inc files append them (hesiod is off; softfloat, quad, other CPUs not built).
+symver_map(
+    name = "c_version_map",
+    maps = select({
+        ":amd64": ["amd64/Symbol.map"],
+        ":aarch64": ["aarch64/Symbol.map"],
+    }) + select({
+        ":amd64": ["//lib/libsys:amd64/Symbol.sys.map"],
+        ":aarch64": [],
+    }) + [
+        # lib/libsys/Makefile.sys, included by sys/Makefile.inc:
+        "//lib/libsys:syscalls.map", "//lib/libsys:Symbol.sys.map",
+        "csu/Symbol.map", "db/Symbol.map", "compat-43/Symbol.map", "gdtoa/Symbol.map", "gen/Symbol.map",
+        "gmon/Symbol.map", "iconv/Symbol.map", "inet/Symbol.map", "locale/Symbol.map", "nameser/Symbol.map",
+        "net/Symbol.map", "nls/Symbol.map", "posix1e/Symbol.map", "regex/Symbol.map", "resolv/Symbol.map",
+        "stdbit/Symbol.map", "stdio/Symbol.map", "stdlib/Symbol.map", "stdlib/malloc/Symbol.map",
+        "stdtime/Symbol.map", "string/Symbol.map", "sys/Symbol.map", "secure/Symbol.map", "rpc/Symbol.map",
+        "uuid/Symbol.map", "xdr/Symbol.map", "yp/Symbol.map", "capability/Symbol.map",
+    ],
+    cppopts = ["-DNLS", "-DINET6", "-DYP", "-DNS_CACHING"],
+)
+
+shared_object(
+    name = "libc.so.7",
+    soname = "libc.so.7",
+    deps = [":c_shared"],
+    version_map = ":c_version_map",
+    shared_deps = ["//lib/libsys:libsys.so.7"],
+    linkopts = ["-Wl,--auxiliary,libsys.so.7", "-lcompiler_rt"],
+)
+
+static_archive(name = "libc_a", out = "libc.a", deps = [":c_static"])
+
+static_archive(name = "libc_nonshared_a", out = "libc_nonshared.a", deps = [":c_nonshared"])
