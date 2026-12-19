@@ -1,0 +1,32 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+# lib/libpmc/pmu-events/Makefile, read by hand: PROG=jevents, SRCS=jevents.c jsmn.c json.c, CFLAGS+=-Wno-cast-qual, no man page. It is a build tool
+# (build-tools: jevents): lib/libpmc runs it to turn the vendored PMU event JSON of arch/ into libpmc_events.c.
+package(default_visibility = ["//visibility:public"])
+
+exports_files(["pmu-events.h"])
+
+cc_binary(
+    name = "jevents",
+    srcs = [
+        "jevents.c",
+        "jsmn.c",
+        "json.c",
+        "jsmn.h",
+        "json.h",
+        "list.h",
+        "pmu-events.h",
+    ],
+    copts = ["-Wno-cast-qual"],
+)
+
+filegroup(
+    name = "arch",
+    srcs = glob(["arch/**"]),
+)
+
+# pmu-events.h, which lib/libpmc includes as "pmu-events/pmu-events.h" (-I lib/libpmc).
+cc_library(
+    name = "pmu_events_hdrs",
+    hdrs = ["pmu-events.h"],
+)

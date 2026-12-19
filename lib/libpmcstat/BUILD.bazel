@@ -1,0 +1,31 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# lib/libpmcstat/Makefile, read by hand: LIB=pmcstat, INTERNALLIB (a static archive that usr.sbin/pmc and usr.sbin/pmcstat link, so no shared object
+# and no alwayslink), SRCS=libpmcstat_event.c libpmcstat_image.c libpmcstat_logging.c libpmcstat_process.c libpmcstat_string.c libpmcstat_symbol.c.
+# <sys/pmc.h> is the build host's; <pmc.h> and <pmclog.h> are lib/libpmc's.
+cc_library(
+    name = "pmcstat",
+    srcs = [
+        "libpmcstat_event.c",
+        "libpmcstat_image.c",
+        "libpmcstat_logging.c",
+        "libpmcstat_process.c",
+        "libpmcstat_string.c",
+        "libpmcstat_symbol.c",
+    ],
+    hdrs = ["libpmcstat.h"],
+    includes = ["."],
+    deps = [
+        "//lib/libelf:elf_headers",
+        "//lib/libpmc:pmc_headers",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+# libpmcstat.h alone, which lib/libpmc includes (libpmc_pmu_util.c); no dependency on libpmc, which libpmcstat itself needs.
+cc_library(
+    name = "pmcstat_headers",
+    hdrs = ["libpmcstat.h"],
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)
