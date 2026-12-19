@@ -1,0 +1,34 @@
+load("//lib/clang:llvm.bzl", "llvm_prog")
+
+# usr.bin/clang/llvm-mca/Makefile, read by hand (lib/clang/gen_bazel.py style): PROG_CXX=llvm-mca, SRCDIR=llvm/tools/llvm-mca, the 14 SRCS below,
+# linked as the non-bootstrap llvm.prog.mk does (private LLVM libraries, libz, libprivatezstd, execinfo, tinfow, pthread, C++ runtime).
+# MK_CLANG_EXTRAS is off by default: the program is not in the world. It needs the SRCS_EXT part of libllvm, here the shared object below.
+
+llvm_prog(
+    name = "llvm-mca",
+    kind = "llvm",
+    srcs = [
+        "//contrib/llvm-project/llvm:tools/llvm-mca/CodeRegion.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-mca/CodeRegionGenerator.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-mca/PipelinePrinter.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-mca/Views/BottleneckAnalysis.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-mca/Views/DispatchStatistics.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-mca/Views/InstructionInfoView.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-mca/Views/InstructionView.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-mca/Views/RegisterFileStatistics.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-mca/Views/ResourcePressureView.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-mca/Views/RetireControlUnitStatistics.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-mca/Views/SchedulerStatistics.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-mca/Views/SummaryView.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-mca/Views/TimelineView.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-mca/llvm-mca.cpp",
+    ],
+    copts = ["-I", "contrib/llvm-project/llvm/tools/llvm-mca"],
+    extra_shared = ["//lib/clang/libllvmextras:libprivatellvm_extras.so.21"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "llvm-mca.1",
+])

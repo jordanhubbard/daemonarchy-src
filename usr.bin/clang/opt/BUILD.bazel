@@ -1,0 +1,22 @@
+load("//lib/clang:llvm.bzl", "llvm_prog")
+
+# usr.bin/clang/opt/Makefile, read by hand (lib/clang/gen_bazel.py style): PROG_CXX=opt, SRCDIR=llvm/tools/opt, the 3 SRCS below,
+# linked as the non-bootstrap llvm.prog.mk does (private LLVM libraries, libz, libprivatezstd, execinfo, tinfow, pthread, C++ runtime).
+# MK_CLANG_EXTRAS is off by default: the program is not in the world. It needs the SRCS_EXT part of libllvm, here the shared object below.
+
+llvm_prog(
+    name = "opt",
+    kind = "llvm",
+    srcs = [
+        "//contrib/llvm-project/llvm:tools/opt/NewPMDriver.cpp",
+        "//contrib/llvm-project/llvm:tools/opt/opt.cpp",
+        "//contrib/llvm-project/llvm:tools/opt/optdriver.cpp",
+    ],
+    extra_shared = ["//lib/clang/libllvmextras:libprivatellvm_extras.so.21"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "opt.1",
+])
