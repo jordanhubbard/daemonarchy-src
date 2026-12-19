@@ -8,10 +8,14 @@ bazel_dep(name = "platforms", version = "1.0.0")
 register_toolchains("//toolchain:freebsd_c_toolchain_x86_64", "//toolchain:freebsd_c_toolchain_aarch64")
 bazel_dep(name = "bazel_skylib", version = "1.8.1")
 
-# Digest of the kernel sources under sys/ (sys/conf/ksrc.bzl): the one input the kernel compile actions declare.
-ksys_stamp = use_repo_rule("//sys/conf:ksrc.bzl", "ksys_stamp")
+# The kernel sources as one package, and the identity of the host tools the kernel actions run (sys/conf/ksrc.bzl).
+ksys = use_repo_rule("//sys/conf:ksrc.bzl", "ksys")
 
-ksys_stamp(name = "ksys_stamp")
+ksys(name = "ksys")
+
+ksys_tools = use_repo_rule("//sys/conf:ksrc.bzl", "ksys_tools")
+
+ksys_tools(name = "ksys_tools")
 
 systree = use_repo_rule("//sys/modules:systree.bzl", "systree")
 systree(name = "systree")

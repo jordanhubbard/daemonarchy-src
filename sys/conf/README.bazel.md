@@ -53,18 +53,25 @@ runs make; the Makefile is only read as text.
 
 ## Hermeticity: what is declared and what is not
 
-The kernel includes any header under `sys/`, and `sys/` contains dozens of sub-packages (`sys/kern`,
-`sys/dev/usb/net`, ...), so its files cannot be listed as labels or a glob.  The compile actions therefore read
-`sys/` straight from the workspace through the execution root (`no-sandbox`, `local`) and declare one input for it:
-`@ksys_stamp//:stamp`, a repository (`sys/conf/ksrc.bzl`, `MODULE.bazel`) that holds the digest of every file under
-`sys/` except BUILD files, `.bzl` and `.md` files and `sys/modules`.  Bazel refetches the repository when anything under
-`sys/` changes (`watch_tree`); when the digest changes every kernel action reruns.  Consequences:
+All kernel actions run in the sandbox, declare their inputs and are cacheable (disk or remote cache).
 
-* correct, but coarse: a one-line change in one driver recompiles all 2,200 objects (about 2.5 minutes on 24 CPUs), where
-  make's `.depend` files would recompile one.  Finer granularity (a depfile per object, or per-directory stamps)
-  is the next step.
-* local execution only: no remote cache or sandbox for these actions.
-* the host's `/usr/bin/cc`, `ld`, `awk`, ... are not declared inputs (the same is true of the other native rules).
+* **Sources.**  `sys/` has dozens of sub-packages, so its files cannot be listed as labels or a glob from the main
+  workspace.  `MODULE.bazel` therefore defines an external repository `@ksys` (`sys/conf/ksrc.bzl`, a repository rule
+  on the workspace's `sys/`, which is watched) whose own `BUILD.bazel` globs everything except `sys/modules`:
+  `@ksys//:all` (every file) and `@ksys//:hdrs` (headers, `.inc`, `.def`, `.ini` and the `.c`/`.S` files that other
+  kernel files `#include` as text, listed in `_TEXT_INCLUDES`).  BUILD files in the workspace's `sys/` are not
+  linked into the repository.
+* **Per-object inputs.**  Each object's compile action declares the sources and `@ksys//:hdrs`, runs `cc -MD -MF`, and
+  writes the headers it did not read to `unused_inputs_list`.  Bazel then drops them from the action key: changing
+  `sys/dev/usb/usbdi.h` (included by about 170 files) re-ran 36 of 2,209 compile actions (16 s), a one-driver
+  change re-runs that driver's objects only.
+* **Generated files are reproducible.**  `kernel_gen` produces a tree with no sandbox path in it (config's `S=`
+  line is rewritten, scratch objects and logs are removed), so its digest is stable and the objects stay cached.
+* **Host tools.**  awk, cc, ld, nm, objcopy, size, uudecode, elfdump and the shell utilities are not Bazel targets.
+  `@ksys_tools//:fingerprint` (`ksys_tools` in `ksrc.bzl`) records their sha256 and `--version` output plus
+  `uname`; every kernel action declares it, so a different toolchain is a different action key.  It is the
+  place to wire in the ABI id (`build/cache/abi-id`) and the hermetic sysroot fingerprint when they land.
+* ctfconvert, ctfmerge, config, rpcgen and file2c are built from this tree and are declared tools.
 
 ## What is not built
 
