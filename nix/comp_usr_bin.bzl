@@ -815,12 +815,14 @@ COMPONENTS = [
             "//usr.bin/fetch:fetch.1",
         ],
     },
-    # review: man page file.1 not found (generated?)
     {
         "dir": "usr.bin/file",
         "files": {
             "//usr.bin/file:file": "usr/bin:555",
         },
+        "man": [
+            "//nix:file.1",
+        ],
     },
     {
         "dir": "usr.bin/file2c",
@@ -1140,12 +1142,14 @@ COMPONENTS = [
             "usr/bin/hd:usr/bin/hexdump",
         ],
     },
-    # review: man page host.1 not found (generated?)
     {
         "dir": "usr.bin/host",
         "files": {
             "//usr.bin/host:host": "usr/bin:555",
         },
+        "man": [
+            "//nix:host.1",
+        ],
     },
     {
         "dir": "usr.bin/iconv",
@@ -1342,8 +1346,6 @@ COMPONENTS = [
         ],
     },
     # review: script less-osc8-open.sh not found
-    # review: man page less.1 not found (generated?)
-    # review: man page lesskey.5 not found (generated?)
     {
         "dir": "usr.bin/less",
         "files": {
@@ -1352,6 +1354,10 @@ COMPONENTS = [
             "//usr.bin/less:zless.sh": "usr/bin:555",
         },
         "renames": {"lesspipe.sh": "lesspipe", "zless.sh": "zless"},
+        "man": [
+            "//nix:less.1",
+            "//nix:lesskey.5",
+        ],
         "mlinks": [
             "less.1 more.1",
         ],
@@ -1363,12 +1369,14 @@ COMPONENTS = [
             "usr/bin/zstdless:usr/bin/zless",
         ],
     },
-    # review: man page lessecho.1 not found (generated?)
     {
         "dir": "usr.bin/lessecho",
         "files": {
             "//usr.bin/lessecho:lessecho": "usr/bin:555",
         },
+        "man": [
+            "//nix:lessecho.1",
+        ],
     },
     {
         "dir": "usr.bin/lex",

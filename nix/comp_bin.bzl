@@ -57,7 +57,6 @@ COMPONENTS = [
             "usr/bin/cpuset:../../bin/cpuset",
         ],
     },
-    # review: man page csh.1 not found (generated?)
     {
         "dir": "bin/csh",
         "files": {
@@ -71,6 +70,9 @@ COMPONENTS = [
             "//contrib/tcsh:csh-mode.el": "usr/share/examples/tcsh:444",
         },
         "renames": {"dot.cshrc": ".cshrc", "dot.login": ".login"},
+        "man": [
+            "//nix:csh.1",
+        ],
         "mlinks": [
             "csh.1 tcsh.1",
         ],

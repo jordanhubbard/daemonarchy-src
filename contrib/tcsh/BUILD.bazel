@@ -71,4 +71,5 @@ filegroup(
 exports_files([
     "complete.tcsh",
     "csh-mode.el",
+    "tcsh.man",
 ])

@@ -94,6 +94,11 @@ def generated(pkg, name):
             return "//visibility:public" in body
     return False
 
+def man_extra():
+    """man pages that nix/BUILD.bazel makes with genrules (the Makefile recipes: cat, sed)"""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "man_extra.txt")
+    return set(open(f).read().split()) if os.path.exists(f) else set()
+
 _MANIDX = {}
 def man_index():
     """basename -> [paths] of every man page source in the vendored trees (used when the Makefile's .PATH is not resolvable)."""
@@ -319,6 +324,7 @@ def component(pkg, mems):
                     var = idx.get(p + "pcap", []) if p.endswith(".3") else []
                     if len(var) == 1:
                         c["man"].append(label(var[0])); c["renames"][os.path.basename(var[0])] = p
+                    elif p in man_extra(): c["man"].append("//nix:" + p)
                     else: review.append("man page %s not found (generated?)" % p)
     ml = [sub(expand(x, v, dflt)) for x in v.get("MLINKS", [])]
     if len(ml) % 2: review.append("odd MLINKS")

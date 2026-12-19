@@ -3,3 +3,10 @@ exports_files(
     glob(["src/*"]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "doc/file.man",
+    "doc/libmagic.man",
+    "doc/magic.man",
+])

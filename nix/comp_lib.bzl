@@ -3895,7 +3895,6 @@ COMPONENTS = [
             "usr/lib/liblzma.so:liblzma.so.5",
         ],
     },
-    # review: man page libmagic.3 not found (generated?)
     # review: FILES magic.mgc not found (generated?)
     # review: INCS magic.h not found (generated?)
     # review: //contrib/file:magic dropped: a directory
@@ -3904,12 +3903,13 @@ COMPONENTS = [
         "files": {
             "//lib/libmagic:libmagic.so.4": "usr/lib:444",
         },
+        "man": [
+            "//nix:libmagic.3",
+        ],
         "symlinks": [
             "usr/lib/libmagic.so:libmagic.so.4",
         ],
     },
-    # review: man page md4.3 not found (generated?)
-    # review: man page md5.3 not found (generated?)
     {
         "dir": "lib/libmd",
         "files": {
@@ -3929,6 +3929,8 @@ COMPONENTS = [
             "//sys/crypto/skein:skein_port.h": "usr/include:444",
         },
         "man": [
+            "//nix:md4.3",
+            "//nix:md5.3",
             "//lib/libmd:ripemd.3",
             "//lib/libmd:sha.3",
             "//lib/libmd:sha256.3",
