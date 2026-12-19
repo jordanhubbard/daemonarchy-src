@@ -1,0 +1,11 @@
+load("//lib/libclang_rt:crt.bzl", "crt_archive")
+
+# lib/libclang_rt/asan_static/Makefile, read by hand: clang_rt.asan_static-<arch>, SRCS the 2 files below of contrib/llvm-project/compiler-rt/lib (.PATH), flags of lib/libclang_rt/Makefile.inc.
+crt_archive(
+    name = "asan_static",
+    srcs = [
+        "asan/asan_rtl_static.cpp",
+        "asan/asan_rtl_x86_64.S",
+    ],
+    archs = ['x86_64', 'aarch64'],
+)

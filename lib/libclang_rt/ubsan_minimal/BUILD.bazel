@@ -1,0 +1,11 @@
+load("//lib/libclang_rt:crt.bzl", "crt_archive")
+
+# lib/libclang_rt/ubsan_minimal/Makefile, read by hand: clang_rt.ubsan_minimal-<arch>, SRCS the 1 files below of contrib/llvm-project/compiler-rt/lib (.PATH), flags of lib/libclang_rt/Makefile.inc plus -DSANITIZER_COMMON_NO_REDEFINE_BUILTINS.
+crt_archive(
+    name = "ubsan_minimal",
+    srcs = [
+        "ubsan_minimal/ubsan_minimal_handlers.cpp",
+    ],
+    copts = ["-DSANITIZER_COMMON_NO_REDEFINE_BUILTINS"],
+    archs = ['x86_64', 'aarch64'],
+)

@@ -1,0 +1,31 @@
+load("//lib/libc++:cxx.bzl", "CXX_SHARED")
+load("//lib/libc:libc.bzl", "static_archive")
+load("//lib/libz:zl.bzl", "freebsd_lib_ex")
+
+# lib/googletest/gtest_main/Makefile, read by hand: LIB_CXX=gtest_main, PRIVATELIB (libprivategtest_main.so.0), SHLIB_MAJOR=0, SRCS=gtest_main.cc from contrib/googletest (.PATH),
+# CXXFLAGS -I googletest/include -I googletest plus GTESTS_CXXFLAGS of share/mk/googletest.test.inc.mk (-DGTEST_HAS_POSIX_RE=1 -DGTEST_HAS_PTHREAD=1
+# -DGTEST_HAS_STREAM_REDIRECTION=1 -frtti), CXXSTD gnu++17, LIBADD=gtest. Linked with the C++ driver: libprivategtest.so.0,
+# then libc++, libcxxrt and libm (no libgcc_s, as installed) by path (//lib/libc++:cxx.bzl).
+#   :libprivategtest_main.so.0   the shared object
+#   :libprivategtest_main_a      libprivategtest_main.a
+freebsd_lib_ex(
+    name = "gtest_main",
+    shlib_major = 0,
+    private = True,
+    srcs = ["//contrib/googletest:googletest/src/gtest_main.cc"],
+    textual_hdrs = ["//contrib/googletest:headers"],
+    copts = [
+        "-Icontrib/googletest/googletest/include",
+        "-Icontrib/googletest/googletest",
+        "-DGTEST_HAS_POSIX_RE=1",
+        "-DGTEST_HAS_PTHREAD=1",
+        "-DGTEST_HAS_STREAM_REDIRECTION=1",
+        "-frtti",
+        "-Wno-deprecated-copy",
+        "-std=gnu++17",
+    ],
+    includes = ["../../../contrib/googletest/googletest/include"],
+    shared_deps = ["//lib/googletest/gtest:libprivategtest.so.0"] + CXX_SHARED,
+)
+
+static_archive(name = "libprivategtest_main_a", out = "libprivategtest_main.a", deps = [":gtest_main"], visibility = ["//visibility:public"])

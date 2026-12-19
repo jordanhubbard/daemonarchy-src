@@ -1,0 +1,10 @@
+load("//lib/libclang_rt:crt.bzl", "crt_archive")
+
+# lib/libclang_rt/asan-preinit/Makefile, read by hand: clang_rt.asan-preinit-<arch>, SRCS the 1 files below of contrib/llvm-project/compiler-rt/lib (.PATH), flags of lib/libclang_rt/Makefile.inc.
+crt_archive(
+    name = "asan-preinit",
+    srcs = [
+        "asan/asan_preinit.cpp",
+    ],
+    archs = ['x86_64', 'aarch64'],
+)

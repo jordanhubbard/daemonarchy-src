@@ -1,0 +1,20 @@
+package(default_visibility = ["//visibility:public"])
+
+# contrib/llvm-project/openmp: the OpenMP runtime sources and headers lib/libomp builds from (Daemonarchy 1.7 BAZEL-001).
+exports_files(glob([
+    "runtime/src/*.cpp",
+    "runtime/src/*.S",
+    "runtime/src/thirdparty/ittnotify/*.cpp",
+    "runtime/src/exports_so.txt",
+]))
+
+filegroup(
+    name = "headers",
+    srcs = glob([
+        "runtime/src/*.h",
+        "runtime/src/*.inl",
+        "runtime/src/ompt-specific.cpp",
+        "runtime/src/thirdparty/ittnotify/*.h",
+        "runtime/src/thirdparty/ittnotify/legacy/*.h",
+    ]),
+)

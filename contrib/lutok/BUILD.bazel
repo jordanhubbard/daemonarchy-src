@@ -1,0 +1,14 @@
+package(default_visibility = ["//visibility:public"])
+
+# contrib/lutok: the sources and headers lib/liblutok builds from (Daemonarchy 1.7 BAZEL-001).
+exports_files(glob(["*.cpp"]) + ["config.h"])
+
+filegroup(
+    name = "headers",
+    srcs = glob([
+        "*.hpp",
+        "*.ipp",
+        "include/lutok/*.hpp",
+        "include/lutok/*.ipp",
+    ]) + ["config.h"],
+)

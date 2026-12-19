@@ -1,0 +1,26 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//lib/libc++:cxx.bzl", "cxx_link")
+
+# libexec/atf/atf-sh/Makefile, read by hand: PROG_CXX=atf-sh (installed in /usr/libexec), SRCS=atf-sh.cpp from contrib/atf/atf-sh (.PATH),
+# CFLAGS+=-DHAVE_CONFIG_H -I contrib/atf -DATF_LIBEXECDIR='"/usr/libexec"' -DATF_PKGDATADIR='"/usr/share/atf"' -DATF_SHELL='"/bin/sh"',
+# CXXSTD=gnu++20, LIBADD=atf_cxx. SUBR=libatf-sh.subr goes to /usr/share/atf (contrib/atf:atf-sh/libatf-sh.subr, not built). Linked as atf-check is.
+_LIBS = [
+    "//lib/atf/libatf-c++:libprivateatf-c++.so.2",
+    "//lib/atf/libatf-c:libprivateatf-c.so.1",
+]
+
+cc_binary(
+    name = "atf-sh",
+    srcs = ["//contrib/atf:atf-sh/atf-sh.cpp", "//contrib/atf:headers"],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-Icontrib/atf",
+        "-DATF_LIBEXECDIR=\\\"/usr/libexec\\\"",
+        "-DATF_PKGDATADIR=\\\"/usr/share/atf\\\"",
+        "-DATF_SHELL=\\\"/bin/sh\\\"",
+        "-std=gnu++20",
+    ],
+    linkopts = cxx_link(_LIBS)[0],
+    additional_linker_inputs = cxx_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

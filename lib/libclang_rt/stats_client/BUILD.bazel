@@ -1,0 +1,10 @@
+load("//lib/libclang_rt:crt.bzl", "crt_archive")
+
+# lib/libclang_rt/stats_client/Makefile, read by hand: clang_rt.stats_client-<arch>, SRCS the 1 files below of contrib/llvm-project/compiler-rt/lib (.PATH), flags of lib/libclang_rt/Makefile.inc.
+crt_archive(
+    name = "stats_client",
+    srcs = [
+        "stats/stats_client.cpp",
+    ],
+    archs = ['x86_64', 'aarch64'],
+)

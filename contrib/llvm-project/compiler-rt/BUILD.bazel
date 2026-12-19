@@ -1,0 +1,23 @@
+package(default_visibility = ["//visibility:public"])
+
+# contrib/llvm-project/compiler-rt: the sanitizer, fuzzer, profile and xray runtime sources and headers lib/libclang_rt builds from (Daemonarchy
+# 1.7 BAZEL-001). lib/builtins and lib/BlocksRuntime are packages of their own.
+exports_files(glob([
+    "lib/**/*.cpp",
+    "lib/**/*.c",
+    "lib/**/*.S",
+    "lib/**/*_ignorelist.txt",
+    "include/**/*.h",
+    "include/**/*.inc",
+]))
+
+filegroup(
+    name = "headers",
+    srcs = glob([
+        "include/**/*.h",
+        "include/**/*.inc",
+        "lib/**/*.h",
+        "lib/**/*.inc",
+        "lib/**/*.def",
+    ]),
+)

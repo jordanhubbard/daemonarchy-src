@@ -1,0 +1,27 @@
+load("//lib/libclang_rt:crt.bzl", "crt_archive")
+
+# lib/libclang_rt/profile/Makefile, read by hand: clang_rt.profile-<arch>, SRCS the 15 files below of contrib/llvm-project/compiler-rt/lib (.PATH), flags of lib/libclang_rt/Makefile.inc plus -DCOMPILER_RT_HAS_ATOMICS=1 -DCOMPILER_RT_HAS_FCNTL_LCK=1 -DCOMPILER_RT_HAS_UNAME=1 -fvisibility=default.
+# INCS (InstrProfData.inc MemProfData.inc) go to /usr/lib/clang/21/include/profile; not built here.
+crt_archive(
+    name = "profile",
+    srcs = [
+        "profile/GCDAProfiling.c",
+        "profile/InstrProfiling.c",
+        "profile/InstrProfilingBuffer.c",
+        "profile/InstrProfilingFile.c",
+        "profile/InstrProfilingInternal.c",
+        "profile/InstrProfilingMerge.c",
+        "profile/InstrProfilingMergeFile.c",
+        "profile/InstrProfilingNameVar.c",
+        "profile/InstrProfilingPlatformLinux.c",
+        "profile/InstrProfilingPlatformOther.c",
+        "profile/InstrProfilingRuntime.cpp",
+        "profile/InstrProfilingUtil.c",
+        "profile/InstrProfilingValue.c",
+        "profile/InstrProfilingVersionVar.c",
+        "profile/InstrProfilingWriter.c",
+    ],
+    copts = ["-DCOMPILER_RT_HAS_ATOMICS=1", "-DCOMPILER_RT_HAS_FCNTL_LCK=1", "-DCOMPILER_RT_HAS_UNAME=1"],
+    cxxopts = ["-fvisibility=default"],
+    archs = ['x86_64', 'aarch64'],
+)

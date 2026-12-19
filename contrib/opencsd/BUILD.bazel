@@ -1,0 +1,12 @@
+package(default_visibility = ["//visibility:public"])
+
+# contrib/opencsd: the sources and headers lib/libopencsd builds from (Daemonarchy 1.7 BAZEL-001).
+exports_files(glob(["decoder/source/**/*.cpp"]))
+
+filegroup(
+    name = "headers",
+    srcs = glob([
+        "decoder/include/**/*.h",
+        "decoder/source/**/*.h",
+    ]),
+)

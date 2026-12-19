@@ -1,0 +1,24 @@
+package(default_visibility = ["//visibility:public"])
+
+# contrib/atf: the sources and headers lib/atf and libexec/atf build from (Daemonarchy 1.7 BAZEL-001).
+exports_files(glob([
+    "atf-c/*.c",
+    "atf-c/detail/*.c",
+    "atf-c++/*.cpp",
+    "atf-c++/detail/*.cpp",
+    "atf-sh/*.cpp",
+    "atf-sh/*.subr",
+    "config.h",
+]))
+
+filegroup(
+    name = "headers",
+    srcs = glob([
+        "*.h",
+        "*.hpp",
+        "atf-c/*.h",
+        "atf-c/detail/*.h",
+        "atf-c++/*.hpp",
+        "atf-c++/detail/*.hpp",
+    ]),
+)

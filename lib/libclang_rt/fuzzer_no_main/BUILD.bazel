@@ -1,0 +1,26 @@
+load("//lib/libclang_rt:crt.bzl", "crt_archive")
+
+# lib/libclang_rt/fuzzer_no_main/Makefile, read by hand: clang_rt.fuzzer_no_main-<arch>, SRCS the 17 files below of contrib/llvm-project/compiler-rt/lib (.PATH), flags of lib/libclang_rt/Makefile.inc.
+crt_archive(
+    name = "fuzzer_no_main",
+    srcs = [
+        "fuzzer/FuzzerCrossOver.cpp",
+        "fuzzer/FuzzerDataFlowTrace.cpp",
+        "fuzzer/FuzzerDriver.cpp",
+        "fuzzer/FuzzerExtFunctionsDlsym.cpp",
+        "fuzzer/FuzzerExtFunctionsWeak.cpp",
+        "fuzzer/FuzzerExtraCounters.cpp",
+        "fuzzer/FuzzerFork.cpp",
+        "fuzzer/FuzzerIO.cpp",
+        "fuzzer/FuzzerIOPosix.cpp",
+        "fuzzer/FuzzerLoop.cpp",
+        "fuzzer/FuzzerMerge.cpp",
+        "fuzzer/FuzzerMutate.cpp",
+        "fuzzer/FuzzerSHA1.cpp",
+        "fuzzer/FuzzerTracePC.cpp",
+        "fuzzer/FuzzerUtil.cpp",
+        "fuzzer/FuzzerUtilLinux.cpp",
+        "fuzzer/FuzzerUtilPosix.cpp",
+    ],
+    archs = ['x86_64', 'aarch64'],
+)
