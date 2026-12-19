@@ -1,0 +1,66 @@
+load("//cddl:zfs.bzl", "zfs_prog")
+load("//lib/libc++:cxx.bzl", "CXX_SHARED", "GCC_S")
+
+# cddl/usr.sbin/zfsd/Makefile and Makefile.common, read by hand: PROG_CXX=zfsd, MAN=zfsd.8, SRCS=callout.cc case_file.cc zfsd_event.cc vdev.cc
+# vdev_iterator.cc zfsd.cc zfsd_exception.cc zpool_list.cc zfsd_main.cc, WARNS=2, CFLAGS as cddl/sbin/zfs (-DIN_BASE, the OpenZFS include
+# trees, -include ccompile.h, -I cddl/usr.sbin, -DHAVE_ISSETUGID -DHAVE_EXECVPE), LIBADD=devdctl zfs util geom bsdxml sbuf nvpair avl zutil spl
+# pthread, all linked shared by path as shipped (devdctl is lib/libdevdctl, PRIVATELIB), and the C++ driver's libc++, libcxxrt, libm and
+# libgcc_s (//lib/libc++:cxx.bzl). <devdctl/*.h> come from //lib/libdevdctl:devdctl_prefixed. The tests are not built.
+
+zfs_prog(
+    name = "zfsd",
+    srcs = [
+        "callout.cc",
+        "case_file.cc",
+        "zfsd_event.cc",
+        "vdev.cc",
+        "vdev_iterator.cc",
+        "zfsd.cc",
+        "zfsd_exception.cc",
+        "zpool_list.cc",
+        "zfsd_main.cc",
+    ] + glob(["*.h"]),
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libspl/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libzpool/include",
+        "-Isys",
+        "-Icddl/usr.sbin",
+        "-Icddl/usr.sbin/zfsd",
+        "-Icddl/compat/opensolaris/include",
+        "-Isys/contrib/openzfs/module/icp/include",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-DHAVE_EXECVPE",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+        "-Isys/modules/zfs",
+        "-std=gnu++17",
+    ],
+    shared_deps = [
+        "//lib/libdevdctl:libprivatedevdctl.so.0",
+        "//cddl/lib/libzfs:libzfs.so.4",
+        "//lib/libutil:libutil.so.10",
+        "//lib/libgeom:libgeom.so.5",
+        "//lib/libexpat:libbsdxml.so.4",
+        "//lib/libsbuf:libsbuf.so.6",
+        "//cddl/lib/libnvpair:libnvpair.so.2",
+        "//cddl/lib/libavl:libavl.so.2",
+        "//cddl/lib/libzutil:libzutil.so.2",
+        "//cddl/lib/libspl:libspl.so.2",
+        "//lib/libthr:libthr.so.3",
+    ] + CXX_SHARED + [GCC_S],
+    deps = [
+        "//lib/libdevdctl:devdctl_prefixed",
+        "//lib/libutil:util_headers",
+        "//lib/libgeom:geom_headers",
+        "//lib/libsbuf:sbuf_headers",
+    ],
+)
