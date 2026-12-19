@@ -1,0 +1,96 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//lib/libc:libc.bzl", "shared_object", "static_archive", "symver_map")
+
+# Native libthr (Daemonarchy 1.7 BAZEL-001), by hand from lib/libthr/Makefile, sys/Makefile.inc,
+# thread/Makefile.inc and arch/<cpu>/Makefile.inc. No make is run.
+#   :libthr.so.3  soname libthr.so.3; NEEDED libc.so.7 libsys.so.7 and libgcc_s.so.1, AUXILIARY libsys.so.7,
+#                 DF_1_NODELETE and INITFIRST (-znodelete -zinitfirst), no RUNPATH
+#   :libthr_a     libthr.a
+# SRCS: thread/*.c (thread/Makefile.inc), sys/thr_error.c, rtld_malloc.c from libexec/rtld-elf, thr_machdep.c on
+# amd64 (arch/amd64/amd64), and _umtx_op_err.S (amd64) or _umtx_op_err.c (other CPUs) from lib/libsys.
+# CFLAGS: -DPTHREAD_KERNEL, -I libc/include, libc/<arch>, thread, arch include, sys, rtld-elf, -fexceptions
+# -D_PTHREAD_FORCED_UNWIND, -D_PTHREADS_INVARIANTS (MK_PTHREADS_ASSERTIONS defaults to yes), no stack
+# protector (MK_SSP=no), FORTIFY_SOURCE=0; amd64 adds ${CFLAGS_NO_SIMD} (-mno-mmx -mno-sse -mno-avx -mno-avx2);
+# thr_rtld.c is built -fno-builtin.
+
+config_setting(name = "amd64", constraint_values = ["@platforms//cpu:x86_64"])
+
+config_setting(name = "aarch64", constraint_values = ["@platforms//cpu:aarch64"])
+
+THREAD = """thr_affinity thr_attr thr_barrier thr_barrierattr thr_cancel thr_clean thr_concurrency thr_cond
+thr_condattr thr_create thr_ctrdtr thr_detach thr_equal thr_event thr_exit thr_fork thr_getprio
+thr_getcpuclockid thr_getschedparam thr_getthreadid_np thr_info thr_init thr_join thr_list thr_kern thr_kill
+thr_main_np thr_malloc thr_multi_np thr_mutex thr_mutexattr thr_once thr_printf thr_pshared thr_pspinlock
+thr_query thr_resume_np thr_rwlock thr_rwlockattr thr_self thr_sem thr_setprio thr_setschedparam thr_sig
+thr_sigqueue thr_single_np thr_sleepq thr_spec thr_spinlock thr_stack thr_syscalls thr_suspend_np
+thr_switch_np thr_symbols thr_umtx thr_yield""".replace("\n", " ").split(" ")
+
+filegroup(
+    name = "headers",
+    srcs = glob(["thread/*.h", "arch/*/include/*.h"]) + [
+        "//lib/libc:include_hdrs",
+        "//libexec/rtld-elf:rtld_headers",
+        "//lib/libsys:headers",
+    ],
+)
+
+COPTS = [
+    "-w",
+    "-DPTHREAD_KERNEL",
+    "-D_PTHREAD_FORCED_UNWIND",
+    "-D_PTHREADS_INVARIANTS",
+    "-fexceptions",
+    "-fno-stack-protector",
+    "-Ilib/libc/include",
+    "-Ilib/libthr/thread",
+    "-Ilib/libthr/sys",
+    "-Ilibexec/rtld-elf",
+] + select({
+    ":amd64": ["-mno-mmx", "-mno-sse", "-mno-avx", "-mno-avx2", "-Ilib/libc/amd64", "-Ilib/libthr/arch/amd64/include", "-Ilibexec/rtld-elf/amd64"],
+    ":aarch64": ["-Ilib/libc/aarch64", "-Ilib/libthr/arch/aarch64/include", "-Ilibexec/rtld-elf/aarch64"],
+})
+
+SRCS = ["thread/" + n + ".c" for n in THREAD if n != "thr_rtld"] + [
+    "sys/thr_error.c",
+    "//libexec/rtld-elf:rtld_malloc.c",
+] + select({
+    ":amd64": ["arch/amd64/amd64/thr_machdep.c", "//lib/libsys:amd64/_umtx_op_err.S"],
+    ":aarch64": ["//lib/libsys:_umtx_op_err.c"],
+})
+
+# static (PIE objects) and shared (-fPIC -DPIC)
+[
+    [
+        cc_library(
+            name = "thr" + suffix,
+            srcs = SRCS,
+            textual_hdrs = [":headers"],
+            copts = COPTS + extra,
+            alwayslink = True,
+        ),
+        cc_library(
+            name = "thr_rtld" + suffix,
+            srcs = ["thread/thr_rtld.c"],
+            textual_hdrs = [":headers"],
+            copts = COPTS + extra + ["-fno-builtin"],
+            alwayslink = True,
+        ),
+    ]
+    for suffix, extra in [("", []), ("_so", ["-fPIC", "-DPIC"])]
+]
+
+symver_map(
+    name = "thr_version_map",
+    maps = ["pthread.map"],
+)
+
+shared_object(
+    name = "libthr.so.3",
+    soname = "libthr.so.3",
+    deps = [":thr_so", ":thr_rtld_so"],
+    version_map = ":thr_version_map",
+    shared_deps = ["//lib/libc:libc.so.7", "//lib/libsys:libsys.so.7"],
+    linkopts = ["-Wl,-znodelete", "-Wl,-zinitfirst", "-Wl,--auxiliary,libsys.so.7", "-lgcc_s"],
+)
+
+static_archive(name = "libthr_a", out = "libthr.a", deps = [":thr", ":thr_rtld"])

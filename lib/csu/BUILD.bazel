@@ -1,0 +1,78 @@
+# Native startup objects (Daemonarchy 1.7 BAZEL-001), by hand from lib/csu/Makefile.inc and lib/csu/<arch>/Makefile.
+# No make is run. One genrule per CPU writes the ten objects the way Makefile.inc's rules do:
+#   crt1.o   = ld -r crt1_s.o crtbrand.o feature_note.o ignore_init_note.o crt1_c.o
+#   gcrt1.o  = the same with crt1_s.S compiled -DGCRT; Scrt1.o = crt1_s.S compiled -fPIC -DPIC
+#   crtbegin.o crtbeginT.o crtend.o from crtbegin.c / crtend.c; crtbeginS.o crtendS.o with -DSHARED -fPIC
+#   crti.o   = ld -r crti_s.o (crti.S, -DLOCORE) crtbrand.o ; crtn.o from crtn.S
+# CFLAGS: -DSTRIP_FBSDID -fno-omit-frame-pointer -I common -I lib/libc/include -I lib/libsys -I <arch>, no SSP.
+# Targets: //lib/csu:crt1.o, gcrt1.o, Scrt1.o, crtbegin.o, crtbeginS.o, crtbeginT.o, crtend.o, crtendS.o, crti.o, crtn.o
+# (each an alias that picks the CPU's genrule output).
+
+config_setting(name = "amd64", constraint_values = ["@platforms//cpu:x86_64"])
+
+config_setting(name = "aarch64", constraint_values = ["@platforms//cpu:aarch64"])
+
+OBJS = ["crt1.o", "gcrt1.o", "Scrt1.o", "crtbegin.o", "crtbeginS.o", "crtbeginT.o", "crtend.o", "crtendS.o", "crti.o", "crtn.o"]
+
+filegroup(
+    name = "headers",
+    srcs = glob(["common/*.h", "amd64/*.h", "aarch64/*.h"]) + ["//lib/libc:include_hdrs", "//lib/libsys:headers"],
+)
+
+[
+    genrule(
+        name = "objs_" + cpu,
+        srcs = [
+            "common/crtbegin.c",
+            "common/crtend.c",
+            "common/crtbrand.S",
+            "common/feature_note.S",
+            "common/ignore_init_note.S",
+            cpu + "/crt1_c.c",
+            cpu + "/crt1_s.S",
+            cpu + "/crti.S",
+            cpu + "/crtn.S",
+            ":headers",
+        ],
+        outs = [cpu + "/" + o for o in OBJS],
+        cmd = " && ".join([
+            "O=$(@D)/" + cpu,
+            "CF='-O2 -pipe -fno-strict-aliasing -fPIE -fno-stack-protector -DSTRIP_FBSDID -fno-omit-frame-pointer -Ilib/csu/common -Ilib/libc/include -Ilib/libsys -Ilib/csu/" + cpu + "'",
+            "CC=/usr/bin/cc",
+            "AF='-DLOCORE'",
+            "$$CC $$CF $$AF -c lib/csu/common/crtbrand.S -o $$O/crtbrand_o.o",
+            "$$CC $$CF $$AF -c lib/csu/common/feature_note.S -o $$O/feature_note_o.o",
+            "$$CC $$CF $$AF -c lib/csu/common/ignore_init_note.S -o $$O/ignore_init_note_o.o",
+            "$$CC $$CF -c lib/csu/" + cpu + "/crt1_c.c -o $$O/crt1_c_o.o",
+            "$$CC $$CF $$AF -c lib/csu/" + cpu + "/crt1_s.S -o $$O/crt1_s_o.o",
+            "$$CC $$CF $$AF -DGCRT -c lib/csu/" + cpu + "/crt1_s.S -o $$O/gcrt1_s_o.o",
+            "$$CC $$CF $$AF -fPIC -DPIC -c lib/csu/" + cpu + "/crt1_s.S -o $$O/Scrt1_s_o.o",
+            "NOTES=\"$$O/crtbrand_o.o $$O/feature_note_o.o $$O/ignore_init_note_o.o $$O/crt1_c_o.o\"",
+            "/usr/bin/ld -r -o $$O/crt1.o $$O/crt1_s_o.o $$NOTES",
+            "/usr/bin/ld -r -o $$O/gcrt1.o $$O/gcrt1_s_o.o $$NOTES",
+            "/usr/bin/ld -r -o $$O/Scrt1.o $$O/Scrt1_s_o.o $$NOTES",
+            "$$CC $$CF -fno-pie -Ilib/csu -c lib/csu/common/crtbegin.c -o $$O/crtbegin.o",
+            "$$CC $$CF -fno-pie -Ilib/csu -c lib/csu/common/crtbegin.c -o $$O/crtbeginT.o",
+            "$$CC $$CF -Ilib/csu -DSHARED -fPIC -c lib/csu/common/crtbegin.c -o $$O/crtbeginS.o",
+            "$$CC $$CF -fno-pie -Ilib/csu -c lib/csu/common/crtend.c -o $$O/crtend.o",
+            "$$CC $$CF -Ilib/csu -DSHARED -fPIC -c lib/csu/common/crtend.c -o $$O/crtendS.o",
+            "$$CC $$CF $$AF -c lib/csu/" + cpu + "/crti.S -o $$O/crti_s_o.o",
+            "/usr/bin/ld -r -o $$O/crti.o $$O/crti_s_o.o $$O/crtbrand_o.o",
+            "$$CC $$CF $$AF -c lib/csu/" + cpu + "/crtn.S -o $$O/crtn.o",
+            "rm -f $$O/*_o.o",
+        ]),
+    )
+    for cpu in ["amd64", "aarch64"]
+]
+
+[
+    alias(
+        name = o,
+        actual = select({
+            ":amd64": ":amd64/" + o,
+            ":aarch64": ":aarch64/" + o,
+        }),
+        visibility = ["//visibility:public"],
+    )
+    for o in OBJS
+]
