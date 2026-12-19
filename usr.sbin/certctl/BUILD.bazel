@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/certctl/Makefile, read by hand: PROG=certctl (certctl.c), LIBADD=crypto linked shared by path as shipped.
+# BOOTSTRAPPING is not defined. The tests subdirectory and the man page are not built here.
+_LIBS = ["//secure/lib/libcrypto:libcrypto.so.35"]
+
+cc_binary(
+    name = "certctl",
+    srcs = ["certctl.c"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

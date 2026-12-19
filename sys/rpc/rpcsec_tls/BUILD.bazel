@@ -1,0 +1,2 @@
+# RPC protocol definitions that usr.sbin/rpc.tlsservd and usr.sbin/rpc.tlsclntd run through rpcgen.
+exports_files(["rpctlscd.x", "rpctlssd.x"])

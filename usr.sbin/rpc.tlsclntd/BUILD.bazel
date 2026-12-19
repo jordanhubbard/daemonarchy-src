@@ -1,0 +1,50 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/rpc.tlsclntd/Makefile, read by hand: SRCS=rpc.tlsclntd.c rpc.tlscommon.c (.PATH: usr.sbin/rpc.tlsservd, so the
+# rpc.tlsservd copy) and the rpcgen output rpctlscd.h rpctlscd_svc.c rpctlscd_xdr.c from sys/rpc/rpcsec_tls/rpctlscd.x
+# (RPCGEN=RPCGEN_CPP=cpp rpcgen -L -C -M; -h, -m, -c), CFLAGS+=-I. -I usr.sbin/rpc.tlsservd, LIBADD=ssl crypto util
+# (shared by path as shipped).
+_LIBS = [
+    "//secure/lib/libssl:libssl.so.35",
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//lib/libutil:libutil.so.10",
+]
+
+genrule(
+    name = "rpctlscd_h",
+    srcs = ["//sys/rpc/rpcsec_tls:rpctlscd.x"],
+    outs = ["rpctlscd.h"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -L -C -M -h -o $@ $(location //sys/rpc/rpcsec_tls:rpctlscd.x)",
+)
+
+genrule(
+    name = "rpctlscd_svc_c",
+    srcs = ["//sys/rpc/rpcsec_tls:rpctlscd.x"],
+    outs = ["rpctlscd_svc.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -L -C -M -m -o $@ $(location //sys/rpc/rpcsec_tls:rpctlscd.x)",
+)
+
+genrule(
+    name = "rpctlscd_xdr_c",
+    srcs = ["//sys/rpc/rpcsec_tls:rpctlscd.x"],
+    outs = ["rpctlscd_xdr.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -L -C -M -c -o $@ $(location //sys/rpc/rpcsec_tls:rpctlscd.x)",
+)
+
+cc_binary(
+    name = "rpc.tlsclntd",
+    srcs = [
+        "rpc.tlsclntd.c",
+        "//usr.sbin/rpc.tlsservd:rpc.tlscommon.c",
+        "//usr.sbin/rpc.tlsservd:rpc.tlscommon.h",
+        ":rpctlscd_h",
+        ":rpctlscd_svc_c",
+        ":rpctlscd_xdr_c",
+    ],
+    copts = ["-Iusr.sbin/rpc.tlsservd"],
+    includes = ["."],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
