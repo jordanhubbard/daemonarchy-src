@@ -1,0 +1,49 @@
+#!/bin/sh
+# nix-push [-n] [-a ABI] (-w WORLD.nix | STOREPATH...)
+#
+# Copy store paths, with their closure, into the shared Nix binary cache of this host's ABI:
+#   file://$DAEMONARCHY_CACHE/nix/<abi>?compression=zstd
+# i.e. a plain directory of .narinfo files and nar/*.nar.zst on the NFS mount, one directory per ABI (build/cache/abi-id),
+# so a host with a different sysroot or /rescue (hence different derivation inputs) never sees another ABI's paths.
+#
+#   -w WORLD.nix   build every package of the //nix:world index (bazel-bin/nix/world.nix) with nix-build, as
+#                  nix/install-world.sh does, and push them; otherwise the store paths are the arguments (or stdin)
+#   -a ABI         use this ABI id instead of running abi-id
+#   -n             print what would be copied, copy nothing
+#
+# Environment: DAEMONARCHY_CACHE (default /mnt/daemonarchy-cache), SUDO (default "sudo -n"; set it empty when running
+# as root or when the store is yours), NIXOPTS (default: no sandbox and no build users, as on the FreeBSD workers),
+# NIX (default nix).
+#
+# The dev cache is UNSIGNED: nothing here reads, creates or copies a signing key. nix-pull accepts unsigned paths from
+# this directory only. For a signed release cache the holder of the signing key signs the finished cache elsewhere;
+# this script calls NIX_CACHE_SIGN_HOOK, if set, as `$NIX_CACHE_SIGN_HOOK CACHE-DIR` after the copy, and does nothing
+# more. See build/cache/README.md.
+set -e
+HERE=$(cd "$(dirname "$0")" && pwd)
+C=${DAEMONARCHY_CACHE:-/mnt/daemonarchy-cache}
+NIX=${NIX:-nix}
+SUDO=${SUDO-sudo -n}
+NIXOPTS=${NIXOPTS-"--option sandbox false --option build-users-group ''"}
+DRY=0; W=; ABI=${DAEMONARCHY_ABI:-}
+while getopts nw:a: o; do
+  case $o in n) DRY=1 ;; w) W=$OPTARG ;; a) ABI=$OPTARG ;; *) sed -n '2,24p' "$0"; exit 2 ;; esac
+done
+shift $((OPTIND - 1))
+[ -n "$ABI" ] || ABI=$("$HERE/abi-id")
+[ -d "$C/nix" ] || { echo "nix-push: $C/nix missing (run build/cache/mount-cache.sh)" >&2; exit 1; }
+D=$C/nix/$ABI
+if [ -n "$W" ]; then
+  paths=$($SUDO sh -c "nix-build --no-out-link $NIXOPTS -E 'builtins.attrValues (import $W {})'")
+elif [ $# -gt 0 ]; then paths="$*"
+else paths=$(cat); fi
+[ -n "$paths" ] || { echo "nix-push: no store paths" >&2; exit 1; }
+n=$(echo $paths | wc -w | tr -d ' ')
+echo "nix-push: $n store paths -> $D (ABI $ABI)"
+if [ $DRY = 1 ]; then for p in $paths; do echo "$p"; done; exit 0; fi
+mkdir -p "$D"
+: > "$D/.last-used"
+# Unsigned by design: --no-check-sigs lets Nix copy paths it built itself (they carry no signature).
+$SUDO $NIX --extra-experimental-features nix-command copy --no-check-sigs --to "file://$D?compression=zstd" $paths
+echo "nix-push: cache now holds $(ls "$D"/*.narinfo 2>/dev/null | wc -l | tr -d ' ') store paths, $(du -sk "$D" | cut -f1) KB"
+if [ -n "${NIX_CACHE_SIGN_HOOK:-}" ]; then "$NIX_CACHE_SIGN_HOOK" "$D"; fi

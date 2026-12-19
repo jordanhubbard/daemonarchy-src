@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""nfs-forward SERVER [PORT]: relay 127.0.0.1:PORT (default 2049) to SERVER:2049 until killed.
+
+For a VM behind QEMU user-mode networking on a macOS host that denies the QEMU process access to the local network
+(macOS "Local Network" privacy): the guest reaches the host as 10.0.2.2, which QEMU maps to the host's loopback, but
+cannot reach the file server directly. Run this on the Mac host (an ssh session may reach the LAN; QEMU may not), then
+mount-cache.sh -s 10.0.2.2 inside the guest. NFSv4 needs only port 2049. The file server sees the Mac host's own
+address, which is the one exported. Run it in the background and keep its pid:
+
+    nohup python3 nfs-forward SERVER > /tmp/nfs-forward.log 2>&1 & echo $! > /tmp/nfs-forward.pid
+
+Stop it with kill of that pid only. It binds loopback only, so nothing else on the network can use it.
+"""
+import socket, sys, threading
+
+def pump(a, b):
+    try:
+        while True:
+            d = a.recv(65536)
+            if not d:
+                break
+            b.sendall(d)
+    except OSError as e:
+        print('relay:', e, file=sys.stderr, flush=True)
+    finally:
+        for s in (a, b):
+            try: s.shutdown(socket.SHUT_RDWR)
+            except OSError: pass
+            s.close()
+
+def main():
+    server = sys.argv[1]
+    port = int(sys.argv[2]) if len(sys.argv) > 2 else 2049
+    l = socket.socket()
+    l.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    l.bind(("127.0.0.1", port))
+    l.listen(64)
+    while True:
+        c, _ = l.accept()
+        try:
+            u = socket.create_connection((server, 2049), timeout=10)
+            u.settimeout(None)
+        except OSError as e:
+            print('connect to server failed:', e, file=sys.stderr, flush=True)
+            c.close(); continue
+        for a, b in ((c, u), (u, c)):
+            threading.Thread(target=pump, args=(a, b), daemon=True).start()
+
+main()

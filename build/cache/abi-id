@@ -1,0 +1,68 @@
+#!/bin/sh
+# abi-id: print the ABI id that partitions the shared build caches.
+#
+#   <os><release>-<cpu>-<fingerprint>      e.g. freebsd16.0-amd64-3f9a1c0b27de
+#
+# The fingerprint is 12 hex digits of a SHA-256 over what native rules read from the host and cannot see in their
+# declared inputs: the whole /usr/include tree (path and content hash), and the system libraries and start files
+# (/lib/lib*, /usr/lib/lib*, /usr/lib/*.o, and the static /rescue tools that Nix derivations use as their builder:
+# path and content hash; symlinks by target). Two hosts whose system
+# headers or libraries differ get different ids, so a cache entry made against one is never served to the other.
+#
+# When the sysroot becomes a hermetic Bazel target, set DAEMONARCHY_SYSROOT_DIGEST to that target's digest: it then
+# replaces the host scan (the id is <os><release>-<cpu>-<first 12 hex of the digest>).
+#
+# Usage: abi-id [-v]      -v also prints the part digests on stderr
+# Environment: DAEMONARCHY_SYSROOT_DIGEST, ABI_ROOT (scan a different root, default /; for tests)
+set -e
+LC_ALL=C; export LC_ALL
+R=${ABI_ROOT:-}
+v=0; [ "$1" = -v ] && v=1
+
+if command -v sha256 >/dev/null 2>&1; then
+  hs() { sha256 -q; }               # hash of stdin
+  hfiles() { xargs -0 sha256; }     # one "hash and path" line per NUL-separated path on stdin
+else
+  hs() { sha256sum | cut -d' ' -f1; }
+  hfiles() { xargs -0 sha256sum; }
+fi
+
+os=$(uname -s | tr 'A-Z' 'a-z')
+rel=$(uname -r | sed 's/-.*//')
+cpu=$(uname -m)
+case $cpu in
+  arm64) cpu=aarch64 ;;
+  x86_64) cpu=amd64 ;;
+esac
+
+# With ABI_ROOT set, the root prefix is dropped from the listing, so a copy of a tree has the id of the original.
+strip() { if [ -n "$R" ]; then sed "s|$R/|/|g"; else cat; fi; }
+
+# scan PATH...: the regular files with their content hashes, then the symlinks with their targets, each sorted by
+# path. Batched (xargs), so a host with 4000 headers costs a few hundred milliseconds, not thousands of forks.
+scan() {
+  find "$@" -type f 2>/dev/null | sort | tr '\n' '\0' | hfiles
+  find "$@" -type l 2>/dev/null | sort | tr '\n' '\0' |
+    xargs -0 sh -c 'for f; do printf "%s -> %s\n" "$f" "$(readlink "$f")"; done' sh
+}
+
+# The system libraries and start files, by glob (top-level names only): hashes of regular files, targets of links.
+libs_list() {
+  for f in "$R"/lib/lib* "$R"/usr/lib/lib* "$R"/usr/lib/*.o "$R"/rescue/*; do
+    if [ -e "$f" ] || [ -L "$f" ]; then echo "$f"; fi
+  done | sort | tr '\n' '\0'
+}
+libs_scan() {
+  libs_list | xargs -0 sh -c 'for f; do if [ -L "$f" ]; then printf "%s -> %s\n" "$f" "$(readlink "$f")"; fi; done' sh
+  libs_list | xargs -0 sh -c 'for f; do if [ -f "$f" ] && [ ! -L "$f" ]; then echo "$f"; fi; done' sh | tr '\n' '\0' | hfiles
+}
+
+if [ -n "$DAEMONARCHY_SYSROOT_DIGEST" ]; then
+  fp=$(printf '%s' "$DAEMONARCHY_SYSROOT_DIGEST" | sed 's/^sha256://' | cut -c1-12)
+else
+  inc=$(scan "$R/usr/include" | strip | hs)
+  libs=$(libs_scan | strip | hs)
+  fp=$(printf '%s\n%s\n' "$inc" "$libs" | hs | cut -c1-12)
+  [ $v = 1 ] && echo "include $inc  libs $libs" >&2
+fi
+echo "$os$rel-$cpu-$fp"

@@ -1,0 +1,65 @@
+#!/bin/sh
+# bz [BAZEL STARTUP OPTIONS] COMMAND [ARGS]
+#
+# Bazel with the shared build cache. For build, test, run and coverage it adds
+#   --disk_cache=$DAEMONARCHY_CACHE/bazel/<abi>
+#   --action_env=DAEMONARCHY_ABI=<abi>
+# where <abi> comes from build/cache/abi-id. The disk cache directory is per ABI, so hosts with different system
+# headers or libraries never share entries; the action environment carries the ABI too, so the id is also part of
+# every action key and a cache directory copied or mounted under the wrong name still cannot serve a foreign entry.
+# Every other command goes to Bazel unchanged.
+#
+# Environment:
+#   DAEMONARCHY_CACHE      the mounted cache root (default /mnt/daemonarchy-cache)
+#   DAEMONARCHY_ABI        use this id instead of running abi-id (keep it in the environment of a session; scanning
+#                          the headers takes a second or two)
+#   BZ_REQUIRE_CACHE=1     fail when the cache is not mounted (default: warn and build without the shared cache)
+#   BZ_GC=bazel            also let Bazel's own idle-time collector trim this ABI's directory, with
+#                          BZ_GC_MAX_SIZE (default 400G) and BZ_GC_MAX_AGE (default 60d); see build/cache/README.md
+#                          for why the default is off and build/cache/gc is used instead
+#   BAZEL                  the bazel binary (default bazel)
+set -e
+HERE=$(cd "$(dirname "$0")" && pwd)
+C=${DAEMONARCHY_CACHE:-/mnt/daemonarchy-cache}
+BAZEL=${BAZEL:-bazel}
+
+# Split startup options from the command: the first word that does not start with "-" is the command.
+pre=""; cmd=""
+while [ $# -gt 0 ]; do
+  case $1 in
+    -*) pre="$pre
+$1"; shift ;;
+    *) cmd=$1; shift; break ;;
+  esac
+done
+[ -n "$cmd" ] || exec $BAZEL $pre
+
+case $cmd in
+  build|test|run|coverage) ;;
+  *) set -- "$cmd" "$@"; IFS='
+'; exec $BAZEL $pre "$@" ;;
+esac
+
+if [ ! -d "$C/bazel" ]; then
+  if [ "$BZ_REQUIRE_CACHE" = 1 ]; then echo "bz: $C is not mounted (run build/cache/mount-cache.sh)" >&2; exit 1; fi
+  echo "bz: warning: $C/bazel missing, building without the shared cache" >&2
+  set -- "$cmd" "$@"; IFS='
+'; exec $BAZEL $pre "$@"
+fi
+
+ABI=${DAEMONARCHY_ABI:-$("$HERE/abi-id")}
+D=$C/bazel/$ABI
+mkdir -p "$D"
+: > "$D/.last-used"
+extra="--disk_cache=$D
+--action_env=DAEMONARCHY_ABI=$ABI"
+if [ "$BZ_GC" = bazel ]; then
+  extra="$extra
+--experimental_disk_cache_gc_max_size=${BZ_GC_MAX_SIZE:-400G}
+--experimental_disk_cache_gc_max_age=${BZ_GC_MAX_AGE:-60d}"
+fi
+echo "bz: ABI $ABI, disk cache $D" >&2
+# Startup options and extra options contain no spaces (paths under the cache root excepted: do not put spaces there).
+IFS='
+'
+exec $BAZEL $pre "$cmd" $extra "$@"
