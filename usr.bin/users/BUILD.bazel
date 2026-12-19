@@ -1,0 +1,11 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/users/Makefile: PROG_CXX=users (users.cc), CXXFLAGS -fno-rtti.
+
+cc_binary(
+    name = "users",
+    srcs = ["users.cc"],
+    copts = ["-fno-rtti"],
+    linkopts = ["-lc++", "-lm"],
+    visibility = ["//visibility:public"],
+)

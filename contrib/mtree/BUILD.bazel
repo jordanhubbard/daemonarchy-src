@@ -1,6 +1,21 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
 # usr.sbin/nmtree builds these (its Makefile .PATH contrib/mtree).
 filegroup(
     name = "mtree_srcs",
     srcs = glob(["*.c", "*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+# usr.bin/xinstall (.PATH contrib/mtree, CFLAGS -I contrib/mtree) takes getid.c and these headers.
+exports_files(["getid.c"])
+
+cc_library(
+    name = "mtree_headers",
+    hdrs = [
+        "extern.h",
+        "mtree.h",
+    ],
+    includes = ["."],
     visibility = ["//visibility:public"],
 )

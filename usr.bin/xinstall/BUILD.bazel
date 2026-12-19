@@ -1,0 +1,17 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/xinstall/Makefile: PROG=xinstall PROGNAME=install (so the target is named install), SRCS=xinstall.c getid.c (getid.c from
+# contrib/mtree on .PATH), CFLAGS -I contrib/mtree -I lib/libnetbsd -DWITH_MD5 -DWITH_RIPEMD160 (BOOTSTRAPPING is not defined),
+# LIBADD=md (shared by path).
+_LIBS = ["//lib/libmd:libmd.so.7"]
+
+cc_binary(
+    name = "install",
+    srcs = ["xinstall.c", "//contrib/mtree:getid.c"],
+    copts = ["-DWITH_MD5", "-DWITH_RIPEMD160"],
+    deps = ["//lib/libmd:md_headers", "//contrib/mtree:mtree_headers", "//lib/libnetbsd:netbsd_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

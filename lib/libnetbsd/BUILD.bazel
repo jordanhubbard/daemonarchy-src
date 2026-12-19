@@ -11,3 +11,11 @@ cc_library(
     alwayslink = True,
     visibility = ["//visibility:public"],
 )
+
+# Headers only, for programs that compile with -I lib/libnetbsd but link none of the library (usr.bin/xinstall).
+cc_library(
+    name = "netbsd_headers",
+    hdrs = glob(["**/*.h"]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)

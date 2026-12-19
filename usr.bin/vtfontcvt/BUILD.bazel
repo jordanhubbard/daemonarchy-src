@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/vtfontcvt/Makefile: SRCS=vtfontcvt.c lz4.c; lz4.c is found on .PATH sys/cddl/contrib/opensolaris/common/lz4, CFLAGS -I the same directory.
+
+cc_binary(
+    name = "vtfontcvt",
+    srcs = ["vtfontcvt.c", "//sys/cddl/contrib/opensolaris/common/lz4:lz4.c"],
+    deps = ["//sys/cddl/contrib/opensolaris/common/lz4:lz4_headers"],
+    visibility = ["//visibility:public"],
+)
