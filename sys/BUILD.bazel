@@ -1,3 +1,5 @@
+load("//sys/conf:kernel.bzl", "kernel_build", "kplan_check")
+
 # Header-only package: the kernel RPC headers (rpc/xdr.h and friends) that OpenZFS user code reaches through -I sys.
 filegroup(
     name = "rpc_hdrs",
@@ -40,3 +42,28 @@ exports_files([
 
 # lib/libc/tests/net builds aton_ether_subr.c from it.
 exports_files(["net/if_ethersubr.c"], visibility = ["//visibility:public"])
+
+# --- kernel (Daemonarchy 1.7 BAZEL-001): sys/conf/README.bazel.md ---
+# //sys:kernel builds the GENERIC kernel of the machine Bazel runs on (amd64 or aarch64): bazel-bin/sys/kernel/{kernel,
+# kernel.debug,kernel.full}; //sys:kernel_gen is its build directory (opt_*.h, vnode_if.h, assym.inc ...) and
+# //sys:kernel_objs its objects.  kernel_amd64 and kernel_arm64 name the architecture explicitly.
+config_setting(name = "kernel_cpu_amd64", constraint_values = ["@platforms//cpu:x86_64"])
+
+config_setting(name = "kernel_cpu_arm64", constraint_values = ["@platforms//cpu:aarch64"])
+
+kernel_build(
+    name = "kernel",
+    arch = select({
+        ":kernel_cpu_amd64": "amd64",
+        ":kernel_cpu_arm64": "arm64",
+    }),
+)
+
+kernel_build(name = "kernel_amd64", arch = "amd64", tags = ["manual"])
+
+kernel_build(name = "kernel_arm64", arch = "arm64", tags = ["manual"])
+
+kplan_check(name = "kplan_check_amd64", arch = "amd64")
+
+kplan_check(name = "kplan_check_arm64", arch = "arm64")
+# --- end kernel ---
