@@ -27,11 +27,14 @@ _INSTALLED_SUBDIRS = ["infiniband", "edit", "rpcsvc", "dev/filemon"]
 _ALL_LINK = ["c++-link-executable", "c++-link-dynamic-library", "c++-link-nodeps-dynamic-library"]
 
 def _impl(ctx):
+    cc = ctx.attr.cc
+    if ctx.attr.native_cc:
+        cc = "native_cc.sh"  # toolchain/native_cc.sh, which runs the clang staged by native_cc_tools
     tool_paths = [
-        tool_path(name = "gcc", path = ctx.attr.cc),
-        tool_path(name = "ld", path = ctx.attr.cc),
+        tool_path(name = "gcc", path = cc),
+        tool_path(name = "ld", path = cc),
         tool_path(name = "ar", path = ctx.attr.ar),
-        tool_path(name = "cpp", path = ctx.attr.cc),
+        tool_path(name = "cpp", path = cc),
         tool_path(name = "gcov", path = "/bin/false"),
         tool_path(name = "nm", path = ctx.attr.nm),
         tool_path(name = "objdump", path = ctx.attr.objdump),
@@ -144,6 +147,7 @@ freebsd_cc_toolchain_config = rule(
     implementation = _impl,
     attrs = {
         "cc": attr.string(default = "/usr/bin/cc"),
+        "native_cc": attr.bool(default = False),
         "ar": attr.string(default = "/usr/bin/ar"),
         "nm": attr.string(default = "/usr/bin/nm"),
         "objdump": attr.string(default = "/usr/bin/objdump"),
