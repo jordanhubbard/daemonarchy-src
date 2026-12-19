@@ -1,0 +1,596 @@
+# libexec/rc/Makefile and libexec/rc/rc.d/Makefile, read by hand: nothing is generated; the files are installed as they are.
+# CONFETC, CONFETCEXEC and CONFETCDEFAULTS go to /etc (mode 644, 755 for the executable ones) and /etc/defaults, LIBEXEC_SCRIPTS to /libexec (755),
+# and every rc.d CONFGROUP to /etc/rc.d (mode 555). The groups are filegroups per Makefile group (conditional ones, such as ZFS or PF, follow the MK_* option
+# of the world that installs them). libexec/rc/tests is its own package.
+
+filegroup(
+    name = "etc",
+    srcs = [
+        "network.subr",
+        "rc",
+        "rc.bsdextended",
+        "rc.firewall",
+        "rc.initdiskless",
+        "rc.shutdown",
+        "rc.subr",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "etc_exec",
+    srcs = [
+        "netstart",
+        "pccard_ether",
+        "rc.resume",
+        "rc.suspend",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "defaults",
+    srcs = ["rc.conf"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libexec_scripts",
+    srcs = [
+        "debug.sh",
+        "hooks.sh",
+        "safe_eval.sh",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_base",
+    srcs = [
+        "rc.d/DAEMON",
+        "rc.d/FILESYSTEMS",
+        "rc.d/LOGIN",
+        "rc.d/NETWORKING",
+        "rc.d/SERVERS",
+        "rc.d/adjkerntz",
+        "rc.d/backlight",
+        "rc.d/bgfsck",
+        "rc.d/bridge",
+        "rc.d/cfumass",
+        "rc.d/cleanvar",
+        "rc.d/cleartmp",
+        "rc.d/ddb",
+        "rc.d/defaultroute",
+        "rc.d/devfs",
+        "rc.d/dmesg",
+        "rc.d/dumpon",
+        "rc.d/fsck",
+        "rc.d/growfs",
+        "rc.d/growfs_fstab",
+        "rc.d/growfs_postboot",
+        "rc.d/hostid",
+        "rc.d/hostid_save",
+        "rc.d/hostname",
+        "rc.d/iovctl",
+        "rc.d/ip6addrctl",
+        "rc.d/ipsec",
+        "rc.d/kld",
+        "rc.d/kldxref",
+        "rc.d/ldconfig",
+        "rc.d/linux",
+        "rc.d/local",
+        "rc.d/localpkg",
+        "rc.d/mdconfig",
+        "rc.d/mdconfig2",
+        "rc.d/motd",
+        "rc.d/mountcritlocal",
+        "rc.d/mountcritremote",
+        "rc.d/mountlate",
+        "rc.d/msgs",
+        "rc.d/netif",
+        "rc.d/netoptions",
+        "rc.d/netwait",
+        "rc.d/noshutdown",
+        "rc.d/os-release",
+        "rc.d/pwcheck",
+        "rc.d/quota",
+        "rc.d/random",
+        "rc.d/rarpd",
+        "rc.d/rctl",
+        "rc.d/root",
+        "rc.d/routing",
+        "rc.d/rpcbind",
+        "rc.d/rtadvd",
+        "rc.d/rtsold",
+        "rc.d/savecore",
+        "rc.d/securelevel",
+        "rc.d/serial",
+        "rc.d/static_arp",
+        "rc.d/static_ndp",
+        "rc.d/stf",
+        "rc.d/swap",
+        "rc.d/swaplate",
+        "rc.d/sysctl",
+        "rc.d/sysctl_lastload",
+        "rc.d/sysvipc",
+        "rc.d/tmp",
+        "rc.d/ugidfw",
+        "rc.d/var",
+        "rc.d/var_run",
+        "rc.d/watchdogd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_acct",
+    srcs = [
+        "rc.d/accounting",
+        "rc.d/utx",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_acpi",
+    srcs = [
+        "rc.d/power_profile",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_audit",
+    srcs = [
+        "rc.d/auditd",
+        "rc.d/auditdistd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_autofs",
+    srcs = [
+        "rc.d/automount",
+        "rc.d/automountd",
+        "rc.d/autounmountd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_blocklist",
+    srcs = [
+        "rc.d/blacklistd",
+        "rc.d/blocklistd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_bluetooth",
+    srcs = [
+        "rc.d/bluetooth",
+        "rc.d/bthidd",
+        "rc.d/hcsecd",
+        "rc.d/rfcomm_pppd_server",
+        "rc.d/sdpd",
+        "rc.d/ubthidhci",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_bootparamd",
+    srcs = [
+        "rc.d/bootparams",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_bsnmp",
+    srcs = [
+        "rc.d/bsnmpd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_ccd",
+    srcs = [
+        "rc.d/ccd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_devd",
+    srcs = [
+        "rc.d/devd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_devmatch",
+    srcs = [
+        "rc.d/devmatch",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_dhclient",
+    srcs = [
+        "rc.d/dhclient",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_cron",
+    srcs = [
+        "rc.d/cron",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_ctl",
+    srcs = [
+        "rc.d/ctld",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_geom",
+    srcs = [
+        "rc.d/geli",
+        "rc.d/geli2",
+        "rc.d/gptboot",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_ggated",
+    srcs = [
+        "rc.d/ggated",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_gssd",
+    srcs = [
+        "rc.d/gssd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_hast",
+    srcs = [
+        "rc.d/hastd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_inetd",
+    srcs = [
+        "rc.d/inetd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_ipf",
+    srcs = [
+        "rc.d/ipfilter",
+        "rc.d/ipfs",
+        "rc.d/ipmon",
+        "rc.d/ipnat",
+        "rc.d/ippool",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_ipfw",
+    srcs = [
+        "rc.d/dnctl",
+        "rc.d/ipfw",
+        "rc.d/ipfw_netflow",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_iscsi",
+    srcs = [
+        "rc.d/iscsictl",
+        "rc.d/iscsid",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_natd",
+    srcs = [
+        "rc.d/natd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_jail",
+    srcs = [
+        "rc.d/jail",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_lp",
+    srcs = [
+        "rc.d/lpd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_newsyslog",
+    srcs = [
+        "rc.d/newsyslog",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_nfs",
+    srcs = [
+        "rc.d/lockd",
+        "rc.d/mountd",
+        "rc.d/nfscbd",
+        "rc.d/nfsclient",
+        "rc.d/nfsd",
+        "rc.d/nfsuserd",
+        "rc.d/statd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_nis",
+    srcs = [
+        "rc.d/nisdomain",
+        "rc.d/ypbind",
+        "rc.d/ypldap",
+        "rc.d/yppasswdd",
+        "rc.d/ypserv",
+        "rc.d/ypset",
+        "rc.d/ypupdated",
+        "rc.d/ypxfrd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_nscd",
+    srcs = [
+        "rc.d/nscd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_ntp",
+    srcs = [
+        "rc.d/ntpd",
+        "rc.d/ntpdate",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_nuageinit",
+    srcs = [
+        "rc.d/nuageinit",
+        "rc.d/nuageinit_post_net",
+        "rc.d/nuageinit_user_data_script",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_opensm",
+    srcs = [
+        "rc.d/opensm",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_pf",
+    srcs = [
+        "rc.d/ftp-proxy",
+        "rc.d/pf",
+        "rc.d/pflog",
+        "rc.d/pfsync",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_powerd",
+    srcs = [
+        "rc.d/powerd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_ppp",
+    srcs = [
+        "rc.d/ppp",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_pppoed",
+    srcs = [
+        "rc.d/pppoed",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_syslogd",
+    srcs = [
+        "rc.d/syslogd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_rcmds",
+    srcs = [
+        "rc.d/rwho",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_resolvconf",
+    srcs = [
+        "rc.d/resolv",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_sendmail",
+    srcs = [
+        "rc.d/sendmail",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_ssh",
+    srcs = [
+        "rc.d/sshd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_unbound",
+    srcs = [
+        "rc.d/local_unbound",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_vi",
+    srcs = [
+        "rc.d/virecover",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_sound",
+    srcs = [
+        "rc.d/mixer",
+        "rc.d/virtual_oss",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_hostapd",
+    srcs = [
+        "rc.d/hostapd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_wpa",
+    srcs = [
+        "rc.d/wpa_supplicant",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_zfs",
+    srcs = [
+        "rc.d/zfs",
+        "rc.d/zfsbe",
+        "rc.d/zfsd",
+        "rc.d/zfskeys",
+        "rc.d/zpool",
+        "rc.d/zpoolreguid",
+        "rc.d/zpoolupgrade",
+        "rc.d/zvol",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_syscons",
+    srcs = [
+        "rc.d/moused",
+        "rc.d/msconvd",
+        "rc.d/syscons",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_heimdal",
+    srcs = [
+        "rc.d/ipropd_master",
+        "rc.d/ipropd_slave",
+        "rc.d/kadmind",
+        "rc.d/kdc",
+        "rc.d/kfd",
+        "rc.d/kpasswdd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_ktls",
+    srcs = [
+        "rc.d/tlsclntd",
+        "rc.d/tlsservd",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc_d_rip",
+    srcs = [
+        "rc.d/route6d",
+        "rc.d/routed",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+# Every rc.d script (the groups above split them by package).
+filegroup(
+    name = "rc_d",
+    srcs = glob(
+        ["rc.d/*"],
+        exclude = ["rc.d/Makefile*"],
+    ),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,844 @@
+# packages/*/Makefile: pkgbase package descriptions. Each directory has a Makefile that names the package (WORLDPACKAGE, SUBPACKAGES, PKG_SETS)
+# and includes bsd.pkg.mk, and the UCL manifests (<name>.ucl, common.ucl) that pkg(8) packages are built from. Nothing here builds a file of the
+# world: the packages are made from an installed world by pkg create. 1.7 has no pkg and no make, so these stay as data: one filegroup per package
+# directory (its manifests), and "ucl" for all of them; the Nix packages that Bazel emits take their place.
+
+filegroup(
+    name = "acct",
+    srcs = glob(["acct/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "acpi",
+    srcs = glob(["acpi/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "apm",
+    srcs = glob(["apm/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "at",
+    srcs = glob(["at/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "atf",
+    srcs = glob(["atf/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "audit",
+    srcs = glob(["audit/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "autofs",
+    srcs = glob(["autofs/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "bhyve",
+    srcs = glob(["bhyve/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "blocklist",
+    srcs = glob(["blocklist/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "bluetooth",
+    srcs = glob(["bluetooth/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "bmake",
+    srcs = glob(["bmake/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "bootloader",
+    srcs = glob(["bootloader/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "bsdconfig",
+    srcs = glob(["bsdconfig/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "bsdinstall",
+    srcs = glob(["bsdinstall/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "bsnmp",
+    srcs = glob(["bsnmp/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "bzip2",
+    srcs = glob(["bzip2/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "caroot",
+    srcs = glob(["caroot/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ccdconfig",
+    srcs = glob(["ccdconfig/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "certctl",
+    srcs = glob(["certctl/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "clang",
+    srcs = glob(["clang/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "clibs",
+    srcs = glob(["clibs/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "console-tools",
+    srcs = glob(["console-tools/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "cron",
+    srcs = glob(["cron/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "csh",
+    srcs = glob(["csh/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ctf",
+    srcs = glob(["ctf/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ctl",
+    srcs = glob(["ctl/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "cxgbe-tools",
+    srcs = glob(["cxgbe-tools/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "devd",
+    srcs = glob(["devd/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "devmatch",
+    srcs = glob(["devmatch/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "dhclient",
+    srcs = glob(["dhclient/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "dma",
+    srcs = glob(["dma/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "dtrace",
+    srcs = glob(["dtrace/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "dwatch",
+    srcs = glob(["dwatch/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ee",
+    srcs = glob(["ee/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "efi-tools",
+    srcs = glob(["efi-tools/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "examples",
+    srcs = glob(["examples/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "fd",
+    srcs = glob(["fd/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "fetch",
+    srcs = glob(["fetch/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "firmware-iwm",
+    srcs = glob(["firmware-iwm/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "flua",
+    srcs = glob(["flua/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ftp",
+    srcs = glob(["ftp/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "fwget",
+    srcs = glob(["fwget/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "games",
+    srcs = glob(["games/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "geom",
+    srcs = glob(["geom/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ggate",
+    srcs = glob(["ggate/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "googletest",
+    srcs = glob(["googletest/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "gssd",
+    srcs = glob(["gssd/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hast",
+    srcs = glob(["hast/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hostapd",
+    srcs = glob(["hostapd/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hyperv-tools",
+    srcs = glob(["hyperv-tools/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "inetd",
+    srcs = glob(["inetd/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ipf",
+    srcs = glob(["ipf/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ipfw",
+    srcs = glob(["ipfw/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "iscsi",
+    srcs = glob(["iscsi/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "jail",
+    srcs = glob(["jail/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "kerberos",
+    srcs = glob(["kerberos/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "kerberos-kdc",
+    srcs = glob(["kerberos-kdc/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "kernel-man",
+    srcs = glob(["kernel-man/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "kyua",
+    srcs = glob(["kyua/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "lib9p",
+    srcs = glob(["lib9p/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libarchive",
+    srcs = glob(["libarchive/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libbegemot",
+    srcs = glob(["libbegemot/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libblocksruntime",
+    srcs = glob(["libblocksruntime/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libbsdstat",
+    srcs = glob(["libbsdstat/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libcasper",
+    srcs = glob(["libcasper/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libcompat",
+    srcs = glob(["libcompat/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libcompiler_rt",
+    srcs = glob(["libcompiler_rt/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libcuse",
+    srcs = glob(["libcuse/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libdwarf",
+    srcs = glob(["libdwarf/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libevent1",
+    srcs = glob(["libevent1/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libexecinfo",
+    srcs = glob(["libexecinfo/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libipt",
+    srcs = glob(["libipt/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libldns",
+    srcs = glob(["libldns/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libmagic",
+    srcs = glob(["libmagic/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libmilter",
+    srcs = glob(["libmilter/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libpathconv",
+    srcs = glob(["libpathconv/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "librpcsec_gss",
+    srcs = glob(["librpcsec_gss/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "librss",
+    srcs = glob(["librss/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libsqlite3",
+    srcs = glob(["libsqlite3/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libthread_db",
+    srcs = glob(["libthread_db/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libucl",
+    srcs = glob(["libucl/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libvgl",
+    srcs = glob(["libvgl/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libvmmapi",
+    srcs = glob(["libvmmapi/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libyaml",
+    srcs = glob(["libyaml/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "lld",
+    srcs = glob(["lld/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "lldb",
+    srcs = glob(["lldb/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "local-unbound",
+    srcs = glob(["local-unbound/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "locales",
+    srcs = glob(["locales/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "lp",
+    srcs = glob(["lp/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "mandoc",
+    srcs = glob(["mandoc/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "mlx-tools",
+    srcs = glob(["mlx-tools/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "mtree",
+    srcs = glob(["mtree/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "natd",
+    srcs = glob(["natd/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ncurses",
+    srcs = glob(["ncurses/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "netmap",
+    srcs = glob(["netmap/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "newsyslog",
+    srcs = glob(["newsyslog/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "nfs",
+    srcs = glob(["nfs/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ntp",
+    srcs = glob(["ntp/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "nuageinit",
+    srcs = glob(["nuageinit/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "nvme-tools",
+    srcs = glob(["nvme-tools/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "openssl",
+    srcs = glob(["openssl/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "pam",
+    srcs = glob(["pam/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "periodic",
+    srcs = glob(["periodic/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "pf",
+    srcs = glob(["pf/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "pkg-bootstrap",
+    srcs = glob(["pkg-bootstrap/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "pkgconf",
+    srcs = glob(["pkgconf/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "pmc",
+    srcs = glob(["pmc/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "powerd",
+    srcs = glob(["powerd/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ppp",
+    srcs = glob(["ppp/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "quotacheck",
+    srcs = glob(["quotacheck/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rc",
+    srcs = glob(["rc/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rcmds",
+    srcs = glob(["rcmds/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rdma",
+    srcs = glob(["rdma/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rescue",
+    srcs = glob(["rescue/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "resolvconf",
+    srcs = glob(["resolvconf/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "rip",
+    srcs = glob(["rip/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "runtime",
+    srcs = glob(["runtime/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "sendmail",
+    srcs = glob(["sendmail/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "smart",
+    srcs = glob(["smart/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "smbutils",
+    srcs = glob(["smbutils/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "sound",
+    srcs = glob(["sound/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ssh",
+    srcs = glob(["ssh/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "syscons-data",
+    srcs = glob(["syscons-data/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "syslogd",
+    srcs = glob(["syslogd/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "tcpd",
+    srcs = glob(["tcpd/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "telnet",
+    srcs = glob(["telnet/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "tests",
+    srcs = glob(["tests/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "toolchain",
+    srcs = glob(["toolchain/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ufs",
+    srcs = glob(["ufs/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "utilities",
+    srcs = glob(["utilities/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "vi",
+    srcs = glob(["vi/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "vt-data",
+    srcs = glob(["vt-data/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "wpa",
+    srcs = glob(["wpa/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "xz",
+    srcs = glob(["xz/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "yp",
+    srcs = glob(["yp/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "zfs",
+    srcs = glob(["zfs/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "zlib",
+    srcs = glob(["zlib/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "zoneinfo",
+    srcs = glob(["zoneinfo/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "zstd",
+    srcs = glob(["zstd/*.ucl"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "ucl",
+    srcs = glob(["*/*.ucl"]),
+    visibility = ["//visibility:public"],
+)

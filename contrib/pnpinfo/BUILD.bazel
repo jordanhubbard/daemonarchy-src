@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# contrib/pnpinfo/Makefile: PROG=pnpinfo, CFLAGS=-Wall. It is built for i386 only (usr.sbin/Makefile.i386 lists it; Makefile.amd64
+# leaves it out because it crashes there), so it is incompatible with the installed CPUs and no WORLD_MEMBERS entry is needed.
+cc_binary(
+    name = "pnpinfo",
+    srcs = [
+        "pnpinfo.c",
+        "pnpinfo.h",
+    ],
+    copts = ["-Wall"],
+    target_compatible_with = ["@platforms//cpu:x86_32"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["pnpinfo.8"],
+    visibility = ["//visibility:public"],
+)

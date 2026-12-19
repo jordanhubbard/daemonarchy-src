@@ -1,0 +1,66 @@
+# release/ builds installation media and VM/cloud images with `make release` (release.sh, Makefile*.inc1, the per-image Makefile.*), by
+# running a chroot world build, bsdinstall and mkimg. Those are build orchestration for the make build, not files of the world, and 1.7 produces
+# its images another way (the base-image pipeline), so nothing is built here: the scripts, templates and per-CPU boot/image descriptions are kept
+# as filegroups, one per subdirectory, with the files of the top directory in "top".
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "top",
+    srcs = glob(
+        ["*"],
+        exclude = [
+            "BUILD.bazel",
+        ],
+        exclude_directories = 1,
+    ),
+)
+
+filegroup(
+    name = "amd64",
+    srcs = glob(["amd64/**"]),
+)
+
+filegroup(
+    name = "arm",
+    srcs = glob(["arm/**"]),
+)
+
+filegroup(
+    name = "arm64",
+    srcs = glob(["arm64/**"]),
+)
+
+filegroup(
+    name = "i386",
+    srcs = glob(["i386/**"]),
+)
+
+filegroup(
+    name = "powerpc",
+    srcs = glob(["powerpc/**"]),
+)
+
+filegroup(
+    name = "riscv",
+    srcs = glob(["riscv/**"]),
+)
+
+filegroup(
+    name = "scripts",
+    srcs = glob(["scripts/**"]),
+)
+
+filegroup(
+    name = "tools",
+    srcs = glob(["tools/**"]),
+)
+
+filegroup(
+    name = "pkg_repos",
+    srcs = glob(["pkg_repos/**"]),
+)
+
+filegroup(
+    name = "packages",
+    srcs = glob(["packages/**"]),
+)
