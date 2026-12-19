@@ -1,0 +1,5 @@
+# autofs_ioctl.h, which usr.sbin/autofs compiles against (CFLAGS+=-I sys/fs/autofs).
+exports_files(
+    ["autofs_ioctl.h"],
+    visibility = ["//visibility:public"],
+)

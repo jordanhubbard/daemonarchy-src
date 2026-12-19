@@ -30,3 +30,6 @@ filegroup(
     srcs = ["rfcomm_sppd.1"],
     visibility = ["//visibility:public"],
 )
+
+# rfcomm_sdp.c is also built by usr.sbin/bluetooth/rfcomm_pppd (.PATH).
+exports_files(["rfcomm_sdp.c"])

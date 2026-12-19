@@ -2,4 +2,6 @@
 exports_files(glob([
     "*.c",
     "*.h",
+    "*.l",
+    "*.y",
 ]))

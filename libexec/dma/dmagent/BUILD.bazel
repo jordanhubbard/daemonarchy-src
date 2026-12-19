@@ -1,0 +1,74 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//build:lib.bzl", "shared_link")
+
+# libexec/dma/dmagent/Makefile + libexec/dma/Makefile.inc, read by hand: PROG=dma, SRCS=aliases_parse.y aliases_scan.l base64.c conf.c crypto.c
+# dma.c dns.c local.c mail.c net.c spool.c util.c (contrib/dma on .PATH), CFLAGS -I contrib/dma -DHAVE_REALLOCF -DHAVE_STRLCPY
+# -DHAVE_GETPROGNAME and the CONF_PATH, LIBEXEC_PATH, DMA_VERSION, DMA_ROOT_USER, DMA_GROUP strings, plus -DOPENSSL_API_COMPAT=0x10100000L,
+# YFLAGS=-i, LIBADD=ssl crypto (shared by path as shipped). The parser is `yacc -i -d -o aliases_parse.c` and the scanner `lex -o aliases_scan.c`.
+# The setgid mode 2555, the CONFS and mailer.conf are install steps.
+_LIBS = [
+    "//secure/lib/libssl:libssl.so.35",
+    "//secure/lib/libcrypto:libcrypto.so.35",
+]
+
+# One yacc run per output, in a scratch directory, so that the `#include "aliases_parse.i"` that `yacc -i` writes into the parser
+# resolves next to the generated aliases_parse.c.
+[genrule(
+    name = "aliases_parse_" + e,
+    srcs = ["//contrib/dma:aliases_parse.y"],
+    outs = ["aliases_parse." + e],
+    cmd = "T=$$(mktemp -d) && cp $(location //contrib/dma:aliases_parse.y) $$T/aliases_parse.y && (cd $$T && /usr/bin/yacc -i -d -o aliases_parse.c aliases_parse.y) && cp $$T/aliases_parse.%s $@" % e,
+) for e in ["c", "h", "i"]]
+
+cc_library(
+    name = "aliases_parse_inc",
+    textual_hdrs = [
+        ":aliases_parse_h",
+        ":aliases_parse_i",
+    ],
+    includes = ["."],
+)
+
+genrule(
+    name = "aliases_scan_c",
+    srcs = ["//contrib/dma:aliases_scan.l"],
+    outs = ["aliases_scan.c"],
+    cmd = "/usr/bin/lex -o $@ $(location //contrib/dma:aliases_scan.l)",
+)
+
+cc_binary(
+    name = "dma",
+    srcs = [
+        ":aliases_parse_c",
+        ":aliases_scan_c",
+        "//contrib/dma:base64.c",
+        "//contrib/dma:conf.c",
+        "//contrib/dma:crypto.c",
+        "//contrib/dma:dma.c",
+        "//contrib/dma:dfcompat.h",
+        "//contrib/dma:dma.h",
+        "//contrib/dma:dns.c",
+        "//contrib/dma:local.c",
+        "//contrib/dma:mail.c",
+        "//contrib/dma:net.c",
+        "//contrib/dma:spool.c",
+        "//contrib/dma:util.c",
+    ],
+    copts = [
+        "-Icontrib/dma",
+        "-I$(BINDIR)/libexec/dma/dmagent",
+        "-DHAVE_REALLOCF",
+        "-DHAVE_STRLCPY",
+        "-DHAVE_GETPROGNAME",
+        "-DCONF_PATH='\"/etc/dma\"'",
+        "-DLIBEXEC_PATH='\"/usr/libexec\"'",
+        "-DDMA_VERSION='\"v0.13+\"'",
+        "-DDMA_ROOT_USER='\"mailnull\"'",
+        "-DDMA_GROUP='\"mail\"'",
+        "-DOPENSSL_API_COMPAT=0x10100000L",
+    ],
+    deps = [":aliases_parse_inc"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

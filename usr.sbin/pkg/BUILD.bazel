@@ -1,0 +1,48 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/pkg/Makefile, read by hand: PROG=pkg, SRCS=pkg.c rsa.c dns_utils.c config.c ecc.c hash.c, CFLAGS -I contrib/libucl/include
+# -I contrib/libder/libder -I crypto/libecc/include, LIBADD=archive der fetch jail pkgecc ucl crypto ssl util md (der and pkgecc are INTERNALLIB
+# archives, linked in; the rest shared by path as shipped: NEEDED libarchive libfetch libjail libprivateucl libcrypto libssl libutil libmd).
+# The CONFS (FreeBSD.conf.<branch>, installed to /etc/pkg) and the tests subdirectory are not built here.
+_LIBS = [
+    "//lib/libarchive:libarchive.so.7",
+    "//lib/libfetch:libfetch.so.6",
+    "//lib/libjail:libjail.so.1",
+    "//lib/libucl:libprivateucl.so.1",
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//secure/lib/libssl:libssl.so.35",
+    "//lib/libutil:libutil.so.10",
+    "//lib/libmd:libmd.so.7",
+]
+
+cc_binary(
+    name = "pkg",
+    srcs = [
+        "config.c",
+        "dns_utils.c",
+        "ecc.c",
+        "hash.c",
+        "pkg.c",
+        "rsa.c",
+    ] + glob(["*.h"]),
+    copts = [
+        "-Iusr.sbin/pkg",
+        "-Icontrib/libucl/include",
+        "-Icontrib/libder/libder",
+        "-Icrypto/libecc/include",
+    ],
+    deps = [
+        "//lib/libarchive:archive_headers",
+        "//lib/libder:der",
+        "//lib/libfetch:fetch_headers",
+        "//lib/libjail:jail_headers",
+        "//lib/libmd:md_headers",
+        "//lib/libucl:ucl_headers",
+        "//lib/libutil:util_headers",
+        "//secure/lib/libpkgecc:pkgecc",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

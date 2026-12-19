@@ -1,0 +1,25 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/mount_smbfs/Makefile, read by hand: PROG=mount_smbfs (mount_smbfs.c on .PATH contrib/smbfs/mount_smbfs), CFLAGS -DSMBFS
+# -I contrib/smbfs/include, LIBADD=smb util (shared by path as shipped).
+_LIBS = [
+    "//lib/libsmb:libsmb.so.4",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "mount_smbfs",
+    srcs = ["//contrib/smbfs:mount_smbfs/mount_smbfs.c"],
+    copts = [
+        "-DSMBFS",
+        "-Icontrib/smbfs/include",
+    ],
+    deps = [
+        "//lib/libsmb:smb_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

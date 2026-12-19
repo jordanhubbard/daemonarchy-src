@@ -5,8 +5,7 @@ exports_files(
         "lib/smb/*.h",
         "include/*.h",
         "include/netsmb/*.h",
-        "smbutil/*.c",
-        "smbutil/*.h",
+        "mount_smbfs/*.c",
     ]),
     visibility = ["//visibility:public"],
 )

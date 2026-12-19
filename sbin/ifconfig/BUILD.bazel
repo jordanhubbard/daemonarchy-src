@@ -1,0 +1,63 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/ifconfig/Makefile, read by hand with the default options (MK_INET_SUPPORT, MK_INET6_SUPPORT, MK_WIRELESS_SUPPORT, MK_USB, MK_PF, MK_JAIL and
+# MK_NETLINK_SUPPORT on): PROG=ifconfig, the 26 SRCS of the Makefile, CFLAGS -I lib/libifconfig -DINET6 -DINET -DJAIL (and the -W flags,
+# not needed here), LIBADD=ifconfig m util 80211 jail nv (ifconfig is the INTERNALLIB archive of //lib/libifconfig, linked in; the others
+# are linked shared by path as shipped: NEEDED libm libutil lib80211 libjail libnv).
+_LIBS = [
+    "//lib/msun:libm.so.5",
+    "//lib/libutil:libutil.so.10",
+    "//lib/lib80211:lib80211.so.1",
+    "//lib/libjail:libjail.so.1",
+    "//lib/libnv:libnv.so.1",
+]
+
+cc_binary(
+    name = "ifconfig",
+    srcs = [
+        "af_inet.c",
+        "af_inet6.c",
+        "af_link.c",
+        "af_nd6.c",
+        "carp.c",
+        "ifbridge.c",
+        "ifclone.c",
+        "ifconfig.c",
+        "ifconfig_netlink.c",
+        "iffib.c",
+        "ifgeneve.c",
+        "ifgif.c",
+        "ifgre.c",
+        "ifgroup.c",
+        "ifieee80211.c",
+        "ifipsec.c",
+        "iflagg.c",
+        "ifmac.c",
+        "ifmedia.c",
+        "ifpfsync.c",
+        "ifstf.c",
+        "ifue.c",
+        "ifvfstatus.c",
+        "ifvlan.c",
+        "ifvxlan.c",
+        "sfp.c",
+    ] + glob(["*.h"]),
+    copts = [
+        "-Ilib/libifconfig",
+        "-Isbin/ifconfig",
+        "-DINET6",
+        "-DINET",
+        "-DJAIL",
+    ],
+    deps = [
+        "//lib/lib80211:80211_headers",
+        "//lib/libifconfig:ifconfig",
+        "//lib/libjail:jail_headers",
+        "//lib/libnv:nv_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
