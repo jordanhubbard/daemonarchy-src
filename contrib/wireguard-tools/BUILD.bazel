@@ -1,0 +1,40 @@
+# The wireguard-tools sources usr.bin/wg builds from (.PATH contrib/wireguard-tools).
+filegroup(
+    name = "wg_srcs",
+    srcs = [
+        "config.c",
+        "curve25519.c",
+        "encoding.c",
+        "genkey.c",
+        "ipc.c",
+        "pubkey.c",
+        "set.c",
+        "setconf.c",
+        "show.c",
+        "showconf.c",
+        "terminal.c",
+        "wg.c",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "wg_hdrs",
+    srcs = [
+        "config.h",
+        "containers.h",
+        "ctype.h",
+        "curve25519-fiat32.h",
+        "curve25519-hacl64.h",
+        "curve25519.h",
+        "encoding.h",
+        "ipc-freebsd.h",
+        "ipc-uapi-unix.h",
+        "ipc-uapi.h",
+        "ipc.h",
+        "subcommands.h",
+        "terminal.h",
+        "version.h",
+    ],
+    visibility = ["//visibility:public"],
+)

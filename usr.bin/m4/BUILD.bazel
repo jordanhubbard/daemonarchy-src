@@ -1,0 +1,48 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/m4/Makefile: SRCS=eval.c expr.c look.c main.c misc.c gnum4.c trace.c parser.y tokenizer.l (bootstrap_m4_tokenizer is not a
+# target here, so tokenizer.l is used), CFLAGS -DEXTENDED -I${.CURDIR} -I lib/libopenbsd, LIBADD=m (shared by path) and openbsd (static).
+# parser.y becomes parser.c and parser.h with `yacc -d -o` (YFLAGS=-d) and tokenizer.l becomes tokenizer.c with `lex -o` (bsd.dep.mk).
+_LIBS = ["//lib/msun:libm.so.5"]
+
+genrule(
+    name = "parser_c",
+    srcs = ["parser.y"],
+    outs = [
+        "parser.c",
+        "parser.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location parser.c) $<",
+)
+
+genrule(
+    name = "tokenizer_c",
+    srcs = ["tokenizer.l"],
+    outs = ["tokenizer.c"],
+    cmd = "/usr/bin/lex -o$@ $<",
+)
+
+cc_binary(
+    name = "m4",
+    srcs = [
+        "eval.c",
+        "expr.c",
+        "extern.h",
+        "gnum4.c",
+        "look.c",
+        "main.c",
+        "mdef.h",
+        "misc.c",
+        "pathnames.h",
+        "stdd.h",
+        "trace.c",
+        ":parser_c",
+        ":tokenizer_c",
+    ],
+    copts = ["-DEXTENDED"],
+    deps = ["//lib/libopenbsd:openbsd"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
