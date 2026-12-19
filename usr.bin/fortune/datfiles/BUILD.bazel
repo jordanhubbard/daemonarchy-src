@@ -1,0 +1,15 @@
+# usr.bin/fortune/datfiles/Makefile: FILES=freebsd-tips and freebsd-tips.dat (DB=freebsd-tips, BLDS=${DB}.dat), FILESDIR=/usr/share/games/fortune;
+# freebsd-tips.dat is `strfile -Cs freebsd-tips freebsd-tips.dat` with the strfile this tree builds (SUBDIR_DEPEND_datfiles=strfile).
+genrule(
+    name = "freebsd-tips_dat",
+    srcs = ["freebsd-tips"],
+    outs = ["freebsd-tips.dat"],
+    cmd = "$(location //usr.bin/fortune/strfile:strfile) -Cs $< $@",
+    tools = ["//usr.bin/fortune/strfile:strfile"],
+)
+
+filegroup(
+    name = "datfiles",
+    srcs = ["freebsd-tips", ":freebsd-tips_dat"],
+    visibility = ["//visibility:public"],
+)

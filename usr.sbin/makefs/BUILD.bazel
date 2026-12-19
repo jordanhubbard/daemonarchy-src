@@ -1,0 +1,11 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# usr.sbin/makefs is not converted yet. Only what usr.bin/etdump takes from it through .PATH and -I is declared here: cd9660/cd9660_conversion.c and
+# the headers of makefs and its cd9660 backend. The package that converts makefs keeps these.
+exports_files(["cd9660/cd9660_conversion.c"], visibility = ["//visibility:public"])
+
+cc_library(
+    name = "cd9660_headers",
+    textual_hdrs = glob(["*.h", "cd9660/*.h"]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,29 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# lib/libtelnet/Makefile, read by hand: LIB=telnet, INTERNALLIB (a static archive only, linked into usr.bin/telnet), SRCS=genget.c getent.c misc.c and,
+# with MK_OPENSSL (default on), encrypt.c auth.c enc_des.c sra.c pk.c (contrib/telnet/libtelnet, .PATH); CFLAGS -I contrib/telnet -DENCRYPTION
+# -DAUTHENTICATION -DSRA -DOPENSSL_API_COMPAT=0x10100000L. kerberos5.c is only for MK_KERBEROS_SUPPORT without MK_MITKRB5, and the MIT
+# Kerberos is the one this tree builds, so it is not included.
+cc_library(
+    name = "telnet",
+    srcs = [
+        "//contrib/telnet:libtelnet/genget.c",
+        "//contrib/telnet:libtelnet/getent.c",
+        "//contrib/telnet:libtelnet/misc.c",
+        "//contrib/telnet:libtelnet/encrypt.c",
+        "//contrib/telnet:libtelnet/auth.c",
+        "//contrib/telnet:libtelnet/enc_des.c",
+        "//contrib/telnet:libtelnet/sra.c",
+        "//contrib/telnet:libtelnet/pk.c",
+    ],
+    copts = [
+        "-Icontrib/telnet",
+        "-DENCRYPTION",
+        "-DAUTHENTICATION",
+        "-DSRA",
+        "-DOPENSSL_API_COMPAT=0x10100000L",
+    ],
+    deps = ["//contrib/telnet:headers"],
+    alwayslink = True,
+    visibility = ["//visibility:public"],
+)
