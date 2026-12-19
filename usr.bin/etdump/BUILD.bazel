@@ -1,0 +1,17 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/etdump/Makefile, read by hand: PROG=etdump, SRCS=etdump.c output_shell.c output_text.c and cd9660_conversion.c (usr.sbin/makefs/cd9660, .PATH),
+# CFLAGS+=-I sys/fs/cd9660 -I usr.sbin/makefs -I usr.sbin/makefs/cd9660, no LIBADD.
+cc_binary(
+    name = "etdump",
+    srcs = [
+        "etdump.c",
+        "etdump.h",
+        "output_shell.c",
+        "output_text.c",
+        "//usr.sbin/makefs:cd9660/cd9660_conversion.c",
+    ],
+    copts = ["-Isys/fs/cd9660", "-Iusr.sbin/makefs", "-Iusr.sbin/makefs/cd9660"],
+    deps = ["//sys/fs/cd9660:headers", "//usr.sbin/makefs:cd9660_headers"],
+    visibility = ["//visibility:public"],
+)

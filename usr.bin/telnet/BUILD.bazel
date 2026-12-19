@@ -1,0 +1,52 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/telnet/Makefile, read by hand: PROG=telnet, SRCS=commands.c main.c network.c ring.c sys_bsd.c telnet.c terminal.c utilities.c and, with
+# MK_OPENSSL, authenc.c (contrib/telnet/telnet, .PATH); CFLAGS -DKLUDGELINEMODE -DUSE_TERMIO -DENV_HACK -DOPIE -I contrib/telnet
+# -I contrib/telnet/libtelnet -DINET6 -DIPSEC -DENCRYPTION -DAUTHENTICATION; LIBADD=telnet tinfow ipsec mp crypto pam (telnet is the INTERNALLIB static
+# archive, linked in; the rest shared by path). No Kerberos: the MIT one is the tree's (MK_MITKRB5=yes).
+_LIBS = [
+    "//lib/ncurses/tinfo:libtinfow.so.9",
+    "//lib/libipsec:libipsec.so.4",
+    "//lib/libmp:libmp.so.7",
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//lib/libpam/libpam:libpam.so.6",
+]
+
+cc_binary(
+    name = "telnet",
+    srcs = [
+        "//contrib/telnet:telnet/commands.c",
+        "//contrib/telnet:telnet/main.c",
+        "//contrib/telnet:telnet/network.c",
+        "//contrib/telnet:telnet/ring.c",
+        "//contrib/telnet:telnet/sys_bsd.c",
+        "//contrib/telnet:telnet/telnet.c",
+        "//contrib/telnet:telnet/terminal.c",
+        "//contrib/telnet:telnet/utilities.c",
+        "//contrib/telnet:telnet/authenc.c",
+    ],
+    copts = [
+        "-DKLUDGELINEMODE",
+        "-DUSE_TERMIO",
+        "-DENV_HACK",
+        "-DOPIE",
+        "-Icontrib/telnet",
+        "-Icontrib/telnet/libtelnet",
+        "-DINET6",
+        "-DIPSEC",
+        "-DENCRYPTION",
+        "-DAUTHENTICATION",
+    ],
+    deps = [
+        "//contrib/telnet:headers",
+        "//lib/libtelnet:telnet",
+        "//lib/ncurses/tinfo:tinfow_headers",
+        "//lib/libipsec:ipsec_headers",
+        "//lib/libmp:mp_headers",
+        "//lib/libpam/libpam:pam_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

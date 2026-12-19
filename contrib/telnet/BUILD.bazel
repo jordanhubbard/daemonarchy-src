@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Sources and headers of telnet, named by label from lib/libtelnet and usr.bin/telnet (.PATH libtelnet and telnet).
+exports_files(
+    glob(["libtelnet/*.c", "telnet/*.c"]),
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "headers",
+    textual_hdrs = glob(["libtelnet/*.h", "telnet/*.h", "arpa/*.h"]),
+    visibility = ["//visibility:public"],
+)
