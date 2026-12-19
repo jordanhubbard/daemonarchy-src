@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/mlx5tool/Makefile: PROG=mlx5tool, SRCS=mlx5tool.c.
+cc_binary(
+    name = "mlx5tool",
+    srcs = ["mlx5tool.c"],
+    visibility = ["//visibility:public"],
+)

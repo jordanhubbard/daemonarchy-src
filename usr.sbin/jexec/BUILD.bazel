@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/jexec/Makefile: PROG=jexec, SRCS=jexec.c, LIBADD=jail util. Libraries linked shared, by path, as
+# shipped.
+_LIBS = ["//lib/libjail:libjail.so.1", "//lib/libutil:libutil.so.10"]
+
+cc_binary(
+    name = "jexec",
+    srcs = ["jexec.c"],
+    deps = ["//lib/libjail:jail_headers", "//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

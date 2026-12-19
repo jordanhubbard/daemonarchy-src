@@ -1,0 +1,16 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/arp/Makefile: PROG=arp, SRCS=arp.c arp_netlink.c, LIBADD=xo jail; MK_NETLINK_SUPPORT and MK_JAIL
+# (on by default) add arp_netlink.c, -DJAIL and libjail. Libraries linked shared, by path, as shipped.
+_LIBS = ["//lib/libxo/libxo:libxo.so.0", "//lib/libjail:libjail.so.1"]
+
+cc_binary(
+    name = "arp",
+    srcs = ["arp.c", "arp_netlink.c"] + glob(["*.h"]),
+    copts = ["-DJAIL"],
+    deps = ["//lib/libxo/libxo:xo_headers", "//lib/libjail:jail_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

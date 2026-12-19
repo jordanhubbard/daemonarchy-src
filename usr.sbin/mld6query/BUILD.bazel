@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/mld6query/Makefile: PROG=mld6query, SRCS=mld6.c.
+cc_binary(
+    name = "mld6query",
+    srcs = ["mld6.c"],
+    copts = ["-DIPSEC"],
+    visibility = ["//visibility:public"],
+)

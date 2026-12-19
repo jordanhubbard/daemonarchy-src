@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/ifmcstat/Makefile: PROG=ifmcstat, SRCS=ifmcstat.c printb.c; MK_INET6_SUPPORT (on by default) gives
+# -DINET6.
+cc_binary(
+    name = "ifmcstat",
+    srcs = ["ifmcstat.c", "printb.c"],
+    copts = ["-DINET6"],
+    visibility = ["//visibility:public"],
+)

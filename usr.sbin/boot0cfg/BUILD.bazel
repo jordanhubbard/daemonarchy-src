@@ -1,0 +1,17 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/boot0cfg/Makefile: PROG=boot0cfg, SRCS=boot0cfg.c, LIBADD=geom. Libraries linked shared, by path,
+# as shipped.
+# Built only on x86 (usr.sbin/Makefile.amd64 lists it; Makefile.aarch64 does not).
+_LIBS = ["//lib/libgeom:libgeom.so.5"]
+
+cc_binary(
+    name = "boot0cfg",
+    srcs = ["boot0cfg.c"],
+    deps = ["//lib/libgeom:geom_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+    visibility = ["//visibility:public"],
+)

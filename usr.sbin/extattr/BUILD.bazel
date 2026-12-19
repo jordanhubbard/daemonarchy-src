@@ -1,0 +1,16 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/extattr/Makefile: PROG=rmextattr, SRCS=rmextattr.c, LIBADD=sbuf; the getextattr, setextattr and
+# lsextattr names are LINKS (install-time hard links to rmextattr). Libraries linked shared, by path, as
+# shipped.
+_LIBS = ["//lib/libsbuf:libsbuf.so.6"]
+
+cc_binary(
+    name = "rmextattr",
+    srcs = ["rmextattr.c"],
+    deps = ["//lib/libsbuf:sbuf_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

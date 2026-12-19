@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/dumpcis/Makefile: PROG=dumpcis, SRCS=main.c readcis.c printcis.c.
+cc_binary(
+    name = "dumpcis",
+    srcs = ["main.c", "readcis.c", "printcis.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
