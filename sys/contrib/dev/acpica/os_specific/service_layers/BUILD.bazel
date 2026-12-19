@@ -1,0 +1,2 @@
+# ACPICA OS service layer sources that usr.sbin/acpi/{acpidb,iasl} build (usr.sbin/acpi/Makefile.inc .PATH).
+exports_files(glob(["*.c", "*.h"], allow_empty = True), visibility = ["//visibility:public"])
