@@ -1,0 +1,44 @@
+SYMLINKS = [
+    ("llvm-ar", "ar"),
+    ("llvm-ranlib", "ranlib"),
+    ("llvm-cov", "gcov"),
+    ("llvm-cxxfilt", "c++filt"),
+    ("llvm-nm", "nm"),
+    ("llvm-objcopy", "objcopy"),
+    ("llvm-strip", "strip"),
+    ("llvm-objdump", "objdump"),
+    ("llvm-readelf", "readelf"),
+    ("llvm-size", "size"),
+    ("llvm-addr2line", "addr2line"),
+]
+
+MLINKS = [
+    ("llvm-ar.1", "ar.1"),
+    ("llvm-ar.1", "ranlib.1"),
+    ("llvm-cov.1", "gcov.1"),
+    ("llvm-cxxfilt.1", "c++filt.1"),
+    ("llvm-nm.1", "nm.1"),
+    ("llvm-objcopy.1", "objcopy.1"),
+    ("llvm-objcopy.1", "strip.1"),
+    ("llvm-objdump.1", "objdump.1"),
+    ("llvm-readelf.1", "readelf.1"),
+    ("llvm-size.1", "size.1"),
+    ("llvm-addr2line.1", "addr2line.1"),
+]
+
+# usr.bin/clang/toolchain/Makefile, read by hand: with MK_LLVM_BINUTILS (the default) it only installs symbolic links, PACKAGE=toolchain: each SYMLINKS
+# entry is a link in /usr/bin (BINDIR) to the LLVM tool of this directory's siblings, each MLINKS entry a manual page link (llvm-ar.1 -> ar.1 ...).
+# Nothing is built; the two manifests list the links, one per line, as `target link`, for the installed layout.
+genrule(
+    name = "links",
+    outs = ["toolchain.links"],
+    cmd = "printf '%s\\n' " + " ".join(["'%s /usr/bin/%s'" % (t, l) for t, l in SYMLINKS]) + " > $@",
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "mlinks",
+    outs = ["toolchain.mlinks"],
+    cmd = "printf '%s\\n' " + " ".join(["'%s %s'" % (t, l) for t, l in MLINKS]) + " > $@",
+    visibility = ["//visibility:public"],
+)
