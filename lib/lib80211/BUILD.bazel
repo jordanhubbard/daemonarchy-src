@@ -1,0 +1,26 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+exports_files(["regdomain.xml"])
+
+# lib/lib80211/Makefile: SHLIBDIR=/lib, SHLIB_MAJOR=1, SRCS=lib80211_regdomain.c lib80211_ioctl.c, CFLAGS+=-I${.CURDIR},
+# LIBADD=sbuf bsdxml (shared by path). CONFS=regdomain.xml is exported for the etc installation.
+freebsd_lib(
+    name = "80211",
+    shlib_major = 1,
+    srcs = [
+        "lib80211_ioctl.c",
+        "lib80211_regdomain.c",
+    ],
+    hdrs = [
+        "lib80211_ioctl.h",
+        "lib80211_regdomain.h",
+    ],
+    deps = [
+        "//lib/libexpat:bsdxml_headers",
+        "//lib/libsbuf:sbuf_headers",
+    ],
+    shared_deps = [
+        "//lib/libexpat:libbsdxml.so.4",
+        "//lib/libsbuf:libsbuf.so.6",
+    ],
+)

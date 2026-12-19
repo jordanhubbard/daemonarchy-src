@@ -1,0 +1,13 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libmp/Makefile: SHLIB_MAJOR=7, SRCS=mpasbn.c, LIBADD=crypto (libcrypto.so.35, shared by path),
+# CFLAGS+=-I${SRCTOP}/crypto, SYMBOL_MAPS=Symbol.map with libc/Versions.def. The tests/ subdirectory is not built.
+freebsd_lib(
+    name = "mp",
+    shlib_major = 7,
+    srcs = ["mpasbn.c"],
+    hdrs = ["mp.h"],
+    copts = ["-Icrypto"],
+    shared_deps = ["//secure/lib/libcrypto:libcrypto.so.35"],
+    symbol_map = "Symbol.map",
+)

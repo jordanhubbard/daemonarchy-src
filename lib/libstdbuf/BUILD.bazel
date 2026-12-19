@@ -1,0 +1,8 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libstdbuf/Makefile: SHLIB_MAJOR=1, SRCS=stdbuf.c, no LIBADD, no symbol map.
+freebsd_lib(
+    name = "stdbuf",
+    shlib_major = 1,
+    srcs = ["stdbuf.c"],
+)

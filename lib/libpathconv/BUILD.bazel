@@ -1,0 +1,12 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libpathconv/Makefile: SHLIB_MAJOR=1, SRCS=abs2rel.c rel2abs.c, INCS=pathconv.h. The tests/ subdirectory is not built.
+freebsd_lib(
+    name = "pathconv",
+    shlib_major = 1,
+    srcs = [
+        "abs2rel.c",
+        "rel2abs.c",
+    ],
+    hdrs = ["pathconv.h"],
+)

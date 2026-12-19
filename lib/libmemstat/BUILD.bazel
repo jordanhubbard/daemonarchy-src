@@ -1,0 +1,19 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libmemstat/Makefile: SHLIB_MAJOR=3, LIBADD=kvm (shared by path), no symbol map, WARNS?=3.
+freebsd_lib(
+    name = "memstat",
+    shlib_major = 3,
+    srcs = [
+        "memstat.c",
+        "memstat_all.c",
+        "memstat_malloc.c",
+        "memstat_uma.c",
+    ],
+    hdrs = [
+        "memstat.h",
+        "memstat_internal.h",
+    ],
+    deps = ["//lib/libkvm:kvm_headers"],
+    shared_deps = ["//lib/libkvm:libkvm.so.7"],
+)

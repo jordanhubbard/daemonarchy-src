@@ -1,0 +1,13 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libcalendar/Makefile: LIB=calendar, SHLIB_MAJOR defaults to 5 (lib/Makefile.inc), SRCS=calendar.c easter.c.
+# No LIBADD, no symbol map.
+freebsd_lib(
+    name = "calendar",
+    shlib_major = 5,
+    srcs = [
+        "calendar.c",
+        "easter.c",
+    ],
+    hdrs = ["calendar.h"],
+)

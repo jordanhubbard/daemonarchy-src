@@ -1,0 +1,12 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libcuse/Makefile: SHLIB_MAJOR=1 SHLIB_MINOR=0, SRCS=cuse_lib.c, CFLAGS+=-D_GNU_SOURCE, LIBADD=pthread
+# (libthr.so.3, shared by path), no symbol map. HAVE_DEBUG is not defined.
+freebsd_lib(
+    name = "cuse",
+    shlib_major = 1,
+    srcs = ["cuse_lib.c"],
+    hdrs = ["cuse.h"],
+    copts = ["-D_GNU_SOURCE"],
+    shared_deps = ["//lib/libthr:libthr.so.3"],
+)

@@ -1,0 +1,20 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libbsdconf/Makefile: SHLIB_MAJOR=1, CFLAGS+=-I${.CURDIR}, no LIBADD, no symbol map.
+freebsd_lib(
+    name = "bsdconf",
+    shlib_major = 1,
+    srcs = [
+        "bsdconf.c",
+        "bsdconf_format.c",
+        "bsdconf_format_generic.c",
+        "bsdconf_format_loader.c",
+        "bsdconf_format_make.c",
+        "bsdconf_format_src.c",
+        "bsdconf_format_sysctl.c",
+        "bsdconf_put.c",
+        "bsdconf_stmt.c",
+        "bsdconf_string.c",
+    ],
+    hdrs = glob(["*.h"]),
+)
