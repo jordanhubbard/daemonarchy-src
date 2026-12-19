@@ -1,0 +1,11 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/arch/Makefile, read by hand: TESTS_SUBDIRS amd64 / ; 0 data files (testsFILES) installed in /usr/tests/sys/arch with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/arch",
+    subdirs = {
+        "aarch64": [],
+        "x86_64": ["amd64"],
+    },
+    all_manual = True,
+)

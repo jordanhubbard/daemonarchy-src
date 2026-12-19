@@ -1,0 +1,23 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/refreserv/Makefile, read by hand: ATF_TESTS_KSH93 (1); 8 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/refreserv with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/refreserv",
+    ksh93 = {
+        "refreserv_test": "refreserv_test.sh",
+    },
+    files = [
+        "refreserv_004_pos.ksh",
+        "refreserv_005_pos.ksh",
+        "refreserv_001_pos.ksh",
+        "refreserv_003_pos.ksh",
+        "cleanup.ksh",
+        "setup.ksh",
+        "refreserv.cfg",
+        "refreserv_002_pos.ksh",
+    ],
+    metadata = {
+        "refreserv_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

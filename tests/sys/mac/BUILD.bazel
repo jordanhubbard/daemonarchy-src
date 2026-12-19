@@ -1,0 +1,13 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/mac/Makefile, read by hand: TESTS_SUBDIRS bsdextended do ipacl portacl; 0 data files (testsFILES) installed in /usr/tests/sys/mac with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/mac",
+    subdirs = [
+        "bsdextended",
+        "do",
+        "ipacl",
+        "portacl",
+    ],
+    all_manual = True,
+)

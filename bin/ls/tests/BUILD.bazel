@@ -1,0 +1,15 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# bin/ls/tests/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/bin/ls with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/bin/ls",
+    sh = {
+        "ls_tests": "ls_tests.sh",
+    },
+    metadata = {
+        "ls_tests": [
+            "required_user=unprivileged",
+            "required_files=/usr/bin/awk /usr/bin/nc /usr/bin/sort",
+        ],
+    },
+)

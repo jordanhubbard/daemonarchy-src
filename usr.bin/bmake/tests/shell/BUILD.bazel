@@ -1,0 +1,14 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/bmake/tests/shell/Makefile, read by hand: TESTS_SUBDIRS builtin meta path path_select replace select; 0 data files (testsFILES) installed in /usr/tests/usr.bin/bmake/shell with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/bmake/shell",
+    subdirs = [
+        "builtin",
+        "meta",
+        "path",
+        "path_select",
+        "replace",
+        "select",
+    ],
+)

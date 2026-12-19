@@ -1,0 +1,25 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/cli_root/zfs_copies/Makefile, read by hand: ATF_TESTS_KSH93 (1); 10 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/cli_root/zfs_copies with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/cli_root/zfs_copies",
+    ksh93 = {
+        "zfs_copies_test": "zfs_copies_test.sh",
+    },
+    files = [
+        "zfs_copies.cfg",
+        "zfs_copies_001_pos.ksh",
+        "zfs_copies_004_neg.ksh",
+        "zfs_copies_005_neg.ksh",
+        "zfs_copies.kshlib",
+        "cleanup.ksh",
+        "setup.ksh",
+        "zfs_copies_006_pos.ksh",
+        "zfs_copies_002_pos.ksh",
+        "zfs_copies_003_pos.ksh",
+    ],
+    metadata = {
+        "zfs_copies_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

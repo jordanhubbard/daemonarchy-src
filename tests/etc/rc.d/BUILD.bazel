@@ -1,0 +1,9 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/etc/rc.d/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/etc/rc.d with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/etc/rc.d",
+    sh = {
+        "routing_test": "routing_test.sh",
+    },
+)

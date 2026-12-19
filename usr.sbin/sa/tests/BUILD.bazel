@@ -1,0 +1,30 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.sbin/sa/tests/Makefile, read by hand: TAP_TESTS_SH (1); 16 data files (testsFILES) installed in /usr/tests/usr.sbin/sa with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.sbin/sa",
+    tap_sh = {
+        "legacy_test": "legacy_test.sh",
+    },
+    files = [
+        "v1-amd64-sav.in",
+        "v1-amd64-sav.out",
+        "v1-amd64-u.out",
+        "v1-amd64-usr.in",
+        "v1-amd64-usr.out",
+        "v1-i386-sav.in",
+        "v1-i386-sav.out",
+        "v1-i386-u.out",
+        "v1-i386-usr.in",
+        "v1-i386-usr.out",
+        "v2-amd64-sav.in",
+        "v2-amd64-u.out",
+        "v2-amd64-usr.in",
+        "v2-i386-sav.in",
+        "v2-i386-u.out",
+        "v2-i386-usr.in",
+    ],
+    metadata = {
+        "legacy_test": ["allowed_architectures=amd64 i386", "required_programs=sa"],
+    },
+)

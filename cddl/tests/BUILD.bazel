@@ -1,0 +1,12 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# cddl/tests/Makefile, read by hand: no test programs; 1 data files (testsFILES) installed in /usr/tests/cddl with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/cddl",
+    files = ["//tests:Kyuafile"],
+    defaults = {
+        "copts": ["-DNEED_SOLARIS_BOOLEAN", "-DHAVE_STRLCAT", "-DHAVE_STRLCPY"],
+    },
+    all_manual = True,
+    kyuafile = False,
+)

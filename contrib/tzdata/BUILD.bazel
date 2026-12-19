@@ -20,3 +20,6 @@ exports_files(
     ],
     visibility = ["//visibility:public"],
 )
+
+# ag-t2 exports: files the tests directories (build/atf_test.bzl) install or build from.
+exports_files(["backward"])

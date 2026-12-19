@@ -1,0 +1,16 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/sort/tests/Makefile, read by hand: ATF_TESTS_SH (2); 4 data files (testsFILES) installed in /usr/tests/usr.bin/sort with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/sort",
+    sh = {
+        "sort_monthsort_test": "sort_monthsort_test.sh",
+        "sort_test": "//contrib/netbsd-tests:usr.bin/sort/t_sort.sh",
+    },
+    files = [
+        "//contrib/netbsd-tests:usr.bin/sort/d_any_char_dflag_out.txt",
+        "//contrib/netbsd-tests:usr.bin/sort/d_any_char_fflag_out.txt",
+        "//contrib/netbsd-tests:usr.bin/sort/d_any_char_iflag_out.txt",
+        "//contrib/netbsd-tests:usr.bin/sort/d_any_char_in.txt",
+    ],
+)

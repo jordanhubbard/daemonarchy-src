@@ -1,0 +1,12 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/bmake/tests/variables/Makefile, read by hand: TESTS_SUBDIRS modifier_M modifier_t opt_V t0; 0 data files (testsFILES) installed in /usr/tests/usr.bin/bmake/variables with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/bmake/variables",
+    subdirs = [
+        "modifier_M",
+        "modifier_t",
+        "opt_V",
+        "t0",
+    ],
+)

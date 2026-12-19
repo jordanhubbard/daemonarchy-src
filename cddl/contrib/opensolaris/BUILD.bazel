@@ -18,3 +18,6 @@ exports_files(
         exclude = ["tests/**"],
     ),
 )
+
+# ag-t2 exports: files the tests directories (build/atf_test.bzl) install or build from.
+exports_files(["tests/os-tests/tests/oclo/oclo.c", "tests/os-tests/tests/oclo/oclo_errors.c", "tests/os-tests/tests/oclo/ocloexec_verify.c"])

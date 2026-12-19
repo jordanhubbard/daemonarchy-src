@@ -1,0 +1,18 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/oclo/Makefile, read by hand: PLAIN_TESTS_C (3); 0 data files (testsFILES) installed in /usr/tests/cddl/oclo with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/cddl/oclo",
+    plain_c = {
+        "oclo": ["//cddl/contrib/opensolaris:tests/os-tests/tests/oclo/oclo.c"],
+        "oclo_errors": [
+            "//cddl/contrib/opensolaris:tests/os-tests/tests/oclo/oclo_errors.c",
+        ],
+        "ocloexec_verify": [
+            "//cddl/contrib/opensolaris:tests/os-tests/tests/oclo/ocloexec_verify.c",
+        ],
+    },
+    per = {
+        "ocloexec_verify": {"shared": ["//lib/libutil:libutil.so.10"]},
+    },
+)

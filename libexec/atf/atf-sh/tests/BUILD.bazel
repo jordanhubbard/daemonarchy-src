@@ -1,0 +1,21 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# libexec/atf/atf-sh/tests/Makefile, read by hand: ATF_TESTS_SH (7); 0 data files (testsFILES) installed in /usr/tests/libexec/atf/atf-sh with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/libexec/atf/atf-sh",
+    sh = {
+        "atf_check_test": "//contrib/atf:atf-sh/atf_check_test.sh",
+        "config_test": "//contrib/atf:atf-sh/config_test.sh",
+        "integration_test": "//contrib/atf:atf-sh/integration_test.sh",
+        "kmod_test": "//contrib/atf:atf-sh/kmod_test.sh",
+        "normalize_test": "//contrib/atf:atf-sh/normalize_test.sh",
+        "tc_test": "//contrib/atf:atf-sh/tc_test.sh",
+        "tp_test": "//contrib/atf:atf-sh/tp_test.sh",
+    },
+    atf_scripts = {
+        "misc_helpers": "//contrib/atf:atf-sh/misc_helpers.sh",
+    },
+    sed = {
+        "integration_test": "-e 's,__ATF_SH__,/usr/libexec/atf-sh,g'",
+    },
+)

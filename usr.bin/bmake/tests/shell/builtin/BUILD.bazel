@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/bmake/tests/shell/builtin/Makefile, read by hand: TAP_TESTS_SH (1); 8 data files (testsFILES) installed in /usr/tests/usr.bin/bmake/shell/builtin with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/bmake/shell/builtin",
+    tap_sh = {
+        "legacy_test": "legacy_test.sh",
+    },
+    files = [
+        "Makefile.test",
+        "expected.status.1",
+        "expected.status.2",
+        "expected.stderr.1",
+        "expected.stderr.2",
+        "expected.stdout.1",
+        "expected.stdout.2",
+        "sh",
+    ],
+)

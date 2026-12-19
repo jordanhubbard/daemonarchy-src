@@ -1,0 +1,21 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/compression/Makefile, read by hand: ATF_TESTS_KSH93 (1); 6 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/compression with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/compression",
+    ksh93 = {
+        "compression_test": "compression_test.sh",
+    },
+    files = [
+        "compress_004_pos.ksh",
+        "compress_001_pos.ksh",
+        "compress_003_pos.ksh",
+        "setup.ksh",
+        "compress.cfg",
+        "cleanup.ksh",
+    ],
+    metadata = {
+        "compression_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

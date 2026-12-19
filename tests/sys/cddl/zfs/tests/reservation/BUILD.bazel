@@ -1,0 +1,37 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/reservation/Makefile, read by hand: ATF_TESTS_KSH93 (1); 22 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/reservation with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/reservation",
+    ksh93 = {
+        "reservation_test": "reservation_test.sh",
+    },
+    files = [
+        "reservation.cfg",
+        "reservation_007_pos.ksh",
+        "reservation_003_pos.ksh",
+        "reservation_012_pos.ksh",
+        "reservation_016_pos.ksh",
+        "setup.ksh",
+        "cleanup.ksh",
+        "reservation_013_pos.ksh",
+        "reservation_017_pos.ksh",
+        "reservation_006_pos.ksh",
+        "reservation_002_pos.ksh",
+        "reservation_011_pos.ksh",
+        "reservation_015_pos.ksh",
+        "reservation_004_pos.ksh",
+        "reservation_008_pos.ksh",
+        "reservation_009_pos.ksh",
+        "reservation_005_pos.ksh",
+        "reservation_001_pos.ksh",
+        "reservation.kshlib",
+        "reservation_010_pos.ksh",
+        "reservation_014_pos.ksh",
+        "reservation_018_pos.ksh",
+    ],
+    metadata = {
+        "reservation_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

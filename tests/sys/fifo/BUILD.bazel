@@ -1,0 +1,20 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/fifo/Makefile, read by hand: ATF_TESTS_C (1), PLAIN_TESTS_C (4); 0 data files (testsFILES) installed in /usr/tests/sys/fifo with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/fifo",
+    c = {
+        "fifo_kqueue": ["fifo_kqueue.c"],
+    },
+    plain_c = {
+        "fifo_create": ["fifo_create.c"],
+        "fifo_io": ["fifo_io.c"],
+        "fifo_misc": ["fifo_misc.c"],
+        "fifo_open": ["fifo_open.c"],
+    },
+    metadata = {
+        "fifo_create": ["required_user=root"],
+        "fifo_open": ["required_user=root"],
+    },
+    all_manual = True,
+)

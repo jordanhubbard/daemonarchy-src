@@ -1,0 +1,43 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/pjdfstest/tests/rmdir/Makefile, read by hand: TAP_TESTS_SH (16); 0 data files (testsFILES) installed in /usr/tests/sys/pjdfstest/rmdir with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/pjdfstest/rmdir",
+    tap_sh = {
+        "00": "//contrib/pjdfstest:tests/rmdir/00.t",
+        "01": "//contrib/pjdfstest:tests/rmdir/01.t",
+        "02": "//contrib/pjdfstest:tests/rmdir/02.t",
+        "03": "//contrib/pjdfstest:tests/rmdir/03.t",
+        "04": "//contrib/pjdfstest:tests/rmdir/04.t",
+        "05": "//contrib/pjdfstest:tests/rmdir/05.t",
+        "06": "//contrib/pjdfstest:tests/rmdir/06.t",
+        "07": "//contrib/pjdfstest:tests/rmdir/07.t",
+        "08": "//contrib/pjdfstest:tests/rmdir/08.t",
+        "09": "//contrib/pjdfstest:tests/rmdir/09.t",
+        "10": "//contrib/pjdfstest:tests/rmdir/10.t",
+        "11": "//contrib/pjdfstest:tests/rmdir/11.t",
+        "12": "//contrib/pjdfstest:tests/rmdir/12.t",
+        "13": "//contrib/pjdfstest:tests/rmdir/13.t",
+        "14": "//contrib/pjdfstest:tests/rmdir/14.t",
+        "15": "//contrib/pjdfstest:tests/rmdir/15.t",
+    },
+    metadata = {
+        "00": ["required_user=root"],
+        "01": ["required_user=root"],
+        "02": ["required_user=root"],
+        "03": ["required_user=root"],
+        "04": ["required_user=root"],
+        "05": ["required_user=root"],
+        "06": ["required_user=root"],
+        "07": ["required_user=root"],
+        "08": ["required_user=root"],
+        "09": ["required_user=root"],
+        "10": ["required_user=root"],
+        "11": ["required_user=root"],
+        "12": ["required_user=root"],
+        "13": ["required_user=root"],
+        "14": ["required_user=root"],
+        "15": ["required_user=root"],
+    },
+    all_manual = True,
+)

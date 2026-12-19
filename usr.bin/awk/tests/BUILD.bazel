@@ -1,0 +1,7 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/awk/tests/Makefile, read by hand: TESTS_SUBDIRS bugs-fixed netbsd; 0 data files (testsFILES) installed in /usr/tests/usr.bin/awk with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/awk",
+    subdirs = ["bugs-fixed", "netbsd"],
+)

@@ -1,0 +1,12 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# bin/expr/tests/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/bin/expr with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/bin/expr",
+    sh = {
+        "expr_test": "//contrib/netbsd-tests:bin/expr/t_expr.sh",
+    },
+    sed = {
+        "expr_test": "-e 's/eval expr/eval expr --/g' -e 's/\"expr: integer overflow or underflow occurred for operation.*\"/\"expr: overflow\"/g'",
+    },
+)

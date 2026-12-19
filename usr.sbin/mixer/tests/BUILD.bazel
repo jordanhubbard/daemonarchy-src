@@ -1,0 +1,13 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.sbin/mixer/tests/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/usr.sbin/mixer with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.sbin/mixer",
+    sh = {
+        "mixer_test": "mixer_test.sh",
+    },
+    metadata = {
+        "mixer_test": ["is_exclusive=true", "required_kmods=snd_dummy"],
+    },
+    all_manual = True,
+)

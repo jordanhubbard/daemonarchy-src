@@ -1,0 +1,20 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/geom/class/concat/Makefile, read by hand: TAP_TESTS_SH (4); 1 data files (testsFILES) installed in /usr/tests/sys/geom/class/concat with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/geom/class/concat",
+    tap_sh = {
+        "1_test": "1_test.sh",
+        "2_test": "2_test.sh",
+        "append1": "append1.sh",
+        "append2": "append2.sh",
+    },
+    files = ["conf.sh"],
+    metadata = {
+        "1_test": ["required_user=root"],
+        "2_test": ["required_user=root"],
+        "append1": ["required_user=root"],
+        "append2": ["required_user=root"],
+    },
+    all_manual = True,
+)

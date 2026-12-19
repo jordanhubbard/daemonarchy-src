@@ -1,0 +1,21 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/atime/Makefile, read by hand: ATF_TESTS_KSH93 (1); 6 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/atime with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/atime",
+    ksh93 = {
+        "atime_test": "atime_test.sh",
+    },
+    files = [
+        "atime.cfg",
+        "atime_001_pos.ksh",
+        "atime_002_neg.ksh",
+        "atime_common.kshlib",
+        "cleanup.ksh",
+        "setup.ksh",
+    ],
+    metadata = {
+        "atime_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

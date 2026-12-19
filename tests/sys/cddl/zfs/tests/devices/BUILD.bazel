@@ -1,0 +1,23 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/devices/Makefile, read by hand: ATF_TESTS_KSH93 (1); 8 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/devices with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/devices",
+    ksh93 = {
+        "devices_test": "devices_test.sh",
+    },
+    files = [
+        "devices_common.kshlib",
+        "devices_002_neg.ksh",
+        "devices_test.sh",
+        "devices_003_pos.ksh",
+        "devices.cfg",
+        "devices_001_pos.ksh",
+        "cleanup.ksh",
+        "setup.ksh",
+    ],
+    metadata = {
+        "devices_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

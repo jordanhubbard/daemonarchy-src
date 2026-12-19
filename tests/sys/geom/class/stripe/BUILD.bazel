@@ -1,0 +1,16 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/geom/class/stripe/Makefile, read by hand: TAP_TESTS_SH (2); 1 data files (testsFILES) installed in /usr/tests/sys/geom/class/stripe with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/geom/class/stripe",
+    tap_sh = {
+        "1_test": "1_test.sh",
+        "2_test": "2_test.sh",
+    },
+    files = ["conf.sh"],
+    metadata = {
+        "1_test": ["required_user=root"],
+        "2_test": ["required_user=root"],
+    },
+    all_manual = True,
+)

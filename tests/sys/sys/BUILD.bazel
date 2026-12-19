@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/sys/Makefile, read by hand: ATF_TESTS_C (10); 0 data files (testsFILES) installed in /usr/tests/sys/sys with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/sys",
+    c = {
+        "arb_test": ["arb_test.c"],
+        "bitset_test": ["bitset_test.c"],
+        "bitstring_test": ["bitstring_test.c"],
+        "buf_ring_test": ["buf_ring_test.c"],
+        "mbuf_test": ["mbuf_test.c"],
+        "qmath_test": ["qmath_test.c"],
+        "queue_test": ["queue_test.c"],
+        "rb_test": ["rb_test.c"],
+        "splay_test": ["splay_test.c"],
+        "time_test": ["time_test.c"],
+    },
+    all_manual = True,
+)

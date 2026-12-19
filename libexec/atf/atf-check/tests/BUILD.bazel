@@ -1,0 +1,12 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# libexec/atf/atf-check/tests/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/libexec/atf/atf-check with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/libexec/atf/atf-check",
+    sh = {
+        "atf-check_test": "//contrib/atf:atf-sh/atf-check_test.sh",
+    },
+    defaults = {
+        "copts": ["-DHAVE_CONFIG_H"],
+    },
+)

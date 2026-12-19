@@ -1,0 +1,11 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/geom/class/zoned/Makefile, read by hand: ATF_TESTS_SH (1); 1 data files (testsFILES) installed in /usr/tests/sys/geom/class/zoned with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/geom/class/zoned",
+    sh = {
+        "zoned_test": "zoned_test.sh",
+    },
+    files = ["conf.sh"],
+    all_manual = True,
+)

@@ -1,0 +1,34 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# libexec/nuageinit/tests/Makefile, read by hand: ATF_TESTS_SH (3), PROGS (1); 15 data files (testsFILES) installed in /usr/tests/libexec/nuageinit with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/libexec/nuageinit",
+    sh = {
+        "nuage": "nuage.sh",
+        "nuageinit": "nuageinit.sh",
+        "utils": "utils.sh",
+    },
+    progs = {
+        "crypt": ["//usr.sbin/pw/tests:crypt.c"],
+    },
+    files = [
+        "addgroup.lua",
+        "addsshkey.lua",
+        "adduser.lua",
+        "adduser_passwd.lua",
+        "adduser_uid.lua",
+        "dirname.lua",
+        "err.lua",
+        "sethostname.lua",
+        "settimezone.lua",
+        "warn.lua",
+        "addfile.lua",
+        "decode_base64.lua",
+        "addsudo.lua",
+        "adddoas.lua",
+        "update_sshd_config.lua",
+    ],
+    defaults = {
+        "shared": ["//lib/libcrypt:libcrypt.so.5"],
+    },
+)

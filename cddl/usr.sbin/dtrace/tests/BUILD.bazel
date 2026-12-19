@@ -1,0 +1,14 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# cddl/usr.sbin/dtrace/tests/Makefile, read by hand: ATF_TESTS_SH (1), TESTS_SUBDIRS common amd64 / common; 0 data files (testsFILES) installed in /usr/tests/cddl/usr.sbin/dtrace with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/cddl/usr.sbin/dtrace",
+    sh = {
+        "dtrace_header_test": "dtrace_header_test.sh",
+    },
+    subdirs = {
+        "aarch64": ["common"],
+        "x86_64": ["common", "amd64"],
+    },
+    all_manual = True,
+)

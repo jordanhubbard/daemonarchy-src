@@ -1,0 +1,10 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/examples/Makefile, read by hand: ATF_TESTS_PYTEST (2); 0 data files (testsFILES) installed in /usr/tests/examples with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/examples",
+    pytest = {
+        "test_examples.py": "test_examples.py",
+        "test_ktest_example.py": "test_ktest_example.py",
+    },
+)

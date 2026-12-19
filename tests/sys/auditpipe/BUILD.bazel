@@ -1,0 +1,13 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/auditpipe/Makefile, read by hand: ATF_TESTS_C (1); 0 data files (testsFILES) installed in /usr/tests/sys/auditpipe with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/auditpipe",
+    c = {
+        "auditpipe_test": ["auditpipe_test.c"],
+    },
+    metadata = {
+        "auditpipe_test": ["required_user=root", "required_files=/dev/auditpipe"],
+    },
+    all_manual = True,
+)

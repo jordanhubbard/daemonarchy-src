@@ -1,0 +1,25 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/bootfs/Makefile, read by hand: ATF_TESTS_KSH93 (1); 10 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/bootfs with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/bootfs",
+    ksh93 = {
+        "bootfs_test": "bootfs_test.sh",
+    },
+    files = [
+        "bootfs.cfg",
+        "bootfs_001_pos.ksh",
+        "bootfs_002_neg.ksh",
+        "bootfs_003_pos.ksh",
+        "bootfs_004_neg.ksh",
+        "bootfs_005_neg.ksh",
+        "bootfs_006_pos.ksh",
+        "bootfs_007_pos.ksh",
+        "bootfs_008_neg.ksh",
+        "bootfs_009_neg.ksh",
+    ],
+    metadata = {
+        "bootfs_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

@@ -1,0 +1,44 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/geom/class/mirror/Makefile, read by hand: ATF_TESTS_SH (2), TAP_TESTS_SH (13); 1 data files (testsFILES) installed in /usr/tests/sys/geom/class/mirror with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/geom/class/mirror",
+    sh = {
+        "component_selection": "component_selection.sh",
+        "sync_error": "sync_error.sh",
+    },
+    tap_sh = {
+        "10_test": "10_test.sh",
+        "11_test": "11_test.sh",
+        "12_test": "12_test.sh",
+        "13_test": "13_test.sh",
+        "1_test": "1_test.sh",
+        "2_test": "2_test.sh",
+        "3_test": "3_test.sh",
+        "4_test": "4_test.sh",
+        "5_test": "5_test.sh",
+        "6_test": "6_test.sh",
+        "7_test": "7_test.sh",
+        "8_test": "8_test.sh",
+        "9_test": "9_test.sh",
+    },
+    files = ["conf.sh"],
+    metadata = {
+        "10_test": ["is_exclusive=true", "required_user=root"],
+        "11_test": ["is_exclusive=true", "required_user=root"],
+        "12_test": ["is_exclusive=true", "required_user=root"],
+        "13_test": ["is_exclusive=true", "required_user=root"],
+        "1_test": ["is_exclusive=true", "required_user=root"],
+        "2_test": ["is_exclusive=true", "required_user=root"],
+        "3_test": ["is_exclusive=true", "required_user=root"],
+        "4_test": ["is_exclusive=true", "required_user=root"],
+        "5_test": ["is_exclusive=true", "required_user=root"],
+        "6_test": ["is_exclusive=true", "required_user=root"],
+        "7_test": ["is_exclusive=true", "required_user=root"],
+        "8_test": ["is_exclusive=true", "required_user=root"],
+        "9_test": ["is_exclusive=true", "required_user=root"],
+        "component_selection": ["is_exclusive=true"],
+        "sync_error": ["is_exclusive=true"],
+    },
+    all_manual = True,
+)

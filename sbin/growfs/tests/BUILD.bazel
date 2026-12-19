@@ -1,0 +1,10 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# sbin/growfs/tests/Makefile, read by hand: TAP_TESTS_PERL (1); 0 data files (testsFILES) installed in /usr/tests/sbin/growfs with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sbin/growfs",
+    perl = {
+        "legacy_test": "legacy_test.pl",
+    },
+    all_manual = True,
+)

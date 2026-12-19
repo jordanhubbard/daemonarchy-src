@@ -1,0 +1,32 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/xattr/Makefile, read by hand: ATF_TESTS_KSH93 (1); 17 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/xattr with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/xattr",
+    ksh93 = {
+        "xattr_test": "xattr_test.sh",
+    },
+    files = [
+        "xattr_002_neg.ksh",
+        "xattr_012_pos.ksh",
+        "xattr_013_pos.ksh",
+        "setup.ksh",
+        "xattr_003_neg.ksh",
+        "xattr_007_neg.ksh",
+        "xattr_common.kshlib",
+        "xattr.cfg",
+        "xattr_006_pos.ksh",
+        "xattr_011_pos.ksh",
+        "xattr_010_neg.ksh",
+        "xattr_009_neg.ksh",
+        "xattr_008_pos.ksh",
+        "xattr_004_pos.ksh",
+        "cleanup.ksh",
+        "xattr_005_pos.ksh",
+        "xattr_001_pos.ksh",
+    ],
+    metadata = {
+        "xattr_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

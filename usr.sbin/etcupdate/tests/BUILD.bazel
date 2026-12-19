@@ -1,0 +1,27 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.sbin/etcupdate/tests/Makefile, read by hand: PLAIN_TESTS_SH (8); 0 data files (testsFILES) installed in /usr/tests/usr.sbin/etcupdate with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.sbin/etcupdate",
+    plain_sh = {
+        "always_test": "always_test.sh",
+        "conflicts_test": "conflicts_test.sh",
+        "empty_file_test": "empty_file_test.sh",
+        "fbsdid_test": "fbsdid_test.sh",
+        "ignore_test": "ignore_test.sh",
+        "preworld_test": "preworld_test.sh",
+        "tests_test": "tests_test.sh",
+        "tzsetup_test": "tzsetup_test.sh",
+    },
+    metadata = {
+        "always_test": ["required_user=root"],
+        "conflicts_test": ["required_user=root"],
+        "empty_file_test": ["required_user=root"],
+        "fbsdid_test": ["required_user=root"],
+        "ignore_test": ["required_user=root"],
+        "preworld_test": ["required_user=root"],
+        "tests_test": ["required_user=root"],
+        "tzsetup_test": ["required_user=root"],
+    },
+    all_manual = True,
+)

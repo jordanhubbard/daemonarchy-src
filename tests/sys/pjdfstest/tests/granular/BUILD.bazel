@@ -1,0 +1,23 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/pjdfstest/tests/granular/Makefile, read by hand: TAP_TESTS_SH (6); 0 data files (testsFILES) installed in /usr/tests/sys/pjdfstest/granular with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/pjdfstest/granular",
+    tap_sh = {
+        "00": "//contrib/pjdfstest:tests/granular/00.t",
+        "01": "//contrib/pjdfstest:tests/granular/01.t",
+        "02": "//contrib/pjdfstest:tests/granular/02.t",
+        "03": "//contrib/pjdfstest:tests/granular/03.t",
+        "04": "//contrib/pjdfstest:tests/granular/04.t",
+        "05": "//contrib/pjdfstest:tests/granular/05.t",
+    },
+    metadata = {
+        "00": ["required_user=root"],
+        "01": ["required_user=root"],
+        "02": ["required_user=root"],
+        "03": ["required_user=root"],
+        "04": ["required_user=root"],
+        "05": ["required_user=root"],
+    },
+    all_manual = True,
+)

@@ -1,0 +1,29 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/mac/portacl/Makefile, read by hand: TAP_TESTS_SH (2), PROGS (1); 1 data files (testsFILES) installed in /usr/tests/sys/mac/portacl with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/mac/portacl",
+    tap_sh = {
+        "nobody_test": "nobody_test.sh",
+        "root_test": "root_test.sh",
+    },
+    progs = {
+        "bind": ["bind.c"],
+    },
+    files = ["misc.sh"],
+    metadata = {
+        "nobody_test": [
+            "required_kmods=mac_portacl",
+            "required_user=root",
+            "timeout=600",
+            "is_exclusive=true",
+        ],
+        "root_test": [
+            "required_kmods=mac_portacl",
+            "required_user=root",
+            "timeout=600",
+            "is_exclusive=true",
+        ],
+    },
+    all_manual = True,
+)

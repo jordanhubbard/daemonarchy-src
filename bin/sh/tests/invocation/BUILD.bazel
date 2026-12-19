@@ -1,0 +1,16 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# bin/sh/tests/invocation/Makefile, read by hand: ATF_TESTS_SH (1); 5 data files (testsFILES) installed in /usr/tests/bin/sh/invocation with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/bin/sh/invocation",
+    sh = {
+        "functional_test": "//bin/sh/tests:functional_test.sh",
+    },
+    files = [
+        "sh-ac1.0",
+        "sh-c-missing1.0",
+        "sh-c1.0",
+        "sh-ca1.0",
+        "sh-fca1.0",
+    ],
+)

@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/locale/tests/Makefile, read by hand: ATF_TESTS_SH (1); 8 data files (testsFILES) installed in /usr/tests/usr.bin/locale with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/locale",
+    sh = {
+        "locale_test": "locale_test.sh",
+    },
+    files = [
+        "k_flag_posix_monetary.out",
+        "k_flag_posix_numeric.out",
+        "k_flag_posix_time.out",
+        "k_flag_posix_messages.out",
+        "no_flags_posix_monetary.out",
+        "no_flags_posix_numeric.out",
+        "no_flags_posix_time.out",
+        "no_flags_posix_messages.out",
+    ],
+)

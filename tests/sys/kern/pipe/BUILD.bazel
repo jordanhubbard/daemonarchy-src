@@ -1,0 +1,20 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/kern/pipe/Makefile, read by hand: ATF_TESTS_C (1), PLAIN_TESTS_C (8); 0 data files (testsFILES) installed in /usr/tests/sys/kern/pipe with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/kern/pipe",
+    c = {
+        "pipe_kqueue_test": ["pipe_kqueue_test.c"],
+    },
+    plain_c = {
+        "big_pipe_test": ["big_pipe_test.c"],
+        "pipe_fstat_bug_test": ["pipe_fstat_bug_test.c"],
+        "pipe_ino_test": ["pipe_ino_test.c"],
+        "pipe_overcommit1_test": ["pipe_overcommit1_test.c"],
+        "pipe_overcommit2_test": ["pipe_overcommit2_test.c"],
+        "pipe_reverse2_test": ["pipe_reverse2_test.c"],
+        "pipe_reverse_test": ["pipe_reverse_test.c"],
+        "pipe_wraparound_test": ["pipe_wraparound_test.c"],
+    },
+    all_manual = True,
+)

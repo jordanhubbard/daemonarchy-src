@@ -1,0 +1,10 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.sbin/certctl/tests/Makefile, read by hand: ATF_TESTS_SH (1); 1 data files (testsFILES) installed in /usr/tests/usr.sbin/certctl with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.sbin/certctl",
+    sh = {
+        "certctl_test": "certctl_test.sh",
+    },
+    files = ["certctl.subr"],
+)

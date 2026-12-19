@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/large_files/Makefile, read by hand: ATF_TESTS_KSH93 (1); 4 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/large_files with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/large_files",
+    ksh93 = {
+        "large_files_test": "large_files_test.sh",
+    },
+    files = [
+        "cleanup.ksh",
+        "setup.ksh",
+        "large_files_001_pos.ksh",
+        "large_files.cfg",
+    ],
+    metadata = {
+        "large_files_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

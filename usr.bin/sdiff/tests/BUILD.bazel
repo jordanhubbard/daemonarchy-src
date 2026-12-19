@@ -1,0 +1,37 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/sdiff/tests/Makefile, read by hand: ATF_TESTS_SH (1); 26 data files (testsFILES) installed in /usr/tests/usr.bin/sdiff with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/sdiff",
+    sh = {
+        "sdiff_test": "sdiff_test.sh",
+    },
+    files = [
+        "d_dot.in",
+        "d_flags_l.out",
+        "d_flags_s.out",
+        "d_flags_w.out",
+        "d_iflags_a1.out",
+        "d_iflags_a2.out",
+        "d_iflags_b1.out",
+        "d_iflags_b2.out",
+        "d_iflags_c1.out",
+        "d_iflags_c2.out",
+        "d_iflags_d1.out",
+        "d_iflags_d2.out",
+        "d_input1",
+        "d_input2",
+        "d_oneline.in",
+        "d_oneline_a.out",
+        "d_oneline_b.out",
+        "d_same.out",
+        "d_short.out",
+        "d_tabends.in",
+        "d_tabends_a.out",
+        "d_tabends_b.out",
+        "d_tabends_c.out",
+        "d_tabs.out",
+        "d_tabs1.in",
+        "d_tabs2.in",
+    ],
+)

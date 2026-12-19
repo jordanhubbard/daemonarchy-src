@@ -1,0 +1,35 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/userquota/Makefile, read by hand: ATF_TESTS_KSH93 (1); 20 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/userquota with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/userquota",
+    ksh93 = {
+        "userquota_test": "userquota_test.sh",
+    },
+    files = [
+        "groupspace_001_pos.ksh",
+        "userquota_common.kshlib",
+        "userquota_010_pos.ksh",
+        "userquota_001_pos.ksh",
+        "userquota_009_pos.ksh",
+        "userquota_008_pos.ksh",
+        "userquota_004_pos.ksh",
+        "userquota_005_neg.ksh",
+        "userspace_001_pos.ksh",
+        "setup.ksh",
+        "userquota_011_pos.ksh",
+        "cleanup.ksh",
+        "userquota_002_pos.ksh",
+        "userquota_006_pos.ksh",
+        "userquota_012_neg.ksh",
+        "groupspace_002_pos.ksh",
+        "userquota_003_pos.ksh",
+        "userquota_007_pos.ksh",
+        "userquota.cfg",
+        "userspace_002_pos.ksh",
+    ],
+    metadata = {
+        "userquota_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

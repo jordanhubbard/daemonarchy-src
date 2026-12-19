@@ -1,0 +1,15 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/geom/class/multipath/Makefile, read by hand: ATF_TESTS_SH (2); 1 data files (testsFILES) installed in /usr/tests/sys/geom/class/multipath with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/geom/class/multipath",
+    sh = {
+        "failloop": "failloop.sh",
+        "misc": "misc.sh",
+    },
+    files = ["conf.sh"],
+    metadata = {
+        "failloop": ["is_exclusive=true"],
+    },
+    all_manual = True,
+)

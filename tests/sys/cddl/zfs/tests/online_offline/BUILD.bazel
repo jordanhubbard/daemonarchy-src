@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/online_offline/Makefile, read by hand: ATF_TESTS_KSH93 (1); 4 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/online_offline with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/online_offline",
+    ksh93 = {
+        "online_offline_test": "online_offline_test.sh",
+    },
+    files = [
+        "online_offline_001_pos.ksh",
+        "online_offline.cfg",
+        "cleanup.ksh",
+        "online_offline_002_neg.ksh",
+    ],
+    metadata = {
+        "online_offline_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

@@ -1,0 +1,22 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/hotplug/Makefile, read by hand: ATF_TESTS_KSH93 (1); 7 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/hotplug with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/hotplug",
+    ksh93 = {
+        "hotplug_test": "hotplug_test.sh",
+    },
+    files = [
+        "cleanup.ksh",
+        "hotplug.cfg",
+        "hotplug.kshlib",
+        "hotplug_001_pos.ksh",
+        "hotplug_008_pos.ksh",
+        "hotplug_011_pos.ksh",
+        "setup.ksh",
+    ],
+    metadata = {
+        "hotplug_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

@@ -1,0 +1,24 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/net/bpf/Makefile, read by hand: ATF_TESTS_SH (1), PROGS (2); 0 data files (testsFILES) installed in /usr/tests/sys/net/bpf with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/net/bpf",
+    sh = {
+        "bpf": "bpf.sh",
+    },
+    progs = {
+        "bpf_multi_read": ["bpf_multi_read.c"],
+        "pcap-test": ["pcap-test.c"],
+    },
+    metadata = {
+        "bpf": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+    },
+    per = {
+        "bpf_multi_read": {"shared": ["//lib/libpcap:libpcap.so.8"]},
+        "pcap-test": {"shared": ["//lib/libpcap:libpcap.so.8", "//lib/libutil:libutil.so.10"], "copts": ["-Wno-cast-align"]},
+    },
+    defaults = {
+        "shared": ["//lib/libnv:libnv.so.1"],
+    },
+    all_manual = True,
+)

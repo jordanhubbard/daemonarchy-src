@@ -1,0 +1,10 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# bin/dd/tests/Makefile, read by hand: ATF_TESTS_SH (2); 0 data files (testsFILES) installed in /usr/tests/bin/dd with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/bin/dd",
+    sh = {
+        "dd2_test": "dd2_test.sh",
+        "dd_test": "//contrib/netbsd-tests:bin/dd/t_dd.sh",
+    },
+)

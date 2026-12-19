@@ -1,0 +1,13 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# sbin/ipfw/tests/Makefile, read by hand: ATF_TESTS_SH (1), ATF_TESTS_PYTEST (1); 0 data files (testsFILES) installed in /usr/tests/sbin/ipfw with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sbin/ipfw",
+    sh = {
+        "ipfw_test": "ipfw_test.sh",
+    },
+    pytest = {
+        "test_add_rule.py": "test_add_rule.py",
+    },
+    all_manual = True,
+)

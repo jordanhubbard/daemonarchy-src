@@ -1,0 +1,29 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# bin/sh/tests/parameters/Makefile, read by hand: ATF_TESTS_SH (1); 18 data files (testsFILES) installed in /usr/tests/bin/sh/parameters with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/bin/sh/parameters",
+    sh = {
+        "functional_test": "//bin/sh/tests:functional_test.sh",
+    },
+    files = [
+        "env1.0",
+        "exitstatus1.0",
+        "ifs1.0",
+        "mail1.0",
+        "mail2.0",
+        "optind1.0",
+        "optind2.0",
+        "positional1.0",
+        "positional2.0",
+        "positional3.0",
+        "positional4.0",
+        "positional5.0",
+        "positional6.0",
+        "positional7.0",
+        "positional8.0",
+        "positional9.0",
+        "pwd1.0",
+        "pwd2.0",
+    ],
+)

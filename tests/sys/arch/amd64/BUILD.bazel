@@ -1,0 +1,12 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/arch/amd64/Makefile, read by hand: PLAIN_TESTS_C (2); 0 data files (testsFILES) installed in /usr/tests/sys/arch/amd64 with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/arch/amd64",
+    plain_c = {
+        "int0x80": ["int0x80.c"],
+        "ptrace-sce-tamper": ["ptrace-sce-tamper.c"],
+    },
+    cpu = "x86_64",
+    all_manual = True,
+)

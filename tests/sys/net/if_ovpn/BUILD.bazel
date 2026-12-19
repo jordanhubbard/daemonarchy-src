@@ -1,0 +1,32 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/net/if_ovpn/Makefile, read by hand: ATF_TESTS_SH (1), ATF_TESTS_C (1), TESTS_SUBDIRS ccd; 10 data files (testsFILES) installed in /usr/tests/sys/net/if_ovpn with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/net/if_ovpn",
+    sh = {
+        "if_ovpn": "if_ovpn.sh",
+    },
+    c = {
+        "if_ovpn_c": ["if_ovpn_c.c"],
+    },
+    files = [
+        "ca.crt",
+        "client.crt",
+        "client.key",
+        "client2.crt",
+        "client2.key",
+        "dh.pem",
+        "server.crt",
+        "server.key",
+        "user.pass",
+        "utils.subr",
+    ],
+    subdirs = ["ccd"],
+    metadata = {
+        "if_ovpn": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+    },
+    defaults = {
+        "shared": ["//lib/libnv:libnv.so.1"],
+    },
+    all_manual = True,
+)

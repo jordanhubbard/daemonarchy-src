@@ -1,0 +1,24 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.sbin/praudit/tests/Makefile, read by hand: ATF_TESTS_SH (1); 10 data files (testsFILES) installed in /usr/tests/usr.sbin/praudit with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.sbin/praudit",
+    sh = {
+        "praudit_test": "praudit_test.sh",
+    },
+    files = [
+        "input/trail",
+        "input/corrupted",
+        "input/del_comma",
+        "input/del_underscore",
+        "input/no_args",
+        "input/numeric_form",
+        "input/raw_form",
+        "input/same_line",
+        "input/short_form",
+        "input/xml_form",
+    ],
+    metadata = {
+        "praudit_test": ["timeout=10"],
+    },
+)

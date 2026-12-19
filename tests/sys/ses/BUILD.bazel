@@ -1,0 +1,14 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/ses/Makefile, read by hand: ATF_TESTS_C (2); 0 data files (testsFILES) installed in /usr/tests/sys/ses with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/ses",
+    c = {
+        "destructive": ["destructive.c"],
+        "nondestructive": ["nondestructive.c"],
+    },
+    metadata = {
+        "destructive": ["is_exclusive=true"],
+    },
+    all_manual = True,
+)

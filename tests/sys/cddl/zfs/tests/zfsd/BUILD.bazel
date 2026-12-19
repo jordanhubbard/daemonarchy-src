@@ -1,0 +1,44 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/zfsd/Makefile, read by hand: ATF_TESTS_KSH93 (1); 29 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/zfsd with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/zfsd",
+    ksh93 = {
+        "zfsd_test": "zfsd_test.sh",
+    },
+    files = [
+        "cleanup.ksh",
+        "hotspare_cleanup.ksh",
+        "hotspare_setup.ksh",
+        "setup.ksh",
+        "zfsd.cfg",
+        "zfsd.kshlib",
+        "zfsd_autoreplace_001_neg.ksh",
+        "zfsd_autoreplace_002_pos.ksh",
+        "zfsd_autoreplace_003_pos.ksh",
+        "zfsd_degrade_001_pos.ksh",
+        "zfsd_degrade_002_pos.ksh",
+        "zfsd_fault_001_pos.ksh",
+        "zfsd_fault_002_pos.ksh",
+        "zfsd_hotspare_001_pos.ksh",
+        "zfsd_hotspare_002_pos.ksh",
+        "zfsd_hotspare_003_pos.ksh",
+        "zfsd_hotspare_004_pos.ksh",
+        "zfsd_hotspare_005_pos.ksh",
+        "zfsd_hotspare_006_pos.ksh",
+        "zfsd_hotspare_007_pos.ksh",
+        "zfsd_hotspare_008_neg.ksh",
+        "zfsd_import_001_pos.ksh",
+        "zfsd_offline_001_neg.ksh",
+        "zfsd_offline_002_neg.ksh",
+        "zfsd_replace_001_pos.ksh",
+        "zfsd_replace_002_pos.ksh",
+        "zfsd_replace_003_pos.ksh",
+        "zfsd_replace_004_pos.ksh",
+        "zfsd_replace_005_pos.ksh",
+    ],
+    metadata = {
+        "zfsd_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

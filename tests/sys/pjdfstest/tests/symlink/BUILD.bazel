@@ -1,0 +1,37 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/pjdfstest/tests/symlink/Makefile, read by hand: TAP_TESTS_SH (13); 0 data files (testsFILES) installed in /usr/tests/sys/pjdfstest/symlink with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/pjdfstest/symlink",
+    tap_sh = {
+        "00": "//contrib/pjdfstest:tests/symlink/00.t",
+        "01": "//contrib/pjdfstest:tests/symlink/01.t",
+        "02": "//contrib/pjdfstest:tests/symlink/02.t",
+        "03": "//contrib/pjdfstest:tests/symlink/03.t",
+        "04": "//contrib/pjdfstest:tests/symlink/04.t",
+        "05": "//contrib/pjdfstest:tests/symlink/05.t",
+        "06": "//contrib/pjdfstest:tests/symlink/06.t",
+        "07": "//contrib/pjdfstest:tests/symlink/07.t",
+        "08": "//contrib/pjdfstest:tests/symlink/08.t",
+        "09": "//contrib/pjdfstest:tests/symlink/09.t",
+        "10": "//contrib/pjdfstest:tests/symlink/10.t",
+        "11": "//contrib/pjdfstest:tests/symlink/11.t",
+        "12": "//contrib/pjdfstest:tests/symlink/12.t",
+    },
+    metadata = {
+        "00": ["required_user=root"],
+        "01": ["required_user=root"],
+        "02": ["required_user=root"],
+        "03": ["required_user=root"],
+        "04": ["required_user=root"],
+        "05": ["required_user=root"],
+        "06": ["required_user=root"],
+        "07": ["required_user=root"],
+        "08": ["required_user=root"],
+        "09": ["required_user=root"],
+        "10": ["required_user=root"],
+        "11": ["required_user=root"],
+        "12": ["required_user=root"],
+    },
+    all_manual = True,
+)

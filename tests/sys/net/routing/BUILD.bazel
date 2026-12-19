@@ -1,0 +1,31 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/net/routing/Makefile, read by hand: ATF_TESTS_SH (1), ATF_TESTS_C (3), ATF_TESTS_PYTEST (2); 1 data files (testsFILES) installed in /usr/tests/sys/net/routing with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/net/routing",
+    sh = {
+        "test_routing": "test_routing.sh",
+    },
+    pytest = {
+        "test_routing_l3.py": "test_routing_l3.py",
+        "test_rtsock_multipath.py": "test_rtsock_multipath.py",
+    },
+    c = {
+        "test_rtsock_l3": ["test_rtsock_l3.c"],
+        "test_rtsock_lladdr": ["test_rtsock_lladdr.c"],
+        "test_rtsock_ops": ["test_rtsock_ops.c"],
+    },
+    files = ["generic_cleanup.sh"],
+    metadata = {
+        "test_routing": ["is_exclusive=true", "execenv=jail", "execenv_jail_params=vnet"],
+        "test_routing_l3.py": ["is_exclusive=true"],
+        "test_rtsock_l3": ["is_exclusive=true"],
+        "test_rtsock_lladdr": ["is_exclusive=true"],
+        "test_rtsock_multipath.py": ["is_exclusive=true"],
+        "test_rtsock_ops": ["is_exclusive=true"],
+    },
+    defaults = {
+        "deps": ["//tests:test_headers"],
+    },
+    all_manual = True,
+)

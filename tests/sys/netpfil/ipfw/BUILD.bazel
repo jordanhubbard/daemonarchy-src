@@ -1,0 +1,32 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/netpfil/ipfw/Makefile, read by hand: ATF_TESTS_SH (8), ATF_TESTS_C (1); 2 data files (testsFILES) installed in /usr/tests/sys/netpfil/ipfw with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/netpfil/ipfw",
+    sh = {
+        "divert": "divert.sh",
+        "fwd": "fwd.sh",
+        "ipv6-flow-id": "ipv6-flow-id.sh",
+        "log": "log.sh",
+        "lookup": "lookup.sh",
+        "nat": "nat.sh",
+        "table": "table.sh",
+        "unmapped": "unmapped.sh",
+    },
+    c = {
+        "nat_getlog": ["nat_getlog.c"],
+    },
+    files = ["fwd_inetd.conf", "lookup_inetd.conf"],
+    metadata = {
+        "divert": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "fwd": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "ipv6-flow-id": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "log": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "lookup": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "nat": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "nat_getlog": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "table": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "unmapped": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+    },
+    all_manual = True,
+)

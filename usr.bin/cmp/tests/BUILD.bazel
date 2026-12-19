@@ -1,0 +1,11 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/cmp/tests/Makefile, read by hand: ATF_TESTS_SH (2); 2 data files (testsFILES) installed in /usr/tests/usr.bin/cmp with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/cmp",
+    sh = {
+        "cmp_test": "//contrib/netbsd-tests:usr.bin/cmp/t_cmp.sh",
+        "cmp_test2": "cmp_test2.sh",
+    },
+    files = ["b_flag.out", "bl_flag.out"],
+)

@@ -1,0 +1,22 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/cli_root/zpool_get/Makefile, read by hand: ATF_TESTS_KSH93 (1); 7 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/cli_root/zpool_get with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/cli_root/zpool_get",
+    ksh93 = {
+        "zpool_get_test": "zpool_get_test.sh",
+    },
+    files = [
+        "setup.ksh",
+        "zpool_get_002_pos.ksh",
+        "zpool_get_003_pos.ksh",
+        "zpool_get.cfg",
+        "zpool_get_001_pos.ksh",
+        "zpool_get_004_neg.ksh",
+        "cleanup.ksh",
+    ],
+    metadata = {
+        "zpool_get_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

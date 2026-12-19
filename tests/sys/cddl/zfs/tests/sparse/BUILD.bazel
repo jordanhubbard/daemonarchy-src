@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/sparse/Makefile, read by hand: ATF_TESTS_KSH93 (1); 4 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/sparse with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/sparse",
+    ksh93 = {
+        "sparse_test": "sparse_test.sh",
+    },
+    files = [
+        "sparse_001_pos.ksh",
+        "setup.ksh",
+        "sparse.cfg",
+        "cleanup.ksh",
+    ],
+    metadata = {
+        "sparse_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

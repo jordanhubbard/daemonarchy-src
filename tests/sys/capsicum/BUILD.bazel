@@ -1,0 +1,22 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/capsicum/Makefile, read by hand: ATF_TESTS_C (2), PROGS (3); 0 data files (testsFILES) installed in /usr/tests/sys/capsicum with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/capsicum",
+    c = {
+        "bindat_connectat": ["bindat_connectat.c"],
+        "ioctls_test": ["ioctls_test.c"],
+    },
+    progs = {
+        "mini-me": ["mini-me.c"],
+        "mini-me.noexec": ["mini-me.c"],
+        "mini-me.setuid": ["mini-me.c"],
+    },
+    per = {
+        "mini-me": {"copts": ["-fno-sanitize=address", "-fno-sanitize=undefined"]},
+    },
+    defaults = {
+        "deps": ["//tests:test_headers"],
+    },
+    all_manual = True,
+)

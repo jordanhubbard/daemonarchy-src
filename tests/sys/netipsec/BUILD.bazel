@@ -1,0 +1,8 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/netipsec/Makefile, read by hand: TESTS_SUBDIRS tunnel; 0 data files (testsFILES) installed in /usr/tests/sys/netipsec with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/netipsec",
+    subdirs = ["tunnel"],
+    all_manual = True,
+)

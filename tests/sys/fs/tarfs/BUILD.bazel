@@ -1,0 +1,14 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/fs/tarfs/Makefile, read by hand: ATF_TESTS_SH (1), PROGS (2); 0 data files (testsFILES) installed in /usr/tests/sys/fs/tarfs with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/fs/tarfs",
+    sh = {
+        "tarfs_test": "tarfs_test.sh",
+    },
+    progs = {
+        "mktar": ["mktar.c"],
+        "tarsum": ["tarsum.c"],
+    },
+    all_manual = True,
+)

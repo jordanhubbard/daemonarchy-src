@@ -1,0 +1,32 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/xargs/tests/Makefile, read by hand: ATF_TESTS_SH (1); 21 data files (testsFILES) installed in /usr/tests/usr.bin/xargs with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/xargs",
+    sh = {
+        "xargs_test": "xargs_test.sh",
+    },
+    files = [
+        "regress.0.in",
+        "regress.0.out",
+        "regress.0I.out",
+        "regress.0J.out",
+        "regress.0L.out",
+        "regress.0P1.out",
+        "regress.I.out",
+        "regress.J.out",
+        "regress.L.out",
+        "regress.P1.out",
+        "regress.R.out",
+        "regress.R-1.out",
+        "regress.in",
+        "regress.n1.out",
+        "regress.n2.out",
+        "regress.nargmax.out",
+        "regress.n2P0.out",
+        "regress.n3.out",
+        "regress.normal.out",
+        "regress.quotes.in",
+        "regress.quotes.out",
+    ],
+)

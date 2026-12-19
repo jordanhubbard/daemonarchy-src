@@ -1,0 +1,26 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/kern/tty/Makefile, read by hand: ATF_TESTS_C (1), PLAIN_TESTS_C (1), PROGS (2), PLAIN_TESTS_PORCH (4); 0 data files (testsFILES) installed in /usr/tests/sys/kern/tty with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/kern/tty",
+    porch = {
+        "test_canon": "test_canon.orch",
+        "test_canon_fullbuf": "test_canon_fullbuf.orch",
+        "test_ncanon": "test_ncanon.orch",
+        "test_recanon": "test_recanon.orch",
+    },
+    c = {
+        "test_sti": ["test_sti.c"],
+    },
+    plain_c = {
+        "tiocnotty": ["tiocnotty.c"],
+    },
+    progs = {
+        "fionread": ["fionread.c"],
+        "readsz": ["readsz.c"],
+    },
+    per = {
+        "test_sti": {"shared": ["//lib/libutil:libutil.so.10"]},
+    },
+    all_manual = True,
+)

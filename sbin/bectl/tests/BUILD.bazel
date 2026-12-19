@@ -1,0 +1,10 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# sbin/bectl/tests/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/sbin/bectl with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sbin/bectl",
+    sh = {
+        "bectl_test": "bectl_test.sh",
+    },
+    all_manual = True,
+)

@@ -1,0 +1,12 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# share/examples/tests/tests/Makefile, read by hand: TESTS_SUBDIRS atf plain tap googletest; 0 data files (testsFILES) installed in /usr/tests/share/examples/tests with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/share/examples/tests",
+    subdirs = [
+        "atf",
+        "plain",
+        "tap",
+        "googletest",
+    ],
+)

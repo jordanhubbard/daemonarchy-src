@@ -1,0 +1,11 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/geom/class/virstor/Makefile, read by hand: ATF_TESTS_SH (1); 1 data files (testsFILES) installed in /usr/tests/sys/geom/class/virstor with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/geom/class/virstor",
+    sh = {
+        "virstor_test": "virstor_test.sh",
+    },
+    files = ["conf.sh"],
+    all_manual = True,
+)

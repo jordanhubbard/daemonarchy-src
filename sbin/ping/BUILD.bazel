@@ -42,3 +42,6 @@ cc_binary(
     additional_linker_inputs = shared_link(_LIBS)[1],
     visibility = ["//visibility:public"],
 )
+
+# ag-t2 exports: files the tests directories (build/atf_test.bzl) install or build from.
+exports_files(["main.h", "ping.h", "ping6.h", "utils.c", "utils.h"])

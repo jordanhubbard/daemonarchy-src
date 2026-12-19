@@ -1,0 +1,17 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# sbin/ifconfig/tests/Makefile, read by hand: ATF_TESTS_SH (3); 0 data files (testsFILES) installed in /usr/tests/sbin/ifconfig with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sbin/ifconfig",
+    sh = {
+        "ifconfig": "ifconfig.sh",
+        "inet6": "inet6.sh",
+        "nonexistent_test": "//contrib/netbsd-tests:sbin/ifconfig/t_nonexistent.sh",
+    },
+    metadata = {
+        "ifconfig": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "inet6": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "nonexistent_test": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+    },
+    all_manual = True,
+)

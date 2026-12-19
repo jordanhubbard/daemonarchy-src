@@ -1,0 +1,34 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/bmake/tests/archives/fmt_44bsd/Makefile, read by hand: TAP_TESTS_SH (1); 23 data files (testsFILES) installed in /usr/tests/usr.bin/bmake/archives/fmt_44bsd with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/bmake/archives/fmt_44bsd",
+    tap_sh = {
+        "legacy_test": "legacy_test.sh",
+    },
+    files = [
+        "Makefile.test",
+        "expected.status.1",
+        "expected.status.2",
+        "expected.status.3",
+        "expected.status.4",
+        "expected.status.5",
+        "expected.status.6",
+        "expected.status.7",
+        "expected.stderr.1",
+        "expected.stderr.2",
+        "expected.stderr.3",
+        "expected.stderr.4",
+        "expected.stderr.5",
+        "expected.stderr.6",
+        "expected.stderr.7",
+        "expected.stdout.1",
+        "expected.stdout.2",
+        "expected.stdout.3",
+        "expected.stdout.4",
+        "expected.stdout.5",
+        "expected.stdout.6",
+        "expected.stdout.7",
+        "libtest.a",
+    ],
+)

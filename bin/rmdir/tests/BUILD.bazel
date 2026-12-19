@@ -1,0 +1,9 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# bin/rmdir/tests/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/bin/rmdir with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/bin/rmdir",
+    sh = {
+        "rmdir_test": "rmdir_test.sh",
+    },
+)

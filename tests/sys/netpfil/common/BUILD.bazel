@@ -1,0 +1,41 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/netpfil/common/Makefile, read by hand: ATF_TESTS_SH (7), ATF_TESTS_C (1), PROGS (1); 7 data files (testsFILES) installed in /usr/tests/sys/netpfil/common with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/netpfil/common",
+    sh = {
+        "dummynet": "dummynet.sh",
+        "forward": "forward.sh",
+        "fragments": "fragments.sh",
+        "nat": "nat.sh",
+        "pass_block": "pass_block.sh",
+        "rdr": "rdr.sh",
+        "tos": "tos.sh",
+    },
+    c = {
+        "dummynet_config_test": ["dummynet_config_test.c"],
+    },
+    progs = {
+        "divapp": ["divapp.c"],
+    },
+    files = [
+        "utils.subr",
+        "runner.subr",
+        "pft_icmp_check.py",
+        "pft_ping.py",
+        "pft_rst.py",
+        "pft_synflood.py",
+        "sniffer.py",
+    ],
+    metadata = {
+        "dummynet": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "dummynet_config_test": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "forward": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "fragments": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "nat": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "pass_block": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "rdr": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "tos": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+    },
+    all_manual = True,
+)

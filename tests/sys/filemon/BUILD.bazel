@@ -1,0 +1,13 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/filemon/Makefile, read by hand: ATF_TESTS_C (1); 0 data files (testsFILES) installed in /usr/tests/sys/filemon with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/filemon",
+    c = {
+        "filemon_test": ["filemon_test.c"],
+    },
+    metadata = {
+        "filemon_test": ["required_files=/dev/filemon", "timeout=15"],
+    },
+    all_manual = True,
+)

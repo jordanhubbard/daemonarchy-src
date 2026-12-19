@@ -1,0 +1,22 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/mac/do/Makefile, read by hand: ATF_TESTS_SH (3), ATF_TESTS_C (1); 1 data files (testsFILES) installed in /usr/tests/sys/mac/do with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/mac/do",
+    sh = {
+        "consistency": "consistency.sh",
+        "invalid_configs": "invalid_configs.sh",
+        "valid_configs": "valid_configs.sh",
+    },
+    c = {
+        "regression": ["regression.c"],
+    },
+    files = ["common.sh"],
+    metadata = {
+        "consistency": ["execenv=jail", "required_kmods=mac_do", "required_user=root"],
+        "invalid_configs": ["execenv=jail", "required_kmods=mac_do", "required_user=root"],
+        "regression": ["execenv=jail", "required_kmods=mac_do", "required_user=root"],
+        "valid_configs": ["execenv=jail", "required_kmods=mac_do", "required_user=root"],
+    },
+    all_manual = True,
+)

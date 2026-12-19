@@ -1,0 +1,21 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/cli_user/zpool_iostat/Makefile, read by hand: ATF_TESTS_KSH93 (1); 6 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/cli_user/zpool_iostat with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/cli_user/zpool_iostat",
+    ksh93 = {
+        "zpool_iostat_test": "zpool_iostat_test.sh",
+    },
+    files = [
+        "cleanup.ksh",
+        "zpool_iostat.cfg",
+        "zpool_iostat_003_neg.ksh",
+        "zpool_iostat_002_pos.ksh",
+        "setup.ksh",
+        "zpool_iostat_001_neg.ksh",
+    ],
+    metadata = {
+        "zpool_iostat_test": ["is_exclusive=true"],
+    },
+    all_manual = True,
+)

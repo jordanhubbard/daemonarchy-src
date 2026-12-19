@@ -1,0 +1,25 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/iscsi/Makefile, read by hand: ATF_TESTS_KSH93 (1); 10 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/iscsi with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/iscsi",
+    ksh93 = {
+        "iscsi_test": "iscsi_test.sh",
+    },
+    files = [
+        "iscsi_004_pos.ksh",
+        "cleanup.ksh",
+        "iscsi_005_pos.ksh",
+        "iscsi_001_pos.ksh",
+        "iscsi_common.kshlib",
+        "iscsi_002_neg.ksh",
+        "iscsi_006_neg.ksh",
+        "iscsi_003_neg.ksh",
+        "setup.ksh",
+        "iscsi.cfg",
+    ],
+    metadata = {
+        "iscsi_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

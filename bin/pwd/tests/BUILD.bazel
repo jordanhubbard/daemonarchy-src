@@ -1,0 +1,9 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# bin/pwd/tests/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/bin/pwd with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/bin/pwd",
+    sh = {
+        "pwd_test": "pwd_test.sh",
+    },
+)

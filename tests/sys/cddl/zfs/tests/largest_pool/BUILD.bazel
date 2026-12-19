@@ -1,0 +1,14 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/largest_pool/Makefile, read by hand: ATF_TESTS_KSH93 (1); 2 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/largest_pool with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/largest_pool",
+    ksh93 = {
+        "largest_pool_test": "largest_pool_test.sh",
+    },
+    files = ["largest_pool.cfg", "largest_pool_001_pos.ksh"],
+    metadata = {
+        "largest_pool_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

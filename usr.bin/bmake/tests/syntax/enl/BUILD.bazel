@@ -1,0 +1,27 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/bmake/tests/syntax/enl/Makefile, read by hand: TAP_TESTS_SH (1); 16 data files (testsFILES) installed in /usr/tests/usr.bin/bmake/syntax/enl with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/bmake/syntax/enl",
+    tap_sh = {
+        "legacy_test": "legacy_test.sh",
+    },
+    files = [
+        "Makefile.test",
+        "expected.status.1",
+        "expected.status.2",
+        "expected.status.3",
+        "expected.status.4",
+        "expected.status.5",
+        "expected.stderr.1",
+        "expected.stderr.2",
+        "expected.stderr.3",
+        "expected.stderr.4",
+        "expected.stderr.5",
+        "expected.stdout.1",
+        "expected.stdout.2",
+        "expected.stdout.3",
+        "expected.stdout.4",
+        "expected.stdout.5",
+    ],
+)

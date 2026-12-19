@@ -1,0 +1,26 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/cli_root/zfs_destroy/Makefile, read by hand: ATF_TESTS_KSH93 (1); 11 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/cli_root/zfs_destroy with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/cli_root/zfs_destroy",
+    ksh93 = {
+        "zfs_destroy_test": "zfs_destroy_test.sh",
+    },
+    files = [
+        "zfs_destroy_001_pos.ksh",
+        "zfs_destroy.cfg",
+        "cleanup.ksh",
+        "zfs_destroy_004_pos.ksh",
+        "zfs_destroy_005_neg.ksh",
+        "zfs_destroy_common.kshlib",
+        "zfs_destroy_002_pos.ksh",
+        "zfs_destroy_007_neg.ksh",
+        "setup.ksh",
+        "zfs_destroy_003_pos.ksh",
+        "zfs_destroy_006_neg.ksh",
+    ],
+    metadata = {
+        "zfs_destroy_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

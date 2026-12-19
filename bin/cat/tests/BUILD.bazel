@@ -1,0 +1,23 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# bin/cat/tests/Makefile, read by hand: ATF_TESTS_SH (2); 11 data files (testsFILES) installed in /usr/tests/bin/cat with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/bin/cat",
+    sh = {
+        "cat_extra_test": "cat_extra_test.sh",
+        "cat_test": "//contrib/netbsd-tests:bin/cat/t_cat.sh",
+    },
+    files = [
+        "//contrib/netbsd-tests:bin/cat/d_align.in",
+        "//contrib/netbsd-tests:bin/cat/d_align.out",
+        "//contrib/netbsd-tests:bin/cat/d_b_output.in",
+        "//contrib/netbsd-tests:bin/cat/d_b_output.out",
+        "//contrib/netbsd-tests:bin/cat/d_se_output.in",
+        "//contrib/netbsd-tests:bin/cat/d_se_output.out",
+        "//contrib/netbsd-tests:bin/cat/d_s_output.in",
+        "//contrib/netbsd-tests:bin/cat/d_s_output.out",
+        "//contrib/netbsd-tests:bin/cat/d_vt_output.in",
+        "//contrib/netbsd-tests:bin/cat/d_vt_output.out",
+        "//contrib/netbsd-tests:bin/cat/stdin_test.out",
+    ],
+)
