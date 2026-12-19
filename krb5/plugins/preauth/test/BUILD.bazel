@@ -1,0 +1,33 @@
+load("//krb5:mit.bzl", "mit_lib")
+
+# krb5/plugins/preauth/test/Makefile, read by hand: LIB=test, plugin (SHLIB_NAME=test.so.122, installed in ${PLUGINSDIR}/preauth), LIBADD and
+# VERSION_MAP as the Makefile lists them, SRCS (src/plugins/preauth/test).
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_lib(
+    name = "test",
+    srcs = [_S + "plugins/preauth/test/" + f for f in [
+        "cltest.c",
+        "common.c",
+        "kdctest.c",
+    ]],
+    so = "test.so.122",
+    copts = [
+        "-Icrypto/krb5/src/plugins/preauth/test",
+    ],
+    shared_deps = [
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+    ],
+    hdr_deps = [
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/support:krb5support_headers",
+    ],
+    version_map = "version.map",
+)

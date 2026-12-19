@@ -1,0 +1,62 @@
+# krb5/include, read by hand (Makefile, krb5/Makefile, gssrpc/Makefile, gssapi/Makefile): the headers the system build installs in
+# /usr/include, /usr/include/krb5, /usr/include/gssapi and /usr/include/gssrpc, which every other krb5 Makefile compiles against.
+# They are staged here in that layout (staged/, in the include path of the header target `headers`); the headers that are installed
+# from src/include as they are (krb5.h gssapi.h kdb.h krad.h, krb5/*_plugin.h, gssrpc/*.h) are found there directly (-I src/include).
+# Generated: krb5/krb5.h (krb5.hin and the six error table headers, in the order of GENI_ET), profile.h (util/profile), gssapi/gssapi.h
+# and the two gssapi_err headers (lib/gssapi), gssrpc/types.h (the one in this directory). osconf.h and autoconf.h are the static
+# ones in this directory (-I krb5/include), static_headers.
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files(glob(["*.h", "gssrpc/*.h"]))
+
+filegroup(
+    name = "static_headers",
+    srcs = glob(["*.h", "gssrpc/*.h"]),
+)
+
+# krb5.h: `echo` of the guard, krb5.hin and the error table headers (krb5.h: krb5.hin ${GENI_ET} in krb5/Makefile), the closing #endif.
+genrule(
+    name = "staged_krb5_h",
+    srcs = ["//crypto/krb5:src/include/krb5/krb5.hin"] + ["//krb5/lib/krb5:%s.h" % e for e in ['krb5_err', 'k5e1_err', 'kdb5_err', 'kv5m_err', 'krb524_err', 'asn1_err']],
+    outs = ["staged/krb5/krb5.h"],
+    cmd = "(echo '/* This file is generated, please don'\\''t edit it directly.  */'; echo '#ifndef KRB5_KRB5_H_INCLUDED'; " +
+          "echo '#define KRB5_KRB5_H_INCLUDED'; cat $(SRCS); echo '#endif /* KRB5_KRB5_H_INCLUDED */') > $@",
+)
+
+# One copy rule per installed generated or relocated header: (installed name, source).
+_STAGED = [
+    ("profile.h", "//krb5/util/profile:profile.h"),
+    ("krb5/gssapi_err_generic.h", "//krb5/lib/gssapi:gssapi_err_generic.h"),
+    ("krb5/gssapi_err_krb5.h", "//krb5/lib/gssapi:gssapi_err_krb5.h"),
+    ("gssapi/gssapi.h", "//krb5/lib/gssapi:gssapi.h"),
+    ("gssapi/gssapi_alloc.h", "//crypto/krb5:src/lib/gssapi/generic/gssapi_alloc.h"),
+    ("gssapi/gssapi_ext.h", "//crypto/krb5:src/lib/gssapi/generic/gssapi_ext.h"),
+    ("gssapi/gssapi_generic.h", "//crypto/krb5:src/lib/gssapi/generic/gssapi_generic.h"),
+    ("gssapi/gssapi_krb5.h", "//crypto/krb5:src/lib/gssapi/krb5/gssapi_krb5.h"),
+    ("gssapi/mechglue.h", "//crypto/krb5:src/lib/gssapi/mechglue/mechglue.h"),
+    ("gssrpc/types.h", "gssrpc/types.h"),
+]
+
+[
+    genrule(
+        name = "staged_" + h.replace("/", "_").replace(".", "_"),
+        srcs = [s],
+        outs = ["staged/" + h],
+        cmd = "cp $< $@",
+    )
+    for h, s in _STAGED
+]
+
+# The vendored OpenSSL headers (-I crypto/openssl/include), as compile inputs only.
+cc_library(
+    name = "openssl_headers",
+    hdrs = ["//crypto/openssl:headers"],
+)
+
+cc_library(
+    name = "headers",
+    hdrs = ["staged/krb5/krb5.h"] + ["staged/" + h for h, _ in _STAGED],
+    includes = ["staged"],
+)

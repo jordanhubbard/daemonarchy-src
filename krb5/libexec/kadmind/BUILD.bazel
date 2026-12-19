@@ -1,0 +1,55 @@
+load("//krb5:mit.bzl", "mit_prog")
+
+# krb5/libexec/kadmind/Makefile, read by hand: PROG, SRCS and LIBADD as the Makefile lists them (the shared libraries are linked by path as shipped:
+# NEEDED, no RUNPATH; the INTERNALLIB archives are linked in). CFLAGS -I src/include -I krb5/include. Man pages are not built.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_prog(
+    name = "kadmind",
+    srcs = [_S + "kadmin/server/" + f for f in [
+        "auth.c",
+        "auth_acl.c",
+        "auth_self.c",
+        "ipropd_svc.c",
+        "kadm_rpc_svc.c",
+        "misc.c",
+        "ovsec_kadmd.c",
+        "schpw.c",
+        "server_stubs.c",
+    ]],
+    copts = [
+        "-Icrypto/krb5/src/lib",
+        "-Icrypto/krb5/src/lib/gssapi/krb5",
+        "-Icrypto/krb5/src/lib/gssapi/generic",
+    ],
+    shared_deps = [
+        "//krb5/lib/kadm5srv:libkadm5srv_mit.so.122",
+        "//krb5/lib/kdb:libkdb5.so.122",
+        "//krb5/lib/rpc:libgssrpc.so.122",
+        "//krb5/lib/gssapi:libgssapi_krb5.so.122",
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+        "//krb5/util/verto:libverto.so.122",
+        "//lib/msun:libm.so.5",
+    ],
+    static_deps = [
+        "//krb5/lib/apputils:apputils",
+    ],
+    hdr_deps = [
+        "//krb5/lib/kadm5srv:kadm5srv_mit_headers",
+        "//krb5/lib/kadm5clnt:kadm5clnt_mit_headers",
+        "//krb5/lib/kdb:kdb5_headers",
+        "//krb5/lib/rpc:gssrpc_headers",
+        "//krb5/lib/gssapi:gssapi_krb5_headers",
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/support:krb5support_headers",
+        "//krb5/util/verto:verto_headers",
+    ],
+    extra_linkopts = ["-lsys"],
+)

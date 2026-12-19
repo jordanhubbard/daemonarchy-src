@@ -1,0 +1,41 @@
+load("//krb5:mit.bzl", "mit_lib")
+
+# krb5/plugins/preauth/otp/Makefile, read by hand: LIB=otp, plugin (SHLIB_NAME=otp.so.122, installed in ${PLUGINSDIR}/preauth), LIBADD and
+# VERSION_MAP as the Makefile lists them, SRCS (src/plugins/preauth/otp).
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_lib(
+    name = "otp",
+    srcs = [_S + "plugins/preauth/otp/" + f for f in [
+        "main.c",
+        "otp_state.c",
+    ]],
+    so = "otp.so.122",
+    copts = [
+        "-Icrypto/krb5/src/plugins/preauth/otp",
+    ],
+    shared_deps = [
+        "//krb5/lib/krad:libkrad.so.122",
+        "//krb5/util/verto:libverto.so.122",
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+        "//lib/msun:libm.so.5",
+    ],
+    static_deps = [
+        "//krb5/util/profile:krb5profile",
+    ],
+    hdr_deps = [
+        "//krb5/util/profile:krb5profile_headers",
+        "//krb5/lib/krad:krad_headers",
+        "//krb5/util/verto:verto_headers",
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/support:krb5support_headers",
+    ],
+    version_map = "version.map",
+)

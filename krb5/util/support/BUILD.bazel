@@ -1,0 +1,37 @@
+load("//krb5:mit.bzl", "mit_lib")
+
+# krb5/util/support/Makefile, read by hand: LIB=krb5support, SHLIB_MAJOR=122 (util/Makefile.inc), no LIBADD, LDFLAGS+=-Wl,--no-undefined,
+# VERSION_MAP=version.map, SRCS (src/util/support). CFLAGS: -I src/util/support -I src/include -I krb5/include (and krb5/Makefile.inc's
+# -Wno-deprecated-non-prototype -Wno-unused-parameter, which mit_lib gives).
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_lib(
+    name = "krb5support",
+    srcs = [_S + "util/support/" + f for f in [
+        "base64.c",
+        "bcmp.c",
+        "dir_filenames.c",
+        "errors.c",
+        "fake-addrinfo.c",
+        "gmt_mktime.c",
+        "hashtab.c",
+        "hex.c",
+        "init-addrinfo.c",
+        "json.c",
+        "k5buf.c",
+        "path.c",
+        "plugins.c",
+        "strerror_r.c",
+        "threads.c",
+        "utf8.c",
+        "utf8_conv.c",
+        "zap.c",
+    ]],
+    copts = [
+        "-Icrypto/krb5/src/util/support",
+    ],
+    version_map = "version.map",
+    com_err = False,
+)

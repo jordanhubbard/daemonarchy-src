@@ -1,0 +1,41 @@
+load("//krb5:mit.bzl", "mit_lib")
+
+# krb5/lib/krad/Makefile, read by hand: LIB=krad, SHLIB_MAJOR=122, LIBADD=krb5 k5crypto com_err krb5profile krb5support verto,
+# LDFLAGS+=-Wl,--no-undefined, VERSION_MAP=version.map, SRCS (src/lib/krad).
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_lib(
+    name = "krad",
+    srcs = [_S + "lib/krad/" + f for f in [
+        "attr.c",
+        "attrset.c",
+        "client.c",
+        "code.c",
+        "packet.c",
+        "remote.c",
+    ]],
+    copts = [
+        "-Icrypto/krb5/src/lib/krad",
+    ],
+    shared_deps = [
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+        "//krb5/util/verto:libverto.so.122",
+    ],
+    static_deps = [
+        "//krb5/util/profile:krb5profile",
+    ],
+    hdr_deps = [
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/profile:krb5profile_headers",
+        "//krb5/util/support:krb5support_headers",
+        "//krb5/util/verto:verto_headers",
+    ],
+    version_map = "version.map",
+)

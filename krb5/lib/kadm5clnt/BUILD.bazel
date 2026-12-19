@@ -1,0 +1,86 @@
+load("//krb5:mit.bzl", "mit_lib", "mit_et")
+
+# krb5/lib/kadm5clnt/Makefile, read by hand: LIB=kadm5clnt_mit, SHLIB_MAJOR=122, LIBADD=krb5profile gssrpc gssapi_krb5 krb5 k5crypto krb5support
+# com_err, LDFLAGS+=-Wl,--no-undefined, VERSION_MAP=version.map, SRCS (src/lib/kadm5, clnt/Makefile.inc) plus kadm_err.{c,h} and
+# chpass_util_strings.{c,h}, INCS=admin.h kadm_err.h chpass_util_strings.h installed in include/kadm5 (staged/kadm5 here, the
+# header target kadm5clnt_mit_headers). The libkadm5clnt.so link is not made.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_et("//crypto/krb5:src/lib/kadm5/kadm_err.et")
+
+mit_et("//crypto/krb5:src/lib/kadm5/chpass_util_strings.et")
+
+# INCSDIR=${INCLUDEDIR}/kadm5: admin.h and the two generated headers, as <kadm5/...> (the other kadm5 headers are found with -I src/lib).
+[
+    genrule(
+        name = "staged_" + h.replace(".", "_"),
+        srcs = [s],
+        outs = ["staged/kadm5/" + h],
+        cmd = "cp $< $@",
+    )
+    for h, s in [
+        ("admin.h", "//crypto/krb5:src/lib/kadm5/admin.h"),
+        ("kadm_err.h", "kadm_err.h"),
+        ("chpass_util_strings.h", "chpass_util_strings.h"),
+    ]
+]
+
+mit_lib(
+    name = "kadm5clnt_mit",
+    srcs = [_S + "lib/kadm5/" + f for f in [
+        "alt_prof.c",
+        "chpass_util.c",
+        "logger.c",
+        "kadm_rpc_xdr.c",
+        "misc_free.c",
+        "str_conv.c",
+    ]] + [
+        "kadm_err.c",
+        "chpass_util_strings.c",
+    ] + [_S + "lib/kadm5/clnt/" + f for f in [
+        "client_init.c",
+        "client_principal.c",
+        "client_rpc.c",
+        "clnt_chpass_util.c",
+        "clnt_policy.c",
+        "clnt_privs.c",
+    ]],
+    copts = [
+        "-Icrypto/krb5/src/lib",
+        "-Icrypto/krb5/src/lib/kadm5",
+    ],
+    hdrs = [
+        "kadm_err.h",
+        "chpass_util_strings.h",
+        "staged/kadm5/admin.h",
+        "staged/kadm5/kadm_err.h",
+        "staged/kadm5/chpass_util_strings.h",
+    ],
+    includes = [
+        ".",
+        "staged",
+    ],
+    shared_deps = [
+        "//krb5/lib/rpc:libgssrpc.so.122",
+        "//krb5/lib/gssapi:libgssapi_krb5.so.122",
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+    ],
+    static_deps = [
+        "//krb5/util/profile:krb5profile",
+    ],
+    hdr_deps = [
+        "//krb5/util/profile:krb5profile_headers",
+        "//krb5/lib/rpc:gssrpc_headers",
+        "//krb5/lib/gssapi:gssapi_krb5_headers",
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/support:krb5support_headers",
+        "//krb5/util/et:com_err_headers",
+    ],
+    version_map = "version.map",
+)

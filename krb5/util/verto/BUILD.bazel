@@ -1,0 +1,45 @@
+load("//krb5:mit.bzl", "mit_lib")
+
+# krb5/util/verto/Makefile, read by hand: LIB=verto, SHLIB_MAJOR=122, VERSION_MAP=version.map, SRCS plus rename.h,
+# INCS=verto-module.h verto.h, DEFINES=-DDEFAULT_LIBRARY=\"k5ev\" -DBUILTIN_MODULE=k5ev.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+# rename.h: `sed -e 's/.*/#define & k5&/' < Symbols.ev` (Makefile).
+genrule(
+    name = "rename_h",
+    srcs = ["//crypto/krb5:src/util/verto/Symbols.ev"],
+    outs = ["rename.h"],
+    cmd = "sed -e 's/.*/#define & k5&/' < $< > $@",
+)
+
+mit_lib(
+    name = "verto",
+    srcs = [_S + "util/verto/" + f for f in [
+        "module.c",
+        "verto-k5ev.c",
+        "verto.c",
+    ]],
+    copts = [
+        "-DDEFAULT_LIBRARY=\\\"k5ev\\\"",
+        "-DBUILTIN_MODULE=k5ev",
+        "-Icrypto/krb5/src/util/verto",
+    ],
+    hdrs = [
+        "//crypto/krb5:src/util/verto/verto.h",
+        "//crypto/krb5:src/util/verto/verto-module.h",
+        "rename.h",
+    ],
+    includes = [
+        ".",
+        "../../crypto/krb5/src/util/verto",
+    ],
+    version_map = "version.map",
+    textual_hdrs = [
+        "//crypto/krb5:src/util/verto/ev.c",
+        "//crypto/krb5:src/util/verto/ev_poll.c",
+        "//crypto/krb5:src/util/verto/ev_select.c",
+        "//crypto/krb5:src/util/verto/ev_win32.c",
+    ],
+)

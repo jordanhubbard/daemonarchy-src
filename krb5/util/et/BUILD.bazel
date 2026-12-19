@@ -1,0 +1,34 @@
+load("//krb5:mit.bzl", "mit_lib")
+
+# krb5/util/et/Makefile, read by hand: LIB=com_err, SHLIB_MAJOR=122, LIBADD=krb5support, LDFLAGS+=-Wl,--no-undefined, VERSION_MAP=version.map,
+# SRCS=com_err.c error_message.c et_name.c, INCS=com_err.h (installed as <com_err.h>, so it is the header target com_err_headers),
+# ETSCRIPTS=et_c.awk et_h.awk (installed in /usr/share/et; the compile_et rules read them from src/util/et). com_err.3 is not built.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_lib(
+    name = "com_err",
+    srcs = [_S + "util/et/" + f for f in [
+        "com_err.c",
+        "error_message.c",
+        "et_name.c",
+    ]],
+    copts = [
+        "-Icrypto/krb5/src/util/et",
+    ],
+    hdrs = [
+        "//crypto/krb5:src/util/et/com_err.h",
+    ],
+    includes = [
+        "../../crypto/krb5/src/util/et",
+    ],
+    shared_deps = [
+        "//krb5/util/support:libkrb5support.so.122",
+    ],
+    hdr_deps = [
+        "//krb5/util/support:krb5support_headers",
+    ],
+    version_map = "version.map",
+    com_err = False,
+)

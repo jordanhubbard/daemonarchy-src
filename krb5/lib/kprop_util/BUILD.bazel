@@ -1,0 +1,17 @@
+load("//krb5:mit.bzl", "mit_archive")
+
+# krb5/lib/kprop_util/Makefile, read by hand: LIB=kprop_util, INTERNALLIB, SRCS=kprop_util.c (src/kprop). A static archive linked into kprop
+# and kpropd.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_archive(
+    name = "kprop_util",
+    srcs = [_S + "kprop/" + f for f in [
+        "kprop_util.c",
+    ]],
+    copts = [
+        "-Icrypto/krb5/src/lib/krad",
+    ],
+)

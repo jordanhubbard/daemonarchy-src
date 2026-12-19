@@ -1,0 +1,39 @@
+load("//krb5:mit.bzl", "mit_lib")
+
+# krb5/plugins/k5tls/Makefile, read by hand: LIB=k5tls, plugin (SHLIB_NAME=k5tls.so.122, installed in ${PLUGINSDIR}/tls), LIBADD=krb5 krb5profile
+# krb5support ssl crypto k5crypto com_err, VERSION_MAP=version.map, SRCS=notls.c openssl.c (src/plugins/tls/k5tls).
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_lib(
+    name = "k5tls",
+    srcs = [_S + "plugins/tls/k5tls/" + f for f in [
+        "notls.c",
+        "openssl.c",
+    ]],
+    so = "k5tls.so.122",
+    copts = [
+        "-Icrypto/krb5/src/plugins/tls/k5tls",
+    ],
+    shared_deps = [
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+        "//secure/lib/libssl:libssl.so.35",
+        "//secure/lib/libcrypto:libcrypto.so.35",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+    ],
+    static_deps = [
+        "//krb5/util/profile:krb5profile",
+    ],
+    hdr_deps = [
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/util/profile:krb5profile_headers",
+        "//krb5/util/support:krb5support_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/et:com_err_headers",
+    ],
+    version_map = "version.map",
+    openssl = True,
+)

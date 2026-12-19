@@ -1,0 +1,25 @@
+load("//krb5:mit.bzl", "mit_prog")
+
+# krb5/usr.sbin/sserver/Makefile, read by hand: PROG=sserver, LIBADD as listed. SRCS=sserver.c is src/appl/sample/sserver/sserver.c, which the Makefile .PATH (src/appl/simple) does not reach; usr.sbin/Makefile does not list the directory, so the system build does not make it.
+package(default_visibility = ["//visibility:public"])
+
+mit_prog(
+    name = "sserver",
+    srcs = ["//crypto/krb5:src/appl/sample/sserver/sserver.c"],
+    shared_deps = [
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+    ],
+    static_deps = [
+        "//krb5/util/profile:krb5profile",
+    ],
+    hdr_deps = [
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/profile:krb5profile_headers",
+        "//krb5/util/support:krb5support_headers",
+    ],
+)

@@ -1,0 +1,3 @@
+# The MIT krb5 slice of the world (krb5/, built from crypto/krb5/src): the rules are written by hand from the Makefiles, with the
+# macros of mit.bzl.
+exports_files(["mit.bzl"])

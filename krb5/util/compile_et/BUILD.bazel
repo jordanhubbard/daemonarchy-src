@@ -1,0 +1,16 @@
+
+# krb5/util/compile_et/Makefile, read by hand: SCRIPTS=compile_et, made from util/et/compile_et.sh by util/et/config_script with
+# the installed et directory (KRB5_ETDIR=/usr/share/et), /usr/bin/awk and /usr/bin/sed. The tool that the other krb5 rules run
+# with -d <util/et> (the Makefile's COMPILE_ET). compile_et.1 is not built.
+package(default_visibility = ["//visibility:public"])
+
+genrule(
+    name = "gen_compile_et",
+    srcs = [
+        "//crypto/krb5:src/util/et/compile_et.sh",
+        "//crypto/krb5:src/util/et/config_script",
+    ],
+    outs = ["compile_et"],
+    cmd = "sh $(location //crypto/krb5:src/util/et/config_script) $(location //crypto/krb5:src/util/et/compile_et.sh) /usr/share/et /usr/bin/awk /usr/bin/sed > $@ && chmod 0755 $@",
+    executable = True,
+)

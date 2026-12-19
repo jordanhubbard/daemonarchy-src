@@ -1,0 +1,114 @@
+load("//krb5:mit.bzl", "mit_lib")
+
+# krb5/plugins/kdb/db2/Makefile, read by hand: LIB=db2, plugin (SHLIB_NAME=db2.so.122, installed in ${PLUGINSDIR}/kdb), LIBADD=krb5profile krb5
+# com_err k5crypto kadm5srv_mit kdb5 gssrpc gssapi_krb5 krb5support, VERSION_MAP=version.map, SRCS (src/plugins/kdb/db2 and libdb2's btree, db,
+# hash, mpool, recno) plus db.h and db-config.h copied from db.hin and db-config.hin (libdb2/include/Makefile.inc).
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+genrule(
+    name = "db-config_h",
+    srcs = ["//crypto/krb5:src/plugins/kdb/db2/libdb2/include/db-config.hin"],
+    outs = ["db-config.h"],
+    cmd = "cp $< $@",
+)
+
+genrule(
+    name = "db_h",
+    srcs = ["//crypto/krb5:src/plugins/kdb/db2/libdb2/include/db.hin"],
+    outs = ["db.h"],
+    cmd = "cp $< $@",
+)
+
+mit_lib(
+    name = "db2",
+    srcs = [_S + "plugins/kdb/db2/" + f for f in [
+        "adb_openclose.c",
+        "adb_policy.c",
+        "db2_exp.c",
+        "kdb_db2.c",
+        "kdb_xdr.c",
+        "lockout.c",
+        "pol_xdr.c",
+    ]] + [_S + "plugins/kdb/db2/libdb2/btree/" + f for f in [
+        "bt_close.c",
+        "bt_conv.c",
+        "bt_debug.c",
+        "bt_delete.c",
+        "bt_get.c",
+        "bt_open.c",
+        "bt_overflow.c",
+        "bt_page.c",
+        "bt_put.c",
+        "bt_search.c",
+        "bt_seq.c",
+        "bt_split.c",
+        "bt_utils.c",
+    ]] + [_S + "plugins/kdb/db2/libdb2/db/" + f for f in [
+        "db.c",
+    ]] + [_S + "plugins/kdb/db2/libdb2/hash/" + f for f in [
+        "dbm.c",
+        "hash.c",
+        "hash_bigkey.c",
+        "hash_debug.c",
+        "hash_func.c",
+        "hash_log2.c",
+        "hash_page.c",
+        "hsearch.c",
+    ]] + [_S + "plugins/kdb/db2/libdb2/mpool/" + f for f in [
+        "mpool.c",
+    ]] + [_S + "plugins/kdb/db2/libdb2/recno/" + f for f in [
+        "rec_close.c",
+        "rec_delete.c",
+        "rec_get.c",
+        "rec_open.c",
+        "rec_put.c",
+        "rec_search.c",
+        "rec_seq.c",
+        "rec_utils.c",
+    ]],
+    so = "db2.so.122",
+    copts = [
+        "-Icrypto/krb5/src/plugins/kdb/db2",
+        "-Icrypto/krb5/src/plugins/kdb/db2/libdb2",
+        "-Icrypto/krb5/src/plugins/kdb/db2/libdb2/include",
+        "-Icrypto/krb5/src/plugins/kdb/db2/libdb2/btree",
+        "-Icrypto/krb5/src/plugins/kdb/db2/libdb2/db",
+        "-Icrypto/krb5/src/plugins/kdb/db2/libdb2/hash",
+        "-Icrypto/krb5/src/plugins/kdb/db2/libdb2/mpool",
+        "-Icrypto/krb5/src/plugins/kdb/db2/libdb2/recno",
+        "-Icrypto/krb5/src/lib/kdb",
+        "-Icrypto/krb5/src/lib",
+    ],
+    hdrs = [
+        "db.h",
+        "db-config.h",
+    ],
+    shared_deps = [
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/lib/kadm5srv:libkadm5srv_mit.so.122",
+        "//krb5/lib/kdb:libkdb5.so.122",
+        "//krb5/lib/rpc:libgssrpc.so.122",
+        "//krb5/lib/gssapi:libgssapi_krb5.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+    ],
+    static_deps = [
+        "//krb5/util/profile:krb5profile",
+    ],
+    hdr_deps = [
+        "//krb5/util/profile:krb5profile_headers",
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/lib/kadm5srv:kadm5srv_mit_headers",
+        "//krb5/lib/kadm5clnt:kadm5clnt_mit_headers",
+        "//krb5/lib/kdb:kdb5_headers",
+        "//krb5/lib/rpc:gssrpc_headers",
+        "//krb5/lib/gssapi:gssapi_krb5_headers",
+        "//krb5/util/support:krb5support_headers",
+    ],
+    version_map = "version.map",
+)

@@ -1,0 +1,34 @@
+load("//krb5:mit.bzl", "mit_prog")
+
+# krb5/usr.sbin/gss-server/Makefile, read by hand: PROG, SRCS and LIBADD as the Makefile lists them (the shared libraries are linked by path as shipped:
+# NEEDED, no RUNPATH; the INTERNALLIB archives are linked in). CFLAGS -I src/include -I krb5/include. Man pages are not built.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_prog(
+    name = "gss-server",
+    srcs = [_S + "appl/gss-sample/" + f for f in [
+        "gss-server.c",
+        "gss-misc.c",
+    ]],
+    copts = [
+        "-Icrypto/krb5/src/lib/gssapi/generic",
+        "-Icrypto/krb5/src/lib/gssapi/krb5",
+        "-Icrypto/krb5/src/lib/gssapi/mechglue",
+    ],
+    shared_deps = [
+        "//krb5/lib/gssapi:libgssapi_krb5.so.122",
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+    ],
+    hdr_deps = [
+        "//krb5/lib/gssapi:gssapi_krb5_headers",
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/support:krb5support_headers",
+    ],
+)
