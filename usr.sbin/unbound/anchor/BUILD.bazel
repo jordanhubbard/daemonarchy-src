@@ -1,0 +1,32 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/unbound/anchor/Makefile, read by hand (Makefile.inc: MK_WERROR=no, NO_WTHREAD_SAFETY): PROG=local-unbound-anchor,
+# CFLAGS+=-I contrib/unbound -I contrib/ldns -I lib/libunbound, -I contrib/expat/lib; the libraries named in LIBADD are linked by path as shipped.
+_LIBS = [
+    "//lib/libunbound:libprivateunbound.so.5",
+    "//lib/libexpat:libbsdxml.so.4",
+    "//secure/lib/libssl:libssl.so.35",
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//lib/libthr:libthr.so.3",
+]
+
+cc_binary(
+    name = "local-unbound-anchor",
+    srcs = [
+        "//contrib/unbound:smallapp/unbound-anchor.c",
+    ],
+    copts = [
+        "-Icontrib/unbound",
+        "-Icontrib/ldns",
+        "-Ilib/libunbound",
+        "-Icontrib/expat/lib",
+    ],
+    deps = [
+        "//lib/libunbound:unbound_headers",
+        "//lib/libexpat:bsdxml_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
