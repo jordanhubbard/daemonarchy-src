@@ -16,7 +16,6 @@ freebsd_lib(
     ],
     copts = [
         "-Icontrib/ofed/libmlx4",
-        "-I/usr/include/infiniband",
     ],
     deps = ["//contrib/ofed/libmlx4:headers", "//lib/ofed/libibverbs:ibverbs_headers"],
     shared_deps = ["//lib/ofed/libibverbs:libibverbs.so.1", "//lib/libthr:libthr.so.3"],

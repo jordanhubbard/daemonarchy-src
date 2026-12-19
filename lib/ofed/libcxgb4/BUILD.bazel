@@ -15,7 +15,6 @@ freebsd_lib(
         "-Icontrib/ofed/libcxgb4",
         "-Isys/dev/cxgbe/common",
         "-Isys/dev/cxgbe/firmware",
-        "-I/usr/include/infiniband",
     ],
     deps = ["//contrib/ofed/libcxgb4:headers", "//sys/dev/cxgbe:ofed_headers", "//lib/ofed/libibverbs:ibverbs_headers"],
     shared_deps = ["//lib/ofed/libibverbs:libibverbs.so.1", "//lib/libthr:libthr.so.3"],

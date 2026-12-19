@@ -27,7 +27,6 @@ freebsd_lib(
     copts = [
         "-Icontrib/ofed/opensm",
         "-DHAVE_CONFIG_H=1",
-        "-I/usr/include/infiniband",
     ],
     deps = ["//contrib/ofed/opensm:headers"],
     shared_deps = ["//lib/libthr:libthr.so.3"],

@@ -1,18 +1,72 @@
 # The hermetic sysroot: the base-system headers from this tree (sysroot/repo.bzl, manifest.txt) plus the compiler's
 # identity. `bazel build //sysroot:fingerprint` writes bazel-bin/sysroot/fingerprint.<cpu>, the ABI input for a shared
-# build cache. --//sysroot:hermetic makes the C toolchain use it instead of the host's /usr/include.
+# build cache. --//sysroot:hermetic (the default; =false restores the host's /usr/include) makes the C toolchain use it.
+load("@bazel_skylib//lib:selects.bzl", "selects")
 load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("//lib/libc:libc.bzl", "static_archive")
+load(":libs.bzl", "sysroot_libs")
+load(":overlay.bzl", "sysroot_overlay")
 
 package(default_visibility = ["//visibility:public"])
 
 bool_flag(
     name = "hermetic",
-    build_setting_default = False,
+    build_setting_default = True,
 )
 
 config_setting(
     name = "hermetic_on",
     flag_values = {":hermetic": "True"},
+)
+
+# Whether the generated headers (:overlay) are on the include path. Off only while the overlay's own generators are
+# built (overlay.bzl).
+bool_flag(
+    name = "gen_headers",
+    build_setting_default = True,
+)
+
+config_setting(
+    name = "gen_on",
+    flag_values = {":gen_headers": "True"},
+)
+
+selects.config_setting_group(
+    name = "overlay_on",
+    match_all = [
+        ":hermetic_on",
+        ":gen_on",
+    ],
+)
+
+# --//sysroot:hermetic_link links programs against :libs (--sysroot) instead of the host's /usr/lib and /lib. link_sysroot is
+# False only while :libs itself is built (libs.bzl).
+bool_flag(
+    name = "hermetic_link",
+    build_setting_default = False,
+)
+
+bool_flag(
+    name = "link_sysroot",
+    build_setting_default = True,
+)
+
+config_setting(
+    name = "link_on",
+    flag_values = {":hermetic_link": "True"},
+)
+
+selects.config_setting_group(
+    name = "libs_on",
+    match_all = [
+        ":link_on",
+        ":link_sysroot_on",
+    ],
+)
+
+config_setting(
+    name = "link_sysroot_on",
+    flag_values = {":link_sysroot": "True"},
 )
 
 filegroup(
@@ -28,6 +82,29 @@ filegroup(
 filegroup(
     name = "compiler_include",
     srcs = ["@freebsd_sysroot//:compiler_include"],
+)
+
+# The include tree, its root marker and the compiler's header root for the CPU being built, for generators that read
+# installed headers (lib/libsysdecode): dirname of $(location :root) + "/include" is the include path.
+filegroup(
+    name = "include",
+    srcs = select({
+        "@platforms//cpu:x86_64": [":include_amd64"],
+        "@platforms//cpu:aarch64": [":include_arm64"],
+    }),
+)
+
+filegroup(
+    name = "root",
+    srcs = select({
+        "@platforms//cpu:x86_64": ["@freebsd_sysroot//:amd64/ROOT"],
+        "@platforms//cpu:aarch64": ["@freebsd_sysroot//:arm64/ROOT"],
+    }),
+)
+
+filegroup(
+    name = "compiler_root",
+    srcs = ["@freebsd_sysroot//:compiler/ROOT"],
 )
 
 [
@@ -50,6 +127,154 @@ filegroup(
         ":fingerprint_amd64",
         ":fingerprint_arm64",
     ],
+)
+
+# --- the generated headers: rpcgen output (include/rpc/Makefile, include/rpcsvc/Makefile: rpcgen -C -h -DWANT_NFS3),
+# bsdxml.h (lib/libexpat/Makefile), magic.h (lib/libmagic/Makefile), and the ncurses and krb5 headers the libraries
+# generate. RPCGEN_CPP is the host's cpp until a native cpp exists.
+_RPCSVC = [
+    "bootparam_prot",
+    "crypt",
+    "key_prot",
+    "klm_prot",
+    "mount",
+    "nfs_prot",
+    "nis",
+    "nis_cache",
+    "nis_callback",
+    "nlm_prot",
+    "rex",
+    "rnusers",
+    "rquota",
+    "rstat",
+    "rwall",
+    "sm_inter",
+    "spray",
+    "yp",
+    "yppasswd",
+    "ypupdate_prot",
+    "ypxfrd",
+]
+
+[
+    genrule(
+        name = "rpcsvc_" + n,
+        srcs = [
+            "//include/rpcsvc:%s.x" % n,
+            "//include/rpcsvc:nis_object.x",
+        ],
+        outs = ["gen/rpcsvc/%s.h" % n],
+        cmd = "RPCGEN_CPP=/usr/bin/cpp $(location //usr.bin/rpcgen:rpcgen) -C -h -DWANT_NFS3 $(location //include/rpcsvc:%s.x) -o $@" % n,
+        tools = ["//usr.bin/rpcgen:rpcgen"],
+    )
+    for n in _RPCSVC
+]
+
+genrule(
+    name = "rpc_rpcb_prot",
+    srcs = ["@freebsd_sysroot//:amd64/include/rpc/rpcb_prot.x"],
+    outs = ["gen/rpc/rpcb_prot.h"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp $(location //usr.bin/rpcgen:rpcgen) -C -h -DWANT_NFS3 $< -o $@",
+    tools = ["//usr.bin/rpcgen:rpcgen"],
+)
+
+genrule(
+    name = "bsdxml_h",
+    srcs = ["@freebsd_sysroot//:tree/contrib/expat/lib/expat.h"],
+    outs = ["gen/bsdxml.h"],
+    cmd = "sed -e 's/XmlParse_INCLUDED/_BSD_XML_H_/' -e 's/COPYING/src\\/contrib\\/expat\\/COPYING/' -e 's/expat_external/bsdxml_external/' $< > $@",
+)
+
+genrule(
+    name = "bsdxml_external_h",
+    srcs = ["@freebsd_sysroot//:tree/contrib/expat/lib/expat_external.h"],
+    outs = ["gen/bsdxml_external.h"],
+    cmd = "cp $< $@",
+)
+
+genrule(
+    name = "magic_h",
+    srcs = [
+        "//contrib/file:src/magic.h.in",
+        "//lib/libmagic:config.h",
+    ],
+    outs = ["gen/magic.h"],
+    cmd = "v=$$(awk '$$1 == \"#define\" && $$2 == \"VERSION\" { print $$3; exit }' $(location //lib/libmagic:config.h) | sed -e 's/[^0-9]//g'); " +
+          "sed -e \"s,X.YY,$$v,g\" $(location //contrib/file:src/magic.h.in) > $@",
+)
+
+# (generated file, installed as)
+_OVERLAY = [
+    ("//lib/ncurses/tinfo:curses.h", "curses.h"),
+    ("//lib/ncurses/tinfo:curses.h", "ncurses.h"),
+    ("//lib/ncurses/tinfo:term.h", "term.h"),
+    ("//lib/ncurses/tinfo:termcap.h", "termcap.h"),
+    ("//lib/ncurses/tinfo:unctrl.h", "unctrl.h"),
+    ("//lib/ncurses/tinfo:ncurses_dll.h", "ncurses_dll.h"),
+    (":gen/bsdxml.h", "bsdxml.h"),
+    (":gen/bsdxml_external.h", "bsdxml_external.h"),
+    (":gen/magic.h", "magic.h"),
+    (":gen/rpc/rpcb_prot.h", "rpc/rpcb_prot.h"),
+    (":gen/rpcsvc/key_prot.h", "rpc/key_prot.h"),
+    ("//krb5/include:staged/krb5/krb5.h", "krb5/krb5.h"),
+    ("//krb5/include:staged/profile.h", "profile.h"),
+    ("//krb5/include:staged/krb5/gssapi_err_generic.h", "krb5/gssapi_err_generic.h"),
+    ("//krb5/include:staged/krb5/gssapi_err_krb5.h", "krb5/gssapi_err_krb5.h"),
+    ("//krb5/include:staged/gssapi/gssapi.h", "gssapi/gssapi.h"),
+    ("//krb5/lib/kadm5clnt:staged/kadm5/kadm_err.h", "kadm5/kadm_err.h"),
+    ("//krb5/lib/kadm5clnt:staged/kadm5/chpass_util_strings.h", "kadm5/chpass_util_strings.h"),
+] + [(":gen/rpcsvc/%s.h" % n, "rpcsvc/%s.h" % n) for n in _RPCSVC]
+
+_OVERLAY_DICT = {}
+
+[_OVERLAY_DICT.update({s: (_OVERLAY_DICT.get(s, "") + " " + d).strip()}) for s, d in _OVERLAY]
+
+sysroot_overlay(
+    name = "overlay",
+    hdrs = _OVERLAY_DICT,
+)
+
+# --- the link sysroot: crt files and the base libraries, built natively, laid out like /usr/lib and /lib (libs.bzl). The
+# linker scripts are lib/libgcc_s/libgcc_s.ldscript's output and the libc.so script of lib/libc/Makefile.
+static_archive(
+    name = "libssp_nonshared_a",
+    out = "libssp_nonshared.a",
+    deps = ["//lib/libssp_nonshared:ssp_nonshared"],
+)
+
+sysroot_libs(
+    name = "libs",
+    files = {
+        "//lib/csu:crt1.o": "usr/lib/crt1.o",
+        "//lib/csu:gcrt1.o": "usr/lib/gcrt1.o",
+        "//lib/csu:Scrt1.o": "usr/lib/Scrt1.o",
+        "//lib/csu:crti.o": "usr/lib/crti.o",
+        "//lib/csu:crtn.o": "usr/lib/crtn.o",
+        "//lib/csu:crtbegin.o": "usr/lib/crtbegin.o",
+        "//lib/csu:crtbeginS.o": "usr/lib/crtbeginS.o",
+        "//lib/csu:crtbeginT.o": "usr/lib/crtbeginT.o",
+        "//lib/csu:crtend.o": "usr/lib/crtend.o",
+        "//lib/csu:crtendS.o": "usr/lib/crtendS.o",
+        "//lib/libc:libc.so.7": "lib/libc.so.7",
+        "//lib/libc:libc_nonshared_a": "usr/lib/libc_nonshared.a",
+        "//lib/libcompiler_rt:libcompiler_rt_a": "usr/lib/libcompiler_rt.a",
+        "//lib/libgcc_s:libgcc_s.so.1": "lib/libgcc_s.so.1",
+        "//lib/libgcc_s:libgcc_s.so": "usr/lib/libgcc_s.so",
+        "//lib/libsys:libsys.so.7": "lib/libsys.so.7",
+        "//lib/libthr:libthr.so.3": "lib/libthr.so.3",
+        "//lib/msun:libm.so.5": "lib/libm.so.5",
+        ":libssp_nonshared_a": "usr/lib/libssp_nonshared.a",
+    },
+    links = {
+        "usr/lib/libgcc.a": "libcompiler_rt.a",
+        "usr/lib/libm.so": "../../lib/libm.so.5",
+        "usr/lib/libpthread.so": "libthr.so",
+        "usr/lib/libsys.so": "../../lib/libsys.so.7",
+        "usr/lib/libthr.so": "../../lib/libthr.so.3",
+    },
+    texts = {
+        "usr/lib/libc.so": "GROUP ( /lib/libc.so.7 /usr/lib/libc_nonshared.a )",
+    },
 )
 
 exports_files(["manifest.txt"])

@@ -2468,6 +2468,7 @@ A	arm64	machine/pcpu.h	sys/arm64/include/pcpu.h
 A	amd64	machine/pcpu_aux.h	sys/amd64/include/pcpu_aux.h
 A	arm64	machine/pcpu_aux.h	sys/arm64/include/pcpu_aux.h
 A	amd64	machine/pmap.h	sys/amd64/include/pmap.h
+A	arm64	machine/pmap.h	sys/arm64/include/pmap.h
 A	amd64	machine/pmc_mdep.h	sys/amd64/include/pmc_mdep.h
 A	arm64	machine/pmc_mdep.h	sys/arm64/include/pmc_mdep.h
 A	amd64	machine/proc.h	sys/amd64/include/proc.h
@@ -2892,6 +2893,7 @@ F	netlink/netlink_linux.h	sys/netlink/netlink_linux.h
 F	netlink/netlink_message_parser.h	sys/netlink/netlink_message_parser.h
 F	netlink/netlink_message_writer.h	sys/netlink/netlink_message_writer.h
 F	netlink/netlink_route.h	sys/netlink/netlink_route.h
+F	netlink/netlink_snl.h	sys/netlink/netlink_snl.h
 F	netlink/netlink_snl_generic.h	sys/netlink/netlink_snl_generic.h
 F	netlink/netlink_snl_route.h	sys/netlink/netlink_snl_route.h
 F	netlink/netlink_snl_route_compat.h	sys/netlink/netlink_snl_route_compat.h

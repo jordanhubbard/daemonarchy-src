@@ -72,6 +72,10 @@ def _impl(rctx):
         rctx.file("%s/include/osreldate.h" % a, osrel)
         rctx.file("%s/ROOT" % a, "")
 
+    # Tree files the generators of the overlay read that their own packages do not export: tree/<path>.
+    for e in rctx.attr.extras:
+        rctx.symlink(ws.get_child(e), "tree/" + e)
+
     cc = rctx.attr.cc
     ver = rctx.execute([cc, "--version"])
     res = rctx.execute([cc, "-print-resource-dir"])
@@ -97,7 +101,7 @@ def _impl(rctx):
         fp = rctx.execute(["/bin/sh", "-c", "cat '%s' '%s' | /sbin/sha256 -q" % (rctx.path(a + ".digest"), rctx.path("compiler.id"))])
         rctx.file(a + ".fingerprint", fp.stdout)
     rctx.file("BUILD.bazel", """package(default_visibility = ["//visibility:public"])
-exports_files(["compiler.id", "amd64.digest", "arm64.digest", "amd64.fingerprint", "arm64.fingerprint", "amd64/ROOT", "arm64/ROOT", "compiler/ROOT"])
+exports_files(glob(["tree/**"]) + ["compiler.id", "amd64.digest", "arm64.digest", "amd64.fingerprint", "arm64.fingerprint", "amd64/ROOT", "arm64/ROOT", "compiler/ROOT"])
 filegroup(name = "include_amd64", srcs = glob(["amd64/include/**"]) + ["amd64/ROOT"])
 filegroup(name = "include_arm64", srcs = glob(["arm64/include/**"]) + ["arm64/ROOT"])
 filegroup(name = "compiler_include", srcs = glob(["compiler/include/*.h"]) + ["compiler/ROOT"])
@@ -106,6 +110,9 @@ filegroup(name = "compiler_include", srcs = glob(["compiler/include/*.h"]) + ["c
 
 freebsd_sysroot = repository_rule(
     implementation = _impl,
-    attrs = {"cc": attr.string(default = "/usr/bin/cc")},
+    attrs = {
+        "cc": attr.string(default = "/usr/bin/cc"),
+        "extras": attr.string_list(),
+    },
     local = True,
 )

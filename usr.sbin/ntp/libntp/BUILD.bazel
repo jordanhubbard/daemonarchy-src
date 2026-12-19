@@ -135,7 +135,6 @@ cc_library(
         "-Icontrib/ntp/libntp/lib/isc/pthreads/include",
         "-Iusr.sbin/ntp",
         "-Icontrib/ntp/sntp/libopts",
-        "-I/usr/include/edit",
         "-DHAVE_BSD_NICE",
         "-DHAVE_STDINT_H",
         "-DHAVE_CLOSEFROM",

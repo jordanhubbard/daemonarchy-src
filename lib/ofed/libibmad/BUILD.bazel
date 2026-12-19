@@ -24,7 +24,6 @@ freebsd_lib(
     copts = [
         "-DHAVE_CONFIG_H=1",
         "-Icontrib/ofed/libibmad",
-        "-I/usr/include/infiniband",
     ],
     deps = ["//contrib/ofed/libibmad:headers", "//lib/ofed/libibumad:ibumad_headers"],
     shared_deps = ["//lib/ofed/libibumad:libibumad.so.1"],

@@ -120,7 +120,6 @@ cc_binary(
     copts = [
         "-Icontrib/ofed/opensm",
         "-DHAVE_CONFIG_H=1",
-        "-I/usr/include/infiniband",
         "-I$(BINDIR)/usr.bin/ofed/opensm",
     ],
     deps = [

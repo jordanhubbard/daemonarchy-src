@@ -23,4 +23,10 @@ systree(name = "systree")
 # The hermetic sysroot (sysroot/repo.bzl): base-system headers staged from this tree, and the compiler's identity.
 freebsd_sysroot = use_repo_rule("//sysroot:repo.bzl", "freebsd_sysroot")
 
-freebsd_sysroot(name = "freebsd_sysroot")
+freebsd_sysroot(
+    name = "freebsd_sysroot",
+    extras = [
+        "contrib/expat/lib/expat.h",
+        "contrib/expat/lib/expat_external.h",
+    ],
+)

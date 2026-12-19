@@ -15,7 +15,30 @@ filegroup(name = "empty")
                 "//sysroot:include_" + ("amd64" if cpu == "x86_64" else "arm64"),
             ],
             "//conditions:default": [],
+        }) + select({
+            "//sysroot:overlay_on": ["//sysroot:overlay"],
+            "//conditions:default": [],
         }),
+    )
+    for cpu in ["x86_64", "aarch64"]
+]
+
+# What a hermetic link action reads (--//sysroot:hermetic_link): the staged crt files and libraries.
+filegroup(
+    name = "link_files",
+    srcs = select({
+        "//sysroot:libs_on": ["//sysroot:libs"],
+        "//conditions:default": [],
+    }),
+)
+
+[
+    filegroup(
+        name = "all_files_" + cpu,
+        srcs = [
+            ":compile_files_" + cpu,
+            ":link_files",
+        ],
     )
     for cpu in ["x86_64", "aarch64"]
 ]
@@ -40,13 +63,21 @@ filegroup(name = "empty")
             }),
             sysroot_root = "@freebsd_sysroot//:%s/ROOT" % ("amd64" if cpu == "x86_64" else "arm64"),
             compiler_root = "@freebsd_sysroot//:compiler/ROOT",
+            lib_sysroot = select({
+                "//sysroot:libs_on": "//sysroot:libs",
+                "//conditions:default": None,
+            }),
+            gen_include = select({
+                "//sysroot:overlay_on": "//sysroot:overlay",
+                "//conditions:default": None,
+            }),
         ),
         cc_toolchain(
             name = "freebsd_c_cc_toolchain_" + cpu,
-            all_files = ":compile_files_" + cpu,
+            all_files = ":all_files_" + cpu,
             compiler_files = ":compile_files_" + cpu,
             dwp_files = ":empty",
-            linker_files = ":empty",
+            linker_files = ":link_files",
             objcopy_files = ":empty",
             strip_files = ":empty",
             toolchain_config = ":freebsd_c_config_" + cpu,

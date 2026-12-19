@@ -16,7 +16,6 @@ cc_binary(
         "-DHAVE_CONFIG_H=1",
         "-Icontrib/ofed/infiniband-diags",
         "-Icontrib/ofed/infiniband-diags/src",
-        "-I/usr/include/infiniband",
     ],
     deps = ["//contrib/ofed/infiniband-diags:headers", "//lib/ofed/libibnetdisc:ibnetdisc_headers", "//lib/ofed/complib:osmcomp_headers", "//lib/ofed/libibmad:ibmad_headers", "//lib/ofed/libibumad:ibumad_headers"],
     linkopts = shared_link(_LIBS)[0],

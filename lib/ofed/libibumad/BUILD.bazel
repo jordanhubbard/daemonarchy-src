@@ -12,7 +12,6 @@ freebsd_lib(
     ],
     copts = [
         "-Icontrib/ofed/libibumad",
-        "-I/usr/include/infiniband",
     ],
     deps = ["//contrib/ofed/libibumad:headers"],
     version_map = "//contrib/ofed/libibumad:libibumad.map",

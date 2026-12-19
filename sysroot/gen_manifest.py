@@ -70,6 +70,14 @@ def gen(src, inc, arch):
                 if len(cands) > 1:
                     amb.append((rel, cands))
             if pick is None:
+                # Not byte-identical, but the tree has the header where `make includes` takes it from: the host's
+                # copy is stale or processed; the tree's is the one the sysroot stages.
+                for e in expected(rel, arch):
+                    if e.startswith("sys/") and rel.split("/")[0] not in ("rpc", "rpcsvc") and os.path.exists(os.path.join(src, e)):
+                        pick = e
+                        sys.stderr.write("DRIFT %s %s\n" % (rel, e))
+                        break
+            if pick is None:
                 miss.append(rel)
             else:
                 rows.append("F\t%s\t%s" % (rel, pick))

@@ -13,7 +13,6 @@ freebsd_lib(
     ],
     copts = [
         "-Icontrib/ofed/librdmacm",
-        "-I/usr/include/infiniband",
     ],
     deps = ["//contrib/ofed/librdmacm:headers", "//lib/ofed/libibverbs:ibverbs_headers"],
     shared_deps = ["//lib/ofed/libibverbs:libibverbs.so.1"],
