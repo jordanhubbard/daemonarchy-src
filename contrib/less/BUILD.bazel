@@ -1,0 +1,14 @@
+# Sources and headers for usr.bin/lessecho (and usr.bin/less): their Makefiles have .PATH and -I of contrib/less.
+exports_files(
+    [
+        "lessecho.c",
+        "version.c",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h", "*.inc"]),
+    visibility = ["//visibility:public"],
+)

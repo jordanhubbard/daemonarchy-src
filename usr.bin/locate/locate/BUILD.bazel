@@ -1,0 +1,33 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+# usr.bin/locate/locate/Makefile and ../Makefile.inc, read by hand: PROG=locate, SRCS=util.c locate.c, no LIBADD,
+# CFLAGS+=-I.CURDIR -DMMAP. locate.c includes fastfind.c four times as text, so fastfind.c is a textual header. The
+# scripts (updatedb.sh, mklocatedb.sh, concatdb.sh) and locate.rc are not built here.
+exports_files(["locate.h"], visibility = ["//visibility:public"])
+
+cc_library(
+    name = "locate_objs",
+    srcs = [
+        "locate.c",
+        "locate.h",
+        "pathnames.h",
+        "util.c",
+    ],
+    textual_hdrs = ["fastfind.c"],
+    copts = ["-DMMAP"],
+)
+
+cc_binary(
+    name = "locate",
+    deps = [":locate_objs"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = [
+        "locate.1",
+        "locate.updatedb.8",
+    ],
+    visibility = ["//visibility:public"],
+)

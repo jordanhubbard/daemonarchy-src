@@ -1,0 +1,3 @@
+# The tinfow-linked less program itself is not converted here; defines.h is the FreeBSD configuration header that
+# usr.bin/lessecho includes (-I SRCTOP/usr.bin/less from Makefile.common).
+exports_files(["defines.h"], visibility = ["//visibility:public"])

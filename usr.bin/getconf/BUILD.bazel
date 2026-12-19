@@ -1,0 +1,69 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/getconf/Makefile, read by hand: SRCS=confstr.c getconf.c limits.c pathconf.c progenv.c sysconf.c
+# unsigned_limits.c, CFLAGS+=-I.CURDIR, no LIBADD. The .gperf.c rule is `LC_ALL=C awk -f fake-gperf.awk x.gperf`, so
+# each generated source is a genrule. The Makefile's `all: conflicts` check (the names in confstr, limits and sysconf
+# gperf files must be unique) is the genrule :conflicts, whose empty header output is a source of the program so
+# that the check runs in every build.
+_GPERF = [
+    "confstr",
+    "limits",
+    "pathconf",
+    "progenv",
+    "sysconf",
+    "unsigned_limits",
+]
+
+[
+    genrule(
+        name = "gen_" + n,
+        srcs = [n + ".gperf", "fake-gperf.awk"],
+        outs = [n + ".c"],
+        cmd = "LC_ALL=C awk -f $(location fake-gperf.awk) $(location %s.gperf) > $@" % n,
+    )
+    for n in _GPERF
+]
+
+[
+    genrule(
+        name = "names_" + n,
+        srcs = [n + ".gperf"],
+        outs = [n + ".names"],
+        cmd = "LC_ALL=C awk '/^[_A-Z]/ { print; }' $< | sed -e 's/,$$//' > $@",
+    )
+    for n in [
+        "confstr",
+        "limits",
+        "sysconf",
+    ]
+]
+
+genrule(
+    name = "conflicts",
+    srcs = [
+        ":confstr.names",
+        ":limits.names",
+        ":sysconf.names",
+    ],
+    outs = ["conflicts_checked.h"],
+    cmd = "cat $(SRCS) > conflicting.names && LC_ALL=C sort -u conflicting.names > unique.names && " +
+          "if test `wc -l < conflicting.names` != `wc -l < unique.names`; then echo 'Name conflicts found!' >&2; exit 1; fi; " +
+          ": > $@; rm -f conflicting.names unique.names",
+)
+
+cc_binary(
+    name = "getconf",
+    srcs = [
+        ":conflicts_checked.h",
+        "getconf.c",
+        "getconf.h",
+    ] + [":gen_" + n for n in _GPERF],
+    copts = ["-Iusr.bin/getconf"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["getconf.1"],
+    visibility = ["//visibility:public"],
+)

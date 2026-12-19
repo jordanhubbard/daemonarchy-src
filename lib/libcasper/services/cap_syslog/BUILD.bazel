@@ -1,0 +1,14 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libcasper/services/cap_syslog/Makefile (and ../Makefile.inc): SHLIB_MAJOR=1, SRCS=cap_syslog.c, LIBADD=nv,
+# CFLAGS+=-I. (and, as for cap_fileargs, it is only built with MK_CASPER != no, so -DWITH_CASPER). Header installed
+# under casper/.
+freebsd_lib(
+    name = "cap_syslog",
+    shlib_major = 1,
+    srcs = ["cap_syslog.c"],
+    hdrs = ["cap_syslog.h"],
+    copts = ["-DWITH_CASPER"],
+    deps = ["//lib/libnv:nv_headers"],
+    shared_deps = ["//lib/libnv:libnv.so.1"],
+)

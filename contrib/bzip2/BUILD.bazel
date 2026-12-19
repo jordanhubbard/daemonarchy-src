@@ -1,0 +1,18 @@
+# Sources of libbz2 (lib/libbz2) and of usr.bin/bzip2, usr.bin/bzip2recover, named by label from there.
+exports_files(
+    [
+        "blocksort.c",
+        "bzip2.1",
+        "bzip2.c",
+        "bzip2recover.c",
+        "bzlib.c",
+        "bzlib.h",
+        "bzlib_private.h",
+        "compress.c",
+        "crctable.c",
+        "decompress.c",
+        "huffman.c",
+        "randtable.c",
+    ],
+    visibility = ["//visibility:public"],
+)

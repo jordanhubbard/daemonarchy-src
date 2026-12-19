@@ -1,0 +1,40 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/logger/Makefile, read by hand: PROG=logger (logger.c), -DINET6 with MK_INET6_SUPPORT != no (the default,
+# so always on here); with MK_CASPER != no LIBADD=casper cap_syslog and -DWITH_CASPER (//config:casper_on).
+_CASPER_LIBS = [
+    "//lib/libcasper/libcasper:libcasper.so.1",
+    "//lib/libcasper/services/cap_syslog:libcap_syslog.so.1",
+]
+
+cc_binary(
+    name = "logger",
+    srcs = ["logger.c"],
+    copts = ["-DINET6"] + select({
+        "//config:casper_on": ["-DWITH_CASPER"],
+        "//conditions:default": [],
+    }),
+    deps = select({
+        "//config:casper_on": [
+            "//lib/libcasper/libcasper:casper_headers",
+            "//lib/libcasper/services/cap_syslog:cap_syslog_headers",
+        ],
+        "//conditions:default": [],
+    }),
+    linkopts = select({
+        "//config:casper_on": shared_link(_CASPER_LIBS)[0],
+        "//conditions:default": [],
+    }),
+    additional_linker_inputs = select({
+        "//config:casper_on": _CASPER_LIBS,
+        "//conditions:default": [],
+    }),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["logger.1"],
+    visibility = ["//visibility:public"],
+)

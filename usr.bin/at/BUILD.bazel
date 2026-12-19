@@ -1,0 +1,41 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/at/Makefile and Makefile.inc, read by hand: SRCS=at.c panic.c parsetime.c perm.c, no LIBADD. CFLAGS from
+# Makefile.inc with its defaults: ATSPOOL_DIR=/var/at/spool ATJOB_DIR=/var/at/jobs LOCKFILE=.lockfile LOADAVG_MX=1.5
+# DAEMON_UID=1 DAEMON_GID=1 DEFAULT_BATCH_QUEUE=E DEFAULT_AT_QUEUE=c PERM_PATH=/var/at. atq, atrm and batch are links
+# to at, chosen by argv[0]; the install mode (setuid root) is not a build matter. at.1 is at.man with sed, below.
+cc_binary(
+    name = "at",
+    srcs = [
+        "at.c",
+        "panic.c",
+        "parsetime.c",
+        "perm.c",
+    ] + glob(["*.h"]),
+    copts = [
+        "-DATJOB_DIR=\\\"/var/at/jobs/\\\"",
+        "-DLFILE=\\\"/var/at/jobs//.lockfile\\\"",
+        "-DLOADAVG_MX=1.5",
+        "-DATSPOOL_DIR=\\\"/var/at/spool\\\"",
+        "-DDAEMON_UID=1",
+        "-DDAEMON_GID=1",
+        "-DDEFAULT_BATCH_QUEUE=\\'E\\'",
+        "-DDEFAULT_AT_QUEUE=\\'c\\'",
+        "-DPERM_PATH=\\\"/var/at/\\\"",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "at_1",
+    srcs = ["at.man"],
+    outs = ["at.1"],
+    cmd = "sed -e \"s@_ATSPOOL_DIR@/var/at/spool@g; s@_ATJOB_DIR@/var/at/jobs@g; s@_DEFAULT_BATCH_QUEUE@E@g; " +
+          "s@_DEFAULT_AT_QUEUE@c@g; s@_LOADAVG_MX@1.5@g; s@_PERM_PATH@/var/at@g; s@_LOCKFILE@.lockfile@g\" < $< > $@",
+)
+
+filegroup(
+    name = "man",
+    srcs = [":at_1"],
+    visibility = ["//visibility:public"],
+)

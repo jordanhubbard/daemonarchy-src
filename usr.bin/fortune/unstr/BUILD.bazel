@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/fortune/unstr/Makefile and ../Makefile.inc, read by hand: PROG=unstr (unstr.c), MAN= empty, no LIBADD,
+# CFLAGS+=-I ../strfile (strfile.h).
+cc_binary(
+    name = "unstr",
+    srcs = [
+        "unstr.c",
+        "//usr.bin/fortune/strfile:strfile.h",
+    ],
+    copts = ["-Iusr.bin/fortune/strfile"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/bzip2recover/Makefile, read by hand: PROG=bzip2recover, source bzip2recover.c on .PATH in contrib/bzip2,
+# MAN= empty, no LIBADD. Its Makefile sets no CFLAGS.
+cc_binary(
+    name = "bzip2recover",
+    srcs = ["//contrib/bzip2:bzip2recover.c"],
+    visibility = ["//visibility:public"],
+)
