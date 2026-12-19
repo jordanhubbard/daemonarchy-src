@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/lock/Makefile: PROG=lock (lock.c), LIBADD=pam, linked shared by path as shipped. The setuid mode
+# (BINMODE=4555, BINOWN=root) is install-time.
+_LIBS = ["//lib/libpam/libpam:libpam.so.6"]
+
+cc_binary(
+    name = "lock",
+    srcs = ["lock.c"],
+    deps = ["//lib/libpam/libpam:pam_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

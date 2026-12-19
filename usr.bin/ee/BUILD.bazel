@@ -1,0 +1,33 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/ee/Makefile: PROG=ee, SRCS defaults to ee.c, found on .PATH in contrib/ee;
+# CFLAGS+= -DHAS_NCURSES -DHAS_UNISTD -DHAS_STDARG -DHAS_STDLIB -DHAS_SYS_WAIT; LIBADD=tinfow ncursesw, linked shared
+# by path as shipped. The LINKS (ree, edit), NLS message catalogues and the manual are install-time, not built here.
+_LIBS = [
+    "//lib/ncurses/tinfo:libtinfow.so.9",
+    "//lib/ncurses/ncurses:libncursesw.so.9",
+]
+
+cc_binary(
+    name = "ee",
+    srcs = [
+        "//contrib/ee:ee.c",
+        "//contrib/ee:ee_version.h",
+        "//contrib/ee:new_curse.h",
+    ],
+    copts = [
+        "-DHAS_NCURSES",
+        "-DHAS_UNISTD",
+        "-DHAS_STDARG",
+        "-DHAS_STDLIB",
+        "-DHAS_SYS_WAIT",
+    ],
+    deps = [
+        "//lib/ncurses/tinfo:tinfow_headers",
+        "//lib/ncurses/ncurses:ncursesw_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

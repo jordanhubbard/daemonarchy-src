@@ -1,8 +1,46 @@
-# Sources and headers for usr.bin/lessecho (and usr.bin/less): their Makefiles have .PATH and -I of contrib/less.
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Sources and headers for usr.bin/lessecho and usr.bin/less: their Makefiles have .PATH and -I of contrib/less.
 exports_files(
     [
         "lessecho.c",
         "version.c",
+        "main.c",
+        "screen.c",
+        "brac.c",
+        "ch.c",
+        "charset.c",
+        "cmdbuf.c",
+        "command.c",
+        "cvt.c",
+        "decode.c",
+        "evar.c",
+        "edit.c",
+        "filename.c",
+        "forwback.c",
+        "help.c",
+        "ifile.c",
+        "input.c",
+        "jump.c",
+        "lesskey_parse.c",
+        "line.c",
+        "linenum.c",
+        "lmsg.c",
+        "lsystem.c",
+        "mark.c",
+        "optfunc.c",
+        "option.c",
+        "opttbl.c",
+        "os.c",
+        "output.c",
+        "pattern.c",
+        "position.c",
+        "prompt.c",
+        "search.c",
+        "signal.c",
+        "tags.c",
+        "ttyin.c",
+        "xbuf.c",
     ],
     visibility = ["//visibility:public"],
 )
@@ -10,5 +48,13 @@ exports_files(
 filegroup(
     name = "hdrs",
     srcs = glob(["*.h", "*.inc"]),
+    visibility = ["//visibility:public"],
+)
+
+# charset.c includes compose.uni, fmt.uni, omit.uni, ... as text.
+cc_library(
+    name = "uni",
+    textual_hdrs = glob(["*.uni"]),
+    includes = ["."],
     visibility = ["//visibility:public"],
 )

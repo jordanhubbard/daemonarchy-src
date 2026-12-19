@@ -1,0 +1,27 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/gstat/Makefile: PROG=gstat (gstat.c), LIBADD=devstat geom edit tinfow ncursesw, linked shared by path
+# as shipped.
+_LIBS = [
+    "//lib/libdevstat:libdevstat.so.7",
+    "//lib/libgeom:libgeom.so.5",
+    "//lib/libedit:libedit.so.8",
+    "//lib/ncurses/tinfo:libtinfow.so.9",
+    "//lib/ncurses/ncurses:libncursesw.so.9",
+]
+
+cc_binary(
+    name = "gstat",
+    srcs = ["gstat.c"],
+    deps = [
+        "//lib/libdevstat:devstat_headers",
+        "//lib/libgeom:geom_headers",
+        "//lib/libedit:edit_headers",
+        "//lib/ncurses/tinfo:tinfow_headers",
+        "//lib/ncurses/ncurses:ncursesw_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
