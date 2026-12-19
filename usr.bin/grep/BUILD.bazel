@@ -1,0 +1,30 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/grep/Makefile, read by hand: SRCS=file.c grep.c queue.c util.c, LIBADD=regex (not BOOTSTRAPPING), linked shared by
+# path as shipped. The zgrep script and the egrep/fgrep/rgrep/z*grep links are install matters, not built here.
+_LIBS = ["//lib/libregex:libregex.so.1"]
+
+cc_binary(
+    name = "grep",
+    srcs = [
+        "file.c",
+        "grep.c",
+        "grep.h",
+        "queue.c",
+        "util.c",
+    ],
+    deps = ["//lib/libregex:regex_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = [
+        "grep.1",
+        "zgrep.1",
+    ],
+    visibility = ["//visibility:public"],
+)
