@@ -1,0 +1,2 @@
+# lib/libefivar and usr.sbin/efibootmgr build efichar.c from here (their Makefiles' .PATH).
+exports_files(["efichar.c"])
