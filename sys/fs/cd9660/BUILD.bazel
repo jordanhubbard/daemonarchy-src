@@ -8,4 +8,4 @@ cc_library(
 )
 
 # stand/ reads these through //sys:stand_hdrs: sys/fs/cd9660 is a package, so the fs/**/*.h glob there no longer reaches them.
-exports_files(["iso.h", "iso_rrip.h"], visibility = ["//visibility:public"])
+exports_files(["cd9660_mount.h", "cd9660_node.h", "cd9660_rrip.h", "iso.h", "iso_rrip.h"], visibility = ["//visibility:public"])
