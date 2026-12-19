@@ -15,7 +15,7 @@ genrule(
         "parse.c",
         "y.tab.h",
     ],
-    cmd = "cd $(@D) && /usr/bin/yacc -d $$OLDPWD/$(location parse.y) && mv y.tab.c parse.c",
+    cmd = "cd $(@D) && /usr/bin/yacc -d $$OLDPWD/$(location parse.y) && sed -e \"s|$$OLDPWD/||g\" y.tab.c > parse.c.tmp && mv parse.c.tmp parse.c",
 )
 
 genrule(
