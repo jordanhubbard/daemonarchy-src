@@ -1,0 +1,1 @@
+exports_files(["mbim.h", "if_umbreg.h"])

@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# sbin/restore/Makefile: SRCS=main.c interactive.c restore.c dirs.c symtab.c tape.c utilities.c dumprmt.c,
+# CFLAGS+=-DRRESTORE -D_ACL_PRIVATE, no LIBADD (system restore needs only libc). dumprmt.c is on .PATH in
+# sbin/dump (restore has no copy of its own); it includes dump.h and pathnames.h from there.
+cc_binary(
+    name = "restore",
+    srcs = [
+        "dirs.c",
+        "extern.h",
+        "interactive.c",
+        "main.c",
+        "restore.c",
+        "restore.h",
+        "symtab.c",
+        "tape.c",
+        "utilities.c",
+        "//sbin/dump:dump.h",
+        "//sbin/dump:dumprmt.c",
+        "//sbin/dump:pathnames.h",
+    ],
+    copts = [
+        "-DRRESTORE",
+        "-D_ACL_PRIVATE",
+        "-Isbin/dump",
+    ],
+    visibility = ["//visibility:public"],
+)

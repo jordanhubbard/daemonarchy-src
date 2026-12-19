@@ -1,0 +1,34 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/geom/Makefile (not RESCUE): .PATH core misc, SRCS=geom.c subr.c, CFLAGS+=-I. -Icore
+# -DGEOM_CLASS_DIR="/lib/geom" (lib/geom/Makefile.classes, not COMPAT_libcompat), LIBADD=geom util xo,
+# linked shared by path as shipped. The g<class> links (LINKS) are install-time hard links.
+_LIBS = [
+    "//lib/libgeom:libgeom.so.5",
+    "//lib/libutil:libutil.so.10",
+    "//lib/libxo/libxo:libxo.so.0",
+]
+
+cc_binary(
+    name = "geom",
+    srcs = [
+        "core/geom.c",
+        "core/geom.h",
+        "misc/subr.c",
+        "misc/subr.h",
+    ],
+    copts = [
+        "-Isbin/geom",
+        "-Isbin/geom/core",
+        "-DGEOM_CLASS_DIR=\\\"/lib/geom\\\"",
+    ],
+    deps = [
+        "//lib/libgeom:geom_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libxo/libxo:xo_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,29 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/ggate/ggatel/Makefile: SRCS=ggatel.c ggate.c (ggate.c from ../shared), CFLAGS+=-DLIBGEOM -I../shared,
+# LIBADD=geom util (shared by path as shipped).
+_LIBS = [
+    "//lib/libgeom:libgeom.so.5",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "ggatel",
+    srcs = [
+        "ggatel.c",
+        "//sbin/ggate/shared:ggate.c",
+        "//sbin/ggate/shared:ggate.h",
+    ],
+    copts = [
+        "-DLIBGEOM",
+        "-Isbin/ggate/shared",
+    ],
+    deps = [
+        "//lib/libgeom:geom_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

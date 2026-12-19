@@ -1,0 +1,30 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/dump/Makefile: SRCS=itime.c main.c optr.c dumprmt.c tape.c traverse.c unctime.c cache.c,
+# CFLAGS+=-DRDUMP, LIBADD=ufs (shared by path as shipped). The rdump link (LINKS) is an install-time
+# hard link and is not built here. dumprmt.c is also used by sbin/restore (.PATH there).
+_LIBS = ["//lib/libufs:libufs.so.8"]
+
+exports_files(["dumprmt.c", "dump.h", "pathnames.h"])
+
+cc_binary(
+    name = "dump",
+    srcs = [
+        "cache.c",
+        "dump.h",
+        "dumprmt.c",
+        "itime.c",
+        "main.c",
+        "optr.c",
+        "pathnames.h",
+        "tape.c",
+        "traverse.c",
+        "unctime.c",
+    ],
+    copts = ["-DRDUMP"],
+    deps = ["//lib/libufs:ufs_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

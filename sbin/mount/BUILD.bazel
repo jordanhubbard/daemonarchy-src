@@ -1,0 +1,29 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/mount/Makefile: SRCS=mount.c mount_fs.c vfslist.c, LIBADD=util xo, linked shared by path as shipped.
+# vfslist.c and extern.h are also used by sbin/umount (.PATH there).
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+    "//lib/libxo/libxo:libxo.so.0",
+]
+
+exports_files(["vfslist.c", "extern.h"])
+
+cc_binary(
+    name = "mount",
+    srcs = [
+        "extern.h",
+        "mount.c",
+        "mount_fs.c",
+        "pathnames.h",
+        "vfslist.c",
+    ],
+    deps = [
+        "//lib/libutil:util_headers",
+        "//lib/libxo/libxo:xo_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
