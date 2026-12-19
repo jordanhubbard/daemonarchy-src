@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/fortune/strfile/Makefile and ../Makefile.inc, read by hand: PROG=strfile (strfile.c), no LIBADD, no CFLAGS.
+# unstr uses strfile.h from here.
+exports_files(["strfile.h"], visibility = ["//visibility:public"])
+
+cc_binary(
+    name = "strfile",
+    srcs = [
+        "strfile.c",
+        "strfile.h",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["strfile.8"],
+    visibility = ["//visibility:public"],
+)

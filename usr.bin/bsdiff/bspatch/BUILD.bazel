@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/bsdiff/bspatch/Makefile, read by hand: PROG=bspatch (bspatch.c), LIBADD=bz2 (linked shared by path).
+_LIBS = ["//lib/libbz2:libbz2.so.4"]
+
+cc_binary(
+    name = "bspatch",
+    srcs = ["bspatch.c"],
+    deps = ["//lib/libbz2:bz2_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["bspatch.1"],
+    visibility = ["//visibility:public"],
+)

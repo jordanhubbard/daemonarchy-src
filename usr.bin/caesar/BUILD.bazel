@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/caesar/Makefile, read by hand: PROG=caesar (caesar.c), LIBADD=m (linked shared by path, as shipped).
+# rot13.sh is a script, not built here. MAN= caesar.6 only.
+_LIBS = ["//lib/msun:libm.so.5"]
+
+cc_binary(
+    name = "caesar",
+    srcs = ["caesar.c"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["caesar.6"],
+    visibility = ["//visibility:public"],
+)

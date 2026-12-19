@@ -1,0 +1,11 @@
+# Sources for usr.bin/bsdiff/bsdiff (its Makefile has .PATH of contrib/libdivsufsort/lib and -I of .../include).
+exports_files(
+    [
+        "include/divsufsort_private.h",
+        "lib/divsufsort.c",
+        "lib/sssort.c",
+        "lib/trsort.c",
+        "lib/utils.c",
+    ],
+    visibility = ["//visibility:public"],
+)

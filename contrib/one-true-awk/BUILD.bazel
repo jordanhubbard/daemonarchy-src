@@ -1,0 +1,18 @@
+# Sources of usr.bin/awk (its Makefile has .PATH of contrib/one-true-awk).
+exports_files(
+    [
+        "awk.1",
+        "awk.h",
+        "awkgram.y",
+        "b.c",
+        "lex.c",
+        "lib.c",
+        "main.c",
+        "maketab.c",
+        "parse.c",
+        "proto.h",
+        "run.c",
+        "tran.c",
+    ],
+    visibility = ["//visibility:public"],
+)

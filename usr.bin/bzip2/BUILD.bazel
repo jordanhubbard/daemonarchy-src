@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/bzip2/Makefile, read by hand: PROG=bzip2, source bzip2.c on .PATH in contrib/bzip2 (SRCS defaults to
+# bzip2.c), CFLAGS+=-D_FILE_OFFSET_BITS=64, LIBADD=bz2 (linked shared by path, as shipped). bunzip2 and bzcat are
+# links to it, chosen by argv[0].
+_LIBS = ["//lib/libbz2:libbz2.so.4"]
+
+cc_binary(
+    name = "bzip2",
+    srcs = ["//contrib/bzip2:bzip2.c"],
+    copts = ["-D_FILE_OFFSET_BITS=64"],
+    deps = ["//lib/libbz2:bz2_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["//contrib/bzip2:bzip2.1"],
+    visibility = ["//visibility:public"],
+)

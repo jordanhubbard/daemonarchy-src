@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/locate/bigram/Makefile, read by hand: PROG=locate.bigram (locate.bigram.c), MAN= empty, no LIBADD,
+# CFLAGS+=-I ../locate (locate.h), installed in /usr/libexec.
+cc_binary(
+    name = "locate.bigram",
+    srcs = [
+        "locate.bigram.c",
+        "//usr.bin/locate/locate:locate.h",
+    ],
+    copts = ["-Iusr.bin/locate/locate"],
+    visibility = ["//visibility:public"],
+)

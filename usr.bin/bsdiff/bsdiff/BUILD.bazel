@@ -1,0 +1,44 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/bsdiff/bsdiff/Makefile, read by hand: SRCS=divsufsort.c sssort.c trsort.c utils.c bsdiff.c, the first four
+# from contrib/libdivsufsort/lib (.PATH; none is in this directory), LIBADD=bz2 (linked shared by path, as shipped),
+# CFLAGS -DHAVE_CONFIG_H=1 -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGE_FILES -D__STDC_CONSTANT_MACROS
+# -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -DBUILD_DIVSUFSORT64, -I contrib/libdivsufsort/include -I here.
+_LIBS = ["//lib/libbz2:libbz2.so.4"]
+
+cc_binary(
+    name = "bsdiff",
+    srcs = [
+        "bsdiff.c",
+        "config.h",
+        "divsufsort64.h",
+        "//contrib/libdivsufsort:include/divsufsort_private.h",
+        "//contrib/libdivsufsort:lib/divsufsort.c",
+        "//contrib/libdivsufsort:lib/sssort.c",
+        "//contrib/libdivsufsort:lib/trsort.c",
+        "//contrib/libdivsufsort:lib/utils.c",
+    ],
+    copts = [
+        "-DHAVE_CONFIG_H=1",
+        "-D_FILE_OFFSET_BITS=64",
+        "-D_LARGEFILE_SOURCE",
+        "-D_LARGE_FILES",
+        "-D__STDC_CONSTANT_MACROS",
+        "-D__STDC_FORMAT_MACROS",
+        "-D__STDC_LIMIT_MACROS",
+        "-DBUILD_DIVSUFSORT64",
+        "-Icontrib/libdivsufsort/include",
+        "-Iusr.bin/bsdiff/bsdiff",
+    ],
+    deps = ["//lib/libbz2:bz2_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["bsdiff.1"],
+    visibility = ["//visibility:public"],
+)

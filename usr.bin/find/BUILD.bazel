@@ -1,0 +1,34 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/find/Makefile, read by hand: SRCS=find.c function.c ls.c main.c misc.c operator.c option.c printf.c
+# getdate.y, YFLAGS empty, CFLAGS.clang+=-Werror=undef, no LIBADD. The .y.c suffix rule runs yacc, so getdate.c is a
+# genrule (the host yacc, as for bin/expr).
+genrule(
+    name = "getdate_c",
+    srcs = ["getdate.y"],
+    outs = ["getdate.c"],
+    cmd = "/usr/bin/yacc -o $@ $(location getdate.y)",
+)
+
+cc_binary(
+    name = "find",
+    srcs = [
+        "find.c",
+        "function.c",
+        ":getdate_c",
+        "ls.c",
+        "main.c",
+        "misc.c",
+        "operator.c",
+        "option.c",
+        "printf.c",
+    ] + glob(["*.h"]),
+    copts = ["-Werror=undef"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["find.1"],
+    visibility = ["//visibility:public"],
+)

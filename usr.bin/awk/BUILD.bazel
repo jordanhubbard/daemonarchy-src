@@ -1,0 +1,85 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/awk/Makefile, read by hand: SRCS=awkgram.y b.c lex.c lib.c main.c parse.c proctab.c run.c tran.c
+# awkgram.tab.h, all from contrib/one-true-awk (.PATH; only the Makefile, awk.1 and tests are here), LIBADD=m (linked shared
+# by path), CFLAGS+=-DHAS_ISBLANK -I. -I contrib/one-true-awk -DFOPEN_MAX=64. awkgram.y goes through yacc -d (the default
+# YFLAGS), awkgram.tab.h is a copy of the header it writes, and proctab.c is the output of maketab (built from
+# contrib/one-true-awk/maketab.c, run on awkgram.tab.h) as the Makefile's proctab.c rule says.
+_LIBS = ["//lib/msun:libm.so.5"]
+
+genrule(
+    name = "awkgram",
+    srcs = ["//contrib/one-true-awk:awkgram.y"],
+    outs = [
+        "awkgram.c",
+        "awkgram.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location awkgram.c) $<",
+)
+
+genrule(
+    name = "awkgram_tab_h",
+    srcs = ["awkgram.h"],
+    outs = ["awkgram.tab.h"],
+    cmd = "cp $< $@",
+)
+
+cc_binary(
+    name = "maketab",
+    srcs = [
+        "awkgram.tab.h",
+        "//contrib/one-true-awk:awk.h",
+        "//contrib/one-true-awk:maketab.c",
+        "//contrib/one-true-awk:proto.h",
+    ],
+    copts = [
+        "-DHAS_ISBLANK",
+        "-DFOPEN_MAX=64",
+        "-Icontrib/one-true-awk",
+        "-I$(BINDIR)/usr.bin/awk",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+)
+
+genrule(
+    name = "proctab",
+    srcs = ["awkgram.tab.h"],
+    outs = ["proctab.c"],
+    cmd = "$(location :maketab) $< > $@",
+    tools = [":maketab"],
+)
+
+cc_binary(
+    name = "awk",
+    srcs = [
+        "awkgram.c",
+        "awkgram.tab.h",
+        "proctab.c",
+        "//contrib/one-true-awk:awk.h",
+        "//contrib/one-true-awk:b.c",
+        "//contrib/one-true-awk:lex.c",
+        "//contrib/one-true-awk:lib.c",
+        "//contrib/one-true-awk:main.c",
+        "//contrib/one-true-awk:parse.c",
+        "//contrib/one-true-awk:proto.h",
+        "//contrib/one-true-awk:run.c",
+        "//contrib/one-true-awk:tran.c",
+    ],
+    copts = [
+        "-DHAS_ISBLANK",
+        "-DFOPEN_MAX=64",
+        "-Icontrib/one-true-awk",
+        "-I$(BINDIR)/usr.bin/awk",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["awk.1"],
+    visibility = ["//visibility:public"],
+)
