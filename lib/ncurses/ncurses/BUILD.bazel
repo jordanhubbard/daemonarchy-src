@@ -1,4 +1,5 @@
 load("//build:lib.bzl", "freebsd_lib")
+load("//sysroot:cc.bzl", "SYSROOT_PRELUDE", "SYSROOT_SRCS")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -23,9 +24,9 @@ genrule(
         _TINFO + "gen_hdrs",
         _TINFO + "curses.h",
         "pathnames.h",
-    ],
+    ] + SYSROOT_SRCS,
     outs = ["lib_gen.c"],
-    cmd = "LC_ALL=C sh $(location %sncurses/base/MKlib_gen.sh) \"/usr/bin/cpp %s -I$$(dirname $(location %scurses.h))\" awk generated < $(location %scurses.h) > $@" % (_NCURSES, _CPPFLAGS, _TINFO, _TINFO),
+    cmd = SYSROOT_PRELUDE + "LC_ALL=C sh $(location %sncurses/base/MKlib_gen.sh) \"/usr/bin/cpp $$HF %s -I$$(dirname $(location %scurses.h))\" awk generated < $(location %scurses.h) > $@" % (_NCURSES, _CPPFLAGS, _TINFO, _TINFO),
 )
 
 genrule(
@@ -36,9 +37,9 @@ genrule(
         _TINFO + "gen_hdrs",
         _TINFO + "curses.h",
         "pathnames.h",
-    ],
+    ] + SYSROOT_SRCS,
     outs = ["expanded.c"],
-    cmd = "sh $(location %sncurses/tty/MKexpanded.sh) \"/usr/bin/cc -E\" %s -I$$(dirname $(location %scurses.h)) > $@" % (_NCURSES, _CPPFLAGS, _TINFO),
+    cmd = SYSROOT_PRELUDE + "sh $(location %sncurses/tty/MKexpanded.sh) \"/usr/bin/cc -E $$HF\" %s -I$$(dirname $(location %scurses.h)) > $@" % (_NCURSES, _CPPFLAGS, _TINFO),
 )
 
 # SRCS of the Makefile: the generated files, then files of contrib/ncurses/ncurses base/, tinfo/, trace/, tty/, widechar/.

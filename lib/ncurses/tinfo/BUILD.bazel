@@ -1,5 +1,6 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("//build:lib.bzl", "freebsd_lib")
+load("//sysroot:cc.bzl", "SYSROOT_PRELUDE", "SYSROOT_SRCS")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -259,10 +260,10 @@ genrule(
         ":ncurses_def.h",
         "ncurses_cfg.h",
         "pathnames.h",
-    ] + _CONTRIB_HDRS,
+    ] + _CONTRIB_HDRS + SYSROOT_SRCS,
     outs = ["nomacros.h"],
-    cmd = "LC_ALL=C sh $(location %sncurses/base/MKlib_gen.sh) " % _NCURSES +
-          "\"/usr/bin/cc -E -Ilib/ncurses/tinfo -Ilib/ncurses/ncurses -Icontrib/ncurses/include -Icontrib/ncurses/ncurses " +
+    cmd = SYSROOT_PRELUDE + "LC_ALL=C sh $(location %sncurses/base/MKlib_gen.sh) " % _NCURSES +
+          "\"/usr/bin/cc -E $$HF -Ilib/ncurses/tinfo -Ilib/ncurses/ncurses -Icontrib/ncurses/include -Icontrib/ncurses/ncurses " +
           "-I$$(dirname $(location :curses.h)) -DTERMIOS -D_XOPEN_SOURCE_EXTENDED -DNDEBUG -DHAVE_CONFIG_H\" " +
           "awk generated < $(location :curses.h) | fgrep undef > $@",
 )
