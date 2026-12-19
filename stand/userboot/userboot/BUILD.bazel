@@ -1,0 +1,110 @@
+# stand/userboot/userboot/Makefile (SHLIB_NAME=userboot_${LOADER_INTERP}.so, LIBDIR=/boot) with stand/userboot/Makefile, stand/loader.mk, lua.mk
+# and ficl.mk, read by hand. amd64 only (stand/Makefile.amd64: S.${MK_LOADER_USERBOOT}); it is the loader that bhyve and the userland boot tests run
+# in a user process, built as a shared object with PIC. Options as src.opts.mk defaults them: LOADER_MSDOS_SUPPORT and UFS yes, CD9660 and EXT2FS no
+# (this Makefile), MK_LOADER_ZFS yes, MK_LOADER_GELI yes, LOADER_GPT and MBR yes (loader.mk), no net, md, gzip, bzip2 or xz. Targets: userboot_lua.so,
+# userboot_4th.so and userboot.so (the default interpreter, lua; a link to userboot_lua.so as installed), and loader.help.userboot.
+
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//stand:stand.bzl", "stand_grp")
+load(":ub.bzl", "LOADER_MK", "OWN", "FLAGS", "objs")
+
+package(default_visibility = ["//visibility:public"])
+
+_X86 = ["@platforms//cpu:x86_64"]
+
+# Headers of the loader's own directories (the -I stand/userboot, stand/userboot/userboot and stand/common of the Makefiles).
+filegroup(
+    name = "stand_hdrs",
+    srcs = glob(["**/*.h"]),
+)
+
+# stand/loader.mk: vers.c from newvers.sh -r version "User boot <interp>" amd64 (VERSION_FILE=userboot/version).
+[
+    genrule(
+        name = "vers_" + i,
+        srcs = ["//stand:common/newvers.sh", "version"],
+        outs = [i + "/vers.c"],
+        cmd = "D=$$PWD; cd $(@D) && /bin/sh $$D/$(location //stand:common/newvers.sh) -r $$D/$(location version) 'User boot " + i + "' amd64",
+        target_compatible_with = _X86,
+    )
+    for i in ["lua", "4th"]
+]
+
+# interp_lua.c: -DLUA_PATH=\"/boot/lua\" -I libexec/flua/lfs; lua.mk: -I contrib/lua/src, stand/liblua. interp_forth.c: ficl.mk -I stand/ficl and its CPU
+# directory, -DBF_DICTSIZE=30000.
+_INTERP = {
+    "lua": (
+        ("//stand:common/interp_lua.c", ["-DLUA_PATH=\\\"/boot/lua\\\"", "-Ilibexec/flua/lfs", "-Icontrib/lua/src", "-Istand/liblua"]),
+        ["//libexec/flua:lfs/lfs.h", "//contrib/lua:headers"],
+        "//stand:liblua",
+    ),
+    "4th": (
+        ("//stand:common/interp_forth.c", ["-Istand/ficl", "-Istand/ficl/amd64", "-DBF_DICTSIZE=30000"]),
+        [],
+        "//stand:libficl",
+    ),
+}
+
+[
+    stand_grp(
+        name = "o_" + i + "_vers",
+        srcs = [":" + i + "/vers.c"],
+        copts = FLAGS,
+        alwayslink = True,
+        target_compatible_with = _X86,
+    )
+    for i in ["lua", "4th"]
+]
+
+[
+    stand_grp(
+        name = "o_" + i + "_glue",
+        srcs = [_INTERP[i][0][0]],
+        copts = FLAGS + _INTERP[i][0][1],
+        hdrs = [":stand_hdrs", "//stand:stand_hdrs"] + _INTERP[i][1],
+        alwayslink = True,
+        target_compatible_with = _X86,
+    )
+    for i in ["lua", "4th"]
+]
+
+stand_grp(
+    name = "o_zfs_cmd",
+    srcs = ["//stand:common/zfs_cmd.c"],
+    copts = FLAGS,
+    hdrs = [":stand_hdrs", "//stand:stand_hdrs"],
+    alwayslink = True,
+    target_compatible_with = _X86,
+)
+
+# bsd.lib.mk with PIC=yes: -shared -soname <name>; LDFLAGS -nostdlib -Wl,-Bsymbolic, STRIP= (the symbols stay).
+[
+    cc_binary(
+        name = "userboot_" + i + ".so",
+        linkshared = True,
+        deps = objs(OWN, i) + objs(LOADER_MK, i) + [":o_" + i + "_glue", ":o_zfs_cmd", ":o_" + i + "_vers", _INTERP[i][2], "//stand:libsa"],
+        features = ["-freebsd_link_flags"],
+        linkopts = ["-nostdlib", "-Wl,-Bsymbolic", "-Wl,-soname,userboot_" + i + ".so"],
+        target_compatible_with = _X86,
+    )
+    for i in ["lua", "4th"]
+]
+
+# LINKS: ${BINDIR}/userboot_${LOADER_DEFAULT_INTERP}.so -> ${BINDIR}/userboot.so.
+genrule(
+    name = "userboot_so",
+    srcs = [":userboot_lua.so"],
+    outs = ["userboot.so"],
+    cmd = "cp $< $@",
+    target_compatible_with = _X86,
+)
+
+# loader.mk: cat help.common | awk -f merge_help.awk > loader.help.userboot.
+genrule(
+    name = "help",
+    srcs = ["//stand:common/help.common", "//stand:common/merge_help.awk"],
+    outs = ["loader.help.userboot"],
+    cmd = "cat $(execpath //stand:common/help.common) | /usr/bin/awk -f $(execpath //stand:common/merge_help.awk) > $@",
+)
+
+exports_files(["version"])

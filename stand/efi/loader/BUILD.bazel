@@ -18,7 +18,7 @@ filegroup(
     srcs = glob(["**/*.h"]),
 )
 
-exports_files(glob(["arch/*/*.ldscript", "version"]))
+exports_files(glob(["arch/*/*.ldscript", "version"]) + ["bootinfo.c"])
 
 load(":loader.bzl", "BZIP2", "TEKEN", "XZ", "ZLIB", "ZSTD", "loader_objs")
 

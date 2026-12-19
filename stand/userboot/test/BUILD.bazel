@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# stand/userboot/test/Makefile: PROG=test, INTERNALPROG (not installed), CFLAGS=-I${BOOTSRC}/userboot. A host program that loads a userboot shared
+# object and runs it with the callbacks of userboot.h. amd64 only, with the loader it tests.
+cc_binary(
+    name = "test",
+    srcs = [
+        "test.c",
+        "//stand:userboot/userboot.h",
+    ],
+    copts = ["-Istand/userboot"],
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+    visibility = ["//visibility:public"],
+)

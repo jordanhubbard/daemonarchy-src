@@ -1,0 +1,51 @@
+# stand/kboot/libkboot/Makefile (LIB=kboot, WARNS=4) with stand/kboot/Makefile.inc and stand/defs.mk, read by hand: the freestanding support library of the
+# kboot loader (the Linux boot loader): crt1.c, the host syscalls and termios, EFI variable access through the host. amd64 and aarch64 (stand/Makefile.inc
+# `MK_LOADER_KBOOT` is for powerpc64, amd64 and aarch64).
+
+load("//stand:stand.bzl", "stand_grp")
+
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "stand_hdrs",
+    srcs = glob(["**/*.h"]),
+)
+
+# CFLAGS: -I libkboot and its arch directory, -I stand/common (LDRSRC), -I stand/kboot/include and its arch directory (Makefile.inc), -Wall.
+stand_grp(
+    name = "libkboot",
+    srcs = [
+        "crt1.c",
+        "dfk.c",
+        "host_syscalls.c",
+        "seg.c",
+        "termios.c",
+        "util.c",
+        "efi.c",
+    ] + select({
+        "//stand:amd64": ["arch/amd64/host_syscall.S"],
+        "//stand:aarch64": ["arch/aarch64/host_syscall.S"],
+    }),
+    copts = [
+        "-Wall",
+        "-Istand/kboot/libkboot",
+        "-Istand/common",
+        "-iquote",
+        "stand/kboot/include",
+        "-Istand/kboot/include",
+    ] + select({
+        "//stand:amd64": [
+            "-Istand/kboot/libkboot/arch/amd64",
+            "-Istand/kboot/include/arch/amd64",
+        ],
+        "//stand:aarch64": [
+            "-Istand/kboot/libkboot/arch/aarch64",
+            "-Istand/kboot/include/arch/aarch64",
+        ],
+    }),
+    hdrs = [
+        ":stand_hdrs",
+        "//stand:stand_hdrs",
+    ],
+    alwayslink = True,
+)
