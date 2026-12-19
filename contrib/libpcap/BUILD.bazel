@@ -1,0 +1,46 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# The libpcap distribution lib/libpcap builds from (PCAP_DISTDIR) and the headers consumers compile against
+# (CFLAGS+=-I contrib/libpcap in lib/libpcap, usr.sbin/ipfwpcap and usr.sbin/tcpdump).
+exports_files([
+    "bpf_dump.c",
+    "bpf_filter.c",
+    "bpf_image.c",
+    "etherent.c",
+    "fad-getad.c",
+    "fmtutils.c",
+    "gencode.c",
+    "grammar.y.in",
+    "nametoaddr.c",
+    "optimize.c",
+    "pcap-bpf.c",
+    "pcap-common.c",
+    "pcap-netmap.c",
+    "pcap-rdmasniff.c",
+    "pcap-util.c",
+    "pcap.c",
+    "savefile.c",
+    "scanner.l",
+    "sf-pcap.c",
+    "sf-pcapng.c",
+])
+
+# Everything in the top directory and pcap/ that the library's sources include with quotes.
+filegroup(
+    name = "private_hdrs",
+    srcs = glob([
+        "*.h",
+        "pcap/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "headers",
+    hdrs = glob([
+        "*.h",
+        "pcap/*.h",
+    ]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)
