@@ -1,0 +1,31 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/traceroute/Makefile: PROG=traceroute, SRCS=as.c traceroute.c ifaddrlist.c findsaddr-udp.c, CFLAGS+=-DIPSEC
+# (TRACEROUTE_NO_IPSEC is not defined), LIBADD=ipsec; MK_CASPER defaults to yes: LIBADD+=casper cap_dns and
+# -DWITH_CASPER (//config:casper_on; casper and cap_dns have no native rule and are linked with -l). BINMODE=4555 is an
+# install step. The tests subdirectory is not converted here. as.c and as.h are also used by usr.sbin/traceroute6.
+exports_files(["as.c", "as.h"])
+
+_LIBS = ["//lib/libipsec:libipsec.so.4"]
+
+cc_binary(
+    name = "traceroute",
+    srcs = [
+        "as.c",
+        "findsaddr-udp.c",
+        "ifaddrlist.c",
+        "traceroute.c",
+    ] + glob(["*.h"]),
+    copts = ["-DIPSEC"] + select({
+        "//config:casper_on": ["-DWITH_CASPER"],
+        "//conditions:default": [],
+    }),
+    deps = ["//lib/libipsec:ipsec_headers"],
+    linkopts = shared_link(_LIBS)[0] + select({
+        "//config:casper_on": ["-lcasper", "-lcap_dns"],
+        "//conditions:default": [],
+    }),
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

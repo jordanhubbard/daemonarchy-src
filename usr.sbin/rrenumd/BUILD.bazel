@@ -1,0 +1,41 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/rrenumd/Makefile: PROG=rrenumd, SRCS=rrenumd.c parser.y lexer.l y.tab.h, CFLAGS+=-DIPSEC -I., YFLAGS=-d,
+# LIBADD=ipsec (linked shared by path, as shipped). As bsd.dep.mk does with y.tab.h in SRCS: `yacc -d parser.y`, y.tab.c is
+# copied to parser.c and y.tab.h kept; the scanner is `lex -o lexer.c` (lexer.l includes y.tab.h).
+genrule(
+    name = "parser_c",
+    srcs = ["parser.y"],
+    outs = [
+        "parser.c",
+        "y.tab.h",
+    ],
+    cmd = "cd $(@D) && /usr/bin/yacc -d $$OLDPWD/$(location parser.y) && mv y.tab.c parser.c",
+)
+
+genrule(
+    name = "lexer_c",
+    srcs = ["lexer.l"],
+    outs = ["lexer.c"],
+    cmd = "/usr/bin/lex -o$@ $(location lexer.l)",
+)
+
+_LIBS = ["//lib/libipsec:libipsec.so.4"]
+
+cc_binary(
+    name = "rrenumd",
+    srcs = [
+        "rrenumd.c",
+        ":lexer_c",
+        ":parser_c",
+    ] + glob(["*.h"]),
+    copts = [
+        "-DIPSEC",
+        "-Iusr.sbin/rrenumd",
+    ],
+    deps = ["//lib/libipsec:ipsec_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

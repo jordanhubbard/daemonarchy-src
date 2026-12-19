@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/kldxref/Makefile: PROG=kldxref, SRCS=kldxref.c, CFLAGS+=-I lib/libkldelf, LIBADD=elf kldelf (both linked shared
+# by path, NEEDED libelf.so.2 libprivatekldelf.so.5 as shipped; the BOOTSTRAPPING branch that compiles libkldelf in is
+# not used).
+_LIBS = [
+    "//lib/libelf:libelf.so.2",
+    "//lib/libkldelf:libprivatekldelf.so.5",
+]
+
+cc_binary(
+    name = "kldxref",
+    srcs = ["kldxref.c"],
+    deps = [
+        "//lib/libelf:elf_headers",
+        "//lib/libkldelf:kldelf_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
