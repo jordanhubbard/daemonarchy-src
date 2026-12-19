@@ -1,0 +1,16 @@
+load("//lib/clang:llvm.bzl", "llvm_tool")
+
+# usr.bin/clang/lldb-tblgen/Makefile, read by hand: PROG_CXX=lldb-tblgen, MAN=, SRCDIR=lldb/utils/TableGen, the SRCS below, built
+# with llvm.prog.mk. Linked against libllvmminimal, as every tablegen program is in the bootstrap-tools phase (llvm.prog.mk).
+
+llvm_tool(
+    name = "lldb-tblgen",
+    srcs = ["//contrib/llvm-project/lldb:utils/TableGen/" + s for s in [
+        "LLDBOptionDefEmitter.cpp",
+        "LLDBPropertyDefEmitter.cpp",
+        "LLDBTableGen.cpp",
+        "LLDBTableGenUtils.cpp",
+    ]],
+    deps = ["//lib/clang/libllvmminimal:llvmminimal", "//contrib/llvm-project/lldb:hdrs"],
+    visibility = ["//visibility:public"],
+)

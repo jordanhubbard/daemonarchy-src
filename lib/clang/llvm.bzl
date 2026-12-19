@@ -53,6 +53,9 @@ LLVM_COPTS = [
     ],
 })
 
+# clang.pre.mk and clang.build.mk: -I clang/include and, with MK_CLANG_FULL (the default), the static analyzer.
+CLANG_COPTS = ["-I", "contrib/llvm-project/clang/include", "-DCLANG_ENABLE_STATIC_ANALYZER"]
+
 # CXXSTD=c++17, -fno-exceptions -fno-rtti -fvisibility-inlines-hidden -stdlib=libc++ (CXXFLAGS of llvm.build.mk).
 LLVM_CXXOPTS = ["-std=c++17", "-fno-exceptions", "-fno-rtti", "-fvisibility-inlines-hidden", "-stdlib=libc++"]
 

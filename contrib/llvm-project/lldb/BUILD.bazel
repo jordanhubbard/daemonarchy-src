@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Sources and headers of LLDB under contrib/llvm-project used by lib/clang and usr.bin/clang (BAZEL-001).
+exports_files(
+    glob(["source/**/*.cpp", "source/**/*.c", "tools/**/*.cpp", "utils/TableGen/**/*.cpp"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+
+# Every non-source file a compile may read: public headers, tablegen definitions and the private headers beside the sources.
+filegroup(
+    name = "headers",
+    srcs = glob(["include/**", "source/**/*.h", "source/**/*.def", "source/**/*.inc", "source/**/*.td", "tools/**/*.h", "tools/**/*.def", "tools/**/*.inc", "tools/**/*.td", "utils/TableGen/**/*.h"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "hdrs",
+    textual_hdrs = [":headers"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,14 @@
+load("//lib/clang:llvm.bzl", "CLANG_COPTS", "llvm_lib")
+
+# lib/clang/libclangminimal/Makefile, read by hand: LIB=clangminimal, INTERNALLIB (static only), SRCDIR=clang/lib, the SRCS below;
+# CFLAGS from clang.pre.mk and clang.build.mk (CLANG_COPTS in //lib/clang:llvm.bzl). Linked by the bootstrap clang-tblgen.
+
+llvm_lib(
+    name = "clangminimal",
+    srcs = ["//contrib/llvm-project/clang:lib/" + s for s in [
+        "Support/RISCVVIntrinsicUtils.cpp",
+    ]],
+    copts = CLANG_COPTS,
+    deps = ["//lib/clang:clang_hdrs"],
+    visibility = ["//visibility:public"],
+)
