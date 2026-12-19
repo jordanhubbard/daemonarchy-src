@@ -6,3 +6,12 @@ cc_binary(
     srcs = ["cksum.c", "crc.c", "print.c", "sum1.c", "sum2.c", "crc32.c"] + glob(["*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# crc.c and extern.h are also used by usr.sbin/ckdist (its .PATH lists usr.bin/cksum).
+exports_files(
+    [
+        "crc.c",
+        "extern.h",
+    ],
+    visibility = ["//visibility:public"],
+)

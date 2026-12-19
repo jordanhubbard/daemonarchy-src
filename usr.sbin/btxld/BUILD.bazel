@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/btxld/Makefile: SRCS=btxld.c elfh.c.
+# Built only on x86 (usr.sbin/Makefile.amd64 lists it; Makefile.aarch64 does not).
+cc_binary(
+    name = "btxld",
+    srcs = [
+        "btx.h",
+        "btxld.c",
+        "elfh.c",
+        "elfh.h",
+    ],
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+    visibility = ["//visibility:public"],
+)

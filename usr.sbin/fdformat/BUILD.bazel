@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/fdformat/Makefile: SRCS=fdformat.c fdutil.c, with .PATH and CFLAGS+=-I of ../fdread. fdutil.c is not in this
+# directory, so the first match on .PATH is usr.sbin/fdread/fdutil.c.
+cc_binary(
+    name = "fdformat",
+    srcs = [
+        "fdformat.c",
+        "//usr.sbin/fdread:fdutil.c",
+        "//usr.sbin/fdread:fdutil.h",
+    ],
+    copts = ["-Iusr.sbin/fdread"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/fdread/Makefile: SRCS=fdread.c fdutil.c. fdutil.c and fdutil.h are also used by fdcontrol and fdformat.
+exports_files(
+    [
+        "fdutil.c",
+        "fdutil.h",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "fdread",
+    srcs = [
+        "fdread.c",
+        "fdutil.c",
+        "fdutil.h",
+    ],
+    visibility = ["//visibility:public"],
+)
