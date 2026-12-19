@@ -1,0 +1,48 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# lib/libifconfig/Makefile, read by hand: LIB=ifconfig, INTERNALLIB (a static archive that sbin/ifconfig and usr.sbin/wlandebug link, so no shared
+# object here; the Makefile's SHLIB_MAJOR=2 and Symbol.map apply only when it is not internal), LIBADD=m, SRCS=libifconfig.c libifconfig_bridge.c
+# libifconfig_carp.c libifconfig_inet.c libifconfig_inet6.c libifconfig_internal.c libifconfig_lagg.c libifconfig_media.c libifconfig_nl.c
+# libifconfig_sfp.c plus GEN=libifconfig_sfp_tables.h libifconfig_sfp_tables.c libifconfig_sfp_tables_internal.h, each made from its .tpl.c or
+# .tpl.h with `flua sfp.lua <tpl> > <out>` (src.lua.mk); CFLAGS+=-I. -I<objdir>, NO_WCAST_ALIGN. flua is the tree's own //libexec/flua; sfp.lua requires tools/lua/template.lua, found through SRCTOP (sfp.lua puts $SRCTOP/tools/lua in its package path).
+package(default_visibility = ["//visibility:public"])
+
+exports_files(["libifconfig.h"])
+
+_GEN = {
+    "libifconfig_sfp_tables.c": "libifconfig_sfp_tables.tpl.c",
+    "libifconfig_sfp_tables.h": "libifconfig_sfp_tables.tpl.h",
+    "libifconfig_sfp_tables_internal.h": "libifconfig_sfp_tables_internal.tpl.h",
+}
+
+[genrule(
+    name = "gen_" + out.replace(".", "_"),
+    srcs = ["sfp.lua", tpl, "//tools/lua:template.lua"],
+    outs = [out],
+    cmd = "SRCTOP=$$PWD $(location //libexec/flua:flua) $(location sfp.lua) $(location %s) > $@" % tpl,
+    tools = ["//libexec/flua:flua"],
+) for out, tpl in _GEN.items()]
+
+cc_library(
+    name = "ifconfig",
+    srcs = [
+        "libifconfig.c",
+        "libifconfig_bridge.c",
+        "libifconfig_carp.c",
+        "libifconfig_inet.c",
+        "libifconfig_inet6.c",
+        "libifconfig_internal.c",
+        "libifconfig_lagg.c",
+        "libifconfig_media.c",
+        "libifconfig_nl.c",
+        "libifconfig_sfp.c",
+        "libifconfig_internal.h",
+        "libifconfig_sfp.h",
+    ] + list(_GEN.keys()),
+    hdrs = [
+        "libifconfig.h",
+        "libifconfig_sfp.h",
+    ],
+    copts = ["-Wno-cast-align"],
+    includes = ["."],
+)
