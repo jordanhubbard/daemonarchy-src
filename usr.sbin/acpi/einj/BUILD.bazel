@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/acpi/einj/Makefile with usr.sbin/acpi/Makefile.inc: PROG=einj, SRCS=einj.c, CFLAGS+=-I sys, no LIBADD.
+cc_binary(
+    name = "einj",
+    srcs = ["einj.c"],
+    deps = ["//sys/contrib/dev/acpica/include:acpica_headers"],
+    visibility = ["//visibility:public"],
+)

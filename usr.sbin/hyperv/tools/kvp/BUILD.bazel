@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/hyperv/tools/kvp/Makefile: PROG=hv_kvp_daemon, SRCS defaults to hv_kvp_daemon.c from contrib/hyperv/tools (on .PATH),
+# CFLAGS+=-I sys/dev/hyperv/utilities, no LIBADD.
+cc_binary(
+    name = "hv_kvp_daemon",
+    srcs = ["//contrib/hyperv/tools:hv_kvp_daemon.c"],
+    deps = ["//sys/dev/hyperv/utilities:hyperv_utilities_headers"],
+    visibility = ["//visibility:public"],
+)

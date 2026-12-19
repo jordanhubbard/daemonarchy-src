@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/cpucontrol/Makefile: PROG=cpucontrol, SRCS=cpucontrol.c intel.c amd.c amd10h.c via.c ucode_subr.c (the last from
+# sys/x86/x86 on .PATH), CFLAGS+=-I., NO_WCAST_ALIGN. x86 only (usr.sbin/Makefile.x86 lists it; the installed aarch64 system
+# has no cpucontrol).
+cc_binary(
+    name = "cpucontrol",
+    srcs = [
+        "amd.c",
+        "amd10h.c",
+        "cpucontrol.c",
+        "intel.c",
+        "via.c",
+        "//sys/x86/x86:ucode_subr.c",
+    ] + glob(["*.h"]),
+    copts = ["-Iusr.sbin/cpucontrol"],
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+    visibility = ["//visibility:public"],
+)

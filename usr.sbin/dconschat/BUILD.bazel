@@ -1,0 +1,17 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/dconschat/Makefile: PROG=dconschat, SRCS=dconschat.c, CFLAGS+=-I sys, LIBADD=kvm (linked shared by path, as shipped).
+_LIBS = ["//lib/libkvm:libkvm.so.7"]
+
+cc_binary(
+    name = "dconschat",
+    srcs = ["dconschat.c"],
+    deps = [
+        "//lib/libkvm:kvm_headers",
+        "//sys/dev/dcons:dcons_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

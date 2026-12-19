@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Headers of sys/dev/dcons as <dev/dcons/x.h> from the sys/ include root (usr.sbin/dconschat has CFLAGS+=-I sys).
+cc_library(
+    name = "dcons_headers",
+    hdrs = glob(["*.h"]),
+    strip_include_prefix = "/sys",
+    visibility = ["//visibility:public"],
+)

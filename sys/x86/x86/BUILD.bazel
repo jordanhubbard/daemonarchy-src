@@ -1,0 +1,2 @@
+# usr.sbin/cpucontrol builds ucode_subr.c from here (its Makefile .PATH).
+exports_files(["ucode_subr.c"])

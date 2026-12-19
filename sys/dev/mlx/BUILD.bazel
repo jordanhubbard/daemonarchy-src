@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Headers of sys/dev/mlx as <dev/mlx/x.h> from the sys/ include root (usr.sbin/mlxcontrol has CFLAGS+=-I sys).
+cc_library(
+    name = "mlx_headers",
+    hdrs = glob(["*.h"]),
+    strip_include_prefix = "/sys",
+    visibility = ["//visibility:public"],
+)

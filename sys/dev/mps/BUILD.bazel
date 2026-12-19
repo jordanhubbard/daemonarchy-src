@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Headers of sys/dev/mps as <dev/mps/x.h> from the sys/ include root (usr.sbin/mpsutil has CFLAGS+=-I sys).
+cc_library(
+    name = "mps_headers",
+    hdrs = glob(["*.h", "mpi/*.h"]),
+    strip_include_prefix = "/sys",
+    visibility = ["//visibility:public"],
+)

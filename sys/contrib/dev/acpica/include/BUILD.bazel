@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Headers of sys/contrib/dev/acpica/include as <contrib/dev/acpica/include/x.h> from the sys/ include root (usr.sbin/acpi/Makefile.inc has CFLAGS+=-I sys; acpi.h includes platform/*.h).
+cc_library(
+    name = "acpica_headers",
+    hdrs = glob(["**/*.h"]),
+    strip_include_prefix = "/sys",
+    visibility = ["//visibility:public"],
+)
