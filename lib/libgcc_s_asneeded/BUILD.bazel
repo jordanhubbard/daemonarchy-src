@@ -1,0 +1,34 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+# lib/libgcc_s_asneeded/Makefile, read by hand: SHLIB_NAME=libgcc_s_asneeded.so.1, SHLIB_LDSCRIPT, LDFLAGS -nodefaultlibs, no SRCS and
+# no version script: the shared object is empty (an object file with no code is linked so the toolchain accepts it).
+# libgcc_s_asneeded.ldscript is the /usr/lib/libgcc_s_asneeded.so linker script (INPUT (AS_NEEDED(-lgcc_s))), installed as it is.
+
+genrule(
+    name = "empty_c",
+    outs = ["empty.c"],
+    cmd = ": > $@",
+)
+
+cc_library(
+    name = "asneeded_obj",
+    srcs = [":empty_c"],
+    alwayslink = True,
+)
+
+cc_binary(
+    name = "libgcc_s_asneeded.so.1",
+    linkshared = True,
+    features = ["-freebsd_link_flags"],
+    linkopts = ["-Wl,-soname,libgcc_s_asneeded.so.1", "-nodefaultlibs"],
+    deps = [":asneeded_obj"],
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "libgcc_s_asneeded_ldscript",
+    srcs = ["libgcc_s_asneeded.ldscript"],
+    outs = ["libgcc_s_asneeded.so"],
+    cmd = "cat $(SRCS) > $@",
+    visibility = ["//visibility:public"],
+)

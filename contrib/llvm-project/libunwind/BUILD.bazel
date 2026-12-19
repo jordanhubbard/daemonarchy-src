@@ -1,0 +1,18 @@
+# Sources and headers of LLVM libunwind (BAZEL-001): lib/libgcc_eh and lib/libgcc_s compile them.
+exports_files(
+    glob(["src/*.c", "src/*.cpp", "src/*.S", "include/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "src_headers",
+    srcs = glob(["src/*.h", "src/*.hpp"]),
+    visibility = ["//visibility:public"],
+)
+
+# include/ holds the headers libgcc_eh installs (unwind.h, libunwind.h, ...) and the ones the sources include.
+filegroup(
+    name = "include_hdrs",
+    srcs = glob(["include/**/*.h"]),
+    visibility = ["//visibility:public"],
+)

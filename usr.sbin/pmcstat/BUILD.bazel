@@ -1,7 +1,7 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
-load("//build:lib.bzl", "shared_link")
+load("//lib/libc++:cxx.bzl", "cxx_link")
 
-# usr.sbin/pmcstat/Makefile, read by hand: PROG_CXX=pmcstat (linked with the C++ driver: host -lc++, as for the other C++ programs of the tree),
+# usr.sbin/pmcstat/Makefile, read by hand: PROG_CXX=pmcstat (linked with the C++ driver: the tree's own libc++, libcxxrt, libm and libgcc_s by path through cxx_link),
 # SRCS=pmcstat.c pmcstat.h pmcstat_log.c pmcpl_callgraph.c pmcpl_gprof.c pmcpl_annotate.c pmcpl_annotate_cg.c pmcpl_calltree.c, CFLAGS+=-I lib/libpmcstat,
 # LIBADD=kvm pmc m tinfow ncursesw pmcstat elf (pmcstat is the INTERNALLIB archive, linked in; the others shared, by path as shipped).
 _LIBS = [
@@ -40,7 +40,7 @@ cc_binary(
         "//lib/ncurses/ncurses:ncursesw_headers",
         "//lib/ncurses/tinfo:tinfow_headers",
     ],
-    linkopts = shared_link(_LIBS)[0] + ["-lc++", "-lm"],
-    additional_linker_inputs = shared_link(_LIBS)[1],
+    linkopts = cxx_link(_LIBS, gcc_s = False)[0],
+    additional_linker_inputs = cxx_link(_LIBS, gcc_s = False)[1],
     visibility = ["//visibility:public"],
 )

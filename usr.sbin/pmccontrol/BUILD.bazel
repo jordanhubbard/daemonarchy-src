@@ -1,15 +1,15 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
-load("//build:lib.bzl", "shared_link")
+load("//lib/libc++:cxx.bzl", "cxx_link")
 
-# usr.sbin/pmccontrol/Makefile, read by hand: PROG_CXX=pmccontrol (so it is linked with the C++ driver, which adds -lc++ and -lm; libc++ and
-# libcxxrt have no Bazel target and are the build host's), SRCS=pmccontrol.c, LIBADD+=pmc (shared, by path as shipped).
+# usr.sbin/pmccontrol/Makefile, read by hand: PROG_CXX=pmccontrol (so it is linked with the C++ driver, which adds -lc++ and -lm; here cxx_link links the
+# tree's own libc++, libcxxrt, libm and libgcc_s by path), SRCS=pmccontrol.c, LIBADD+=pmc (shared, by path as shipped).
 _LIBS = ["//lib/libpmc:libpmc.so.5"]
 
 cc_binary(
     name = "pmccontrol",
     srcs = ["pmccontrol.c"],
     deps = ["//lib/libpmc:pmc_headers"],
-    linkopts = shared_link(_LIBS)[0] + ["-lc++", "-lm"],
-    additional_linker_inputs = shared_link(_LIBS)[1],
+    linkopts = cxx_link(_LIBS, gcc_s = False)[0],
+    additional_linker_inputs = cxx_link(_LIBS, gcc_s = False)[1],
     visibility = ["//visibility:public"],
 )

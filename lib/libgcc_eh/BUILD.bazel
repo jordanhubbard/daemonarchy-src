@@ -1,0 +1,75 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//lib/libc:libc.bzl", "static_archive")
+load("//lib/libcompiler_rt:compiler_rt.bzl", "CRT_HDRS")
+
+# lib/libgcc_eh/Makefile and Makefile.inc, read by hand: LIB=gcc_eh, NO_PIC (static only), MK_SSP=no. SRCS are the
+# LLVM libunwind sources (UnwindLevel1.c, UnwindLevel1-gcc-ext.c, Unwind-sjlj.c, Unwind-EHABI.cpp, libunwind.cpp,
+# UnwindRegistersRestore.S, UnwindRegistersSave.S) and, from compiler-rt, gcc_personality_v0.c and int_util.c.
+# CFLAGS -I libunwind/include -D_LIBUNWIND_IS_NATIVE_ONLY -D_LIBUNWIND_USE_FRAME_HEADER_CACHE, static objects
+# -fPIC -fvisibility=hidden -DVISIBILITY_HIDDEN; the C and C++ sources get -fno-exceptions -funwind-tables and the C++
+# ones -fno-rtti. UnwindLevel1-gcc-ext.c adds -D_LIBUNWIND_SUPPORT_FRAME_APIS on amd64 (not aarch64).
+# INCS (__libunwind_config.h libunwind.h unwind.h unwind_arm_ehabi.h unwind_itanium.h) are the :unwind_headers group.
+# The gcc-ext source is its own group because of its extra define.
+#   :libgcc_eh_a  libgcc_eh.a
+
+UNWIND = "//contrib/llvm-project/libunwind:src/"
+
+COPTS = [
+    "-w",
+    "-fno-stack-protector",
+    "-fPIC",
+    "-fvisibility=hidden",
+    "-DVISIBILITY_HIDDEN",
+    "-Icontrib/llvm-project/libunwind/include",
+    "-Icontrib/llvm-project/libunwind/src",
+    "-Icontrib/llvm-project/compiler-rt/lib/builtins",
+    "-D_LIBUNWIND_IS_NATIVE_ONLY",
+    "-D_LIBUNWIND_USE_FRAME_HEADER_CACHE",
+]
+
+cc_library(
+    name = "gcc_eh",
+    srcs = [
+        "//contrib/llvm-project/compiler-rt/lib/builtins:gcc_personality_v0.c",
+        "//contrib/llvm-project/compiler-rt/lib/builtins:int_util.c",
+        UNWIND + "Unwind-EHABI.cpp",
+        UNWIND + "Unwind-sjlj.c",
+        UNWIND + "UnwindLevel1.c",
+        UNWIND + "UnwindRegistersRestore.S",
+        UNWIND + "UnwindRegistersSave.S",
+        UNWIND + "libunwind.cpp",
+    ],
+    textual_hdrs = CRT_HDRS + ["//contrib/llvm-project/libunwind:src_headers"],
+    copts = COPTS,
+    conlyopts = ["-fno-exceptions", "-funwind-tables"],
+    cxxopts = ["-fno-exceptions", "-funwind-tables", "-fno-rtti"],
+    alwayslink = True,
+    visibility = ["//visibility:public"],
+)
+
+# CFLAGS.UnwindLevel1-gcc-ext.c: -D_LIBUNWIND_SUPPORT_FRAME_APIS on amd64 only.
+cc_library(
+    name = "gcc_eh_ext",
+    srcs = [UNWIND + "UnwindLevel1-gcc-ext.c"],
+    textual_hdrs = CRT_HDRS + ["//contrib/llvm-project/libunwind:src_headers"],
+    copts = COPTS + ["-fno-exceptions", "-funwind-tables"] + select({
+        "@platforms//cpu:x86_64": ["-D_LIBUNWIND_SUPPORT_FRAME_APIS"],
+        "//conditions:default": [],
+    }),
+    alwayslink = True,
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "unwind_headers",
+    srcs = [
+        "//contrib/llvm-project/libunwind:include/__libunwind_config.h",
+        "//contrib/llvm-project/libunwind:include/libunwind.h",
+        "//contrib/llvm-project/libunwind:include/unwind.h",
+        "//contrib/llvm-project/libunwind:include/unwind_arm_ehabi.h",
+        "//contrib/llvm-project/libunwind:include/unwind_itanium.h",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+static_archive(name = "libgcc_eh_a", out = "libgcc_eh.a", deps = [":gcc_eh", ":gcc_eh_ext"], visibility = ["//visibility:public"])

@@ -1,5 +1,5 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
-load("//build:lib.bzl", "shared_link")
+load("//lib/libc++:cxx.bzl", "cxx_link")
 
 # usr.bin/tcopy/Makefile: PROG_CXX=tcopy (tcopy.cc), LIBADD=util (shared by path).
 _LIBS = ["//lib/libutil:libutil.so.10"]
@@ -8,7 +8,7 @@ cc_binary(
     name = "tcopy",
     srcs = ["tcopy.cc"],
     deps = ["//lib/libutil:util_headers"],
-    linkopts = shared_link(_LIBS)[0] + ["-lc++", "-lm"],
-    additional_linker_inputs = shared_link(_LIBS)[1],
+    linkopts = cxx_link(_LIBS)[0],
+    additional_linker_inputs = cxx_link(_LIBS)[1],
     visibility = ["//visibility:public"],
 )

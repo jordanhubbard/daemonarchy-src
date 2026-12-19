@@ -624,3 +624,14 @@ filegroup(
     srcs = glob(["src/*.h", "src/s_scalbn.c", "amd64/*.h", "x86/*.h", "aarch64/*.h", "ld80/*.h", "ld128/*.h"], allow_empty = True),
     visibility = ["//visibility:public"],
 )
+
+# The libm sources lib/libgcc_s builds into libgcc_s.so.1 (lib/libgcc_s/Makefile: .PATH lib/msun/src, SRCS s_fabs.c ... s_scalbnl.c;
+# the long double ones are left out only on arm and powerpc).
+filegroup(
+    name = "libgcc_s_srcs",
+    srcs = [
+        "src/s_fabs.c", "src/s_fabsf.c", "src/s_fabsl.c", "src/s_fmax.c", "src/s_fmaxf.c", "src/s_fmaxl.c",
+        "src/s_logb.c", "src/s_logbf.c", "src/s_logbl.c", "src/s_scalbn.c", "src/s_scalbnf.c", "src/s_scalbnl.c",
+    ],
+    visibility = ["//visibility:public"],
+)
