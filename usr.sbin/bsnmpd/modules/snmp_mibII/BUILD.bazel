@@ -1,0 +1,40 @@
+load("//build:snmp.bzl", "snmp_module")
+
+# usr.sbin/bsnmpd/modules/snmp_mibII/Makefile, read by hand (see snmp_bridge): SRCS=the twelve mibII*.c files of contrib/bsnmp/snmp_mibII (.PATH),
+# CFLAGS+=-I contrib/bsnmp/lib -I contrib/bsnmp/snmpd -DHAVE_ERR_H -DHAVE_GETADDRINFO -DHAVE_STRLCPY -DHAVE_SYS_TREE_H. No LIBADD.
+snmp_module(
+    mod = "mibII",
+    srcs = [
+        "//contrib/bsnmp:snmp_mibII/mibII.c",
+        "//contrib/bsnmp:snmp_mibII/mibII_begemot.c",
+        "//contrib/bsnmp:snmp_mibII/mibII_ifmib.c",
+        "//contrib/bsnmp:snmp_mibII/mibII_ifstack.c",
+        "//contrib/bsnmp:snmp_mibII/mibII_interfaces.c",
+        "//contrib/bsnmp:snmp_mibII/mibII_ip.c",
+        "//contrib/bsnmp:snmp_mibII/mibII_ipaddr.c",
+        "//contrib/bsnmp:snmp_mibII/mibII_nettomedia.c",
+        "//contrib/bsnmp:snmp_mibII/mibII_rcvaddr.c",
+        "//contrib/bsnmp:snmp_mibII/mibII_route.c",
+        "//contrib/bsnmp:snmp_mibII/mibII_tcp.c",
+        "//contrib/bsnmp:snmp_mibII/mibII_udp.c",
+    ],
+    hdrs = [
+        "//contrib/bsnmp:snmp_mibII/mibII.h",
+        "//contrib/bsnmp:snmp_mibII/snmp_mibII.h",
+        "//contrib/bsnmp:lib_headers",
+        "//contrib/bsnmp:snmpd_headers",
+    ],
+    xsym = "ipAddrTable ifTable ifRcvAddressEntry ifMIB ipMIB tcpMIB udpMIB ipForward ifIndex linkDown linkUp",
+    tree_def = "//contrib/bsnmp:snmp_mibII/mibII_tree.def",
+    copts = [
+        "-Icontrib/bsnmp/lib",
+        "-Icontrib/bsnmp/snmpd",
+        "-DHAVE_ERR_H",
+        "-DHAVE_GETADDRINFO",
+        "-DHAVE_SYS_TREE_H",
+    ],
+    deps = [
+    ],
+    shared_deps = [
+    ],
+)

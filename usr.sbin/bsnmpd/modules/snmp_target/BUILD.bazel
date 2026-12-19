@@ -1,0 +1,28 @@
+load("//build:snmp.bzl", "snmp_module")
+
+# usr.sbin/bsnmpd/modules/snmp_target/Makefile, read by hand (see snmp_bridge): SRCS=target_snmp.c from contrib/bsnmp/snmp_target,
+# GENSNMPTREEFLAGS+=-I contrib/bsnmp/lib, CFLAGS as for snmp_mibII. No LIBADD.
+snmp_module(
+    mod = "target",
+    srcs = [
+        "//contrib/bsnmp:snmp_target/target_snmp.c",
+    ],
+    hdrs = [
+        "//contrib/bsnmp:lib_headers",
+        "//contrib/bsnmp:snmpd_headers",
+    ],
+    xsym = "snmpTargetMIB snmpNotificationMIB snmpUDPDomain",
+    tree_def = "//contrib/bsnmp:snmp_target/target_tree.def",
+    copts = [
+        "-Icontrib/bsnmp/lib",
+        "-Icontrib/bsnmp/snmpd",
+        "-DHAVE_ERR_H",
+        "-DHAVE_GETADDRINFO",
+        "-DHAVE_SYS_TREE_H",
+    ],
+    deps = [
+    ],
+    shared_deps = [
+    ],
+    gensnmptree_flags = "-I contrib/bsnmp/lib",
+)

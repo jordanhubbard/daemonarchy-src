@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# usr.sbin/bsnmpd/tools/libbsnmptools/Makefile: INTERNALLIB (a static archive linked by bsnmpget), SRCS=bsnmpimport.c bsnmpmap.c
+# bsnmptools.c bsnmptc.c. The <bsnmp/...> headers it includes are the build host's installed copies, as in the Makefile.
+cc_library(
+    name = "bsnmptools",
+    srcs = [
+        "bsnmpimport.c",
+        "bsnmpmap.c",
+        "bsnmptc.c",
+        "bsnmptc.h",
+        "bsnmptools.c",
+        "bsnmptools.h",
+    ],
+    hdrs = ["bsnmptools.h", "bsnmptc.h"],
+    includes = ["."],
+    deps = ["//lib/libbsnmp/libbsnmp:bsnmp_headers"],
+    visibility = ["//visibility:public"],
+)

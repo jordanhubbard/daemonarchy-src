@@ -1,11 +1,23 @@
-# Sources of bsnmp (the SNMP library, gensnmptree and, later, the daemon and its modules), named by label from lib/libbsnmp,
-# usr.sbin/bsnmpd/gensnmptree and the programs that include its headers. tc.def is also installed as /usr/share/snmp/defs/tc.def.
+# Sources of bsnmp (the SNMP library, gensnmptree, the daemon and its modules), named by label from lib/libbsnmp,
+# usr.sbin/bsnmpd and the programs that include its headers. tc.def is also installed as /usr/share/snmp/defs/tc.def.
 exports_files(
     glob([
         "lib/*.c",
         "lib/*.h",
         "lib/tc.def",
         "gensnmptree/*.c",
+        "snmpd/*.c",
+        "snmpd/*.h",
+        "snmpd/tree.def",
+        "snmp_mibII/*.c",
+        "snmp_mibII/*.h",
+        "snmp_mibII/*.def",
+        "snmp_target/*.c",
+        "snmp_target/*.def",
+        "snmp_usm/*.c",
+        "snmp_usm/*.def",
+        "snmp_vacm/*.c",
+        "snmp_vacm/*.def",
     ]),
     visibility = ["//visibility:public"],
 )
@@ -13,5 +25,11 @@ exports_files(
 filegroup(
     name = "lib_headers",
     srcs = glob(["lib/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "snmpd_headers",
+    srcs = glob(["snmpd/*.h"]),
     visibility = ["//visibility:public"],
 )

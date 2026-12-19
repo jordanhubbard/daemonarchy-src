@@ -1,0 +1,31 @@
+load("//build:snmp.bzl", "snmp_module")
+
+# usr.sbin/bsnmpd/modules/snmp_bridge/Makefile, read by hand (modules/Makefile.inc: SHLIB_MAJOR=6, CFLAGS+=-DHAVE_STRLCPY; share/mk/bsd.snmpmod.mk makes
+# bridge_oid.h with gensnmptree -e XSYM and bridge_tree.c/h with gensnmptree -f -p bridge_ from bridge_tree.def): SRCS=bridge_snmp.c bridge_if.c
+# bridge_port.c bridge_addrs.c bridge_pf.c bridge_sys.c. No LIBADD. The module is built with the daemon's include paths so that it finds snmpmod.h.
+snmp_module(
+    mod = "bridge",
+    srcs = [
+        "bridge_snmp.c",
+        "bridge_if.c",
+        "bridge_port.c",
+        "bridge_addrs.c",
+        "bridge_pf.c",
+        "bridge_sys.c",
+    ],
+    hdrs = [
+        "bridge_snmp.h",
+        "//contrib/bsnmp:lib_headers",
+        "//contrib/bsnmp:snmpd_headers",
+    ],
+    xsym = "dot1dBridge newRoot topologyChange begemotBridgeNewRoot begemotBridgeTopologyChange begemotBridgeBaseName",
+    tree_def = "bridge_tree.def",
+    copts = [
+        "-Icontrib/bsnmp/lib",
+        "-Icontrib/bsnmp/snmpd",
+    ],
+    deps = [
+    ],
+    shared_deps = [
+    ],
+)
