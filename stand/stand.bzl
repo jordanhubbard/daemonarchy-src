@@ -58,6 +58,8 @@ def common_copts(early = [], inc = "stand/inc"):
         "-nobuiltininc",
         "-idirafter",
         "/usr/lib/clang/21/include",
+        # The toolchain puts -fno-strict-aliasing on every compile; make does not (sys.mk only with NO_STRICT_ALIASING).
+        "-fstrict-aliasing",
     ] + early + [
         "-fno-stack-protector",
         "-fno-pie",

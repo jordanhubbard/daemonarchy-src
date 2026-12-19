@@ -25,6 +25,6 @@ def ficl(mode):
         copts = ficl_f,
     )
 
-    stand_grp(name = "ficl" + mode + "_gfx", srcs = [":ficl/gfx_loader.c"], copts = ficl_f + ["-Isys/teken", "-Icontrib/pnglite"])
+    stand_grp(mode = mode, name = "ficl" + mode + "_gfx", srcs = [":ficl/gfx_loader.c"], copts = ficl_f + ["-Isys/teken", "-Icontrib/pnglite"])
 
     cc_library(name = "libficl" + mode, deps = [":ficl" + mode + "_main", ":ficl" + mode + "_gfx"])
