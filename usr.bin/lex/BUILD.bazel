@@ -1,0 +1,85 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/lex/Makefile, read by hand: SRCS=buf.c ccl.c dfa.c ecs.c filter.c gen.c main.c misc.c nfa.c options.c parse.y
+# regex.c scan.c scanflags.c scanopt.c skel.c sym.c tables.c tables_shared.c tblcmp.c yylex.c, all from contrib/flex/src
+# (.PATH) except the generated ones; no LIBADD; CFLAGS+=-I. -I.CURDIR -I contrib/flex/src -DHAVE_CONFIG_H; LFLAGS=-is.
+# Generated, as the Makefile and the suffix rules do: parse.c and parse.h from parse.y with yacc -d (default YFLAGS), scan.c
+# from scan.l with lex -is (the host lex, as the Makefile's .l.c rule does), skel.c from flex.skl with mkskel.sh and the host m4 (it m4_includes flexint.h and tables_shared.c from the source directory)
+# and the version the Makefile gets from version.awk and config.h. The Makefile's bootstrap and check targets are not run.
+genrule(
+    name = "parse",
+    srcs = ["//contrib/flex:src/parse.y"],
+    outs = [
+        "parse.c",
+        "parse.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location parse.c) $<",
+)
+
+genrule(
+    name = "scan",
+    srcs = [
+        "parse.h",
+        "//contrib/flex:src/scan.l",
+        "//contrib/flex:hdrs",
+    ],
+    outs = ["scan.c"],
+    cmd = "/usr/bin/lex -is -o $@ $(location //contrib/flex:src/scan.l)",
+)
+
+genrule(
+    name = "skel",
+    srcs = [
+        "config.h",
+        "version.awk",
+        "//contrib/flex:skel_inputs",
+        "//contrib/flex:src/flex.skl",
+        "//contrib/flex:src/mkskel.sh",
+    ],
+    outs = ["skel.c"],
+    cmd = "V=$$(awk -f $(location version.awk) $(location config.h)) && " +
+          "sh $(location //contrib/flex:src/mkskel.sh) $$(dirname $(location //contrib/flex:src/flex.skl)) /usr/bin/m4 $$V > $@",
+)
+
+cc_binary(
+    name = "lex",
+    srcs = [
+        "config.h",
+        "parse.c",
+        "parse.h",
+        "scan.c",
+        "skel.c",
+        "//contrib/flex:hdrs",
+        "//contrib/flex:src/buf.c",
+        "//contrib/flex:src/ccl.c",
+        "//contrib/flex:src/dfa.c",
+        "//contrib/flex:src/ecs.c",
+        "//contrib/flex:src/filter.c",
+        "//contrib/flex:src/gen.c",
+        "//contrib/flex:src/main.c",
+        "//contrib/flex:src/misc.c",
+        "//contrib/flex:src/nfa.c",
+        "//contrib/flex:src/options.c",
+        "//contrib/flex:src/regex.c",
+        "//contrib/flex:src/scanflags.c",
+        "//contrib/flex:src/scanopt.c",
+        "//contrib/flex:src/sym.c",
+        "//contrib/flex:src/tables.c",
+        "//contrib/flex:src/tables_shared.c",
+        "//contrib/flex:src/tblcmp.c",
+        "//contrib/flex:src/yylex.c",
+    ],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-Iusr.bin/lex",
+        "-Icontrib/flex/src",
+        "-I$(BINDIR)/usr.bin/lex",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["lex.1"],
+    visibility = ["//visibility:public"],
+)

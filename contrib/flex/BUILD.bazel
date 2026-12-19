@@ -1,0 +1,46 @@
+# Sources of usr.bin/lex and usr.bin/lex/lib (their Makefiles have .PATH of contrib/flex/src).
+exports_files(
+    [
+        "src/buf.c",
+        "src/ccl.c",
+        "src/dfa.c",
+        "src/ecs.c",
+        "src/filter.c",
+        "src/flex.skl",
+        "src/gen.c",
+        "src/libmain.c",
+        "src/libyywrap.c",
+        "src/main.c",
+        "src/misc.c",
+        "src/mkskel.sh",
+        "src/nfa.c",
+        "src/options.c",
+        "src/parse.y",
+        "src/regex.c",
+        "src/scan.l",
+        "src/scanflags.c",
+        "src/scanopt.c",
+        "src/sym.c",
+        "src/tables.c",
+        "src/tables_shared.c",
+        "src/tblcmp.c",
+        "src/yylex.c",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["src/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+# Everything mkskel.sh's m4 may include from the source directory (flexint.h, tables_shared.c, ...).
+filegroup(
+    name = "skel_inputs",
+    srcs = glob([
+        "src/*.c",
+        "src/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)
