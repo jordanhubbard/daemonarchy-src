@@ -6,3 +6,6 @@ cc_library(
     textual_hdrs = ["iso.h", "iso_rrip.h"],
     visibility = ["//visibility:public"],
 )
+
+# stand/ reads these through //sys:stand_hdrs: sys/fs/cd9660 is a package, so the fs/**/*.h glob there no longer reaches them.
+exports_files(["iso.h", "iso_rrip.h"], visibility = ["//visibility:public"])
