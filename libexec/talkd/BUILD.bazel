@@ -1,0 +1,25 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# libexec/talkd/Makefile: PROG=ntalkd, SRCS=talkd.c announce.c process.c table.c print.c ttymsg.c, .PATH usr.bin/wall
+# (ttymsg.c comes from there, talkd has none), CFLAGS+=-I usr.bin/wall, no LIBADD. The program is named ntalkd.
+cc_binary(
+    name = "ntalkd",
+    srcs = [
+        "announce.c",
+        "extern.h",
+        "print.c",
+        "process.c",
+        "table.c",
+        "talkd.c",
+        "//usr.bin/wall:ttymsg.c",
+        "//usr.bin/wall:ttymsg.h",
+    ],
+    copts = ["-Iusr.bin/wall"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["talkd.8"],
+    visibility = ["//visibility:public"],
+)

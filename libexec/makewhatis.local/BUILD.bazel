@@ -1,0 +1,13 @@
+# libexec/makewhatis.local/Makefile: SCRIPTS=makewhatis.local.sh, MAN=makewhatis.local.8, SCRIPTSDIR=${LIBEXECDIR}.
+# A script has no build step; the install name (makewhatis.local) is the script name without .sh.
+filegroup(
+    name = "makewhatis.local",
+    srcs = ["makewhatis.local.sh"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["makewhatis.local.8"],
+    visibility = ["//visibility:public"],
+)

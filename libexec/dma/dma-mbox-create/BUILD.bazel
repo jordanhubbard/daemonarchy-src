@@ -1,0 +1,25 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# libexec/dma/dma-mbox-create/Makefile: PROG=dma-mbox-create, SRCS defaults to dma-mbox-create.c (.PATH
+# contrib/dma), no LIBADD, MAN empty; BINMODE=4554 and BINGRP=mail are install-time. CFLAGS come from
+# libexec/dma/Makefile.inc: -I contrib/dma -DHAVE_REALLOCF -DHAVE_STRLCPY -DHAVE_GETPROGNAME -DCONF_PATH="/etc/dma"
+# -DLIBEXEC_PATH="/usr/libexec" -DDMA_VERSION="v0.13+" -DDMA_ROOT_USER="mailnull" -DDMA_GROUP="mail".
+cc_binary(
+    name = "dma-mbox-create",
+    srcs = [
+        "//contrib/dma:dma-mbox-create.c",
+        "//contrib/dma:dma.h",
+    ],
+    copts = [
+        "-Icontrib/dma",
+        "-DHAVE_REALLOCF",
+        "-DHAVE_STRLCPY",
+        "-DHAVE_GETPROGNAME",
+        "-DCONF_PATH='\"/etc/dma\"'",
+        "-DLIBEXEC_PATH='\"/usr/libexec\"'",
+        "-DDMA_VERSION='\"v0.13+\"'",
+        "-DDMA_ROOT_USER='\"mailnull\"'",
+        "-DDMA_GROUP='\"mail\"'",
+    ],
+    visibility = ["//visibility:public"],
+)
