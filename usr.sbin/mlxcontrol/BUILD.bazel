@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/mlxcontrol/Makefile: PROG=mlxcontrol, SRCS=command.c config.c interface.c util.c, CFLAGS+=-I sys, no LIBADD.
+cc_binary(
+    name = "mlxcontrol",
+    srcs = [
+        "command.c",
+        "config.c",
+        "interface.c",
+        "util.c",
+    ] + glob(["*.h"]),
+    deps = ["//sys/dev/mlx:mlx_headers"],
+    visibility = ["//visibility:public"],
+)

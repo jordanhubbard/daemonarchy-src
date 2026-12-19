@@ -1,0 +1,5 @@
+# The Hyper-V daemons' sources usr.sbin/hyperv/tools/{kvp,vss} build from here (HV_*_DAEMON_DISTDIR on .PATH).
+exports_files([
+    "hv_kvp_daemon.c",
+    "hv_vss_daemon.c",
+])

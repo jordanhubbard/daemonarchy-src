@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# usr.sbin/hyperv/tools/{kvp,vss} have CFLAGS+=-I sys/dev/hyperv/utilities.
+cc_library(
+    name = "hyperv_utilities_headers",
+    hdrs = glob(["*.h"]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)

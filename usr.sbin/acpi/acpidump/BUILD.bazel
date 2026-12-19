@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/acpi/acpidump/Makefile with usr.sbin/acpi/Makefile.inc: PROG=acpidump, SRCS=acpi.c acpi_user.c acpidump.c,
+# CFLAGS+=-I sys, no LIBADD.
+cc_binary(
+    name = "acpidump",
+    srcs = [
+        "acpi.c",
+        "acpi_user.c",
+        "acpidump.c",
+        "acpidump.h",
+    ],
+    deps = ["//sys/contrib/dev/acpica/include:acpica_headers"],
+    visibility = ["//visibility:public"],
+)

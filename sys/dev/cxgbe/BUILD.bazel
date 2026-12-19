@@ -1,0 +1,11 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Headers of sys/dev/cxgbe: usr.sbin/cxgbetool has CFLAGS+=-I sys/dev/cxgbe -I sys, so t4_ioctl.h is found both as
+# <t4_ioctl.h> and as <dev/cxgbe/t4_ioctl.h>.
+cc_library(
+    name = "cxgbe_headers",
+    hdrs = ["t4_ioctl.h"],
+    includes = ["."],
+    strip_include_prefix = "/sys",
+    visibility = ["//visibility:public"],
+)

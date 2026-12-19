@@ -1,0 +1,16 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/fwcontrol/Makefile: PROG=fwcontrol, SRCS=fwcontrol.c fwcrom.c fwdv.c fwmpegts.c (.PATH sys/dev/firewire: fwdv.c is
+# found in this directory first, fwcrom.c only in sys/dev/firewire), CFLAGS+=-I. -I sys, no LIBADD.
+cc_binary(
+    name = "fwcontrol",
+    srcs = [
+        "fwcontrol.c",
+        "fwdv.c",
+        "fwmpegts.c",
+        "//sys/dev/firewire:fwcrom.c",
+    ] + glob(["*.h"]),
+    copts = ["-Iusr.sbin/fwcontrol"],
+    deps = ["//sys/dev/firewire:fw_headers"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,37 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/cxgbetool/Makefile: PROG=cxgbetool, SRCS=cxgbetool.c tcb_common.c tcbinfot4.c tcbshowt4.c tcbinfot5.c tcbshowt5.c
+# tcbinfot6.c tcbshowt6.c tcbinfot7.c tcbshowt7.c, CFLAGS+=-I sys/dev/cxgbe -I sys -I., LIBADD=pcap (linked shared by path, as
+# shipped). cxgbetool.c includes the reg_defs_t*.c files as text: they are textual headers of an intermediate library.
+_LIBS = ["//lib/libpcap:libpcap.so.8"]
+
+cc_library(
+    name = "reg_defs",
+    textual_hdrs = glob(["reg_defs_*.c"]),
+)
+
+cc_binary(
+    name = "cxgbetool",
+    srcs = [
+        "cxgbetool.c",
+        "tcb_common.c",
+        "tcbinfot4.c",
+        "tcbinfot5.c",
+        "tcbinfot6.c",
+        "tcbinfot7.c",
+        "tcbshowt4.c",
+        "tcbshowt5.c",
+        "tcbshowt6.c",
+        "tcbshowt7.c",
+    ] + glob(["*.h"]),
+    copts = ["-Iusr.sbin/cxgbetool"],
+    deps = [
+        ":reg_defs",
+        "//contrib/libpcap:headers",
+        "//sys/dev/cxgbe:cxgbe_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

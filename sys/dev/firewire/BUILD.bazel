@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Headers of sys/dev/firewire as <dev/firewire/x.h> from the sys/ include root (usr.sbin/fwcontrol has CFLAGS+=-I sys).
+cc_library(
+    name = "fw_headers",
+    hdrs = glob(["*.h"]),
+    strip_include_prefix = "/sys",
+    visibility = ["//visibility:public"],
+)
+
+# usr.sbin/fwcontrol builds fwcrom.c from here (its Makefile .PATH).
+exports_files(["fwcrom.c"])
