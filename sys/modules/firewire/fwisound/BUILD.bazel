@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "fwisound",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:channel_if.h",
+        "g:mixer_if.h",
+        "g:feeder_if.h",
+        "s:dev/firewire/fwisound.c",
+        "s:dev/firewire/fwisound_pcm.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "channel_if": "dev/sound/pcm/channel_if.m",
+        "device_if": "kern/device_if.m",
+        "feeder_if": "dev/sound/pcm/feeder_if.m",
+        "mixer_if": "dev/sound/pcm/mixer_if.m",
+    },
+)

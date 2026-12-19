@@ -1,0 +1,32 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ahd",
+    srcs = [
+        "g:aic79xx_seq.h",
+        "g:aic79xx_reg.h",
+        "s:dev/aic7xxx/aic79xx.c",
+        "s:dev/aic7xxx/aic79xx_osm.c",
+        "s:dev/aic7xxx/aic79xx_pci.c",
+        "s:dev/aic7xxx/ahd_pci.c",
+        "g:opt_scsi.h",
+        "g:opt_aic79xx.h",
+        "g:opt_cam.h",
+        "g:opt_ddb.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+    ],
+    file_copts = {
+        "ahd_pci.c": ["-Wno-error=constant-conversion"],
+    },
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    gen_rules = {
+        "aic79xx_reg.h": "echo \"Error: aic79xx_reg.h is missing.  Run 'make ahdfirmware'.\"",
+        "aic79xx_seq.h": "echo \"Error: aic79xx_seq.h is missing.  Run 'make ahdfirmware'.\"",
+    },
+)

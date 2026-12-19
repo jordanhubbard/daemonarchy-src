@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "netvsc",
+    kmod = "hv_netvsc",
+    srcs = [
+        "s:dev/hyperv/netvsc/hn_nvs.c",
+        "s:dev/hyperv/netvsc/hn_rndis.c",
+        "s:dev/hyperv/netvsc/if_hn.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:vmbus_if.h",
+        "g:opt_hn.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_rss.h",
+    ],
+    incs = ["-I$S/dev/hyperv/netvsc"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "vmbus_if": "dev/hyperv/vmbus/vmbus_if.m",
+    },
+)

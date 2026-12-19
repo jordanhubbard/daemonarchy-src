@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "fib_dxr",
+    srcs = ["s:netinet/in_fib_dxr.c", "g:opt_inet.h"],
+)

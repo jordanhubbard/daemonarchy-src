@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "siba_bhndb",
+    srcs = [
+        "s:dev/bhnd/siba/siba_bhndb.c",
+        "g:bhnd_bus_if.h",
+        "g:bhnd_erom_if.h",
+        "g:bhndb_bus_if.h",
+        "g:bhndb_if.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+    ],
+    m_files = {
+        "bhnd_bus_if": "dev/bhnd/bhnd_bus_if.m",
+        "bhnd_erom_if": "dev/bhnd/bhnd_erom_if.m",
+        "bhndb_bus_if": "dev/bhnd/bhndb/bhndb_bus_if.m",
+        "bhndb_if": "dev/bhnd/bhndb/bhndb_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

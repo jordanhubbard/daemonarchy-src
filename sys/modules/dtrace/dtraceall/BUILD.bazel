@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "dtraceall",
+    srcs = ["s:modules/dtrace/dtraceall/dtraceall.c", "g:opt_nfs.h"],
+    incs = ["-I$S"],
+    copts = ["-include", "$S/cddl/compat/opensolaris/sys/debug_compat.h"],
+)

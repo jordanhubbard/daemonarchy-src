@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_stripe",
+    srcs = ["s:geom/stripe/g_stripe.c"],
+)

@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "firmware",
+    srcs = ["s:kern/subr_firmware.c", "g:vnode_if.h"],
+    export_syms_kind = "yes",
+)

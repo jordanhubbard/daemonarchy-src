@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "fwip",
+    kmod = "if_fwip",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_ofed.h",
+        "s:dev/firewire/if_fwip.c",
+        "s:net/if_fwsubr.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

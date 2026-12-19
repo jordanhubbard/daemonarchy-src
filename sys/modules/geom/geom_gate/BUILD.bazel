@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_gate",
+    srcs = ["s:geom/gate/g_gate.c"],
+)

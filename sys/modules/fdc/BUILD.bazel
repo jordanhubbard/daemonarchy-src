@@ -1,0 +1,32 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "fdc",
+    srcs = select({
+        "@platforms//cpu:aarch64": [
+            "s:dev/fdc/fdc.c",
+            "s:dev/fdc/fdc_isa.c",
+            "g:opt_fdc.h",
+            "g:bus_if.h",
+            "g:device_if.h",
+            "g:isa_if.h",
+        ],
+        "//conditions:default": [
+            "s:dev/fdc/fdc.c",
+            "s:dev/fdc/fdc_isa.c",
+            "g:opt_acpi.h",
+            "g:acpi_if.h",
+            "s:dev/fdc/fdc_acpi.c",
+            "g:opt_fdc.h",
+            "g:bus_if.h",
+            "g:device_if.h",
+            "g:isa_if.h",
+        ],
+    }),
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "isa_if": "isa/isa_if.m",
+    },
+)

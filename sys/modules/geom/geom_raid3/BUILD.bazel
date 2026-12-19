@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_raid3",
+    srcs = ["s:geom/raid3/g_raid3.c", "s:geom/raid3/g_raid3_ctl.c"],
+)

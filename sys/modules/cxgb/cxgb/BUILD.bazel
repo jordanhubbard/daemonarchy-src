@@ -1,0 +1,32 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cxgb",
+    kmod = "if_cxgb",
+    srcs = [
+        "s:dev/cxgb/common/cxgb_mc5.c",
+        "s:dev/cxgb/common/cxgb_vsc8211.c",
+        "s:dev/cxgb/common/cxgb_ael1002.c",
+        "s:dev/cxgb/common/cxgb_mv88e1xxx.c",
+        "s:dev/cxgb/common/cxgb_xgmac.c",
+        "s:dev/cxgb/common/cxgb_vsc7323.c",
+        "s:dev/cxgb/common/cxgb_t3_hw.c",
+        "s:dev/cxgb/cxgb_main.c",
+        "s:dev/cxgb/common/cxgb_aq100x.c",
+        "s:dev/cxgb/cxgb_sge.c",
+        "s:dev/cxgb/common/cxgb_tn1010.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "s:dev/cxgb/sys/uipc_mvec.c",
+    ],
+    copts_pre = ["-g", "-DDEFAULT_JUMBO"],
+    incs = ["-I$S/dev/cxgb"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

@@ -1,0 +1,10 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_virstor",
+    srcs = [
+        "s:geom/virstor/g_virstor.c",
+        "s:geom/virstor/g_virstor_md.c",
+        "s:geom/virstor/binstream.c",
+    ],
+)

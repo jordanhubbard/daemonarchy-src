@@ -1,0 +1,20 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "acpi_ibm",
+    srcs = [
+        "s:dev/acpi_support/acpi_ibm.c",
+        "g:opt_acpi.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:acpi_if.h",
+        "g:opt_ddb.h",
+        "g:opt_evdev.h",
+    ],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+    archs = ["amd64"],
+)

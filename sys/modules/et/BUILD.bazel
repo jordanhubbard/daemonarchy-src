@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "et",
+    kmod = "if_et",
+    srcs = [
+        "s:dev/et/if_et.c",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:device_if.h",
+        "g:miibus_if.h",
+        "g:opt_platform.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "miibus_if": "dev/mii/miibus_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)

@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_zero",
+    srcs = ["s:geom/zero/g_zero.c"],
+)

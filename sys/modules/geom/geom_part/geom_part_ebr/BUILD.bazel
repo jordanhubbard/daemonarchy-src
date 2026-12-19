@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_part_ebr",
+    srcs = [
+        "s:geom/part/g_part_ebr.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:g_part_if.h",
+        "g:opt_geom.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "g_part_if": "geom/part/g_part_if.m",
+    },
+)

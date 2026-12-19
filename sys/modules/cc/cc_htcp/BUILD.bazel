@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cc_htcp",
+    srcs = ["s:netinet/cc/cc_htcp.c", "g:opt_kern_tls.h"],
+)

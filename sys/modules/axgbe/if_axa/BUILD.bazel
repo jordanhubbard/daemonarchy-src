@@ -1,0 +1,41 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "if_axa",
+    srcs = [
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:miibus_if.h",
+        "g:ofw_bus_if.h",
+        "g:ifdi_if.h",
+        "g:vnode_if.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_rss.h",
+        "g:opt_iflib.h",
+        "g:opt_platform.h",
+        "s:dev/axgbe/if_axgbe.c",
+        "s:dev/axgbe/xgbe-sysctl.c",
+        "s:dev/axgbe/xgbe_osdep.c",
+        "s:dev/axgbe/xgbe-desc.c",
+        "s:dev/axgbe/xgbe-drv.c",
+        "s:dev/axgbe/xgbe-mdio.c",
+        "s:dev/axgbe/xgbe-dev.c",
+        "s:dev/axgbe/xgbe-i2c.c",
+        "s:dev/axgbe/xgbe-phy-v1.c",
+        "s:dev/axgbe/xgbe-txrx.c",
+    ],
+    copts_pre = ["-include", "$S/compat/linuxkpi/common/include/linux/kconfig.h"],
+    incs = [
+        "-I$S/compat/linuxkpi/common/include",
+        "-I$S/compat/linuxkpi/dummy/include",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ifdi_if": "net/ifdi_if.m",
+        "miibus_if": "dev/mii/miibus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+    },
+    archs = ["arm64"],
+)

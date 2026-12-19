@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "fusefs",
+    srcs = [
+        "g:vnode_if.h",
+        "s:fs/fuse/fuse_node.c",
+        "s:fs/fuse/fuse_io.c",
+        "s:fs/fuse/fuse_device.c",
+        "s:fs/fuse/fuse_ipc.c",
+        "s:fs/fuse/fuse_file.c",
+        "s:fs/fuse/fuse_vfsops.c",
+        "s:fs/fuse/fuse_vnops.c",
+        "s:fs/fuse/fuse_internal.c",
+        "s:fs/fuse/fuse_main.c",
+    ],
+)

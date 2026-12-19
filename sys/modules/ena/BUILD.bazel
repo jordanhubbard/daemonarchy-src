@@ -1,0 +1,25 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ena",
+    kmod = "if_ena",
+    srcs = [
+        "s:contrib/ena-com/ena_com.c",
+        "s:contrib/ena-com/ena_eth_com.c",
+        "s:dev/ena/ena.c",
+        "s:dev/ena/ena_sysctl.c",
+        "s:dev/ena/ena_datapath.c",
+        "s:dev/ena/ena_netmap.c",
+        "s:dev/ena/ena_rss.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:opt_rss.h",
+    ],
+    incs = ["-I$S/contrib"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

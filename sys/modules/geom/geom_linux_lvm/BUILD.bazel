@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_linux_lvm",
+    srcs = ["s:geom/linux_lvm/g_linux_lvm.c"],
+)

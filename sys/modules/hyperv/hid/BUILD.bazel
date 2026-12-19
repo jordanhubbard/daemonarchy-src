@@ -1,0 +1,20 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "hid",
+    kmod = "hv_hid",
+    srcs = [
+        "s:dev/hyperv/input/hv_hid.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:hid_if.h",
+        "g:vmbus_if.h",
+    ],
+    incs = ["-I$S/dev/hyperv/include", "-I$S/dev/hyperv/vmbus"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "hid_if": "dev/hid/hid_if.m",
+        "vmbus_if": "dev/hyperv/vmbus/vmbus_if.m",
+    },
+)

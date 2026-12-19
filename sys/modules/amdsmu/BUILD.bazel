@@ -1,0 +1,18 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "amdsmu",
+    srcs = [
+        "s:dev/amdsmu/amdsmu.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:pci_if.h",
+        "g:opt_acpi.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)

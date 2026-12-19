@@ -1,0 +1,29 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "tom",
+    kmod = "t4_tom",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_kern_tls.h",
+        "g:opt_ratelimit.h",
+        "g:pci_if.h",
+        "s:dev/cxgbe/tom/t4_connect.c",
+        "s:dev/cxgbe/tom/t4_cpl_io.c",
+        "s:dev/cxgbe/tom/t4_ddp.c",
+        "s:dev/cxgbe/tom/t4_listen.c",
+        "s:dev/cxgbe/tom/t4_tls.c",
+        "s:dev/cxgbe/tom/t4_tom.c",
+        "s:dev/cxgbe/tom/t4_tom_l2t.c",
+    ],
+    incs = ["-I$S/dev/cxgbe"],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

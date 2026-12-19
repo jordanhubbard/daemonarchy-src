@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "dcons",
+    srcs = [
+        "s:dev/dcons/dcons.c",
+        "s:dev/dcons/dcons_os.c",
+        "g:opt_dcons.h",
+        "g:opt_kdb.h",
+        "g:opt_ddb.h",
+        "g:opt_gdb.h",
+    ],
+    incs = ["-I$S"],
+    export_syms_kind = "yes",
+)

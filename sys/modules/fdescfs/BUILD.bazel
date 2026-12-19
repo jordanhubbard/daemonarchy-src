@@ -1,0 +1,10 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "fdescfs",
+    srcs = [
+        "g:vnode_if.h",
+        "s:fs/fdescfs/fdesc_vfsops.c",
+        "s:fs/fdescfs/fdesc_vnops.c",
+    ],
+)

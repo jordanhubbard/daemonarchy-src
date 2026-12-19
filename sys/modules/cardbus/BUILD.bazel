@@ -1,0 +1,25 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cardbus",
+    srcs = [
+        "s:dev/cardbus/cardbus.c",
+        "s:dev/cardbus/cardbus_cis.c",
+        "s:dev/cardbus/cardbus_device.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:card_if.h",
+        "g:power_if.h",
+        "g:pci_if.h",
+        "g:pcib_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "card_if": "dev/cardbus/card_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+        "pcib_if": "dev/pci/pcib_if.m",
+        "power_if": "dev/cardbus/power_if.m",
+    },
+    archs = ["amd64"],
+)

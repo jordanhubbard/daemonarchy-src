@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_multipath",
+    srcs = ["s:geom/multipath/g_multipath.c"],
+)

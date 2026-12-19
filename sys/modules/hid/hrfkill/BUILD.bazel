@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "hrfkill",
+    srcs = [
+        "s:dev/hid/hrfkill.c",
+        "g:opt_kbd.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

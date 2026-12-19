@@ -1,0 +1,48 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "gpiobus",
+    srcs = select({
+        "@platforms//cpu:aarch64": [
+            "s:dev/gpio//gpiobus.c",
+            "s:dev/gpio//gpioc.c",
+            "g:gpio_if.c",
+            "g:gpio_if.h",
+            "g:gpiobus_if.c",
+            "g:gpiobus_if.h",
+            "g:ofw_bus_if.h",
+            "g:device_if.h",
+            "g:bus_if.h",
+            "g:opt_platform.h",
+            "s:dev/gpio//ofw_gpiobus.c",
+            "s:dev/gpio//acpi_gpiobus.c",
+            "g:opt_acpi.h",
+            "g:acpi_if.h",
+        ],
+        "//conditions:default": [
+            "s:dev/gpio//gpiobus.c",
+            "s:dev/gpio//gpioc.c",
+            "g:gpio_if.c",
+            "g:gpio_if.h",
+            "g:gpiobus_if.c",
+            "g:gpiobus_if.h",
+            "g:ofw_bus_if.h",
+            "g:device_if.h",
+            "g:bus_if.h",
+            "g:opt_platform.h",
+            "s:dev/gpio//acpi_gpiobus.c",
+            "g:opt_acpi.h",
+            "g:acpi_if.h",
+        ],
+    }),
+    incs = ["-I.", "-I$S/dev/gpio/"],
+    export_syms_kind = "yes",
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "gpio_if": "dev/gpio/gpio_if.m",
+        "gpiobus_if": "dev/gpio/gpiobus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+    },
+)

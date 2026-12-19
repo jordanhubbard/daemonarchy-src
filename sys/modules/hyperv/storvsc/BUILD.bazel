@@ -1,0 +1,23 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "storvsc",
+    kmod = "hv_storvsc",
+    srcs = [
+        "s:dev/hyperv/storvsc/hv_storvsc_drv_freebsd.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_cam.h",
+        "g:vmbus_if.h",
+    ],
+    incs = [
+        "-I$S/dev/hyperv/include",
+        "-I$S/dev/hyperv/vmbus",
+        "-I$S/dev/hyperv/storvsc",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "vmbus_if": "dev/hyperv/vmbus/vmbus_if.m",
+    },
+)

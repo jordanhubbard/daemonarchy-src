@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "if_cxgbev",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_ofed.h",
+        "g:opt_rss.h",
+        "g:pci_if.h",
+        "g:pci_iov_if.h",
+        "s:dev/cxgbe/t4_vf.c",
+        "s:dev/cxgbe/common/t4vf_hw.c",
+    ],
+    incs = ["-I$S/dev/cxgbe"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+        "pci_iov_if": "dev/pci/pci_iov_if.m",
+    },
+)

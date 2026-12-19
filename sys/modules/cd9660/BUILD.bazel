@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cd9660",
+    srcs = [
+        "g:vnode_if.h",
+        "s:fs/cd9660/cd9660_bmap.c",
+        "s:fs/cd9660/cd9660_lookup.c",
+        "s:fs/cd9660/cd9660_node.c",
+        "s:fs/cd9660/cd9660_rrip.c",
+        "s:fs/cd9660/cd9660_util.c",
+        "s:fs/cd9660/cd9660_vfsops.c",
+        "s:fs/cd9660/cd9660_vnops.c",
+    ],
+    export_syms_kind = "list",
+    export_syms = ["cd9660_iconv"],
+)

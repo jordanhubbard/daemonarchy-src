@@ -1,0 +1,18 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "coreboot",
+    srcs = [
+        "s:dev/coreboot/coreboot.c",
+        "s:dev/coreboot/coreboot_console.c",
+        "s:dev/coreboot/coreboot_cbmem.c",
+        "s:dev/coreboot/coreboot_timestamps.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+    archs = ["amd64"],
+)

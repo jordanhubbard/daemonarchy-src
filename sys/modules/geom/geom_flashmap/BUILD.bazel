@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_flashmap",
+    srcs = ["s:geom/geom_flashmap.c"],
+    export_syms_kind = "yes",
+)

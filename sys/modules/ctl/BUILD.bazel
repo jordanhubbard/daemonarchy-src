@@ -1,0 +1,33 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ctl",
+    srcs = [
+        "s:cam/ctl/ctl.c",
+        "s:cam/ctl/ctl_backend.c",
+        "s:cam/ctl/ctl_backend_block.c",
+        "s:cam/ctl/ctl_backend_ramdisk.c",
+        "s:cam/ctl/ctl_cmd_table.c",
+        "s:cam/ctl/ctl_frontend.c",
+        "s:cam/ctl/ctl_frontend_cam_sim.c",
+        "s:cam/ctl/ctl_frontend_ioctl.c",
+        "s:cam/ctl/ctl_ha.c",
+        "s:cam/ctl/ctl_nvme_all.c",
+        "s:cam/ctl/ctl_nvme_cmd_table.c",
+        "s:cam/ctl/ctl_scsi_all.c",
+        "s:cam/ctl/ctl_tpc.c",
+        "s:cam/ctl/ctl_tpc_local.c",
+        "s:cam/ctl/ctl_error.c",
+        "s:cam/ctl/ctl_util.c",
+        "s:cam/ctl/scsi_ctl.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:vnode_if.h",
+        "g:opt_cam.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

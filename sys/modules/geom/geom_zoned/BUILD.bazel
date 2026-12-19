@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_zoned",
+    srcs = ["s:geom/zoned/g_zoned.c"],
+)

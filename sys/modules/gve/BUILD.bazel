@@ -1,0 +1,26 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "gve",
+    kmod = "if_gve",
+    srcs = [
+        "s:dev/gve/gve_main.c",
+        "s:dev/gve/gve_adminq.c",
+        "s:dev/gve/gve_utils.c",
+        "s:dev/gve/gve_qpl.c",
+        "s:dev/gve/gve_rx.c",
+        "s:dev/gve/gve_rx_dqo.c",
+        "s:dev/gve/gve_tx.c",
+        "s:dev/gve/gve_tx_dqo.c",
+        "s:dev/gve/gve_sysctl.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:opt_inet6.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

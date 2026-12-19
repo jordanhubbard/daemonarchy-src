@@ -1,0 +1,10 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "dpdk_lpm4",
+    srcs = [
+        "g:opt_inet.h",
+        "s:contrib/dpdk_rte_lpm/dpdk_lpm.c",
+        "s:contrib/dpdk_rte_lpm/rte_lpm.c",
+    ],
+)

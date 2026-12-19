@@ -1,0 +1,16 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "hvsock",
+    kmod = "hv_sock",
+    srcs = ["s:dev/hyperv/hvsock/hv_sock.c", "g:device_if.h", "g:bus_if.h"],
+    incs = [
+        "-I$S/dev/hyperv/include",
+        "-I$S/dev/hyperv/vmbus",
+        "-I$S/dev/hyperv/hvsock",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

@@ -1,0 +1,28 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cpufreq",
+    srcs = [
+        "s:dev/cpufreq/ichss.c",
+        "g:bus_if.h",
+        "g:cpufreq_if.h",
+        "g:device_if.h",
+        "g:pci_if.h",
+        "g:acpi_if.h",
+        "g:opt_acpi.h",
+        "s:x86/cpufreq/est.c",
+        "s:x86/cpufreq/p4tcc.c",
+        "s:x86/cpufreq/powernow.c",
+        "s:x86/cpufreq/hwpstate_amd.c",
+        "s:x86/cpufreq/hwpstate_common.c",
+        "s:x86/cpufreq/hwpstate_intel.c",
+    ],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "cpufreq_if": "kern/cpufreq_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)

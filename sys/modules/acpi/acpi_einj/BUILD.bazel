@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "acpi_einj",
+    srcs = [
+        "s:dev/acpica/acpi_einj.c",
+        "g:opt_acpi.h",
+        "g:acpi_if.h",
+        "g:apei_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+    ],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "apei_if": "dev/acpica/apei_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

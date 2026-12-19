@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cc_chd",
+    srcs = ["s:netinet/cc/cc_chd.c", "g:opt_kern_tls.h"],
+)

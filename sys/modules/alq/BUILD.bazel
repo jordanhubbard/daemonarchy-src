@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "alq",
+    srcs = ["g:opt_mac.h", "g:vnode_if.h", "s:kern/kern_alq.c"],
+    export_syms_kind = "yes",
+)

@@ -1,0 +1,23 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "gpioaei",
+    srcs = [
+        "s:dev/gpio//gpioaei.c",
+        "g:acpi_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:gpio_if.h",
+        "g:gpiobus_if.h",
+        "g:opt_acpi.h",
+        "g:opt_platform.h",
+    ],
+    incs = ["-I.", "-I$S/dev/gpio/"],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "gpio_if": "dev/gpio/gpio_if.m",
+        "gpiobus_if": "dev/gpio/gpiobus_if.m",
+    },
+)

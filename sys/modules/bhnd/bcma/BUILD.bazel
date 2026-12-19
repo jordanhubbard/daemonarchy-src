@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "bcma",
+    srcs = [
+        "s:dev/bhnd/bcma/bcma.c",
+        "s:dev/bhnd/bcma/bcma_subr.c",
+        "s:dev/bhnd/bcma/bcma_erom.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:bhnd_bus_if.h",
+        "g:bhnd_erom_if.h",
+        "g:bhnd_pmu_if.h",
+    ],
+    m_files = {
+        "bhnd_bus_if": "dev/bhnd/bhnd_bus_if.m",
+        "bhnd_erom_if": "dev/bhnd/bhnd_erom_if.m",
+        "bhnd_pmu_if": "dev/bhnd/cores/pmu/bhnd_pmu_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

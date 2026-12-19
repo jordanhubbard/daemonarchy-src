@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ahc_isa",
+    srcs = [
+        "s:dev/aic7xxx/ahc_isa.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:isa_if.h",
+        "g:opt_scsi.h",
+        "g:opt_cam.h",
+        "g:opt_aic7xxx.h",
+    ],
+    incs = ["-I$S/dev/aic7xxx", "-I.."],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "isa_if": "isa/isa_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

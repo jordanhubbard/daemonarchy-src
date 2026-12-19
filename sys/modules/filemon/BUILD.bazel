@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "filemon",
+    srcs = ["s:dev/filemon/filemon.c", "g:vnode_if.h"],
+)

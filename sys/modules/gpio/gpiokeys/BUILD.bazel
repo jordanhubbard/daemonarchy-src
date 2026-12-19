@@ -1,0 +1,23 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "gpiokeys",
+    srcs = [
+        "s:dev/gpio//gpiokeys.c",
+        "s:dev/gpio//gpiokeys_codes.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:gpio_if.h",
+        "g:ofw_bus_if.h",
+        "g:opt_platform.h",
+        "g:opt_kbd.h",
+    ],
+    incs = ["-I.", "-I$S/dev/gpio/"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "gpio_if": "dev/gpio/gpio_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+    },
+    archs = ["arm64"],
+)

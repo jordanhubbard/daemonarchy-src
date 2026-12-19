@@ -1,0 +1,32 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "enic",
+    kmod = "if_enic",
+    srcs = [
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:pci_iov_if.h",
+        "g:ifdi_if.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_rss.h",
+        "s:dev/enic/if_enic.c",
+        "s:dev/enic/enic_txrx.c",
+        "s:dev/enic/enic_res.c",
+        "s:dev/enic/vnic_cq.c",
+        "s:dev/enic/vnic_dev.c",
+        "s:dev/enic/vnic_intr.c",
+        "s:dev/enic/vnic_rq.c",
+        "s:dev/enic/vnic_wq.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ifdi_if": "net/ifdi_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+        "pci_iov_if": "dev/pci/pci_iov_if.m",
+    },
+    archs = ["amd64"],
+)

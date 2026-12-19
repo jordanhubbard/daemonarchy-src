@@ -1,0 +1,43 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "hwpmc",
+    srcs = select({
+        "@platforms//cpu:aarch64": [
+            "s:dev/hwpmc/hwpmc_mod.c",
+            "s:dev/hwpmc/hwpmc_logging.c",
+            "s:dev/hwpmc/hwpmc_soft.c",
+            "g:bus_if.h",
+            "g:device_if.h",
+            "g:vnode_if.h",
+            "s:dev/hwpmc/hwpmc_arm64.c",
+            "s:dev/hwpmc/hwpmc_arm64_md.c",
+            "g:opt_acpi.h",
+            "s:arm64/arm64/cmn600.c",
+            "s:dev/hwpmc/hwpmc_cmn600.c",
+            "s:dev/hwpmc/hwpmc_dmc620.c",
+            "s:dev/hwpmc/pmu_dmc620.c",
+        ],
+        "//conditions:default": [
+            "s:dev/hwpmc/hwpmc_mod.c",
+            "s:dev/hwpmc/hwpmc_logging.c",
+            "s:dev/hwpmc/hwpmc_soft.c",
+            "g:bus_if.h",
+            "g:device_if.h",
+            "g:vnode_if.h",
+            "s:dev/hwpmc/hwpmc_amd.c",
+            "s:dev/hwpmc/hwpmc_core.c",
+            "s:dev/hwpmc/hwpmc_ibs.c",
+            "s:dev/hwpmc/hwpmc_intel.c",
+            "s:dev/hwpmc/hwpmc_perf.c",
+            "s:dev/hwpmc/hwpmc_rapl.c",
+            "s:dev/hwpmc/hwpmc_tsc.c",
+            "s:dev/hwpmc/hwpmc_uncore.c",
+            "s:dev/hwpmc/hwpmc_x86.c",
+        ],
+    }),
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

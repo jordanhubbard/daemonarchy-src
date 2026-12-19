@@ -1,0 +1,16 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "fwcam",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:video_if.h",
+        "s:dev/firewire/fwcam.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "video_if": "dev/video/video_if.m",
+    },
+)

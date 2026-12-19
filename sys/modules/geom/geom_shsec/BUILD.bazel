@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_shsec",
+    srcs = ["s:geom/shsec/g_shsec.c"],
+)

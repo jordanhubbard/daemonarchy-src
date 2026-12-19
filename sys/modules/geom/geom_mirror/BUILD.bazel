@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "geom_mirror",
+    srcs = ["s:geom/mirror/g_mirror.c", "s:geom/mirror/g_mirror_ctl.c"],
+)

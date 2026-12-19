@@ -1,0 +1,20 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "hwt",
+    srcs = [
+        "s:dev/hwt/hwt.c",
+        "s:dev/hwt/hwt_backend.c",
+        "s:dev/hwt/hwt_config.c",
+        "s:dev/hwt/hwt_context.c",
+        "s:dev/hwt/hwt_contexthash.c",
+        "s:dev/hwt/hwt_cpu.c",
+        "s:dev/hwt/hwt_hook.c",
+        "s:dev/hwt/hwt_ioctl.c",
+        "s:dev/hwt/hwt_owner.c",
+        "s:dev/hwt/hwt_ownerhash.c",
+        "s:dev/hwt/hwt_record.c",
+        "s:dev/hwt/hwt_thread.c",
+        "s:dev/hwt/hwt_vm.c",
+    ],
+)

@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cxgb_t3fw",
+    srcs = ["s:dev/cxgb/cxgb_t3fw.c"],
+    copts_pre = ["-g"],
+    incs = ["-I$S/dev/cxgb"],
+)
