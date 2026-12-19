@@ -1,0 +1,21 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/bsdinstall/distfetch/Makefile: PROG=distfetch (BINDIR ${LIBEXECDIR}/bsdinstall), LIBADD=fetch bsddialog.
+_LIBS = [
+    "//lib/libfetch:libfetch.so.6",
+    "//lib/libbsddialog:libprivatebsddialog.so.0",
+]
+
+cc_binary(
+    name = "distfetch",
+    srcs = ["distfetch.c"],
+    deps = [
+        "//lib/libfetch:fetch_headers",
+        "//lib/libbsddialog:bsddialog_headers",
+        "//usr.sbin/bsdinstall/include:opt_osname",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

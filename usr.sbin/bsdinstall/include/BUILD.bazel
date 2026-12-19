@@ -1,0 +1,16 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# usr.sbin/bsdinstall/include/Makefile: opt_osname.h, #define OSNAME "FreeBSD" (OSNAME?=FreeBSD), included by distextract, distfetch and
+# partedit.
+genrule(
+    name = "gen_opt_osname_h",
+    outs = ["opt_osname.h"],
+    cmd = "echo '#define OSNAME \"FreeBSD\"' > $@",
+)
+
+cc_library(
+    name = "opt_osname",
+    hdrs = ["opt_osname.h"],
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)
