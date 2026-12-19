@@ -1,0 +1,41 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/gzip/Makefile, read by hand: PROG=gzip, SRCS defaults to gzip.c, which includes unbzip2.c, unlz.c,
+# unpack.c, unxz.c, unzstd.c and zuncompress.c as text; LIBADD=bz2 lzma z zstd, all linked shared by path as
+# shipped; CFLAGS+=-I sys/contrib/zstd/lib. gunzip, gzcat and zcat are links to it. The scripts (gzexe, zdiff,
+# zforce, zmore, znew) are not part of the program target.
+_LIBS = [
+    "//lib/libbz2:libbz2.so.4",
+    "//lib/liblzma:liblzma.so.5",
+    "//lib/libz:libz.so.6",
+    "//lib/libzstd:libprivatezstd.so.5",
+]
+
+cc_library(
+    name = "gzip_text",
+    textual_hdrs = [
+        "unbzip2.c",
+        "unlz.c",
+        "unpack.c",
+        "unxz.c",
+        "unzstd.c",
+        "zuncompress.c",
+    ],
+)
+
+cc_binary(
+    name = "gzip",
+    srcs = ["gzip.c"],
+    copts = ["-Isys/contrib/zstd/lib"],
+    deps = [
+        ":gzip_text",
+        "//lib/libbz2:bz2_headers",
+        "//lib/liblzma:lzma_headers",
+        "//lib/libz:z_headers",
+        "//lib/libzstd:zstd_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
