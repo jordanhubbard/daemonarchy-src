@@ -1,0 +1,41 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "qat",
+    srcs = [
+        "s:dev/qat/qat/qat_ocf.c",
+        "s:dev/qat/qat/qat_ocf_mem_pool.c",
+        "s:dev/qat/qat/qat_ocf_utils.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:vnode_if.h",
+        "g:pci_if.h",
+        "g:cryptodev_if.h",
+        "g:opt_qat.h",
+    ],
+    copts_pre = ["-include", "$S/compat/linuxkpi/common/include/linux/kconfig.h"],
+    incs = [
+        "-I$S/compat/linuxkpi/common/include",
+        "-I$S/compat/linuxkpi/dummy/include",
+        "-I$S/dev/qat/include",
+        "-I$S/dev/qat/include/common",
+        "-I$S/dev/qat/qat_api/include",
+        "-I$S/dev/qat/qat_api/common/include",
+        "-I$S/dev/qat/qat_api/include/lac",
+        "-I$S/dev/qat/qat_api/qat_utils/include",
+        "-I$S/dev/qat/qat_api/qat_direct/include",
+        "-I$S/dev/qat/qat_api/firmware/include",
+        "-I$S/dev/qat/qat_api/common/crypto/sym/include",
+    ],
+    file_copts = {
+        "qat_ocf.c": ["-Wno-incompatible-pointer-types-discards-qualifiers"],
+        "qat_ocf_utils.c": ["-Wno-incompatible-pointer-types-discards-qualifiers"],
+    },
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "cryptodev_if": "opencrypto/cryptodev_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)

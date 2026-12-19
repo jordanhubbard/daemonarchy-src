@@ -1,0 +1,26 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "vmci",
+    srcs = [
+        "s:dev/vmware/vmci/vmci.c",
+        "s:dev/vmware/vmci/vmci_datagram.c",
+        "s:dev/vmware/vmci/vmci_doorbell.c",
+        "s:dev/vmware/vmci/vmci_driver.c",
+        "s:dev/vmware/vmci/vmci_event.c",
+        "s:dev/vmware/vmci/vmci_hashtable.c",
+        "s:dev/vmware/vmci/vmci_kernel_if.c",
+        "s:dev/vmware/vmci/vmci_qpair.c",
+        "s:dev/vmware/vmci/vmci_queue_pair.c",
+        "s:dev/vmware/vmci/vmci_resource.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)

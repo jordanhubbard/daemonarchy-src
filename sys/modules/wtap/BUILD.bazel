@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "wtap",
+    srcs = [
+        "s:dev/wtap/if_wtap_module.c",
+        "s:dev/wtap/if_wtap.c",
+        "s:dev/wtap/if_medium.c",
+        "s:dev/wtap/wtap_hal/hal.c",
+        "s:dev/wtap/plugins/visibility.c",
+        "g:opt_wlan.h",
+        "g:opt_global.h",
+    ],
+    archs = ["amd64"],
+)

@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "sdhci_pci",
+    srcs = [
+        "s:dev/sdhci/sdhci_pci.c",
+        "g:sdhci_if.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:mmcbr_if.h",
+        "g:opt_mmccam.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "mmcbr_if": "dev/mmc/mmcbr_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+        "sdhci_if": "dev/sdhci/sdhci_if.m",
+    },
+)

@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "warp",
+    kmod = "warp_saver",
+    srcs = ["s:dev/syscons/warp/warp_saver.c"],
+    archs = ["amd64"],
+)

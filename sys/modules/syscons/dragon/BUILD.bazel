@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "dragon",
+    kmod = "dragon_saver",
+    srcs = ["s:dev/syscons/dragon/dragon_saver.c"],
+    archs = ["amd64"],
+)

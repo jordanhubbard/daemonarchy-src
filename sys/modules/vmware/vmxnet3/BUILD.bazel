@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "vmxnet3",
+    kmod = "if_vmx",
+    srcs = [
+        "s:dev/vmware/vmxnet3/if_vmx.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:pci_if.h",
+        "g:ifdi_if.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_rss.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ifdi_if": "net/ifdi_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

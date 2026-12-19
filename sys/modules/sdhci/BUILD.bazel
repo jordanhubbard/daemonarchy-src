@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "sdhci",
+    srcs = [
+        "s:dev/sdhci/sdhci.c",
+        "g:sdhci_if.c",
+        "g:sdhci_if.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:mmcbr_if.h",
+        "g:opt_mmccam.h",
+        "g:opt_cam.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "mmcbr_if": "dev/mmc/mmcbr_if.m",
+        "sdhci_if": "dev/sdhci/sdhci_if.m",
+    },
+)

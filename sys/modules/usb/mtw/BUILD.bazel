@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mtw",
+    kmod = "if_mtw",
+    srcs = [
+        "g:opt_bus.h",
+        "g:opt_usb.h",
+        "g:opt_wlan.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:usb_if.h",
+        "g:usbdevs.h",
+        "s:dev/usb/wlan/if_mtw.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "usb_if": "dev/usb/usb_if.m",
+    },
+)

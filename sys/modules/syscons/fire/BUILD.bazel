@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "fire",
+    kmod = "fire_saver",
+    srcs = ["s:dev/syscons/fire/fire_saver.c"],
+    archs = ["amd64"],
+)

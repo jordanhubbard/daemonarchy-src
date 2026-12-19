@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "p9fs",
+    srcs = [
+        "g:vnode_if.h",
+        "s:fs/p9fs/p9_client.c",
+        "s:fs/p9fs/p9_protocol.c",
+        "s:fs/p9fs/p9_transport.c",
+        "s:fs/p9fs/p9fs_subr.c",
+        "s:fs/p9fs/p9fs_vfsops.c",
+        "s:fs/p9fs/p9fs_vnops.c",
+    ],
+)

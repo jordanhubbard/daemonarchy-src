@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "puc",
+    srcs = [
+        "s:dev/puc/puc.c",
+        "s:dev/puc/puc_cfg.c",
+        "s:dev/puc/puc_pci.c",
+        "s:dev/uart//uart_bus_puc.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:serdev_if.c",
+        "g:serdev_if.h",
+        "g:pci_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+        "serdev_if": "kern/serdev_if.m",
+    },
+)

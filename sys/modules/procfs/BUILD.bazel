@@ -1,0 +1,28 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "procfs",
+    srcs = [
+        "g:vnode_if.h",
+        "s:fs/procfs/procfs_dbregs.c",
+        "s:fs/procfs/procfs_fpregs.c",
+        "s:fs/procfs/procfs_map.c",
+        "s:fs/procfs/procfs_mem.c",
+        "s:fs/procfs/procfs_note.c",
+        "s:fs/procfs/procfs_osrel.c",
+        "s:fs/procfs/procfs_regs.c",
+        "s:fs/procfs/procfs_rlimit.c",
+        "s:fs/procfs/procfs_status.c",
+        "s:fs/procfs/procfs_type.c",
+        "s:fs/procfs/procfs.c",
+    ],
+    export_syms_kind = "list",
+    export_syms = [
+        "procfs_candebug",
+        "procfs_docurproc",
+        "procfs_doprocfile",
+        "procfs_doprocmem",
+        "procfs_notsystem",
+        "procfs_attr_rw",
+    ],
+)

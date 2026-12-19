@@ -1,0 +1,26 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "pci",
+    kmod = "virtio_pci",
+    srcs = [
+        "s:dev/virtio/pci/virtio_pci.c",
+        "s:dev/virtio/pci/virtio_pci_legacy.c",
+        "s:dev/virtio/pci/virtio_pci_modern.c",
+        "g:virtio_pci_if.c",
+        "g:virtio_pci_if.h",
+        "g:virtio_bus_if.h",
+        "g:virtio_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:pci_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+        "virtio_bus_if": "dev/virtio/virtio_bus_if.m",
+        "virtio_if": "dev/virtio/virtio_if.m",
+        "virtio_pci_if": "dev/virtio/pci/virtio_pci_if.m",
+    },
+)

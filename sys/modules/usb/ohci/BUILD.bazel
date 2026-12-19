@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ohci",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:usb_if.h",
+        "g:opt_bus.h",
+        "g:opt_usb.h",
+        "s:dev/usb/controller/ohci_pci.c",
+        "s:dev/usb/controller/ohci.c",
+        "g:pci_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+        "usb_if": "dev/usb/usb_if.m",
+    },
+)

@@ -1,0 +1,40 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "thunderbolt",
+    kmod = "tb",
+    srcs = [
+        "s:dev/thunderbolt/nhi_pci.c",
+        "s:dev/thunderbolt/nhi.c",
+        "s:dev/thunderbolt/tb_pcib.c",
+        "s:dev/thunderbolt/tb_acpi_pcib.c",
+        "s:dev/thunderbolt/tb_debug.c",
+        "s:dev/thunderbolt/nhi_wmi.c",
+        "s:dev/thunderbolt/router.c",
+        "s:dev/thunderbolt/hcm.c",
+        "s:dev/thunderbolt/tb_dev.c",
+        "g:opt_thunderbolt.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:pcib_if.h",
+        "g:tb_if.c",
+        "g:tb_if.h",
+        "g:opt_acpi.h",
+        "g:acpi_if.h",
+        "g:acpi_wmi_if.h",
+    ],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "acpi_wmi_if": "dev/acpi_support/acpi_wmi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+        "pcib_if": "dev/pci/pcib_if.m",
+        "tb_if": "dev/thunderbolt/tb_if.m",
+    },
+    gen_rules = {
+        "opt_thunderbolt.h": "echo \"#define THUNDERBOLT_DEBUG 1\" > opt_thunderbolt.h",
+    },
+    archs = ["amd64"],
+)

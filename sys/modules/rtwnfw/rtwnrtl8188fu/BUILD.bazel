@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "rtwnrtl8188fu",
+    kmod = "rtwn-rtl8188fufw",
+    srcs = ["g:rtwn-rtl8188fufw.c"],
+    firmws = ["rtwn-rtl8188fufw.fw:rtwn-rtl8188fufw:111"],
+    firmw_paths = {
+        "rtwn-rtl8188fufw.fw": "$W/rtwn-rtl8188fufw.fw",
+    },
+    gen_rules = {
+        "rtwn-rtl8188fufw.fw": "uudecode -p $S/contrib/dev/rtwn/rtwn-rtl8188fufw.fw.uu > rtwn-rtl8188fufw.fw",
+    },
+)

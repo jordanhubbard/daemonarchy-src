@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "fade",
+    kmod = "fade_saver",
+    srcs = ["s:dev/syscons/fade/fade_saver.c"],
+    archs = ["amd64"],
+)

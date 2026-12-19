@@ -1,0 +1,28 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mx25l",
+    srcs = select({
+        "@platforms//cpu:aarch64": [
+            "s:dev/flash/mx25l.c",
+            "g:bus_if.h",
+            "g:device_if.h",
+            "g:opt_platform.h",
+            "g:spibus_if.h",
+            "g:ofw_bus_if.h",
+        ],
+        "//conditions:default": [
+            "s:dev/flash/mx25l.c",
+            "g:bus_if.h",
+            "g:device_if.h",
+            "g:opt_platform.h",
+            "g:spibus_if.h",
+        ],
+    }),
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+        "spibus_if": "dev/spibus/spibus_if.m",
+    },
+)

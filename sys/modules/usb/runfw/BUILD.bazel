@@ -1,0 +1,13 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "runfw",
+    srcs = ["g:runfw.c"],
+    firmws = ["run.fw:runfw:1"],
+    firmw_paths = {
+        "run.fw": "$W/run.fw",
+    },
+    gen_rules = {
+        "run.fw": "uudecode -p $S/contrib/dev/run/rt2870.fw.uu > run.fw",
+    },
+)

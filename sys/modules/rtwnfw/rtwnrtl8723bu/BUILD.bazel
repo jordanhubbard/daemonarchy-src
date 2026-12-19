@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "rtwnrtl8723bu",
+    kmod = "rtwn-rtl8723bufw",
+    srcs = ["g:rtwn-rtl8723bufw.c"],
+    firmws = ["rtwn-rtl8723bufw.fw:rtwn-rtl8723bufw:111"],
+    firmw_paths = {
+        "rtwn-rtl8723bufw.fw": "$W/rtwn-rtl8723bufw.fw",
+    },
+    gen_rules = {
+        "rtwn-rtl8723bufw.fw": "uudecode -p $S/contrib/dev/rtwn/rtwn-rtl8723bufw.fw.uu > rtwn-rtl8723bufw.fw",
+    },
+)

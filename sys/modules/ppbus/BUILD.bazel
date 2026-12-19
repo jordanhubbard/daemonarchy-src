@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ppbus",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:ppbus_if.h",
+        "g:ppbus_if.c",
+        "g:opt_ppb_1284.h",
+        "s:dev/ppbus/ppb_1284.c",
+        "s:dev/ppbus/ppb_base.c",
+        "s:dev/ppbus/ppb_msq.c",
+        "s:dev/ppbus/ppbconf.c",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ppbus_if": "dev/ppbus/ppbus_if.m",
+    },
+)

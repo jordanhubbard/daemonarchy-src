@@ -1,0 +1,43 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ppc",
+    srcs = select({
+        "@platforms//cpu:aarch64": [
+            "g:bus_if.h",
+            "g:device_if.h",
+            "g:ppbus_if.h",
+            "g:isa_if.h",
+            "g:pci_if.h",
+            "g:serdev_if.h",
+            "g:opt_ppc.h",
+            "g:opt_isa.h",
+            "s:dev/ppc/ppc.c",
+            "s:dev/ppc/ppc_pci.c",
+            "s:dev/ppc/ppc_puc.c",
+        ],
+        "//conditions:default": [
+            "g:bus_if.h",
+            "g:device_if.h",
+            "g:ppbus_if.h",
+            "g:isa_if.h",
+            "g:pci_if.h",
+            "g:serdev_if.h",
+            "g:opt_ppc.h",
+            "g:opt_isa.h",
+            "s:dev/ppc/ppc.c",
+            "s:dev/ppc/ppc_pci.c",
+            "s:dev/ppc/ppc_puc.c",
+            "s:dev/ppc/ppc_acpi.c",
+            "s:dev/ppc/ppc_isa.c",
+        ],
+    }),
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "isa_if": "isa/isa_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+        "ppbus_if": "dev/ppbus/ppbus_if.m",
+        "serdev_if": "kern/serdev_if.m",
+    },
+)

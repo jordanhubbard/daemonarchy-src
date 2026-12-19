@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "balloon",
+    kmod = "virtio_balloon",
+    srcs = [
+        "s:dev/virtio/balloon/virtio_balloon.c",
+        "g:virtio_bus_if.h",
+        "g:virtio_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "virtio_bus_if": "dev/virtio/virtio_bus_if.m",
+        "virtio_if": "dev/virtio/virtio_if.m",
+    },
+)

@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "urndis",
+    kmod = "if_urndis",
+    srcs = [
+        "g:opt_bus.h",
+        "g:opt_usb.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:usb_if.h",
+        "g:usbdevs.h",
+        "g:miibus_if.h",
+        "g:opt_inet.h",
+        "s:dev/usb/net/if_urndis.c",
+        "g:opt_platform.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "miibus_if": "dev/mii/miibus_if.m",
+        "usb_if": "dev/usb/usb_if.m",
+    },
+)

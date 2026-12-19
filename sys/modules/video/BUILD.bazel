@@ -1,0 +1,18 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "video",
+    srcs = [
+        "s:dev/video/video.c",
+        "g:video_if.h",
+        "g:video_if.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "video_if": "dev/video/video_if.m",
+    },
+)

@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "rt2661",
+    kmod = "rt2661fw",
+    srcs = ["g:rt2661fw.c"],
+    firmws = ["rt2661.fw:rt2661fw"],
+    firmw_paths = {
+        "rt2661.fw": "$W/rt2661.fw",
+    },
+    gen_rules = {
+        "rt2661.fw": "uudecode -p $S/contrib/dev/ral/rt2661.fw.uu > rt2661.fw",
+    },
+)

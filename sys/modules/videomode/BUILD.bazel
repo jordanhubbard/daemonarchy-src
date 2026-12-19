@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "videomode",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:vnode_if.h",
+        "g:opt_bus.h",
+        "g:opt_ddb.h",
+        "g:opt_videomode.h",
+        "s:dev/videomode/videomode.c",
+        "s:dev/videomode/edid.c",
+        "s:dev/videomode/pickmode.c",
+        "s:dev/videomode/vesagtf.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

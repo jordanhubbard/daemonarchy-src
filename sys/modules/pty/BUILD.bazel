@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "pty",
+    srcs = ["s:dev/pty/pty.c"],
+)

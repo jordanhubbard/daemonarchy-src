@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "snake",
+    kmod = "snake_saver",
+    srcs = ["s:dev/syscons/snake/snake_saver.c"],
+    archs = ["amd64"],
+)

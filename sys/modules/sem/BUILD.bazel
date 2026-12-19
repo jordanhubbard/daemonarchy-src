@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "sem",
+    srcs = ["s:kern/uipc_sem.c", "g:opt_posix.h", "g:vnode_if.h"],
+)

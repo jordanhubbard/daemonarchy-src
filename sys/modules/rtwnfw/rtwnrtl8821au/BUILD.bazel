@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "rtwnrtl8821au",
+    kmod = "rtwn-rtl8821aufw",
+    srcs = ["g:rtwn-rtl8821aufw.c"],
+    firmws = ["rtwn-rtl8821aufw.fw:rtwn-rtl8821aufw:111"],
+    firmw_paths = {
+        "rtwn-rtl8821aufw.fw": "$W/rtwn-rtl8821aufw.fw",
+    },
+    gen_rules = {
+        "rtwn-rtl8821aufw.fw": "uudecode -p $S/contrib/dev/rtwn/rtwn-rtl8821aufw.fw.uu > rtwn-rtl8821aufw.fw",
+    },
+)

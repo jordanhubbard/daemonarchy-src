@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "rt2860",
+    kmod = "rt2860fw",
+    srcs = ["g:rt2860fw.c"],
+    firmws = ["rt2860.fw:rt2860fw"],
+    firmw_paths = {
+        "rt2860.fw": "$W/rt2860.fw",
+    },
+    gen_rules = {
+        "rt2860.fw": "uudecode -p $S/contrib/dev/ral/rt2860.fw.uu > rt2860.fw",
+    },
+)

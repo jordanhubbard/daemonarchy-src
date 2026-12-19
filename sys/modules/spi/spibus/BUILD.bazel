@@ -1,0 +1,39 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "spibus",
+    srcs = select({
+        "@platforms//cpu:aarch64": [
+            "s:dev/spibus/spibus.c",
+            "s:dev/spibus/ofw_spibus.c",
+            "g:ofw_bus_if.h",
+            "s:dev/spibus/acpi_spibus.c",
+            "g:opt_acpi.h",
+            "g:acpi_if.h",
+            "g:bus_if.h",
+            "g:device_if.h",
+            "g:opt_platform.h",
+            "g:spibus_if.c",
+            "g:spibus_if.h",
+        ],
+        "//conditions:default": [
+            "s:dev/spibus/spibus.c",
+            "s:dev/spibus/acpi_spibus.c",
+            "g:opt_acpi.h",
+            "g:acpi_if.h",
+            "g:bus_if.h",
+            "g:device_if.h",
+            "g:opt_platform.h",
+            "g:spibus_if.c",
+            "g:spibus_if.h",
+        ],
+    }),
+    export_syms_kind = "yes",
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+        "spibus_if": "dev/spibus/spibus_if.m",
+    },
+)

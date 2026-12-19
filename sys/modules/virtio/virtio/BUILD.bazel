@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "virtio",
+    srcs = [
+        "s:dev/virtio/virtio.c",
+        "s:dev/virtio/virtqueue.c",
+        "g:virtio_bus_if.c",
+        "g:virtio_bus_if.h",
+        "g:virtio_if.c",
+        "g:virtio_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "virtio_bus_if": "dev/virtio/virtio_bus_if.m",
+        "virtio_if": "dev/virtio/virtio_if.m",
+    },
+)

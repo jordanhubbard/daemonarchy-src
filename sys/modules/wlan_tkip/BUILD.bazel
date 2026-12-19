@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "wlan_tkip",
+    srcs = ["s:net80211/ieee80211_crypto_tkip.c", "g:opt_wlan.h"],
+)

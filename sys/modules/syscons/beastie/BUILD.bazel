@@ -1,0 +1,9 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "beastie",
+    kmod = "beastie_saver",
+    srcs = ["s:dev/syscons/logo/beastie.c", "s:dev/syscons/logo/logo_saver.c"],
+    copts_pre = ["-DBEASTIE_LOGO"],
+    archs = ["amd64"],
+)

@@ -1,0 +1,38 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "sctp",
+    srcs = [
+        "s:netinet/sctp_asconf.c",
+        "s:netinet/sctp_auth.c",
+        "s:netinet/sctp_bsd_addr.c",
+        "s:netinet/sctp_cc_functions.c",
+        "s:netinet/sctp_indata.c",
+        "s:netinet/sctp_input.c",
+        "s:netinet/sctp_kdtrace.c",
+        "s:netinet/sctp_module.c",
+        "s:netinet/sctp_output.c",
+        "s:netinet/sctp_pcb.c",
+        "s:netinet/sctp_peeloff.c",
+        "s:netinet/sctp_ss_functions.c",
+        "s:netinet/sctp_syscalls.c",
+        "s:netinet/sctp_sysctl.c",
+        "s:netinet/sctp_timer.c",
+        "s:netinet/sctp_usrreq.c",
+        "s:netinet6/sctp6_usrreq.c",
+        "s:netinet/sctputil.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:vnode_if.h",
+        "g:opt_capsicum.h",
+        "g:opt_ktrace.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_kern_tls.h",
+        "g:opt_sctp.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

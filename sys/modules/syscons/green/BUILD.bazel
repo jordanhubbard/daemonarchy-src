@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "green",
+    kmod = "green_saver",
+    srcs = ["s:dev/syscons/green/green_saver.c"],
+    archs = ["amd64"],
+)

@@ -1,0 +1,13 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "udf",
+    srcs = [
+        "s:fs/udf/udf_vfsops.c",
+        "s:fs/udf/udf_vnops.c",
+        "s:fs/udf/osta.c",
+        "g:vnode_if.h",
+    ],
+    export_syms_kind = "list",
+    export_syms = ["udf_iconv"],
+)

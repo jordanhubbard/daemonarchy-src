@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "random",
+    kmod = "virtio_random",
+    srcs = [
+        "s:dev/virtio/random/virtio_random.c",
+        "g:virtio_bus_if.h",
+        "g:virtio_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "virtio_bus_if": "dev/virtio/virtio_bus_if.m",
+        "virtio_if": "dev/virtio/virtio_if.m",
+    },
+)

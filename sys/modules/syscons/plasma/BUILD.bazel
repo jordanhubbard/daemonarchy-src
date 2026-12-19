@@ -1,0 +1,11 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "plasma",
+    kmod = "plasma_saver",
+    srcs = [
+        "s:dev/syscons/plasma/fp16.c",
+        "s:dev/syscons/plasma/plasma_saver.c",
+    ],
+    archs = ["amd64"],
+)

@@ -1,0 +1,13 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "toecore",
+    srcs = [
+        "s:netinet/toecore.c",
+        "g:opt_ofed.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_kern_tls.h",
+    ],
+    export_syms_kind = "yes",
+)

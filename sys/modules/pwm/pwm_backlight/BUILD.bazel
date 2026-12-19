@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "pwm_backlight",
+    srcs = [
+        "s:dev/pwm/pwm_backlight.c",
+        "g:backlight_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_platform.h",
+        "g:pwmbus_if.h",
+        "g:regnode_if.h",
+        "g:ofw_bus_if.h",
+    ],
+    m_files = {
+        "backlight_if": "dev/backlight/backlight_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+        "pwmbus_if": "dev/pwm/pwmbus_if.m",
+        "regnode_if": "dev/regulator/regnode_if.m",
+    },
+    archs = ["arm64"],
+)

@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "scsi",
+    kmod = "virtio_scsi",
+    srcs = [
+        "s:dev/virtio/scsi/virtio_scsi.c",
+        "g:virtio_bus_if.h",
+        "g:virtio_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_scsi.h",
+        "g:opt_cam.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "virtio_bus_if": "dev/virtio/virtio_bus_if.m",
+        "virtio_if": "dev/virtio/virtio_if.m",
+    },
+)

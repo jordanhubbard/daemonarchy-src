@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "plip",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:ppbus_if.h",
+        "g:opt_plip.h",
+        "s:dev/ppbus/if_plip.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ppbus_if": "dev/ppbus/ppbus_if.m",
+    },
+)

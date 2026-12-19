@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "vkbd",
+    srcs = ["s:dev/vkbd/vkbd.c", "g:opt_kbd.h"],
+)

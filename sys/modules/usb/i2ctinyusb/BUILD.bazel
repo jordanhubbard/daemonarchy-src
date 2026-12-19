@@ -1,0 +1,18 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "i2ctinyusb",
+    srcs = [
+        "s:dev/usb/misc/i2ctinyusb.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:opt_usb.h",
+        "g:usbdevs.h",
+        "g:iicbus_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "iicbus_if": "dev/iicbus/iicbus_if.m",
+    },
+)

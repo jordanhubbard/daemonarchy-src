@@ -1,0 +1,16 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "qat_dh895xcc",
+    kmod = "qat_dh895xcc_fw",
+    srcs = ["g:qat_dh895xcc_fw.c"],
+    firmws = [
+        "qat_895xcc.bin:qat_dh895xcc_fw:111",
+        "qat_895xcc_mmp.bin:qat_dh895xcc_mmp_fw:111",
+    ],
+    firmw_paths = {
+        "qat_895xcc.bin": "$S/contrib/dev/qat/qat_895xcc.bin",
+        "qat_895xcc_mmp.bin": "$S/contrib/dev/qat/qat_895xcc_mmp.bin",
+    },
+    archs = ["amd64"],
+)

@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "uath",
+    kmod = "if_uath",
+    srcs = [
+        "s:dev/usb/wlan/if_uath.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_bus.h",
+        "g:opt_usb.h",
+        "g:opt_wlan.h",
+        "g:usb_if.h",
+        "g:usbdevs.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "usb_if": "dev/usb/usb_if.m",
+    },
+)

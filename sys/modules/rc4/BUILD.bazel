@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "rc4",
+    srcs = ["s:crypto/rc4/rc4.c"],
+    export_syms_kind = "yes",
+)

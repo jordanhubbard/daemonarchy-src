@@ -1,0 +1,10 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "bcm2838_xhci",
+    srcs = ["s:arm/broadcom/bcm2835/bcm2838_xhci.c", "g:ofw_bus_if.h"],
+    m_files = {
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+    },
+    archs = ["arm64"],
+)

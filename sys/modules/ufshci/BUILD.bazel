@@ -1,0 +1,32 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ufshci",
+    srcs = [
+        "s:dev/ufshci/ufshci.c",
+        "s:dev/ufshci/ufshci_acpi.c",
+        "s:dev/ufshci/ufshci_pci.c",
+        "s:dev/ufshci/ufshci_ctrlr.c",
+        "s:dev/ufshci/ufshci_dev.c",
+        "s:dev/ufshci/ufshci_ctrlr_cmd.c",
+        "s:dev/ufshci/ufshci_uic_cmd.c",
+        "s:dev/ufshci/ufshci_req_queue.c",
+        "s:dev/ufshci/ufshci_req_sdb.c",
+        "s:dev/ufshci/ufshci_sim.c",
+        "s:dev/ufshci/ufshci_ioctl.c",
+        "s:dev/ufshci/ufshci_sysctl.c",
+        "g:acpi_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_acpi.h",
+        "g:opt_cam.h",
+        "g:pci_if.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

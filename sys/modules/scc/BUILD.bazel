@@ -1,0 +1,23 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "scc",
+    srcs = [
+        "s:dev/scc/scc_core.c",
+        "g:scc_if.c",
+        "g:scc_if.h",
+        "s:dev/scc/scc_dev_z8530.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:ofw_bus_if.h",
+        "g:serdev_if.c",
+        "g:serdev_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+        "scc_if": "dev/scc/scc_if.m",
+        "serdev_if": "kern/serdev_if.m",
+    },
+)

@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "qat_c2xxxfw",
+    srcs = ["g:qat_c2xxxfw.c"],
+    firmws = [
+        "mof_firmware_c2xxx.bin:qat_c2xxxfw:111",
+        "mmp_firmware_c2xxx.bin:mmp_firmware_c2xxx:111",
+    ],
+    firmw_paths = {
+        "mmp_firmware_c2xxx.bin": "$S/contrib/dev/qat_c2xxx/mmp_firmware_c2xxx.bin",
+        "mof_firmware_c2xxx.bin": "$S/contrib/dev/qat_c2xxx/mof_firmware_c2xxx.bin",
+    },
+    archs = ["amd64"],
+)

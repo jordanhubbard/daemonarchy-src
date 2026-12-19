@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "rsurtl8712fw",
+    kmod = "rsu-rtl8712fw",
+    srcs = ["g:rsu-rtl8712fw.c"],
+    firmws = ["rsu-rtl8712fw.fw:rsu-rtl8712fw:120"],
+    firmw_paths = {
+        "rsu-rtl8712fw.fw": "$W/rsu-rtl8712fw.fw",
+    },
+    gen_rules = {
+        "rsu-rtl8712fw.fw": "uudecode -p $S/contrib/dev/rsu/rsu-rtl8712fw.fw.uu > rsu-rtl8712fw.fw",
+    },
+)

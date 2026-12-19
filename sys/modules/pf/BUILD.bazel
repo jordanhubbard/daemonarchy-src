@@ -1,0 +1,35 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "pf",
+    srcs = [
+        "s:netpfil/pf/pf.c",
+        "s:netpfil/pf/pf_if.c",
+        "s:netpfil/pf/pf_lb.c",
+        "s:netpfil/pf/pf_osfp.c",
+        "s:netpfil/pf/pf_ioctl.c",
+        "s:netpfil/pf/pf_norm.c",
+        "s:netpfil/pf/pf_table.c",
+        "s:netpfil/pf/pf_ruleset.c",
+        "s:netpfil/pf/pf_nl.c",
+        "s:netpfil/pf/pf_nv.c",
+        "s:netpfil/pf/pf_syncookies.c",
+        "s:netpfil/pf/in4_cksum.c",
+        "s:netpfil/pf/inet_nat64.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_pf.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_bpf.h",
+        "g:opt_sctp.h",
+        "g:opt_global.h",
+        "g:opt_ipstealth.h",
+        "g:opt_kern_tls.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)
