@@ -87,6 +87,7 @@ static_archive(
     name = "libcrypto_a",
     out = "libcrypto.a",
     deps = [":crypto"] + select({":amd64": [], ":aarch64": [":crypto_a64"]}),
+    visibility = ["//visibility:public"],
 )
 
 # Regenerates two of the checked-in amd64 assembly files with perl, the way secure/lib/libcrypto/Makefile.asm does
