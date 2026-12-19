@@ -1,0 +1,53 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/ntp/sntp/Makefile: PROG=sntp, the eight sources of contrib/ntp/sntp, CFLAGS adds -I contrib/ntp/sntp, sntp/libopts,
+# sntp/libevent/include and usr.sbin/ntp/libntpevent, LIBADD=m opts md ntp ntpevent pthread crypto.
+
+_LIBS = [
+    "//lib/msun:libm.so.5",
+    "//lib/libmd:libmd.so.7",
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//lib/libthr:libthr.so.3",
+]
+
+cc_binary(
+    name = "sntp",
+    srcs = [
+        "//contrib/ntp:sntp/crypto.c",
+        "//contrib/ntp:sntp/kod_management.c",
+        "//contrib/ntp:sntp/log.c",
+        "//contrib/ntp:sntp/main.c",
+        "//contrib/ntp:sntp/networking.c",
+        "//contrib/ntp:sntp/sntp-opts.c",
+        "//contrib/ntp:sntp/sntp.c",
+        "//contrib/ntp:sntp/utilities.c",
+    ],
+    copts = [
+        "-DSYS_FREEBSD",
+        "-DPARSE",
+        "-DHAVE_CONFIG_H",
+        "-DOPENSSL",
+        "-DAUTOKEY",
+        "-DUSE_OPENSSL_CRYPTO_RAND",
+        "-Icontrib/ntp/include",
+        "-Icontrib/ntp/libntp/lib/isc/include",
+        "-Icontrib/ntp/libntp/lib/isc/unix/include",
+        "-Icontrib/ntp/libntp/lib/isc/pthreads/include",
+        "-Iusr.sbin/ntp",
+        "-Icontrib/ntp/sntp",
+        "-Icontrib/ntp/sntp/libopts",
+        "-Icontrib/ntp/sntp/libevent/include",
+        "-Iusr.sbin/ntp/libntpevent",
+    ],
+    deps = [
+        "//contrib/ntp:hdrs",
+        "//usr.sbin/ntp:config",
+        "//usr.sbin/ntp/libntp:ntp",
+        "//usr.sbin/ntp/libntpevent:ntpevent",
+        "//usr.sbin/ntp/libopts:opts",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

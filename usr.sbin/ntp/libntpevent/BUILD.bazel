@@ -1,0 +1,47 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# usr.sbin/ntp/libntpevent/Makefile: INTERNALLIB (a static archive linked by sntp), the 26 sources of contrib/libevent (.PATH; with
+# MK_OPENSSL on, bufferevent_openssl.c too), CFLAGS+=-I contrib/ntp/include -I contrib/libevent/include -I usr.sbin/ntp/libntpevent
+# (event2/event-config.h), -DHAVE_BSD_NICE -DHAVE_STDINT_H. NTP_ATOMIC is only used by programs that name it in an include path.
+cc_library(
+    name = "ntpevent",
+    srcs = [
+        "//contrib/libevent:buffer.c",
+        "//contrib/libevent:bufferevent.c",
+        "//contrib/libevent:bufferevent_filter.c",
+        "//contrib/libevent:bufferevent_pair.c",
+        "//contrib/libevent:epoll.c",
+        "//contrib/libevent:evdns.c",
+        "//contrib/libevent:event.c",
+        "//contrib/libevent:event_tagging.c",
+        "//contrib/libevent:evmap.c",
+        "//contrib/libevent:evport.c",
+        "//contrib/libevent:evrpc.c",
+        "//contrib/libevent:evthread.c",
+        "//contrib/libevent:evthread_pthread.c",
+        "//contrib/libevent:evutil.c",
+        "//contrib/libevent:evutil_rand.c",
+        "//contrib/libevent:evutil_time.c",
+        "//contrib/libevent:http.c",
+        "//contrib/libevent:kqueue.c",
+        "//contrib/libevent:listener.c",
+        "//contrib/libevent:log.c",
+        "//contrib/libevent:poll.c",
+        "//contrib/libevent:select.c",
+        "//contrib/libevent:signal.c",
+        "//contrib/libevent:strlcpy.c",
+        "//contrib/libevent:bufferevent_openssl.c",
+    ],
+    textual_hdrs = glob(["event2/*.h"]) + ["//contrib/libevent:headers"],
+    deps = ["//contrib/ntp:hdrs", "//usr.sbin/ntp:config"],
+    copts = [
+        "-Icontrib/ntp/include",
+        "-Icontrib/ntp/sntp/libopts",
+        "-Icontrib/libevent/include",
+        "-Icontrib/libevent",
+        "-Iusr.sbin/ntp/libntpevent",
+        "-DHAVE_BSD_NICE",
+        "-DHAVE_STDINT_H",
+    ],
+    visibility = ["//visibility:public"],
+)

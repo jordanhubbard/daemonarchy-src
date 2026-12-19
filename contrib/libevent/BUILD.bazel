@@ -1,0 +1,14 @@
+# Sources and headers of libevent 2.1, named by label from usr.sbin/ntp/libntpevent (sntp's copy of the library).
+exports_files(
+    glob(["*.c"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "headers",
+    srcs = glob([
+        "*.h",
+        "include/**/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)

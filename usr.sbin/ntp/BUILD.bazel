@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# usr.sbin/ntp/Makefile.inc: CFLAGS+=-DSYS_FREEBSD -DPARSE -DHAVE_CONFIG_H and, as MK_OPENSSL is on, -DOPENSSL -DAUTOKEY
+# -DUSE_OPENSSL_CRYPTO_RAND; WARNS?=0. The programs and libraries are in the subdirectories of this directory.
+exports_files(
+    [
+        "config.h",
+        "scripts/mkver",
+        "scripts/ntptrace",
+        "scripts/ntpver",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "config",
+    hdrs = ["config.h"],
+    visibility = ["//visibility:public"],
+)
