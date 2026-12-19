@@ -1,0 +1,11 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# The tcpdump distribution usr.sbin/tcpdump/tcpdump builds from (TCPDUMP_DISTDIR, .PATH): every C source it names, and the
+# headers they include with quotes (CFLAGS+=-I contrib/tcpdump).
+exports_files(glob(["*.c"]))
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
