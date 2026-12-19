@@ -1,0 +1,31 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/ftp/Makefile: PROG=ftp, SRCS=cmds.c cmdtab.c complete.c domacro.c fetch.c ftp.c main.c progressbar.c
+# ruserpass.c util.c from .PATH contrib/tnftp/src; CFLAGS+= -I usr.bin/ftp -I contrib/tnftp and -DINET6
+# (MK_INET6_SUPPORT, on by default); LIBADD=edit, linked shared by path as shipped. The LINKS (pftp, gate-ftp) and
+# the manual are install-time.
+_LIBS = ["//lib/libedit:libedit.so.8"]
+
+cc_binary(
+    name = "ftp",
+    srcs = [
+        "tnftp_config.h",
+        "//contrib/tnftp:hdrs",
+        "//contrib/tnftp:src/cmds.c",
+        "//contrib/tnftp:src/cmdtab.c",
+        "//contrib/tnftp:src/complete.c",
+        "//contrib/tnftp:src/domacro.c",
+        "//contrib/tnftp:src/fetch.c",
+        "//contrib/tnftp:src/ftp.c",
+        "//contrib/tnftp:src/main.c",
+        "//contrib/tnftp:src/progressbar.c",
+        "//contrib/tnftp:src/ruserpass.c",
+        "//contrib/tnftp:src/util.c",
+    ],
+    copts = ["-DINET6", "-Iusr.bin/ftp", "-Icontrib/tnftp"],
+    deps = ["//lib/libedit:edit_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

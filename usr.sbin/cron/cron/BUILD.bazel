@@ -1,12 +1,43 @@
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//build:lib.bzl", "shared_link")
 
 # usr.sbin/cron/cron/Makefile: PROG=cron, SRCS=cron.c database.c do_command.c job.c user.c popen.c,
-# LIBADD=cron pam util. Only the headers are described here: the program needs libpam, which has no native rule
-# yet, so it is not built. The headers are shared with usr.sbin/cron/lib and usr.sbin/cron/crontab, which compile
-# with -I of this directory.
+# CFLAGS+= -DLOGIN_CAP -DPAM, LIBADD=cron pam util. cron (usr.sbin/cron/lib) is a static archive; pam and util are
+# linked shared by path as shipped. The headers are shared with usr.sbin/cron/lib and usr.sbin/cron/crontab, which
+# compile with -I of this directory.
 cc_library(
     name = "cron_headers",
     hdrs = glob(["*.h"]),
     includes = ["."],
+    visibility = ["//visibility:public"],
+)
+
+_LIBS = [
+    "//lib/libpam/libpam:libpam.so.6",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "cron",
+    srcs = [
+        "cron.c",
+        "database.c",
+        "do_command.c",
+        "job.c",
+        "popen.c",
+        "user.c",
+    ],
+    copts = [
+        "-DLOGIN_CAP",
+        "-DPAM",
+    ],
+    deps = [
+        ":cron_headers",
+        "//usr.sbin/cron/lib:cron",
+        "//lib/libpam/libpam:pam_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
     visibility = ["//visibility:public"],
 )

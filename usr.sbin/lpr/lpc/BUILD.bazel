@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/lpr/lpc/Makefile: PROG=lpc, SRCS=lpc.c cmds.c cmdtab.c movejobs.c (.PATH also common_source, which has none
+# of them), CFLAGS+= -I usr.sbin/lpr/common_source, plus -DINET6 from usr.sbin/lpr/Makefile.inc (MK_INET6_SUPPORT, on by
+# default); LIBADD=lpr edit. lpr (common_source) is a static archive, edit is linked shared by path as shipped. The
+# setgid mode (BINGRP=daemon, BINMODE=2555) is install-time.
+_LIBS = ["//lib/libedit:libedit.so.8"]
+
+cc_binary(
+    name = "lpc",
+    srcs = [
+        "cmds.c",
+        "cmdtab.c",
+        "extern.h",
+        "lpc.c",
+        "lpc.h",
+        "movejobs.c",
+    ],
+    copts = ["-DINET6", "-Iusr.sbin/lpr/lpc"],
+    deps = [
+        "//usr.sbin/lpr/common_source:lpr",
+        "//lib/libedit:edit_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
