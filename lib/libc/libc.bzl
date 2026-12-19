@@ -21,6 +21,14 @@ def symver_map(name, maps, version_def = "//lib/libc:Versions.def", cppopts = []
         cmd = "cat $(locations :%s_maps) | /usr/bin/cpp -P %s - - | awk -v vfile=$(location %s) -f $(location //share/mk:version_gen.awk) > $@" % (name, " ".join(cppopts), version_def),
     )
 
+# -nodefaultlibs leaves out the compiler-rt builtins (libgcc.a) the driver would link. clang on FreeBSD/aarch64 emits the
+# __aarch64_* outline atomics helpers by default (as in the make build), so such a library must carry them statically, as the
+# installed libraries do; without this they stay undefined and the shared object does not load.
+AARCH64_BUILTINS = select({
+    "@platforms//cpu:aarch64": ["-lgcc"],
+    "//conditions:default": [],
+})
+
 def shared_object(name, soname, deps, version_map, linkopts = [], shared_deps = [], extra_inputs = []):
     """A shared object the way bsd.lib.mk links it: -shared -Wl,-soname, a version script, no default libraries.
 
@@ -31,7 +39,7 @@ def shared_object(name, soname, deps, version_map, linkopts = [], shared_deps = 
         name = name,
         linkshared = True,
         features = ["-freebsd_link_flags"],
-        linkopts = ["-Wl,-soname," + soname, "-Wl,-z,relro", "-nodefaultlibs", "-Wl,--version-script=$(location %s)" % version_map] + ["-Wl,$(location %s)" % d for d in shared_deps] + linkopts,
+        linkopts = ["-Wl,-soname," + soname, "-Wl,-z,relro", "-nodefaultlibs", "-Wl,--version-script=$(location %s)" % version_map] + ["-Wl,$(location %s)" % d for d in shared_deps] + linkopts + AARCH64_BUILTINS,
         additional_linker_inputs = [version_map] + shared_deps + extra_inputs,
         deps = deps,
         visibility = ["//visibility:public"],
