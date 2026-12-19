@@ -1,0 +1,35 @@
+load("//build:ltest.bzl", "atf_tests", "test_files", "test_prog", "tests_tree")
+
+# lib/libregex/tests/Makefile, read by hand: it includes lib/libc/tests/regex/Makefile.inc with TESTSRC=contrib/netbsd-tests/lib/libc/regex: PROGS=h_regex
+# (SRCS=main.c split.c debug.c), NETBSD_ATF_TESTS_SH=regex_test, NETBSD_ATF_TESTS_C=exhaust_test regex_att_test (-I TESTSRC -DREGEX_SPENCER
+# -DSKIP_LEFTASSOC; regex_att_test also links util), README, and data/*.in, data/att/*.dat and gnuext.in installed in data/, plus ATF_TESTS_SH+=libregex_test; LIBADD+=regex (libregex, by path) for h_regex and every NETBSD_ATF_TESTS_C program.
+_OPTS = ["-Icontrib/netbsd-tests/lib/libc/regex", "-DREGEX_SPENCER", "-DSKIP_LEFTASSOC"]
+
+_N = "//contrib/netbsd-tests:"
+
+test_prog(
+    "h_regex",
+    [_N + "lib/libc/regex/" + f for f in ["main.c", "split.c", "debug.c"]] + [_N + "headers", "//lib/libc:regex_headers"],
+    copts = ["-Icontrib/netbsd-tests/lib/libc/regex", "-Ilib/libc/regex", "-DREGEX_SPENCER", "-DSKIP_LEFTASSOC"],
+    shared = ["//lib/libregex:libregex.so.1"],
+)
+
+T = atf_tests(
+    "",
+    sh = ["libregex_test"],
+    netbsd_sh = ["regex_test"],
+    netbsd_c = ["exhaust_test", "regex_att_test"],
+    netbsd_dir = "lib/libc/regex",
+    copts = _OPTS,
+    libadd = {"*": ["regex"], "regex_att_test": ["util"]},
+    extra_srcs = ["//lib/libc:regex_headers"],
+)
+
+F = test_files("", [_N + "lib/libc/regex/README"]) + test_files("data", ["gnuext.in"]) + test_files("data", [_N + "lib/libc/regex/data/" + f + ".in" for f in [
+    "anchor", "backref", "basic", "bracket", "c_comments", "complex", "error", "meta", "nospec", "paren", "regress", "repet_bounded",
+    "repet_multi", "repet_ordinary", "startend", "subexp", "subtle", "word_bound", "zero",
+]]) + test_files("data", [_N + "lib/libc/regex/data/att/" + f + ".dat" for f in [
+    "basic", "categorization", "forcedassoc", "leftassoc", "nullsubexpr", "repetition", "rightassoc",
+]])
+
+tests_tree(name = "tree", srcs = T + ["h_regex"], files = F)

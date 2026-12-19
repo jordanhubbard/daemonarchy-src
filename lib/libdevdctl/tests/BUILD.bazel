@@ -1,0 +1,25 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/libdevdctl/tests/Makefile, read by hand: PLAIN_TESTS_CXX=libdevdctl_unittest (a plain_test_program line, no ATF), TESTSDIR=/usr/tests/lib/libdevdctl,
+# SRCS=libdevdctl_unittest.cc plus event_factory.cc event.cc exception.cc guid.cc of lib/libdevdctl (.PATH), WARNS?=3,
+# CFLAGS+=-I /usr/local/include -D_THREAD_SAFE -pthread, LDADD+=-L /usr/local/lib -D_THREAD_SAFE -pthread -lgtest -lgtest_main. The Makefile takes GoogleTest
+# from the ports' /usr/local; here it is the converted in-tree one (libprivategtest and libprivategtest_main, by path), as lib/googletest installs them.
+T = atf_tests(
+    "",
+    plain_cxx = ["libdevdctl_unittest"],
+    srcs = {"libdevdctl_unittest": [
+        "libdevdctl_unittest.cc",
+        "//lib/libdevdctl:event_factory.cc",
+        "//lib/libdevdctl:event.cc",
+        "//lib/libdevdctl:exception.cc",
+        "//lib/libdevdctl:guid.cc",
+    ]},
+    copts = ["-D_THREAD_SAFE", "-pthread", "-Ilib/libdevdctl"],
+    ldopts = ["-pthread"],
+    cxxstd = {"libdevdctl_unittest": "gnu++17"},
+    libadd = {"*": ["gtest", "gtest_main"]},
+    deps = ["//lib/googletest/gtest:gtest_headers", "//lib/libdevdctl:devdctl_prefixed"],
+    extra_srcs = ["//lib/libdevdctl:consumer.h", "//lib/libdevdctl:event.h", "//lib/libdevdctl:event_factory.h", "//lib/libdevdctl:exception.h", "//lib/libdevdctl:guid.h"],
+)
+
+tests_tree(name = "tree", srcs = T)

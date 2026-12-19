@@ -776,3 +776,16 @@ exports_files([
     "uuid/uuid.3",
     "xdr/xdr.3",
 ])
+
+# Headers the libc tests (lib/libc/tests) compile against: -I lib/libc/db/btree, -I lib/libc/db/hash, -I lib/libc/regex.
+filegroup(
+    name = "db_headers",
+    srcs = glob(["db/btree/*.h", "db/hash/*.h", "db/mpool/*.h", "db/include/*.h"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "regex_headers",
+    srcs = glob(["regex/*.h"]),
+    visibility = ["//visibility:public"],
+)

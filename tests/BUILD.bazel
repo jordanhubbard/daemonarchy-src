@@ -24,3 +24,6 @@ cc_library(
 )
 
 exports_files(["Kyuafile"])
+
+# lib/*/tests (ag-t1) reference //tests:freebsd_test_suite/macros.h by label.
+exports_files(["freebsd_test_suite/macros.h"], visibility = ["//visibility:public"])

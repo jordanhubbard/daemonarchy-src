@@ -1,17 +1,13 @@
-load("//build:ltest.bzl", "test_prog")
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
 
-# lib/libproc/tests/Makefile, read by hand: PROGS=target_prog (SRCS_target_prog=target_prog.c, BINDIR_target_prog=${TESTSDIR}), STRIP= (not stripped),
-# CFLAGS.target_prog.c+=-O0, LIBADD=elf proc rtld_db util pthread (shared, by path; pthread is libthr). The ATF_TESTS_C proc_test links libatf-c
-# (converted separately) and is not here.
-test_prog(
-    name = "target_prog",
-    srcs = ["target_prog.c"],
-    copts = ["-O0"],
-    shared = [
-        "//lib/libelf:libelf.so.2",
-        "//lib/libproc:libproc.so.5",
-        "//lib/librtld_db:librtld_db.so.2",
-        "//lib/libutil:libutil.so.10",
-        "//lib/libthr:libthr.so.3",
-    ],
+# lib/libproc/tests/Makefile, read by hand: ATF_TESTS_C=proc_test, PROGS=target_prog (SRCS_target_prog=target_prog.c, BINDIR_target_prog=${TESTSDIR}),
+# STRIP= (not stripped), CFLAGS.target_prog.c+=-O0, LIBADD=elf proc rtld_db util pthread (shared, by path; pthread is libthr).
+T = atf_tests(
+    "",
+    c = ["proc_test"],
+    progs = ["target_prog"],
+    per_copts = {"target_prog": ["-O0"]},
+    libadd = {"*": ["elf", "proc", "rtld_db", "util", "pthread"]},
 )
+
+tests_tree(name = "tree", srcs = T)

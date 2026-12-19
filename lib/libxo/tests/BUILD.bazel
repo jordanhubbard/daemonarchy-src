@@ -1,33 +1,52 @@
-load("//build:ltest.bzl", "test_prog")
+load("//build:ltest.bzl", "atf_tests", "test_files", "tests_tree")
 
-# lib/libxo/tests/Makefile, read by hand: PROGS=test_01 .. test_11 (the .c files are contrib/libxo/tests/core, .PATH.c), CFLAGS+=-I contrib/libxo/libxo
-# -I lib/libxo/libxo, LIBADD=xo util (shared, by path). test_12.c is in the tree but is not in PROGS. The saved .out and .err files and
-# functional_test (an ATF shell test, which needs atf-sh) are data and are not built. encoder/ is its own package.
-[test_prog(
-    name = t,
-    srcs = ["//contrib/libxo/tests:core/" + t + ".c"],
-    copts = [
-        "-Icontrib/libxo/libxo",
-        "-Ilib/libxo/libxo",
-    ],
-    shared = [
-        "//lib/libxo/libxo:libxo.so.0",
-        "//lib/libutil:libutil.so.10",
-    ],
-    deps = [
-        "//lib/libxo/libxo:xo_headers",
-        "//lib/libutil:util_headers",
-    ],
-) for t in [
-    "test_01",
-    "test_02",
-    "test_03",
-    "test_04",
-    "test_05",
-    "test_06",
-    "test_07",
-    "test_08",
-    "test_09",
-    "test_10",
-    "test_11",
-]]
+# lib/libxo/tests/Makefile, read by hand: ATF_TESTS_SH=functional_test, PROGS=test_01 .. test_11 (the .c files are contrib/libxo/tests/core, .PATH.c),
+# CFLAGS+=-I contrib/libxo/libxo -I lib/libxo/libxo, LIBADD=xo util (shared, by path); test_12.c is in the tree but is not in PROGS. The saved .out and
+# .err files (contrib/libxo/tests/core/saved, .PATH.out and .PATH.err) are installed beside the tests, and encoder/ is a subdirectory that installs
+# libenc_test.so in /usr/tests/lib/libxo (its own package).
+_T = ["test_01", "test_02", "test_03", "test_04", "test_05", "test_06", "test_07", "test_08", "test_09", "test_10", "test_11"]
+
+T = atf_tests(
+    "",
+    sh = ["functional_test"],
+    progs = _T,
+    srcs = {t: ["//contrib/libxo/tests:core/" + t + ".c"] for t in _T},
+    copts = ["-Icontrib/libxo/libxo", "-Ilib/libxo/libxo"],
+    libadd = {"*": ["xo", "util"]},
+)
+
+_SAVED = [
+    "test_01.E.err", "test_01.E.out", "test_01.H.err", "test_01.H.out", "test_01.HIPx.err", "test_01.HIPx.out", "test_01.HP.err",
+    "test_01.HP.out", "test_01.J.err", "test_01.J.out", "test_01.JP.err", "test_01.JP.out", "test_01.T.err", "test_01.T.out",
+    "test_01.X.err", "test_01.X.out", "test_01.XP.err", "test_01.XP.out", "test_01.err", "test_01.out", "test_02.E.err", "test_02.E.out",
+    "test_02.H.err", "test_02.H.out", "test_02.HIPx.err", "test_02.HIPx.out", "test_02.HP.err", "test_02.HP.out", "test_02.J.err",
+    "test_02.J.out", "test_02.JP.err", "test_02.JP.out", "test_02.T.err", "test_02.T.out", "test_02.X.err", "test_02.X.out",
+    "test_02.XP.err", "test_02.XP.out", "test_02.err", "test_02.out", "test_03.E.err", "test_03.E.out", "test_03.H.err", "test_03.H.out",
+    "test_03.HIPx.err", "test_03.HIPx.out", "test_03.HP.err", "test_03.HP.out", "test_03.J.err", "test_03.J.out", "test_03.JP.err",
+    "test_03.JP.out", "test_03.T.err", "test_03.T.out", "test_03.X.err", "test_03.X.out", "test_03.XP.err", "test_03.XP.out", "test_03.err",
+    "test_03.out", "test_04.E.err", "test_04.E.out", "test_04.H.err", "test_04.H.out", "test_04.HIPx.err", "test_04.HIPx.out",
+    "test_04.HP.err", "test_04.HP.out", "test_04.J.err", "test_04.J.out", "test_04.JP.err", "test_04.JP.out", "test_04.T.err",
+    "test_04.T.out", "test_04.X.err", "test_04.X.out", "test_04.XP.err", "test_04.XP.out", "test_05.E.err", "test_05.E.out",
+    "test_05.H.err", "test_05.H.out", "test_05.HIPx.err", "test_05.HIPx.out", "test_05.HP.err", "test_05.HP.out", "test_05.J.err",
+    "test_05.J.out", "test_05.JP.err", "test_05.JP.out", "test_05.T.err", "test_05.T.out", "test_05.X.err", "test_05.X.out",
+    "test_05.XP.err", "test_05.XP.out", "test_06.E.err", "test_06.E.out", "test_06.H.err", "test_06.H.out", "test_06.HIPx.err",
+    "test_06.HIPx.out", "test_06.HP.err", "test_06.HP.out", "test_06.J.err", "test_06.J.out", "test_06.JP.err", "test_06.JP.out",
+    "test_06.T.err", "test_06.T.out", "test_06.X.err", "test_06.X.out", "test_06.XP.err", "test_06.XP.out", "test_07.E.err",
+    "test_07.E.out", "test_07.H.err", "test_07.H.out", "test_07.HIPx.err", "test_07.HIPx.out", "test_07.HP.err", "test_07.HP.out",
+    "test_07.J.err", "test_07.J.out", "test_07.JP.err", "test_07.JP.out", "test_07.T.err", "test_07.T.out", "test_07.X.err",
+    "test_07.X.out", "test_07.XP.err", "test_07.XP.out", "test_08.E.err", "test_08.E.out", "test_08.H.err", "test_08.H.out",
+    "test_08.HIPx.err", "test_08.HIPx.out", "test_08.HP.err", "test_08.HP.out", "test_08.J.err", "test_08.J.out", "test_08.JP.err",
+    "test_08.JP.out", "test_08.T.err", "test_08.T.out", "test_08.X.err", "test_08.X.out", "test_08.XP.err", "test_08.XP.out",
+    "test_09.E.err", "test_09.E.out", "test_09.H.err", "test_09.H.out", "test_09.HIPx.err", "test_09.HIPx.out", "test_09.HP.err",
+    "test_09.HP.out", "test_09.J.err", "test_09.J.out", "test_09.JP.err", "test_09.JP.out", "test_09.T.err", "test_09.T.out",
+    "test_09.X.err", "test_09.X.out", "test_09.XP.err", "test_09.XP.out", "test_10.E.err", "test_10.E.out", "test_10.H.err",
+    "test_10.H.out", "test_10.HIPx.err", "test_10.HIPx.out", "test_10.HP.err", "test_10.HP.out", "test_10.J.err", "test_10.J.out",
+    "test_10.JP.err", "test_10.JP.out", "test_10.T.err", "test_10.T.out", "test_10.X.err", "test_10.X.out", "test_10.XP.err",
+    "test_10.XP.out", "test_10.err", "test_10.out", "test_11.E.err", "test_11.E.out", "test_11.H.err", "test_11.H.out", "test_11.HIPx.err",
+    "test_11.HIPx.out", "test_11.HP.err", "test_11.HP.out", "test_11.J.err", "test_11.J.out", "test_11.JP.err", "test_11.JP.out",
+    "test_11.T.err", "test_11.T.out", "test_11.X.err", "test_11.X.out", "test_11.XP.err", "test_11.XP.out",
+]
+
+F = test_files("", ["//contrib/libxo/tests:core/saved/" + f for f in _SAVED]) + test_files("", ["//lib/libxo/tests/encoder:libenc_test.so"])
+
+tests_tree(name = "tree", srcs = T, files = F)

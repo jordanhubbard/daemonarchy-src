@@ -20,3 +20,14 @@ _THR = ["//lib/libthr:libthr.so.3"]
     ("errno_thr_test", [], shared_link(_THR)[0]),
     ("errno_thr_static_test", ["-static", "-lpthread"], []),
 ]]
+
+# bazel build //lib/csu/tests/errno:tree is the /usr/tests/lib/csu/errno directory: PLAIN_TESTS_C, so plain_test_program lines.
+load("//build:ltest.bzl", "kyuafile", "tests_tree")
+
+kyuafile(
+    name = "Kyuafile",
+    out = "Kyuafile",
+    tests = ["plain|%s|" % t for t in ["errno_test", "errno_static_test", "errno_thr_test", "errno_thr_static_test"]],
+)
+
+tests_tree(name = "tree", srcs = ["errno_test", "errno_static_test", "errno_thr_test", "errno_thr_static_test", "Kyuafile"])

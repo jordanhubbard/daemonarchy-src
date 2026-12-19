@@ -1,0 +1,13 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/libutil++/tests/Makefile, read by hand: ATF_TESTS_CXX=pidfile_test stringf_test up_test, CFLAGS+=-I lib/libutil++, LIBADD=util++ (a static archive,
+# INTERNALLIB) and, for pidfile_test, util.
+T = atf_tests(
+    "",
+    cxx = ["pidfile_test", "stringf_test", "up_test"],
+    copts = ["-Ilib/libutil++"],
+    deps = ["//lib/libutil++:util++"],
+    libadd = {"pidfile_test": ["util"]},
+)
+
+tests_tree(name = "tree", srcs = T)

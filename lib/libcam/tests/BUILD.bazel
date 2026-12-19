@@ -1,0 +1,7 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/libcam/tests/Makefile, read by hand: ATF_TESTS_C=libcam_test cam_test (installed in /usr/tests/lib/libcam), LIBADD=cam. bazel build
+# //lib/libcam/tests:tree is that directory, Kyuafile included.
+T = atf_tests("", c = ["libcam_test", "cam_test"], libadd = {"*": ["cam"]})
+
+tests_tree(name = "tree", srcs = T)

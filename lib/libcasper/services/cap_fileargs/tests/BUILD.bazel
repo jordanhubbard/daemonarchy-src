@@ -1,0 +1,12 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/libcasper/services/cap_fileargs/tests/Makefile, read by hand: ATF_TESTS_C=fileargs_test, MK_CASPER on: LIBADD+=casper cap_fileargs and CFLAGS+=-DWITH_CASPER; LIBADD+=nv, CFLAGS+=-I tests.
+T = atf_tests(
+    "",
+    c = ["fileargs_test"],
+    copts = ["-DWITH_CASPER", "-Itests"],
+    libadd = {"*": ["casper", "cap_fileargs", "nv"]},
+    extra_srcs = ["//tests:freebsd_test_suite/macros.h"],
+)
+
+tests_tree(name = "tree", srcs = T)

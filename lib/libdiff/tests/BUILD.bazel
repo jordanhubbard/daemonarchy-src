@@ -1,0 +1,12 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/libdiff/tests/Makefile, read by hand: ATF_TESTS_C=libdiff_test, CFLAGS=-I contrib/libdiff/lib -I contrib/libdiff/include, LIBADD=diff (a static archive, INTERNALLIB, linked as a dependency).
+T = atf_tests(
+    "",
+    c = ["libdiff_test"],
+    copts = ["-Icontrib/libdiff/lib", "-Icontrib/libdiff/include"],
+    extra_srcs = ["//contrib/libdiff:lib_hdrs"],
+    deps = ["//lib/libdiff:diff"],
+)
+
+tests_tree(name = "tree", srcs = T)

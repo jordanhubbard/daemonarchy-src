@@ -1,10 +1,38 @@
-load("//build:ltest.bzl", "test_so")
+load("//build:ltest.bzl", "atf_tests", "test_files", "test_so", "tests_tree")
 
-# lib/libthr/tests/dlopen/dso/Makefile, read by hand: SHLIB=h_pthread_dlopen, SHLIB_MAJOR=1, SHLIB_NAME=h_pthread_dlopen.so.1 (soname the same),
-# SRCS=h_pthread_dlopen.c from contrib/netbsd-tests/lib/libpthread/dlopen/dso (TESTSRC), LIBADD=pthread (libthr, by path). The ATF_TESTS_C
-# of ../dlopen (dlopen_test, main_pthread_create_test) and of this directory link libatf-c and are not here.
+# lib/libthr/tests/Makefile, read by hand (TESTSRC=contrib/netbsd-tests/lib/libpthread, WARNS?=3): NETBSD_ATF_TESTS_C=barrier_test .. timedmutex_test
+# (swapcontext_test is not built on aarch64, "Missing makecontext"), NETBSD_ATF_TESTS_SH=atexit_test cancel_test exit_test resolv_test,
+# ATF_TESTS_C=atfork_test umtx_op_test pthread_sigqueue_test pthread_tryjoin_test pthread_query_test pthread_mutex_clocklock_test
+# pthread_rwlock_clocklock_test; LIBADD+=pthread (libthr), m for fpu_test, kvm for pthread_tryjoin_test, rt for sem_test;
+# PROGS=h_atexit h_cancel h_exit h_resolv; d_mach installed beside; CFLAGS.condwait_test+=-I contrib/netbsd-tests/lib/libc/gen.
+# dlopen/ is a TESTS_SUBDIRS directory of this package ("dlopen/<name>" targets, dlopen/dso/h_pthread_dlopen.so.1).
+T = atf_tests(
+    "",
+    netbsd_c = [
+        "barrier_test", "cond_test", "condwait_test", "detach_test", "equal_test", "fork_test", "fpu_test", "join_test", "kill_test",
+        "mutex_test", "name_test", "once_test", "preempt_test", "rwlock_test", "sem_test", "sigmask_test", "sigsuspend_test",
+        "siglongjmp_test", "sleep_test", "timedmutex_test",
+    ],
+    netbsd_c_x86 = ["swapcontext_test"],
+    netbsd_sh = ["atexit_test", "cancel_test", "exit_test", "resolv_test"],
+    c = [
+        "atfork_test", "umtx_op_test", "pthread_sigqueue_test", "pthread_tryjoin_test", "pthread_query_test",
+        "pthread_mutex_clocklock_test", "pthread_rwlock_clocklock_test",
+    ],
+    progs = ["h_atexit", "h_cancel", "h_exit", "h_resolv"],
+    progs_nb = True,
+    netbsd_dir = "lib/libpthread",
+    libadd = {"*": ["pthread"], "fpu_test": ["m"], "pthread_tryjoin_test": ["kvm"], "sem_test": ["rt"]},
+    per_copts = {"condwait_test": ["-Icontrib/netbsd-tests/lib/libc/gen"]},
+    subdirs = ["dlopen"],
+)
+
+F = test_files("", ["//contrib/netbsd-tests:lib/libpthread/d_mach"])
+
+# dlopen: TESTSRC=contrib/netbsd-tests/lib/libpthread/dlopen, TESTSDIR=/usr/tests/lib/libthr/dlopen, CFLAGS+=-DTESTDIR="<TESTSDIR>/",
+# LDFLAGS+=-L dso -Wl,-rpath=<TESTSDIR>, NETBSD_ATF_TESTS_C=dlopen_test main_pthread_create_test, LIBADD+=pthread.
 test_so(
-    name = "h_pthread_dlopen.so.1",
+    name = "dlopen/dso/h_pthread_dlopen.so.1",
     soname = "h_pthread_dlopen.so.1",
     srcs = [
         "//contrib/netbsd-tests:lib/libpthread/dlopen/dso/h_pthread_dlopen.c",
@@ -12,3 +40,14 @@ test_so(
     ],
     shared = ["//lib/libthr:libthr.so.3"],
 )
+
+T += atf_tests(
+    "dlopen",
+    netbsd_c = ["dlopen_test", "main_pthread_create_test"],
+    netbsd_dir = "lib/libpthread/dlopen",
+    copts = ["-DTESTDIR=\\\"/usr/tests/lib/libthr/dlopen/\\\""],
+    ldopts = ["-Wl,-rpath=/usr/tests/lib/libthr/dlopen"],
+    libadd = {"*": ["pthread"]},
+)
+
+tests_tree(name = "tree", srcs = T + ["dlopen/dso/h_pthread_dlopen.so.1"], files = F)

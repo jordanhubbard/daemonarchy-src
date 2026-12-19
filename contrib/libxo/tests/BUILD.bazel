@@ -3,3 +3,6 @@ exports_files(glob(["core/*.c"]))
 
 # ag-t2 exports: files the tests directories (build/atf_test.bzl) install or build from.
 exports_files(["xo/saved/xo_01.H.err", "xo/saved/xo_01.H.out", "xo/saved/xo_01.HIPx.err", "xo/saved/xo_01.HIPx.out", "xo/saved/xo_01.HP.err", "xo/saved/xo_01.HP.out", "xo/saved/xo_01.J.err", "xo/saved/xo_01.J.out", "xo/saved/xo_01.JP.err", "xo/saved/xo_01.JP.out", "xo/saved/xo_01.T.err", "xo/saved/xo_01.T.out", "xo/saved/xo_01.X.err", "xo/saved/xo_01.X.out", "xo/saved/xo_01.XP.err", "xo/saved/xo_01.XP.out", "xo/xo_01.sh"])
+
+# The saved expected output lib/libxo/tests installs beside the tests (.PATH.out and .PATH.err).
+exports_files(glob(["core/saved/*"]))

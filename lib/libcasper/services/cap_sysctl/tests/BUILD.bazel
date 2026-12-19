@@ -1,0 +1,12 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/libcasper/services/cap_sysctl/tests/Makefile, read by hand: ATF_TESTS_C=sysctl_test, MK_CASPER on: LIBADD+=casper cap_sysctl and CFLAGS+=-DWITH_CASPER; LIBADD+=nv, TEST_METADATA.sysctl_test += required_user="root" is_exclusive=true.
+T = atf_tests(
+    "",
+    c = ["sysctl_test"],
+    copts = ["-DWITH_CASPER"],
+    libadd = {"*": ["casper", "cap_sysctl", "nv"]},
+    metadata = {"sysctl_test": ['required_user="root"', "is_exclusive=true"]},
+)
+
+tests_tree(name = "tree", srcs = T)

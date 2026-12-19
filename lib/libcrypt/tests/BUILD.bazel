@@ -1,0 +1,15 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/libcrypt/tests/Makefile, read by hand: ATF_TESTS_C=crypt_tests, NETBSD_ATF_TESTS_C=crypt_test (t_crypt.c of contrib/netbsd-tests/lib/libcrypt),
+# CFLAGS+=-I lib/libcrypt, LIBADD=crypt.
+T = atf_tests(
+    "",
+    c = ["crypt_tests"],
+    netbsd_c = ["crypt_test"],
+    netbsd_dir = "lib/libcrypt",
+    copts = ["-Ilib/libcrypt"],
+    libadd = {"*": ["crypt"]},
+    extra_srcs = ["//lib/libcrypt:crypt.h"],
+)
+
+tests_tree(name = "tree", srcs = T)

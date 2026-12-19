@@ -1,0 +1,34 @@
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
+
+# lib/msun/tests/Makefile, read by hand (TESTSRC=contrib/netbsd-tests/lib/libm, TESTSDIR=/usr/tests/lib/msun): CFLAGS+=-DHAVE_FENV_H
+# -I contrib/netbsd-tests/lib/libc/gen -D__HAVE_LONG_DOUBLE -fno-builtin and, from ../<arch>/Makefile.inc, -DLDBL_PREC=64 (amd64) or 113 (aarch64);
+# LIBADD+=m; the NETBSD_ATF_TESTS_C programs are built from t_<name>.c, the ATF_TESTS_C ones from the files here; ilogb2_test is built from
+# ilogb_test.c, fe_round_test gets -D__HAVE_FENV, and fenv_test links util. The "-O0 for TAP_TESTS_C" line applies to no program (there is none).
+T = atf_tests(
+    "",
+    netbsd_c = [
+        "acos_test", "asin_test", "atan_test", "bit_test", "cbrt_test", "ceil_test", "casinh_test", "cos_test", "cosh_test", "erf_test",
+        "exp_test", "fmod_test", "fe_round_test", "hypot_test", "infinity_test", "ilogb_test", "ldexp_test", "log_test", "pow_test",
+        "precision_test", "round_test", "scalbn_test", "sin_test", "sinh_test", "sqrt_test", "tan_test", "tanh_test",
+    ],
+    c = [
+        "cexp_test", "conj_test", "csqrt_test", "ctrig_test", "exponential_test", "fenv_test", "fma_test", "fmaxmin_test",
+        "fmaximum_fminimum_test", "ilogb2_test", "invtrig_test", "invctrig_test", "iseqsig_test", "logarithm_test", "lrint_test",
+        "lround_test", "nan_test", "nearbyint_test", "next_test", "rem_test", "trig_test",
+    ],
+    netbsd_dir = "lib/libm",
+    copts = [
+        "-DHAVE_FENV_H",
+        "-Icontrib/netbsd-tests/lib/libc/gen",
+        "-D__HAVE_LONG_DOUBLE",
+        "-fno-builtin",
+    ] + select({
+        "@platforms//cpu:x86_64": ["-DLDBL_PREC=64"],
+        "//conditions:default": ["-DLDBL_PREC=113"],
+    }),
+    per_copts = {"fe_round_test": ["-D__HAVE_FENV"]},
+    libadd = {"*": ["m"], "fenv_test": ["util"]},
+    srcs = {"ilogb2_test": ["ilogb_test.c"]},
+)
+
+tests_tree(name = "tree", srcs = T)

@@ -76,3 +76,10 @@ filegroup(
     )
     for o in OBJS
 ]
+
+# The <arch>/crt.h headers lib/csu/tests compile against (-I lib/csu/<arch>).
+filegroup(
+    name = "test_headers",
+    srcs = glob(["amd64/*.h", "aarch64/*.h"]),
+    visibility = ["//visibility:public"],
+)

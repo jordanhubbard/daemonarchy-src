@@ -1,24 +1,12 @@
-load("@rules_cc//cc:defs.bzl", "cc_binary")
-load("//build:lib.bzl", "shared_link")
+load("//build:ltest.bzl", "atf_tests", "tests_tree")
 
-# lib/libcasper/services/cap_pwd/tests/Makefile: TAP_TESTS_C=pwd_test, MK_CASPER on: LIBADD=casper cap_pwd nv (shared, by path) and
-# CFLAGS+=-DWITH_CASPER.
-_LIBS = [
-    "//lib/libcasper/libcasper:libcasper.so.1",
-    "//lib/libcasper/services/cap_pwd:libcap_pwd.so.1",
-    "//lib/libnv:libnv.so.1",
-]
-
-cc_binary(
-    name = "pwd_test",
-    srcs = ["pwd_test.c"],
+# lib/libcasper/services/cap_pwd/tests/Makefile, read by hand: TAP_TESTS_C=pwd_test, MK_CASPER on: LIBADD+=casper cap_pwd and CFLAGS+=-DWITH_CASPER;
+# LIBADD+=nv (all shared, by path).
+T = atf_tests(
+    "",
+    tap = ["pwd_test"],
     copts = ["-DWITH_CASPER"],
-    deps = [
-        "//lib/libcasper/libcasper:casper_headers",
-        "//lib/libcasper/services/cap_pwd:cap_pwd_headers",
-        "//lib/libnv:nv_headers",
-    ],
-    linkopts = shared_link(_LIBS)[0],
-    additional_linker_inputs = shared_link(_LIBS)[1],
-    visibility = ["//visibility:public"],
+    libadd = {"*": ["casper", "cap_pwd", "nv"]},
 )
+
+tests_tree(name = "tree", srcs = T)
