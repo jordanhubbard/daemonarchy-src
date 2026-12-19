@@ -1,0 +1,26 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/wlanstat/Makefile, read by hand: PROG=wlanstat, SRCS=main.c wlanstat.c, CFLAGS=-I lib/libbsdstat (the
+# Makefile assigns CFLAGS, so no other default flags), CFLAGS.clang -fbracket-depth=512 -Wno-cast-align,
+# LIBADD=bsdstat (libprivatebsdstat, linked shared by path as shipped).
+_LIBS = ["//lib/libbsdstat:libprivatebsdstat.so.1"]
+
+cc_binary(
+    name = "wlanstat",
+    srcs = [
+        "main.c",
+        "wlanstat.c",
+        "wlanstat.h",
+        "//sys/net80211:hdrs",
+    ],
+    copts = [
+        "-Ilib/libbsdstat",
+        "-fbracket-depth=512",
+        "-Wno-cast-align",
+    ],
+    deps = ["//lib/libbsdstat:bsdstat_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

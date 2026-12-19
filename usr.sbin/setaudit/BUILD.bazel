@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/setaudit/Makefile, read by hand: PROG=setaudit, SRCS defaults to setaudit.c, LIBADD=bsm (linked shared
+# by path, as shipped).
+_LIBS = ["//lib/libbsm:libbsm.so.3"]
+
+cc_binary(
+    name = "setaudit",
+    srcs = ["setaudit.c"],
+    deps = ["//lib/libbsm:bsm_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
