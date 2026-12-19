@@ -1,0 +1,36 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "sdhci_fdt",
+    srcs = [
+        "s:dev/sdhci/sdhci_fdt.c",
+        "s:dev/sdhci/sdhci_fdt_gpio.c",
+        "s:dev/sdhci/sdhci_fdt_bcm2712.c",
+        "g:sdhci_if.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:mmcbr_if.h",
+        "g:opt_mmccam.h",
+        "g:opt_cam.h",
+        "g:gpio_if.h",
+        "g:ofw_bus_if.h",
+        "g:fdt_pinctrl_if.h",
+        "g:clknode_if.h",
+        "g:regnode_if.h",
+        "g:phynode_if.h",
+        "g:opt_platform.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "clknode_if": "dev/clk/clknode_if.m",
+        "device_if": "kern/device_if.m",
+        "fdt_pinctrl_if": "dev/fdt/fdt_pinctrl_if.m",
+        "gpio_if": "dev/gpio/gpio_if.m",
+        "mmcbr_if": "dev/mmc/mmcbr_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+        "phynode_if": "dev/phy/phynode_if.m",
+        "regnode_if": "dev/regulator/regnode_if.m",
+        "sdhci_if": "dev/sdhci/sdhci_if.m",
+    },
+    archs = ["arm64"],
+)

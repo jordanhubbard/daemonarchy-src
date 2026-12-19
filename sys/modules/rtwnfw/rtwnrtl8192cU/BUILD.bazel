@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "rtwnrtl8192cU",
+    kmod = "rtwn-rtl8192cfwU",
+    srcs = ["g:rtwn-rtl8192cfwU.c"],
+    firmws = ["rtwn-rtl8192cfwU.fw:rtwn-rtl8192cfwU:111"],
+    firmw_paths = {
+        "rtwn-rtl8192cfwU.fw": "$W/rtwn-rtl8192cfwU.fw",
+    },
+    gen_rules = {
+        "rtwn-rtl8192cfwU.fw": "uudecode -p $S/contrib/dev/rtwn/rtwn-rtl8192cfwU.fw.uu > rtwn-rtl8192cfwU.fw",
+    },
+)

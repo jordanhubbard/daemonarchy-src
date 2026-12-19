@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "uacpi",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:usb_if.h",
+        "g:usb_if.c",
+        "g:vnode_if.h",
+        "g:opt_usb.h",
+        "g:opt_bus.h",
+        "g:opt_ddb.h",
+        "g:opt_acpi.h",
+        "g:acpi_if.h",
+        "s:dev/usb/usb_hub_acpi.c",
+    ],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "usb_if": "dev/usb/usb_if.m",
+    },
+)

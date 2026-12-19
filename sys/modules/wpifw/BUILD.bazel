@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "wpifw",
+    srcs = ["g:wpifw.c"],
+    firmws = ["iwlwifi-3945-15.32.2.9.fw:wpifw:153229"],
+    firmw_paths = {
+        "iwlwifi-3945-15.32.2.9.fw": "$W/iwlwifi-3945-15.32.2.9.fw",
+    },
+    gen_rules = {
+        "iwlwifi-3945-15.32.2.9.fw": "uudecode -p $S/contrib/dev/wpi/iwlwifi-3945-15.32.2.9.fw.uu > iwlwifi-3945-15.32.2.9.fw",
+    },
+    archs = ["amd64"],
+)

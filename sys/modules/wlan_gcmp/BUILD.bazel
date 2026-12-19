@@ -1,0 +1,12 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "wlan_gcmp",
+    srcs = [
+        "s:net80211/ieee80211_crypto_gcmp.c",
+        "s:net80211/ieee80211_crypto_gcm.c",
+        "s:crypto/rijndael/rijndael-alg-fst.c",
+        "s:crypto/rijndael/rijndael-api.c",
+        "g:opt_wlan.h",
+    ],
+)

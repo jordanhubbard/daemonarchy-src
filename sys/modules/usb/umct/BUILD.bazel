@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "umct",
+    srcs = [
+        "g:opt_bus.h",
+        "g:opt_usb.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:usb_if.h",
+        "g:usbdevs.h",
+        "s:dev/usb/serial/umct.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "usb_if": "dev/usb/usb_if.m",
+    },
+)

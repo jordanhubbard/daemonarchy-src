@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "star",
+    kmod = "star_saver",
+    srcs = ["s:dev/syscons/star/star_saver.c"],
+    archs = ["amd64"],
+)

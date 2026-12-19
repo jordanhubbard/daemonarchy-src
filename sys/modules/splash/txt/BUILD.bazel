@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "txt",
+    kmod = "splash_txt",
+    srcs = ["s:dev/fb/splash_txt.c"],
+    archs = ["amd64"],
+)

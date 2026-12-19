@@ -1,0 +1,30 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "uaudio",
+    kmod = "snd_uaudio",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:usb_if.h",
+        "g:vnode_if.h",
+        "g:opt_usb.h",
+        "g:opt_bus.h",
+        "g:feeder_if.h",
+        "g:channel_if.h",
+        "g:usbdevs.h",
+        "s:dev/sound/usb/uaudio_pcm.c",
+        "s:dev/sound/usb/uaudio.c",
+        "g:ac97_if.h",
+        "g:mixer_if.h",
+    ],
+    m_files = {
+        "ac97_if": "dev/sound/pcm/ac97_if.m",
+        "bus_if": "kern/bus_if.m",
+        "channel_if": "dev/sound/pcm/channel_if.m",
+        "device_if": "kern/device_if.m",
+        "feeder_if": "dev/sound/pcm/feeder_if.m",
+        "mixer_if": "dev/sound/pcm/mixer_if.m",
+        "usb_if": "dev/usb/usb_if.m",
+    },
+)

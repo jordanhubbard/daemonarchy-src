@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ukbd",
+    srcs = [
+        "g:opt_bus.h",
+        "g:opt_evdev.h",
+        "g:opt_kbd.h",
+        "g:opt_ukbd.h",
+        "g:opt_usb.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:usb_if.h",
+        "g:usbdevs.h",
+        "s:dev/usb/input/ukbd.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "usb_if": "dev/usb/usb_if.m",
+    },
+)

@@ -1,0 +1,28 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "atopcase",
+    srcs = [
+        "s:dev/atopcase/atopcase.c",
+        "s:dev/atopcase/atopcase_acpi.c",
+        "g:acpi_if.h",
+        "g:backlight_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:hid_if.h",
+        "g:opt_acpi.h",
+        "g:opt_hid.h",
+        "g:opt_spi.h",
+        "g:spibus_if.h",
+        "g:usbdevs.h",
+    ],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "backlight_if": "dev/backlight/backlight_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "hid_if": "dev/hid/hid_if.m",
+        "spibus_if": "dev/spibus/spibus_if.m",
+    },
+    archs = ["amd64"],
+)

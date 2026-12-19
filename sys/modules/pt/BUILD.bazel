@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "pt",
+    srcs = [
+        "s:amd64/pt/pt.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:opt_hwpmc_hooks.h",
+        "g:opt_kstack_pages.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+    archs = ["amd64"],
+)

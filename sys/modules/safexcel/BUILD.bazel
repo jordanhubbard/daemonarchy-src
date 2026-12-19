@@ -1,0 +1,18 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "safexcel",
+    srcs = [
+        "s:dev/safexcel/safexcel.c",
+        "g:bus_if.h",
+        "g:cryptodev_if.h",
+        "g:device_if.h",
+        "g:ofw_bus_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "cryptodev_if": "opencrypto/cryptodev_if.m",
+        "device_if": "kern/device_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+    },
+)

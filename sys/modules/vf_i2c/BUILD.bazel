@@ -1,0 +1,27 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "vf_i2c",
+    srcs = [
+        "s:dev/iicbus/controller/vybrid/vf_i2c.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:iicbus_if.h",
+        "g:opt_acpi.h",
+        "g:opt_platform.h",
+        "s:dev/iicbus/controller/vybrid/vf_i2c_fdt.c",
+        "g:ofw_bus_if.h",
+        "g:clknode_if.h",
+        "s:dev/iicbus/controller/vybrid/vf_i2c_acpi.c",
+        "g:acpi_if.h",
+    ],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "clknode_if": "dev/clk/clknode_if.m",
+        "device_if": "kern/device_if.m",
+        "iicbus_if": "dev/iicbus/iicbus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+    },
+    archs = ["arm64"],
+)

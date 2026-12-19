@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "rain",
+    kmod = "rain_saver",
+    srcs = ["s:dev/syscons/rain/rain_saver.c"],
+    archs = ["amd64"],
+)

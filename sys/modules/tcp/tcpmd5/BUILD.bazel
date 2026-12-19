@@ -1,0 +1,12 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "tcpmd5",
+    srcs = [
+        "s:netipsec/xform_tcp.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_ipsec.h",
+        "g:opt_kern_tls.h",
+    ],
+)

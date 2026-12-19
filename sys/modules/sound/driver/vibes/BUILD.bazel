@@ -1,0 +1,25 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "vibes",
+    kmod = "snd_vibes",
+    srcs = [
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "s:dev/sound/pci/vibes.c",
+        "g:ac97_if.h",
+        "g:channel_if.h",
+        "g:feeder_if.h",
+        "g:mixer_if.h",
+    ],
+    m_files = {
+        "ac97_if": "dev/sound/pcm/ac97_if.m",
+        "bus_if": "kern/bus_if.m",
+        "channel_if": "dev/sound/pcm/channel_if.m",
+        "device_if": "kern/device_if.m",
+        "feeder_if": "dev/sound/pcm/feeder_if.m",
+        "mixer_if": "dev/sound/pcm/mixer_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

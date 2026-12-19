@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "bbr",
+    kmod = "tcp_bbr",
+    srcs = [
+        "s:modules/tcp/bbr/../../../netinet/tcp_stacks/bbr.c",
+        "s:modules/tcp/bbr/../../../netinet/tcp_stacks/sack_filter.c",
+        "s:modules/tcp/bbr/../../../netinet/tcp_stacks/rack_bbr_common.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_ipsec.h",
+        "g:opt_kern_tls.h",
+        "g:opt_ratelimit.h",
+    ],
+    copts_pre = ["-DMODNAME=tcp_bbr", "-DSTACKNAME=bbr"],
+)

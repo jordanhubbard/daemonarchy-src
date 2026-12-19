@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "sgx_linux",
+    srcs = ["s:amd64/sgx/sgx_linux.c"],
+    archs = ["amd64"],
+)

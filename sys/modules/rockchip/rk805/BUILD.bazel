@@ -1,0 +1,28 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "rk805",
+    srcs = [
+        "s:dev/iicbus/pmic/rockchip/rk8xx.c",
+        "s:dev/iicbus/pmic/rockchip/rk805.c",
+        "s:dev/iicbus/pmic/rockchip/rk8xx_clocks.c",
+        "s:dev/iicbus/pmic/rockchip/rk8xx_rtc.c",
+        "s:dev/iicbus/pmic/rockchip/rk8xx_regulators.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:iicbus_if.h",
+        "g:regnode_if.h",
+        "g:regdev_if.h",
+        "g:ofw_bus_if.h",
+        "g:opt_platform.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "iicbus_if": "dev/iicbus/iicbus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+        "regdev_if": "dev/regulator/regdev_if.m",
+        "regnode_if": "dev/regulator/regnode_if.m",
+    },
+    archs = ["arm64"],
+)

@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "sdio",
+    srcs = [
+        "s:modules/sdio/../../dev/sdio/sdiob.c",
+        "s:modules/sdio/../../dev/sdio/sdio_subr.c",
+        "g:sdio_if.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:sdio_if.h",
+        "g:opt_cam.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "sdio_if": "dev/sdio/sdio_if.m",
+    },
+)

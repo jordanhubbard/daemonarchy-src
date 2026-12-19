@@ -1,0 +1,11 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "unionfs",
+    srcs = [
+        "g:vnode_if.h",
+        "s:fs/unionfs/union_subr.c",
+        "s:fs/unionfs/union_vfsops.c",
+        "s:fs/unionfs/union_vnops.c",
+    ],
+)

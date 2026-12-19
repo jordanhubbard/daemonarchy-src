@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "tarfs",
+    srcs = [
+        "g:opt_tarfs.h",
+        "g:vnode_if.h",
+        "s:fs/tarfs/tarfs_io.c",
+        "s:fs/tarfs/tarfs_subr.c",
+        "s:fs/tarfs/tarfs_vnops.c",
+        "s:fs/tarfs/tarfs_vfsops.c",
+        "g:opt_zstdio.h",
+    ],
+    incs = ["-I$S/contrib/zstd/lib/freebsd"],
+)

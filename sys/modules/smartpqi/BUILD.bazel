@@ -1,0 +1,35 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "smartpqi",
+    srcs = [
+        "s:dev/smartpqi/smartpqi_mem.c",
+        "s:dev/smartpqi/smartpqi_intr.c",
+        "s:dev/smartpqi/smartpqi_main.c",
+        "s:dev/smartpqi/smartpqi_cam.c",
+        "s:dev/smartpqi/smartpqi_ioctl.c",
+        "s:dev/smartpqi/smartpqi_misc.c",
+        "s:dev/smartpqi/smartpqi_sis.c",
+        "s:dev/smartpqi/smartpqi_init.c",
+        "s:dev/smartpqi/smartpqi_queue.c",
+        "s:dev/smartpqi/smartpqi_tag.c",
+        "s:dev/smartpqi/smartpqi_cmd.c",
+        "s:dev/smartpqi/smartpqi_request.c",
+        "s:dev/smartpqi/smartpqi_response.c",
+        "s:dev/smartpqi/smartpqi_event.c",
+        "s:dev/smartpqi/smartpqi_helper.c",
+        "s:dev/smartpqi/smartpqi_discovery.c",
+        "s:dev/smartpqi/smartpqi_features.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:opt_scsi.h",
+        "g:opt_cam.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)

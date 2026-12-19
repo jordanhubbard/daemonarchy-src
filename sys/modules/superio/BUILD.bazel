@@ -1,0 +1,18 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "superio",
+    srcs = [
+        "s:modules/superio/../../dev/superio/superio.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:isa_if.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "isa_if": "isa/isa_if.m",
+    },
+    archs = ["amd64"],
+)

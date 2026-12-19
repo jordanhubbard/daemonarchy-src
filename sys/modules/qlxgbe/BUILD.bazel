@@ -1,0 +1,29 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "qlxgbe",
+    kmod = "if_qlxgbe",
+    srcs = [
+        "s:dev/qlxgbe/ql_os.c",
+        "s:dev/qlxgbe/ql_dbg.c",
+        "s:dev/qlxgbe/ql_hw.c",
+        "s:dev/qlxgbe/ql_misc.c",
+        "s:dev/qlxgbe/ql_isr.c",
+        "s:dev/qlxgbe/ql_ioctl.c",
+        "s:dev/qlxgbe/ql_reset.c",
+        "s:dev/qlxgbe/ql_fw.c",
+        "s:dev/qlxgbe/ql_boot.c",
+        "s:dev/qlxgbe/ql_minidump.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:opt_inet.h",
+    ],
+    copts_pre = ["-DQLA_LOCK_NO_SLEEP=1"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)

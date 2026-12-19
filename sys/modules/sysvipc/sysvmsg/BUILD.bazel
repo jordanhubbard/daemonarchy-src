@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "sysvmsg",
+    srcs = ["s:kern/sysv_msg.c", "g:opt_sysvipc.h"],
+    export_syms_kind = "yes",
+)

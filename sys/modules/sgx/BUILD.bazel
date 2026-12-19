@@ -1,0 +1,16 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "sgx",
+    srcs = [
+        "s:amd64/sgx/sgx.c",
+        "s:amd64/sgx/sgx_support.S",
+        "g:opt_hwpmc_hooks.h",
+        "g:opt_kstack_pages.h",
+        "g:assym.inc",
+    ],
+    file_copts = {
+        "sgx_support.S": ["-x", "assembler-with-cpp", "-DLOCORE"],
+    },
+    archs = ["amd64"],
+)

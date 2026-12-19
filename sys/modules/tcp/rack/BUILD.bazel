@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "rack",
+    kmod = "tcp_rack",
+    srcs = [
+        "s:modules/tcp/rack/../../../netinet/tcp_stacks/rack.c",
+        "s:modules/tcp/rack/../../../netinet/tcp_stacks/sack_filter.c",
+        "s:modules/tcp/rack/../../../netinet/tcp_stacks/rack_bbr_common.c",
+        "s:modules/tcp/rack/../../../netinet/tcp_stacks/tailq_hash.c",
+        "s:modules/tcp/rack/../../../netinet/tcp_stacks/rack_pcm.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_ipsec.h",
+        "g:opt_kern_tls.h",
+        "g:opt_ratelimit.h",
+    ],
+    copts_pre = ["-DMODNAME=tcp_rack", "-DSTACKNAME=rack"],
+)

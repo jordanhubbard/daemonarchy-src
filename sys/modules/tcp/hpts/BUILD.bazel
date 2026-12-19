@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "hpts",
+    kmod = "tcphpts",
+    srcs = [
+        "s:netinet/tcp_hpts.c",
+        "s:netinet/tcp_lro_hpts.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_rss.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

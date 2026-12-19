@@ -1,0 +1,16 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "qat_200xx",
+    kmod = "qat_200xx_fw",
+    srcs = ["g:qat_200xx_fw.c"],
+    firmws = [
+        "qat_200xx.bin:qat_200xx_fw:111",
+        "qat_200xx_mmp.bin:qat_200xx_mmp_fw:111",
+    ],
+    firmw_paths = {
+        "qat_200xx.bin": "$S/contrib/dev/qat/qat_200xx.bin",
+        "qat_200xx_mmp.bin": "$S/contrib/dev/qat/qat_200xx_mmp.bin",
+    },
+    archs = ["amd64"],
+)

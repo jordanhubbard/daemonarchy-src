@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "spe",
+    srcs = [
+        "s:arm64/spe/arm_spe_dev.c",
+        "s:arm64/spe/arm_spe_backend.c",
+        "g:opt_platform.h",
+        "s:arm64/spe/arm_spe_fdt.c",
+        "s:arm64/spe/arm_spe_acpi.c",
+    ],
+    export_syms_kind = "yes",
+    archs = ["arm64"],
+)

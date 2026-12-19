@@ -1,0 +1,33 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "smbfs",
+    srcs = [
+        "g:vnode_if.h",
+        "g:opt_inet.h",
+        "g:opt_netsmb.h",
+        "g:iconv_converter_if.h",
+        "s:crypto/md4c.c",
+        "s:netsmb/smb_conn.c",
+        "s:netsmb/smb_dev.c",
+        "s:netsmb/smb_trantcp.c",
+        "s:netsmb/smb_smb.c",
+        "s:netsmb/smb_subr.c",
+        "s:netsmb/smb_rq.c",
+        "s:netsmb/smb_usr.c",
+        "s:netsmb/smb_crypt.c",
+        "s:netsmb/smb_iod.c",
+        "s:fs/smbfs/smbfs_vfsops.c",
+        "s:fs/smbfs/smbfs_node.c",
+        "s:fs/smbfs/smbfs_io.c",
+        "s:fs/smbfs/smbfs_vnops.c",
+        "s:fs/smbfs/smbfs_subr.c",
+        "s:fs/smbfs/smbfs_smb.c",
+        "s:crypto/des/des_ecb.c",
+        "s:crypto/des/des_setkey.c",
+        "s:crypto/des/des_enc.c",
+    ],
+    m_files = {
+        "iconv_converter_if": "libkern/iconv_converter_if.m",
+    },
+)

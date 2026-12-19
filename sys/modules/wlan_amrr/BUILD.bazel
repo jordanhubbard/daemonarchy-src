@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "wlan_amrr",
+    srcs = ["s:net80211/ieee80211_amrr.c", "g:opt_wlan.h"],
+)

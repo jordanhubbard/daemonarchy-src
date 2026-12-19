@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cp2112",
+    srcs = [
+        "s:dev/usb/misc/cp2112.c",
+        "g:opt_bus.h",
+        "g:opt_platform.h",
+        "g:opt_usb.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:gpio_if.h",
+        "g:iicbus_if.h",
+        "g:usb_if.h",
+        "g:usbdevs.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "gpio_if": "dev/gpio/gpio_if.m",
+        "iicbus_if": "dev/iicbus/iicbus_if.m",
+        "usb_if": "dev/usb/usb_if.m",
+    },
+)

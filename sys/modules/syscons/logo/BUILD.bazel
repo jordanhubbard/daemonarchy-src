@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "logo",
+    kmod = "logo_saver",
+    srcs = ["s:dev/syscons/logo/logo_saver.c", "s:dev/syscons/logo/logo.c"],
+    archs = ["amd64"],
+)

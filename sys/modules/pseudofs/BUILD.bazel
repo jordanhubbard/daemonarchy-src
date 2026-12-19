@@ -1,0 +1,27 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "pseudofs",
+    srcs = [
+        "g:opt_pseudofs.h",
+        "g:vnode_if.h",
+        "s:fs/pseudofs/pseudofs.c",
+        "s:fs/pseudofs/pseudofs_fileno.c",
+        "s:fs/pseudofs/pseudofs_vncache.c",
+        "s:fs/pseudofs/pseudofs_vnops.c",
+    ],
+    export_syms_kind = "list",
+    export_syms = [
+        "pfs_cmount",
+        "pfs_mount",
+        "pfs_unmount",
+        "pfs_root",
+        "pfs_statfs",
+        "pfs_init",
+        "pfs_uninit",
+        "pfs_create_dir",
+        "pfs_create_file",
+        "pfs_create_link",
+        "pfs_destroy",
+    ],
+)

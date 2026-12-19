@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "tmpfs",
+    srcs = [
+        "g:vnode_if.h",
+        "s:fs/tmpfs/tmpfs_vnops.c",
+        "s:fs/tmpfs/tmpfs_fifoops.c",
+        "s:fs/tmpfs/tmpfs_vfsops.c",
+        "s:fs/tmpfs/tmpfs_subr.c",
+        "g:opt_tmpfs.h",
+        "g:opt_ddb.h",
+    ],
+)

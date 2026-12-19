@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "pcx",
+    kmod = "splash_pcx",
+    srcs = ["s:dev/fb/splash_pcx.c"],
+    archs = ["amd64"],
+)

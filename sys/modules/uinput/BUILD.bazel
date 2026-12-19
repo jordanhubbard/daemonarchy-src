@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "uinput",
+    srcs = ["s:dev/evdev/uinput.c", "g:opt_evdev.h", "g:opt_kbd.h"],
+)

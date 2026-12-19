@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "daemon",
+    kmod = "daemon_saver",
+    srcs = ["s:dev/syscons/daemon/daemon_saver.c"],
+    archs = ["amd64"],
+)

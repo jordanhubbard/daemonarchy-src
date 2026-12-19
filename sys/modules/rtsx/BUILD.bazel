@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "rtsx",
+    srcs = [
+        "s:dev/rtsx/rtsx.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:mmcbr_if.h",
+        "g:opt_mmccam.h",
+        "g:opt_cam.h",
+        "g:mmc_sim_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "mmc_sim_if": "cam/mmc/mmc_sim_if.m",
+        "mmcbr_if": "dev/mmc/mmcbr_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)
