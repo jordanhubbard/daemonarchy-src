@@ -1,0 +1,78 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+exports_files(["snmpd.config"], visibility = ["//visibility:public"])
+
+# usr.sbin/bsnmpd/bsnmpd/Makefile (bsnmpd/Makefile.inc: CFLAGS+=-DHAVE_STRLCPY): PROG=bsnmpd, SRCS=main.c action.c config.c export.c trap.c
+# trans_lsock.c trans_inet.c oid.h tree.c tree.h from contrib/bsnmp/snmpd. oid.h is gensnmptree -e XSYM < tree.def and tree.c/tree.h are
+# gensnmptree -l -f < tree.def, both with -I contrib/bsnmp/lib (tc.def). CFLAGS+=-I contrib/bsnmp/lib -I contrib/bsnmp/snmpd -I.
+# -DUSE_LIBBEGEMOT -DHAVE_STDINT_H -DHAVE_INTTYPES_H -DHAVE_ERR_H -DHAVE_STRLCPY and, as MK_OPENSSL and MK_TCP_WRAPPERS are on, -DHAVE_LIBCRYPTO
+# -DUSE_TCPWRAPPERS; LIBADD=begemot bsnmp wrap (by path), LDFLAGS+=-Wl,-export-dynamic. CONFS=snmpd.config and DEFS=tree.def are exported.
+_XSYM = "snmpMIB begemotSnmpdModuleTable begemotSnmpd begemotTrapSinkTable sysUpTime snmpTrapOID coldStart authenticationFailure begemotSnmpdTransUdp begemotSnmpdTransLsock begemotSnmpdLocalPortTable freeBSD freeBSDVersion begemotSnmpdTransInet"
+
+_LIBS = [
+    "//lib/libbegemot:libbegemot.so.4",
+    "//lib/libbsnmp/libbsnmp:libbsnmp.so.7",
+    "//lib/libwrap:libwrap.so.6",
+]
+
+genrule(
+    name = "oid_h",
+    srcs = [
+        "//contrib/bsnmp:snmpd/tree.def",
+        "//contrib/bsnmp:lib/tc.def",
+    ],
+    outs = ["oid.h"],
+    cmd = "$(location //usr.sbin/bsnmpd/gensnmptree) -I contrib/bsnmp/lib -e %s < $(location //contrib/bsnmp:snmpd/tree.def) > $@" % _XSYM,
+    tools = ["//usr.sbin/bsnmpd/gensnmptree"],
+)
+
+genrule(
+    name = "tree_c",
+    srcs = [
+        "//contrib/bsnmp:snmpd/tree.def",
+        "//contrib/bsnmp:lib/tc.def",
+    ],
+    outs = [
+        "tree.c",
+        "tree.h",
+    ],
+    cmd = "R=$$PWD; cd $(@D) && $$R/$(location //usr.sbin/bsnmpd/gensnmptree) -I $$R/contrib/bsnmp/lib -l -f < $$R/$(location //contrib/bsnmp:snmpd/tree.def)",
+    tools = ["//usr.sbin/bsnmpd/gensnmptree"],
+)
+
+cc_binary(
+    name = "bsnmpd",
+    srcs = [
+        "//contrib/bsnmp:snmpd/action.c",
+        "//contrib/bsnmp:snmpd/config.c",
+        "//contrib/bsnmp:snmpd/export.c",
+        "//contrib/bsnmp:snmpd/main.c",
+        "//contrib/bsnmp:snmpd/trans_inet.c",
+        "//contrib/bsnmp:snmpd/trans_lsock.c",
+        "//contrib/bsnmp:snmpd/trap.c",
+        "//contrib/bsnmp:snmpd_headers",
+        "//contrib/bsnmp:lib_headers",
+        ":oid_h",
+        ":tree_c",
+    ],
+    copts = [
+        "-Icontrib/bsnmp/lib",
+        "-Icontrib/bsnmp/snmpd",
+        "-DUSE_LIBBEGEMOT",
+        "-DHAVE_STDINT_H",
+        "-DHAVE_INTTYPES_H",
+        "-DHAVE_ERR_H",
+        "-DHAVE_STRLCPY",
+        "-DHAVE_LIBCRYPTO",
+        "-DUSE_TCPWRAPPERS",
+    ],
+    includes = ["."],
+    deps = [
+        "//lib/libbegemot:begemot_headers",
+        "//lib/libwrap:wrap_headers",
+    ],
+    linkopts = ["-Wl,-export-dynamic"] + shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

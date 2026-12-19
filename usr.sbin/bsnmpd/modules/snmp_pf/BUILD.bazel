@@ -1,0 +1,27 @@
+load("//build:snmp.bzl", "snmp_module")
+
+# usr.sbin/bsnmpd/modules/snmp_pf/Makefile, read by hand (see snmp_bridge): SRCS=pf_snmp.c, XSYM=begemotPf, CFLAGS+=-I lib/libpfctl, LIBADD=pfctl
+# (libpfctl is a static archive, linked in; libnv.so.1 is its dependency, linked by path).
+snmp_module(
+    mod = "pf",
+    srcs = [
+        "pf_snmp.c",
+    ],
+    hdrs = [
+        "//contrib/bsnmp:lib_headers",
+        "//contrib/bsnmp:snmpd_headers",
+    ],
+    xsym = "begemotPf",
+    tree_def = "pf_tree.def",
+    copts = [
+        "-Icontrib/bsnmp/lib",
+        "-Icontrib/bsnmp/snmpd",
+        "-Ilib/libpfctl",
+    ],
+    deps = [
+        "//lib/libpfctl:pfctl",
+    ],
+    shared_deps = [
+        "//lib/libnv:libnv.so.1",
+    ],
+)

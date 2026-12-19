@@ -1,0 +1,23 @@
+load("//build:snmp.bzl", "snmp_module")
+
+# usr.sbin/bsnmpd/modules/snmp_lm75/Makefile, read by hand (see snmp_bridge): SRCS=snmp_lm75.c, XSYM=begemotLm75. No LIBADD.
+snmp_module(
+    mod = "lm75",
+    srcs = [
+        "snmp_lm75.c",
+    ],
+    hdrs = [
+        "//contrib/bsnmp:lib_headers",
+        "//contrib/bsnmp:snmpd_headers",
+    ],
+    xsym = "begemotLm75",
+    tree_def = "lm75_tree.def",
+    copts = [
+        "-Icontrib/bsnmp/lib",
+        "-Icontrib/bsnmp/snmpd",
+    ],
+    deps = [
+    ],
+    shared_deps = [
+    ],
+)

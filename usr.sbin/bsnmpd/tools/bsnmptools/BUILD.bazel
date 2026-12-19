@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/bsnmpd/tools/bsnmptools/Makefile: PROG=bsnmpget, SRCS=bsnmpget.c (installed also as bsnmpset and bsnmpwalk by LINKS),
+# CFLAGS+=-I libbsnmptools, LIBADD=bsnmp bsnmptools (libbsnmp.so.7 by path, libbsnmptools the static archive).
+_LIBS = ["//lib/libbsnmp/libbsnmp:libbsnmp.so.7"]
+
+cc_binary(
+    name = "bsnmpget",
+    srcs = ["bsnmpget.c"],
+    deps = [
+        "//lib/libbsnmp/libbsnmp:bsnmp_headers",
+        "//usr.sbin/bsnmpd/tools/libbsnmptools:bsnmptools",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
