@@ -18,7 +18,6 @@ freebsd_lib(
     ],
     copts = [
         "-Icontrib/ofed/libibverbs",
-        "-I/usr/include/infiniband",
     ],
     deps = ["//contrib/ofed/libibverbs:headers"],
     version_map = "//contrib/ofed/libibverbs:libibverbs.map",

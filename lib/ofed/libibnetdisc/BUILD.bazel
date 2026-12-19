@@ -17,7 +17,6 @@ freebsd_lib(
     copts = [
         "-DHAVE_CONFIG_H=1",
         "-Icontrib/ofed/libibnetdisc",
-        "-I/usr/include/infiniband",
     ],
     deps = [
         "//contrib/ofed/libibnetdisc:headers",

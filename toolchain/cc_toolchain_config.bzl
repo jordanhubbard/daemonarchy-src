@@ -22,6 +22,8 @@ _ALL_COMPILE = [
     "c++-module-compile",
     "c++-module-codegen",
 ]
+_CXX_COMPILE = ["c++-compile", "c++-header-parsing", "c++-module-compile", "c++-module-codegen"]
+_INSTALLED_SUBDIRS = ["infiniband", "edit", "rpcsvc", "dev/filemon"]
 _ALL_LINK = ["c++-link-executable", "c++-link-dynamic-library", "c++-link-nodeps-dynamic-library"]
 
 def _impl(ctx):
@@ -36,7 +38,10 @@ def _impl(ctx):
         tool_path(name = "strip", path = ctx.attr.strip),
     ]
     hermetic_flags = []
+    hermetic_cxx_flags = []
     if ctx.attr.hermetic:
+        # libc++'s headers come before the compiler's and the C library's, as clang orders them for the host.
+        hermetic_cxx_flags = ["-isystem", ctx.file.sysroot_root.dirname + "/include/c++/v1"]
         hermetic_flags = [
             "-nostdinc",
             "-isystem",
@@ -44,10 +49,43 @@ def _impl(ctx):
             "-isystem",
             ctx.file.sysroot_root.dirname + "/include",
         ]
+        if ctx.file.gen_include:
+            hermetic_flags += ["-isystem", ctx.file.gen_include.path]
+
+        # Makefiles that put an installed include subdirectory on the path with -I${INCLUDEDIR}/<dir> (ofed, ntp's libedit,
+        # librpcsvc, bmake's filemon): the same directories of the sysroot, searched last.
+        for sub in _INSTALLED_SUBDIRS:
+            hermetic_flags += ["-idirafter", ctx.file.sysroot_root.dirname + "/include/" + sub]
+        if ctx.file.gen_include:
+            hermetic_flags += ["-idirafter", ctx.file.gen_include.path + "/rpcsvc"]
+    link_sysroot_flags = []
+    if ctx.file.lib_sysroot:
+        link_sysroot_flags = ["--sysroot=" + ctx.file.lib_sysroot.path]
+    if not ctx.attr.hermetic:
+        # The same installed subdirectories of the host, for builds with --//sysroot:hermetic=false.
+        hermetic_flags = []
+        for sub in _INSTALLED_SUBDIRS:
+            hermetic_flags += ["-idirafter", "/usr/include/" + sub]
     features = [
         feature(
-            name = "freebsd_hermetic_sysroot",
+            name = "freebsd_hermetic_link",
+            enabled = bool(link_sysroot_flags),
+            flag_sets = [flag_set(
+                actions = _ALL_LINK,
+                flag_groups = [flag_group(flags = link_sysroot_flags)] if link_sysroot_flags else [],
+            )],
+        ),
+        feature(
+            name = "freebsd_hermetic_sysroot_cxx",
             enabled = ctx.attr.hermetic,
+            flag_sets = [flag_set(
+                actions = _CXX_COMPILE,
+                flag_groups = [flag_group(flags = hermetic_cxx_flags)] if hermetic_cxx_flags else [],
+            )],
+        ),
+        feature(
+            name = "freebsd_hermetic_sysroot",
+            enabled = True,
             flag_sets = [flag_set(
                 actions = _ALL_COMPILE,
                 flag_groups = [flag_group(flags = hermetic_flags)] if hermetic_flags else [],
@@ -118,6 +156,8 @@ freebsd_cc_toolchain_config = rule(
         "hermetic": attr.bool(default = False),
         "sysroot_root": attr.label(allow_single_file = True),
         "compiler_root": attr.label(allow_single_file = True),
+        "gen_include": attr.label(allow_single_file = True),
+        "lib_sysroot": attr.label(allow_single_file = True),
     },
     provides = [CcToolchainConfigInfo],
 )

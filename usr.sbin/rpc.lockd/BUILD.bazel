@@ -33,7 +33,6 @@ cc_binary(
         ":nlm_prot_h",
     ],
     copts = [
-        "-I/usr/include/rpcsvc",
     ],
     includes = ["."],
     deps = [

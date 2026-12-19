@@ -246,7 +246,7 @@ shared_object(
 
 static_archive(name = "libc_a", out = "libc.a", deps = [":c_static"])
 
-static_archive(name = "libc_nonshared_a", out = "libc_nonshared.a", deps = [":c_nonshared"])
+static_archive(name = "libc_nonshared_a", out = "libc_nonshared.a", deps = [":c_nonshared"], visibility = ["//visibility:public"])
 
 # Headers of the citrus iconv code, which usr.bin/mkesdb and usr.bin/mkcsmapper compile with (-I lib/libc/iconv).
 filegroup(

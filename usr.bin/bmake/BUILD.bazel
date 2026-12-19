@@ -30,7 +30,7 @@ cc_library(
 cc_library(
     name = "filemon_dev",
     srcs = ["//contrib/bmake:filemon/filemon_dev.c"],
-    copts = _COPTS + ["-DHAVE_FILEMON_H", "-I/usr/include/dev/filemon"],
+    copts = _COPTS + ["-DHAVE_FILEMON_H"],
     deps = ["//contrib/bmake:headers"],
     hdrs = ["config.h"],
     alwayslink = True,

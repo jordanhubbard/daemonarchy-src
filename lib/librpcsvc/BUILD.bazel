@@ -42,6 +42,5 @@ freebsd_lib(
     ],
     copts = [
         "-DYP",
-        "-I/usr/include/rpcsvc",
     ],
 )
