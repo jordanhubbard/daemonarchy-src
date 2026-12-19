@@ -1,0 +1,37 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/rtsol/Makefile: .PATH usr.sbin/rtsold, SRCS=cap_llflags.c cap_script.c cap_sendmsg.c dump.c if.c
+# rtsol.c rtsold.c rtsock.c (none are local), CFLAGS+=-DWITH_CASPER (MK_CASPER on),
+# LIBADD=util cap_syslog casper nv, linked shared by path as shipped.
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+    "//lib/libcasper/services/cap_syslog:libcap_syslog.so.1",
+    "//lib/libcasper/libcasper:libcasper.so.1",
+    "//lib/libnv:libnv.so.1",
+]
+
+cc_binary(
+    name = "rtsol",
+    srcs = [
+        "//usr.sbin/rtsold:cap_llflags.c",
+        "//usr.sbin/rtsold:cap_script.c",
+        "//usr.sbin/rtsold:cap_sendmsg.c",
+        "//usr.sbin/rtsold:dump.c",
+        "//usr.sbin/rtsold:if.c",
+        "//usr.sbin/rtsold:rtsock.c",
+        "//usr.sbin/rtsold:rtsol.c",
+        "//usr.sbin/rtsold:rtsold.c",
+        "//usr.sbin/rtsold:rtsold.h",
+    ],
+    copts = ["-DWITH_CASPER"],
+    deps = [
+        "//lib/libcasper/libcasper:casper_headers",
+        "//lib/libcasper/services/cap_syslog:cap_syslog_headers",
+        "//lib/libnv:nv_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

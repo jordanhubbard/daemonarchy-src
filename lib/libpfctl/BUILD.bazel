@@ -1,0 +1,11 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# lib/libpfctl/Makefile: INTERNALLIB (a static archive only, linked into sbin/pfctl), SRCS=libpfctl.c,
+# INCS=libpfctl.h.
+cc_library(
+    name = "pfctl",
+    srcs = ["libpfctl.c"],
+    hdrs = ["libpfctl.h"],
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)

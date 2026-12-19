@@ -8,7 +8,7 @@ _LIBS = [
     "//lib/libxo/libxo:libxo.so.0",
 ]
 
-exports_files(["vfslist.c", "extern.h"])
+exports_files(["vfslist.c", "extern.h", "pathnames.h"])
 
 cc_binary(
     name = "mount",
