@@ -1,0 +1,11 @@
+# libpe sources and headers for lib/libpe.
+exports_files(
+    glob(["*.c"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

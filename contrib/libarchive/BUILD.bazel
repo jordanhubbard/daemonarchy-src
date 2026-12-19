@@ -1,0 +1,22 @@
+# Sources and headers of libarchive, named by label from lib/libarchive and the bsdtar, bsdcpio and bsdcat programs.
+exports_files(
+    glob([
+        "libarchive/*.c",
+        "libarchive/*.h",
+        "libarchive_fe/*.c",
+        "libarchive_fe/*.h",
+        "tar/*.c",
+        "tar/*.h",
+        "cpio/*.c",
+        "cpio/*.h",
+        "cat/*.c",
+        "cat/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libarchive_hdrs",
+    srcs = glob(["libarchive/*.h"]),
+    visibility = ["//visibility:public"],
+)

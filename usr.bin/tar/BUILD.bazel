@@ -1,0 +1,34 @@
+load("//lib/libarchive:prog.bzl", "archive_prog")
+
+# usr.bin/tar/Makefile, read by hand: PROG=bsdtar (tar is a symlink to it), SRCS=bsdtar.c cmdline.c creation_set.c
+# read.c subst.c util.c write.c (contrib/libarchive/tar) and lafe_err.c lafe_setmode.c line_reader.c passphrase.c
+# (libarchive_fe), LIBADD=archive (linked shared by path as shipped), CFLAGS from lib/libarchive/Makefile.inc,
+# -DBSDTAR_VERSION_STRING, -I contrib/libarchive/tar.
+archive_prog(
+    name = "bsdtar",
+    version_macro = "BSDTAR_VERSION_STRING",
+    srcs = [
+        "//contrib/libarchive:tar/bsdtar.c",
+        "//contrib/libarchive:tar/bsdtar.h",
+        "//contrib/libarchive:tar/bsdtar_platform.h",
+        "//contrib/libarchive:tar/cmdline.c",
+        "//contrib/libarchive:tar/creation_set.c",
+        "//contrib/libarchive:tar/read.c",
+        "//contrib/libarchive:tar/subst.c",
+        "//contrib/libarchive:tar/util.c",
+        "//contrib/libarchive:tar/write.c",
+        "//contrib/libarchive:libarchive_fe/lafe_err.c",
+        "//contrib/libarchive:libarchive_fe/lafe_err.h",
+        "//contrib/libarchive:libarchive_fe/lafe_platform.h",
+        "//contrib/libarchive:libarchive_fe/lafe_setmode.c",
+        "//contrib/libarchive:libarchive_fe/lafe_setmode.h",
+        "//contrib/libarchive:libarchive_fe/line_reader.c",
+        "//contrib/libarchive:libarchive_fe/line_reader.h",
+        "//contrib/libarchive:libarchive_fe/passphrase.c",
+        "//contrib/libarchive:libarchive_fe/passphrase.h",
+        "//contrib/libarchive:libarchive_fe/lafe_explicit_bzero.h",
+        "//contrib/libarchive:libarchive_fe/lafe_fnmatch.h",
+        "//contrib/libarchive:libarchive_fe/lafe_getline.h",
+    ],
+    extra_copts = ["-Icontrib/libarchive/tar"],
+)
