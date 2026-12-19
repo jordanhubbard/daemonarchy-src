@@ -77,10 +77,81 @@ kernel_gen = rule(
     },
 )
 
+def _kernel_objs_impl(ctx):
+    plan = _plan(ctx)
+    gen = ctx.attr.gen[DefaultInfo].files.to_list()[0]
+    rsps = [_rsp(ctx, "fs%d.rsp" % i, fs, gen) for i, fs in enumerate(plan["flagsets"])]
+    force_c = ctx.actions.declare_file(ctx.label.name + "_force-dynamic-hack.c")
+    ctx.actions.write(force_c, "")
+    base_rsp = _rsp(ctx, "base.rsp", plan["base_cflags"], gen)
+    outs = []
+    noctf = {x: True for x in plan["noctf"]}
+    entries = list(plan["pre_objs"]) + list(plan["objs"]) + list(plan["post_objs"]) + [plan["vers_obj"]]
+    for (obj, src, kind, fs) in entries:
+        if kind == "special":
+            continue  # made by kernel_gen (the vdso and firmware wrappers)
+        o = ctx.actions.declare_file("%s/%s" % (ctx.label.name, obj))
+        outs.append(o)
+        if kind == "m":
+            s = "%s/%s.c" % (gen.path, src.split("/")[-1][:-2])
+        elif src.startswith("$GEN/"):
+            s = gen.path + src[4:]
+        else:
+            s = "sys/" + src
+        if obj in noctf:
+            ctx.actions.run(
+                executable = "/usr/bin/cc",
+                arguments = ["@" + rsps[fs].path, "-o", o.path, s],
+                inputs = [rsps[fs], gen, ctx.file._stamp],
+                outputs = [o],
+                env = {"PATH": _PATH},
+                execution_requirements = _NOSB,
+                mnemonic = "KernelCc",
+                progress_message = "Compiling kernel object %s" % obj,
+            )
+        else:
+            # NORMAL_CTFCONVERT: ${CTFCONVERT} ${CTFFLAGS} ${.TARGET} with CTFFLAGS=-L VERSION -g.
+            ctx.actions.run_shell(
+                command = "/usr/bin/cc \"$@\" && VERSION=$(cat \"$GEN/ctf.version\") \"$CTFCONVERT\" -L VERSION -g \"$OBJ\"",
+                arguments = ["@" + rsps[fs].path, "-o", o.path, s],
+                inputs = [rsps[fs], gen, ctx.file._stamp],
+                outputs = [o],
+                tools = [ctx.executable._ctfconvert],
+                env = {"PATH": _PATH, "CTFCONVERT": ctx.executable._ctfconvert.path, "OBJ": o.path, "GEN": gen.path},
+                execution_requirements = _NOSB,
+                mnemonic = "KernelCc",
+                progress_message = "Compiling kernel object %s" % obj,
+            )
+    # force-dynamic-hack.pico: an empty shared object that makes ld(1) keep the dynamic section.
+    hack = ctx.actions.declare_file("%s/force-dynamic-hack.pico" % ctx.label.name)
+    outs.append(hack)
+    ctx.actions.run(
+        executable = "/usr/bin/cc",
+        arguments = ["-shared", "@" + base_rsp.path, "-nostdlib", force_c.path, "-o", hack.path],
+        inputs = [base_rsp, force_c, gen],
+        outputs = [hack],
+        env = {"PATH": _PATH},
+        execution_requirements = _NOSB,
+        mnemonic = "KernelCc",
+        progress_message = "Linking force-dynamic-hack.pico",
+    )
+    return [DefaultInfo(files = depset(outs))]
+
+kernel_objs = rule(
+    implementation = _kernel_objs_impl,
+    attrs = {
+        "arch": attr.string(mandatory = True, values = ["amd64", "arm64"]),
+        "gen": attr.label(mandatory = True),
+        "_stamp": attr.label(default = "@ksys_stamp//:stamp", allow_single_file = True),
+        "_ctfconvert": attr.label(default = "//cddl/usr.bin/ctfconvert:ctfconvert", executable = True, cfg = "exec"),
+    },
+)
+
 def kernel_build(name, arch, tags = []):
-    """The kernel build directory <name>_gen (stage 1: objects and link follow)."""
+    """<name>_gen and <name>_objs (stage 2: the link follows)."""
     vis = ["//visibility:public"]
     kernel_gen(name = name + "_gen", arch = arch, visibility = vis, tags = tags)
+    kernel_objs(name = name + "_objs", arch = arch, gen = ":" + name + "_gen", visibility = vis, tags = tags)
 
 def kplan_check(name, arch, ident = "GENERIC"):
     """Fails when kplan_<arch>.bzl is not what kplan.py makes from config(8)'s output (reads sys/ unsandboxed)."""
