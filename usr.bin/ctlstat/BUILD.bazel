@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/ctlstat/Makefile, read by hand: PROG=ctlstat (ctlstat.c), CFLAGS+=-I SRCTOP/sys (the cam/ctl headers,
+# here //sys/cam/ctl:ctl_headers), LIBADD=sbuf bsdxml (linked shared by path, as shipped).
+_LIBS = [
+    "//lib/libsbuf:libsbuf.so.6",
+    "//lib/libexpat:libbsdxml.so.4",
+]
+
+cc_binary(
+    name = "ctlstat",
+    srcs = ["ctlstat.c"],
+    deps = [
+        "//lib/libexpat:bsdxml_headers",
+        "//lib/libsbuf:sbuf_headers",
+        "//sys/cam/ctl:ctl_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["ctlstat.8"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/finger/Makefile, read by hand: SRCS=finger.c lprint.c net.c sprint.c util.c, no LIBADD.
+cc_binary(
+    name = "finger",
+    srcs = ["finger.c", "lprint.c", "net.c", "sprint.c", "util.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["finger.1", "finger.conf.5"],
+    visibility = ["//visibility:public"],
+)

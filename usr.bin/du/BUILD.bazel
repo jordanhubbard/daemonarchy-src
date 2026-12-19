@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/du/Makefile, read by hand: PROG=du, no SRCS (du.c), LIBADD=xo util (linked shared by path, as shipped).
+cc_binary(
+    name = "du",
+    srcs = ["du.c"],
+    deps = ["//lib/libxo/libxo:xo_headers", "//lib/libutil:util_headers"],
+    linkopts = shared_link(["//lib/libxo/libxo:libxo.so.0", "//lib/libutil:libutil.so.10"])[0],
+    additional_linker_inputs = shared_link(["//lib/libxo/libxo:libxo.so.0", "//lib/libutil:libutil.so.10"])[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["du.1"],
+    visibility = ["//visibility:public"],
+)

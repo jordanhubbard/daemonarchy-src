@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/genl/Makefile, read by hand: SRCS=genl.c parser_rpc.c, no LIBADD.
+cc_binary(
+    name = "genl",
+    srcs = ["genl.c", "parser_rpc.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["genl.1"],
+    visibility = ["//visibility:public"],
+)

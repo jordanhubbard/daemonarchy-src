@@ -1,0 +1,2 @@
+# rtld_paths.h is included by usr.bin/ldd (and rtld itself); exported so those can name it.
+exports_files(["rtld_paths.h"], visibility = ["//visibility:public"])

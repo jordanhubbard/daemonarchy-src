@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/calendar/Makefile, read by hand: SRCS=calendar.c locale.c events.c dates.c parsedata.c io.c day.c ostern.c paskha.c pom.c sunpos.c, LIBADD=m util, with MK_ICONV == yes (the default) -DWITH_ICONV.
+cc_binary(
+    name = "calendar",
+    srcs = ["calendar.c", "locale.c", "events.c", "dates.c", "parsedata.c", "io.c", "day.c", "ostern.c", "paskha.c", "pom.c", "sunpos.c"] + glob(["*.h"]),
+    copts = ["-DWITH_ICONV"],
+    deps = ["//lib/libutil:util_headers"],
+    linkopts = shared_link(["//lib/msun:libm.so.5", "//lib/libutil:libutil.so.10"])[0],
+    additional_linker_inputs = shared_link(["//lib/msun:libm.so.5", "//lib/libutil:libutil.so.10"])[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["calendar.1"],
+    visibility = ["//visibility:public"],
+)

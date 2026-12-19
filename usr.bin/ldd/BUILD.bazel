@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/ldd/Makefile, read by hand: SRCS=ldd.c, CFLAGS+=-I SRCTOP/libexec/rtld-elf (for rtld_paths.h),
+# LIBADD=elf (linked shared by path, as shipped).
+_LIBS = ["//lib/libelf:libelf.so.2"]
+
+cc_binary(
+    name = "ldd",
+    srcs = ["ldd.c", "//libexec/rtld-elf:rtld_paths.h"],
+    copts = ["-Ilibexec/rtld-elf"],
+    deps = ["//lib/libelf:elf_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["ldd.1"],
+    visibility = ["//visibility:public"],
+)
