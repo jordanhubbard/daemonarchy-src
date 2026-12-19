@@ -1,0 +1,56 @@
+load("//lib/libz:zl.bzl", "freebsd_lib_ex")
+
+# lib/libldns/Makefile, read by hand: LIB=ldns, PRIVATELIB (libprivateldns.so.5), the 30 sources of contrib/ldns
+# plus b64_ntop.c and b64_pton.c from contrib/ldns/compat (.PATH); LIBADD=ssl crypto (linked shared by path as
+# shipped); CFLAGS -I contrib/ldns -DOPENSSL_API_COMPAT=0x10100000L. No symbol map. The OpenSSL headers are the build
+# host's /usr/include, as in the Makefile.
+freebsd_lib_ex(
+    name = "ldns",
+    shlib_major = 5,
+    private = True,
+    srcs = [
+        "//contrib/ldns:buffer.c",
+        "//contrib/ldns:dane.c",
+        "//contrib/ldns:dname.c",
+        "//contrib/ldns:dnssec.c",
+        "//contrib/ldns:dnssec_sign.c",
+        "//contrib/ldns:dnssec_verify.c",
+        "//contrib/ldns:dnssec_zone.c",
+        "//contrib/ldns:duration.c",
+        "//contrib/ldns:edns.c",
+        "//contrib/ldns:error.c",
+        "//contrib/ldns:higher.c",
+        "//contrib/ldns:host2str.c",
+        "//contrib/ldns:host2wire.c",
+        "//contrib/ldns:keys.c",
+        "//contrib/ldns:net.c",
+        "//contrib/ldns:packet.c",
+        "//contrib/ldns:parse.c",
+        "//contrib/ldns:radix.c",
+        "//contrib/ldns:rbtree.c",
+        "//contrib/ldns:rdata.c",
+        "//contrib/ldns:resolver.c",
+        "//contrib/ldns:rr.c",
+        "//contrib/ldns:rr_functions.c",
+        "//contrib/ldns:sha1.c",
+        "//contrib/ldns:sha2.c",
+        "//contrib/ldns:str2host.c",
+        "//contrib/ldns:tsig.c",
+        "//contrib/ldns:update.c",
+        "//contrib/ldns:util.c",
+        "//contrib/ldns:wire2host.c",
+        "//contrib/ldns:zone.c",
+        "//contrib/ldns:compat/b64_ntop.c",
+        "//contrib/ldns:compat/b64_pton.c",
+    ],
+    hdrs = ["//contrib/ldns:hdrs"],
+    copts = [
+        "-Icontrib/ldns",
+        "-DOPENSSL_API_COMPAT=0x10100000L",
+    ],
+    includes = ["../../contrib/ldns"],
+    shared_deps = [
+        "//secure/lib/libssl:libssl.so.35",
+        "//secure/lib/libcrypto:libcrypto.so.35",
+    ],
+)

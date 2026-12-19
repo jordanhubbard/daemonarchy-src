@@ -1,0 +1,16 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/host/Makefile, read by hand: PROG=host, SRCS=ldns-host.c (contrib/ldns-host), CFLAGS -I contrib/ldns,
+# LIBADD=ldns (libprivateldns, linked shared by path as shipped). The man page is made from ldns-host.1 by sed.
+_LIBS = ["//lib/libldns:libprivateldns.so.5"]
+
+cc_binary(
+    name = "host",
+    srcs = ["//contrib/ldns-host:ldns-host.c"],
+    copts = ["-Icontrib/ldns"],
+    deps = ["//lib/libldns:ldns_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
