@@ -23,4 +23,10 @@ bios("boot0sio", "boot0/boot0.S", "0x600", _B0 + ["-DSIO"])
 # cdboot: ORG=0x7c00, includes bootargs.h from common.
 bios("cdboot", "cdboot/cdboot.S", "0x7c00", hdrs = ["common/bootargs.h"])
 
-exports_files(["boot.ldscript"])
+exports_files(["boot.ldscript"] + glob(["**/*.c", "**/*.S"]))
+
+# Headers under stand/i386 (-I stand/i386/libi386 of the EFI loaders, and the BIOS programs).
+filegroup(
+    name = "stand_hdrs",
+    srcs = glob(["**/*.h"]),
+)

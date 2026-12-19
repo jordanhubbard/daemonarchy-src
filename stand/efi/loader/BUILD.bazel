@@ -108,11 +108,11 @@ _HEAD = [
 _ARCH_AMD64 = [(f, []) for f in [
     "arch/amd64/amd64_tramp.S", "arch/amd64/start.S", "arch/amd64/elf64_freebsd.c", "arch/amd64/trap.c",
     "arch/amd64/multiboot2.c", "arch/amd64/exc.S",
-    "//stand:i386/libi386/nullconsole.c", "//stand:i386/libi386/comconsole.c", "//stand:i386/libi386/spinconsole.c",
+    "//stand/i386:libi386/nullconsole.c", "//stand/i386:libi386/comconsole.c", "//stand/i386:libi386/spinconsole.c",
 ]]
 _ARCH_I386 = [(f, []) for f in [
     "arch/i386/amd64_tramp.S", "arch/i386/start.S", "arch/i386/setup.c", "arch/i386/elf64_freebsd.c",
-    "//stand:i386/libi386/nullconsole.c", "//stand:i386/libi386/comconsole.c", "//stand:i386/libi386/spinconsole.c",
+    "//stand/i386:libi386/nullconsole.c", "//stand/i386:libi386/comconsole.c", "//stand/i386:libi386/spinconsole.c",
 ]]
 _ARCH_ARM64 = [(f, []) for f in ["arch/arm64/exec.c", "arch/arm64/start.S", "//stand:arm64/libarm64/cache.c"]]
 

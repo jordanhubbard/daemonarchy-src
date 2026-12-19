@@ -7,3 +7,10 @@ cc_library(
     strip_include_prefix = "/sys",
     visibility = ["//visibility:public"],
 )
+
+# stand/ (boot loaders) include these as -I sys/contrib/dev/acpica/include (<acpi.h>, "platform/acfreebsd.h").
+filegroup(
+    name = "stand_hdrs",
+    srcs = glob(["**/*.h"]),
+    visibility = ["//visibility:public"],
+)
