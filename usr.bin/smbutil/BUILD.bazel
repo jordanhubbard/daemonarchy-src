@@ -1,0 +1,24 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/smbutil/Makefile, read by hand: PROG=smbutil, SRCS=smbutil.c dumptree.c login.c lookup.c view.c print.c (contrib/smbfs/smbutil, .PATH),
+# CFLAGS+=-I contrib/smbfs/include, WARNS?=0, LIBADD=smb (shared by path).
+_LIBS = ["//lib/libsmb:libsmb.so.4"]
+
+cc_binary(
+    name = "smbutil",
+    srcs = [
+        "//contrib/smbfs:smbutil/common.h",
+        "//contrib/smbfs:smbutil/dumptree.c",
+        "//contrib/smbfs:smbutil/login.c",
+        "//contrib/smbfs:smbutil/lookup.c",
+        "//contrib/smbfs:smbutil/print.c",
+        "//contrib/smbfs:smbutil/smbutil.c",
+        "//contrib/smbfs:smbutil/view.c",
+    ],
+    copts = ["-Icontrib/smbfs/include"],
+    deps = ["//lib/libsmb:smb_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,74 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+# usr.bin/bmake/Makefile, Makefile.inc and Makefile.config, read by hand: PROG=make (the tests directory exists), SRCS=arch.c buf.c compat.c cond.c dir.c
+# for.c hash.c job.c lst.c main.c make.c make_malloc.c meta.c metachar.c parse.c str.c suff.c targ.c trace.c util.c var.c plus stresep.c (LIBOBJS) from
+# contrib/bmake (.PATH ${srcdir}) and, with USE_FILEMON=dev, filemon_dev.c from contrib/bmake/filemon. CFLAGS -DNO_PWD_OVERRIDE -DUSE_META
+# -D_PATH_DEFSYSPATH=".../share/mk:/usr/share/mk" -I. -I contrib/bmake -DMAKE_NATIVE -DHAVE_CONFIG_H -DBMAKE_PATH_MAX=1024; main.c adds
+# -DMAKE_VERSION="20260704" (contrib/bmake/VERSION) and -DMAKE_SAVE_DOLLARS_DEFAULT="no" (defined here for the whole program, no other file uses them);
+# meta.c and job.c add -DUSE_FILEMON -DUSE_FILEMON_DEV; filemon_dev.c adds -DHAVE_FILEMON_H and -I of the host's dev/filemon (FILEMON_H exists on the
+# build host). No LIBADD. The bmake link is install-time.
+_COPTS = [
+        "-DNO_PWD_OVERRIDE",
+        "-DUSE_META",
+        "-D_PATH_DEFSYSPATH=\\\".../share/mk:/usr/share/mk\\\"",
+        "-Iusr.bin/bmake",
+        "-Icontrib/bmake",
+        "-DMAKE_NATIVE",
+        "-DHAVE_CONFIG_H",
+        "-DBMAKE_PATH_MAX=1024",
+]
+
+cc_library(
+    name = "meta_job",
+    srcs = ["//contrib/bmake:meta.c", "//contrib/bmake:job.c"],
+    copts = _COPTS + ["-DUSE_FILEMON", "-DUSE_FILEMON_DEV"],
+    deps = ["//contrib/bmake:headers"],
+    hdrs = ["config.h"],
+    alwayslink = True,
+)
+
+cc_library(
+    name = "filemon_dev",
+    srcs = ["//contrib/bmake:filemon/filemon_dev.c"],
+    copts = _COPTS + ["-DHAVE_FILEMON_H", "-I/usr/include/dev/filemon"],
+    deps = ["//contrib/bmake:headers"],
+    hdrs = ["config.h"],
+    alwayslink = True,
+)
+
+cc_binary(
+    name = "make",
+    srcs = [
+        "config.h",
+        "//contrib/bmake:arch.c",
+        "//contrib/bmake:buf.c",
+        "//contrib/bmake:compat.c",
+        "//contrib/bmake:cond.c",
+        "//contrib/bmake:dir.c",
+        "//contrib/bmake:for.c",
+        "//contrib/bmake:hash.c",
+        "//contrib/bmake:lst.c",
+        "//contrib/bmake:main.c",
+        "//contrib/bmake:make.c",
+        "//contrib/bmake:make_malloc.c",
+        "//contrib/bmake:metachar.c",
+        "//contrib/bmake:parse.c",
+        "//contrib/bmake:str.c",
+        "//contrib/bmake:suff.c",
+        "//contrib/bmake:targ.c",
+        "//contrib/bmake:trace.c",
+        "//contrib/bmake:util.c",
+        "//contrib/bmake:var.c",
+        "//contrib/bmake:stresep.c",
+    ],
+    copts = _COPTS + [
+        "-DMAKE_VERSION=\\\"20260704\\\"",
+        "-DMAKE_SAVE_DOLLARS_DEFAULT=\\\"no\\\"",
+    ],
+    deps = [
+        ":filemon_dev",
+        ":meta_job",
+        "//contrib/bmake:headers",
+    ],
+    visibility = ["//visibility:public"],
+)

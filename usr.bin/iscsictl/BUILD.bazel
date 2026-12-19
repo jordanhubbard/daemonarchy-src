@@ -1,0 +1,41 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/iscsictl/Makefile, read by hand: PROG=iscsictl, SRCS=iscsictl.c periphs.c parse.y token.l y.tab.h, CFLAGS+=-I. -I sys/dev/iscsi
+# -I lib/libiscsiutil, YFLAGS+=-v, LFLAGS+=-i, LIBADD=iscsiutil util xo (iscsiutil is the INTERNALLIB static archive, linked in, with its own
+# LIBADD md; the rest shared by path). As bsd.dep.mk does when YFLAGS has -d and SRCS has y.tab.h: `yacc -d -v parse.y` and parse.c is a copy
+# of y.tab.c; token.l goes through `lex -i`.
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+    "//lib/libxo/libxo:libxo.so.0",
+    "//lib/libmd:libmd.so.7",
+]
+
+genrule(
+    name = "parse_y",
+    srcs = ["parse.y"],
+    outs = ["parse.c", "y.tab.h"],
+    cmd = "s=$$PWD; cd $(@D) && /usr/bin/yacc -d -v $$s/$(location parse.y) && cp y.tab.c parse.c",
+)
+
+genrule(
+    name = "token_l",
+    srcs = ["token.l"],
+    outs = ["token.c"],
+    cmd = "/usr/bin/lex -i -o$@ $<",
+)
+
+cc_binary(
+    name = "iscsictl",
+    srcs = ["iscsictl.c", "iscsictl.h", "periphs.c", ":parse_y", ":token_l", "//sys/dev/iscsi:iscsi_ioctl.h"],
+    copts = ["-Iusr.bin/iscsictl", "-I$(BINDIR)/usr.bin/iscsictl", "-Isys/dev/iscsi", "-Ilib/libiscsiutil"],
+    deps = [
+        "//lib/libiscsiutil:iscsiutil",
+        "//lib/libutil:util_headers",
+        "//lib/libxo/libxo:xo_headers",
+        "//lib/libmd:md_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,50 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/tip/tip/Makefile, read by hand: PROG=tip, SRCS=acu.c acutab.c cmds.c cmdtab.c cu.c hunt.c log.c partab.c remote.c tip.c tipout.c
+# uucplock.c value.c vars.c and the ACU drivers biz22.c courier.c df.c dn11.c hayes.c t3000.c v3451.c v831.c ventel.c (usr.bin/tip/libacu, .PATH),
+# CFLAGS -I. -DDEFBR=9600 -DDEFFS=BUFSIZ -DACULOG -DPRISTINE -DCONNECT -DV831 -DVENTEL -DHAYES -DCOURIER -DT3000, no LIBADD. The cu link, the
+# CONFS (phones, remote) and the manuals are install-time.
+cc_binary(
+    name = "tip",
+    srcs = [
+        "acu.c",
+        "acutab.c",
+        "cmds.c",
+        "cmdtab.c",
+        "cu.c",
+        "hunt.c",
+        "log.c",
+        "partab.c",
+        "remote.c",
+        "tip.c",
+        "tipout.c",
+        "uucplock.c",
+        "value.c",
+        "vars.c",
+        "pathnames.h",
+        "tip.h",
+        "//usr.bin/tip/libacu:biz22.c",
+        "//usr.bin/tip/libacu:courier.c",
+        "//usr.bin/tip/libacu:df.c",
+        "//usr.bin/tip/libacu:dn11.c",
+        "//usr.bin/tip/libacu:hayes.c",
+        "//usr.bin/tip/libacu:t3000.c",
+        "//usr.bin/tip/libacu:v3451.c",
+        "//usr.bin/tip/libacu:v831.c",
+        "//usr.bin/tip/libacu:ventel.c",
+    ],
+    copts = [
+        "-Iusr.bin/tip/tip",
+        "-DDEFBR=9600",
+        "-DDEFFS=BUFSIZ",
+        "-DACULOG",
+        "-DPRISTINE",
+        "-DCONNECT",
+        "-DV831",
+        "-DVENTEL",
+        "-DHAYES",
+        "-DCOURIER",
+        "-DT3000",
+    ],
+    visibility = ["//visibility:public"],
+)

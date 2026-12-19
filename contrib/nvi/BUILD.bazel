@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Sources and headers of nvi, named by label from usr.bin/vi (.PATH common, ex, cl, vi and regex under contrib/nvi).
+exports_files(
+    glob(["common/*.c", "ex/*.c", "cl/*.c", "vi/*.c", "regex/*.c"]),
+    visibility = ["//visibility:public"],
+)
+
+# The headers, and the sources regexec.c includes as text (engine.c).
+cc_library(
+    name = "textual",
+    textual_hdrs = glob(["common/*.h", "ex/*.h", "cl/*.h", "vi/*.h", "regex/*.h", "regex/engine.c"]),
+    visibility = ["//visibility:public"],
+)
