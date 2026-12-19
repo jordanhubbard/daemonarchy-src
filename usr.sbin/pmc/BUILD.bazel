@@ -1,0 +1,53 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/pmc/Makefile, read by hand: PROG_CXX=pmc, no man page, CFLAGS+=-I lib/libpmcstat, CXXFLAGS -std=gnu++17 (CXXSTD of bsd.sys.mk), SRCS=pmc.c
+# pmc_util.c cmd_pmc_stat.c cmd_pmc_list.c cmd_pmc_filter.cc cmd_pmc_summary.cc cmd_pmc_frontend.cc cmd_pmc_record.cc cmd_pmc_info.cc display.cc
+# util.cc view.cc, LIBADD=pmc m util ncursesw pmcstat elf dwarf (pmcstat is the INTERNALLIB archive, linked in; the others shared, by path as
+# shipped). It is linked with the C++ driver: libc++ and libcxxrt are the build host's (no Bazel target).
+_LIBS = [
+    "//lib/libpmc:libpmc.so.5",
+    "//lib/libutil:libutil.so.10",
+    "//lib/ncurses/ncurses:libncursesw.so.9",
+    "//lib/ncurses/tinfo:libtinfow.so.9",
+    "//lib/libelf:libelf.so.2",
+    "//lib/libdwarf:libdwarf.so.4",
+]
+
+cc_binary(
+    name = "pmc",
+    srcs = [
+        "pmc.c",
+        "pmc_util.c",
+        "cmd_pmc_stat.c",
+        "cmd_pmc_list.c",
+        "cmd_pmc_filter.cc",
+        "cmd_pmc_summary.cc",
+        "cmd_pmc_frontend.cc",
+        "cmd_pmc_record.cc",
+        "cmd_pmc_info.cc",
+        "display.cc",
+        "util.cc",
+        "view.cc",
+        "cmd_pmc.h",
+        "cpuid.hh",
+        "display.hh",
+        "headers.hh",
+        "util.hh",
+        "view.hh",
+    ],
+    copts = ["-Ilib/libpmcstat"],
+    cxxopts = ["-std=gnu++17"],
+    deps = [
+        "//lib/libpmcstat:pmcstat",
+        "//lib/libpmc:pmc_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libelf:elf_headers",
+        "//lib/libdwarf:dwarf_headers",
+        "//lib/ncurses/ncurses:ncursesw_headers",
+        "//lib/ncurses/tinfo:tinfow_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0] + ["-lc++", "-lm"],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

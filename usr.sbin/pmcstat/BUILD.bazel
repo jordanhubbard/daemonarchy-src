@@ -1,0 +1,46 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/pmcstat/Makefile, read by hand: PROG_CXX=pmcstat (linked with the C++ driver: host -lc++, as for the other C++ programs of the tree),
+# SRCS=pmcstat.c pmcstat.h pmcstat_log.c pmcpl_callgraph.c pmcpl_gprof.c pmcpl_annotate.c pmcpl_annotate_cg.c pmcpl_calltree.c, CFLAGS+=-I lib/libpmcstat,
+# LIBADD=kvm pmc m tinfow ncursesw pmcstat elf (pmcstat is the INTERNALLIB archive, linked in; the others shared, by path as shipped).
+_LIBS = [
+    "//lib/libkvm:libkvm.so.7",
+    "//lib/libpmc:libpmc.so.5",
+    "//lib/ncurses/tinfo:libtinfow.so.9",
+    "//lib/ncurses/ncurses:libncursesw.so.9",
+    "//lib/libelf:libelf.so.2",
+]
+
+cc_binary(
+    name = "pmcstat",
+    srcs = [
+        "pmcstat.c",
+        "pmcstat.h",
+        "pmcstat_log.c",
+        "pmcpl_callgraph.c",
+        "pmcpl_gprof.c",
+        "pmcpl_annotate.c",
+        "pmcpl_annotate_cg.c",
+        "pmcpl_calltree.c",
+        "pmcpl_annotate.h",
+        "pmcpl_annotate_cg.h",
+        "pmcpl_callgraph.h",
+        "pmcpl_calltree.h",
+        "pmcpl_gprof.h",
+        "pmcstat_log.h",
+        "pmcstat_top.h",
+    ],
+    copts = ["-Ilib/libpmcstat"],
+    deps = [
+        "//lib/libpmcstat:pmcstat",
+        "//lib/libpmc:pmc_headers",
+        "//lib/libkvm:kvm_headers",
+        "//lib/libelf:elf_headers",
+        "//lib/ncurses/ncurses:ncursesw_headers",
+        "//lib/ncurses/tinfo:tinfow_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0] + ["-lc++", "-lm"],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
