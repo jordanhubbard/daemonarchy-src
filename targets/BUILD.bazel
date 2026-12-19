@@ -1,0 +1,10 @@
+# targets/pseudo/*/Makefile: the pseudo-targets of the make build (userland, kernel, toolchain, universe, the-lot, ...) that only name other directories
+# through SUBDIR and run nothing themselves. In Bazel the same grouping is the labels that WORLD_MEMBERS lists and the packages that hold them, so
+# there is nothing to build here: the Makefiles are kept as data.
+filegroup(
+    name = "pseudo",
+    srcs = glob(
+        ["**/Makefile*"],
+    ),
+    visibility = ["//visibility:public"],
+)
