@@ -1,0 +1,11 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libpjdlog/Makefile: SHLIB_MAJOR=0, SRCS=pjdlog.c, CFLAGS+=-I., LIBADD=util (shared by path). No Symbol.map.
+freebsd_lib(
+    name = "pjdlog",
+    shlib_major = 0,
+    srcs = ["pjdlog.c"],
+    hdrs = ["pjdlog.h"],
+    deps = ["//lib/libutil:util_headers"],
+    shared_deps = ["//lib/libutil:libutil.so.10"],
+)
