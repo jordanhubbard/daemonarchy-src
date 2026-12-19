@@ -1,0 +1,9 @@
+# The pre-generated OpenSSL assembly (made from crypto/openssl/**/asm/*.pl by perlasm; see secure/lib/libcrypto/
+# Makefile.asm) that secure/lib/libcrypto builds: sys/crypto/openssl/<cpu>/*.S.
+exports_files(glob(["amd64/*.S", "aarch64/*.S"]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
