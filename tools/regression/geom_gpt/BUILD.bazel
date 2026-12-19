@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/regression/geom_gpt/Makefile, read by hand: PROG=gctl_test_helper, LIBADD=geom.
+_LIBS_gctl_test_helper = ["//lib/libgeom:libgeom.so.5"]
+
+cc_binary(
+    name = "gctl_test_helper",
+    srcs = ["gctl_test_helper.c"],
+    deps = ["//lib/libgeom:geom_headers"],
+    linkopts = shared_link(_LIBS_gctl_test_helper)[0],
+    additional_linker_inputs = shared_link(_LIBS_gctl_test_helper)[1],
+    visibility = ["//visibility:public"],
+)

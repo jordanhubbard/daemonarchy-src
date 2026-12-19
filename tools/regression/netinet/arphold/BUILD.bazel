@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/arphold/Makefile, read by hand: PROG=arphold.
+cc_binary(
+    name = "arphold",
+    srcs = ["arphold.c"],
+    visibility = ["//visibility:public"],
+)

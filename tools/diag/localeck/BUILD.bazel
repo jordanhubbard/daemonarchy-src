@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/diag/localeck/Makefile, read by hand: PROG=localeck.
+cc_binary(
+    name = "localeck",
+    srcs = ["localeck.c"],
+    visibility = ["//visibility:public"],
+)

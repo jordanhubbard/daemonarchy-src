@@ -1,0 +1,9 @@
+# tools/tools/track/Makefile, read by hand: SCRIPTS=track.sh. A script has no build step.
+filegroup(
+    name = "track",
+    srcs = ["track.sh"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files(["track.sh"])

@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/mlock/Makefile, read by hand: PROG=mlock.
+cc_binary(
+    name = "mlock",
+    srcs = ["mlock.c"],
+    visibility = ["//visibility:public"],
+)

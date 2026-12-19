@@ -1,0 +1,3 @@
+# tools/test/stress2/Makefile: SUBDIR=lib testcases. The testcases and the libstress archive share include/stress.h
+# (CFLAGS -I ../../include in testcases/Makefile.inc).
+exports_files(["include/stress.h"], visibility = ["//visibility:public"])

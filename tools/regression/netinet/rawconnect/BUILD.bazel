@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/rawconnect/Makefile, read by hand: PROG=rawconnect.
+cc_binary(
+    name = "rawconnect",
+    srcs = ["rawconnect.c"],
+    visibility = ["//visibility:public"],
+)

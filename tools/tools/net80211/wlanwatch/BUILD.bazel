@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/net80211/wlanwatch/Makefile, read by hand: PROG=wlanwatch.
+cc_binary(
+    name = "wlanwatch",
+    srcs = ["wlanwatch.c"],
+    visibility = ["//visibility:public"],
+)

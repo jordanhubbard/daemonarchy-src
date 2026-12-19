@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/regression/tls/ttls1/Makefile: PROG=ttls1, LDFLAGS -L../libxx -lxx -L../libyy -lyy with --rpath into the object tree, CFLAGS -g.
+# The two test libraries are linked by path; run it with LD_LIBRARY_PATH set to their output directories.
+_LIBS = [
+    "//tools/regression/tls/libxx:libxx.so",
+    "//tools/regression/tls/libyy:libyy.so",
+]
+
+cc_binary(
+    name = "ttls1",
+    srcs = ["ttls1.c"],
+    copts = ["-g"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

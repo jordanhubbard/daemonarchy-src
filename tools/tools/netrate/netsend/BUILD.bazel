@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/netrate/netsend/Makefile, read by hand: PROG=netsend.
+cc_binary(
+    name = "netsend",
+    srcs = ["netsend.c"],
+    visibility = ["//visibility:public"],
+)

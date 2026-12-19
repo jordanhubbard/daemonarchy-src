@@ -1,0 +1,9 @@
+# tools/tools/ansify/Makefile, read by hand: SCRIPTS=ansify.pl. A script has no build step.
+filegroup(
+    name = "ansify",
+    srcs = ["ansify.pl"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files(["ansify.pl"])

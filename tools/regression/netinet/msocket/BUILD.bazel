@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/msocket/Makefile, read by hand: PROG=msocket.
+cc_binary(
+    name = "msocket",
+    srcs = ["msocket.c"],
+    visibility = ["//visibility:public"],
+)

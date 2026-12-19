@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sigqueue/sigqtest1/Makefile, read by hand: PROG=sigqtest1.
+cc_binary(
+    name = "sigqtest1",
+    srcs = ["sigqtest1.c"],
+    visibility = ["//visibility:public"],
+)

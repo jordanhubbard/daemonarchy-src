@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/switch_tls/Makefile, read by hand: PROG=switch_tls.
+cc_binary(
+    name = "switch_tls",
+    srcs = ["switch_tls.c"],
+    visibility = ["//visibility:public"],
+)

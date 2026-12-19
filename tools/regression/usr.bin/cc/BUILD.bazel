@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/usr.bin/cc/Makefile: TESTS=float (float.c, CFLAGS -lm).
+cc_binary(
+    name = "float",
+    srcs = ["float.c"],
+    linkopts = ["-lm"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/so_splice/Makefile, read by hand: PROGS=pingpong proxy.
+cc_binary(
+    name = "pingpong",
+    srcs = ["pingpong.c"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "proxy",
+    srcs = ["proxy.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,9 @@
+# tools/tools/whereintheworld/Makefile, read by hand: SCRIPTS=whereintheworld.pl. A script has no build step.
+filegroup(
+    name = "whereintheworld",
+    srcs = ["whereintheworld.pl"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files(["whereintheworld.pl"])

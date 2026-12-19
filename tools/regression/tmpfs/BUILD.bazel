@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/tmpfs/Makefile, read by hand: PROG=h_tools.
+cc_binary(
+    name = "h_tools",
+    srcs = ["h_tools.c"],
+    visibility = ["//visibility:public"],
+)

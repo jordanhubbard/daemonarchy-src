@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/security/proc_to_proc/Makefile, read by hand: PROG=testuid, SRCS=testuid.c scenario.c.
+cc_binary(
+    name = "testuid",
+    srcs = [
+        "scenario.c",
+        "scenario.h",
+        "testuid.c",
+    ],
+    visibility = ["//visibility:public"],
+)

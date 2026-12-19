@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/regression/sockets/sendfile/Makefile, read by hand: PROG=sendfile, LIBADD=md.
+_LIBS_sendfile = ["//lib/libmd:libmd.so.7"]
+
+cc_binary(
+    name = "sendfile",
+    srcs = ["sendfile.c"],
+    deps = ["//lib/libmd:md_headers"],
+    linkopts = shared_link(_LIBS_sendfile)[0],
+    additional_linker_inputs = shared_link(_LIBS_sendfile)[1],
+    visibility = ["//visibility:public"],
+)

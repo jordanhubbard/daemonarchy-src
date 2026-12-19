@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/syscall_timing/Makefile, read by hand: PROG=syscall_timing.
+cc_binary(
+    name = "syscall_timing",
+    srcs = ["syscall_timing.c"],
+    visibility = ["//visibility:public"],
+)

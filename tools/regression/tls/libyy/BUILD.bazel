@@ -1,0 +1,11 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/tls/libyy/Makefile: SHLIB_NAME=libyy.so, SRCS=yy.c, CFLAGS -fpic (thread-local variable yy1).
+cc_binary(
+    name = "libyy.so",
+    srcs = ["yy.c"],
+    copts = ["-fpic"],
+    linkopts = ["-Wl,-soname,libyy.so"],
+    linkshared = True,
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,33 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/crypto/Makefile: PROGS=cryptocheck cryptostats ipsecstats safestats, LIBADD.cryptocheck=crypto util (cryptostats is left out: it needs
+# struct cryptotstat, which the installed <crypto/cryptodev.h> does not define).
+_LIBS_cryptocheck = [
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "cryptocheck",
+    srcs = ["cryptocheck.c"],
+    deps = ["//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS_cryptocheck)[0],
+    additional_linker_inputs = shared_link(_LIBS_cryptocheck)[1],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "ipsecstats",
+    srcs = ["ipsecstats.c"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "safestats",
+    srcs = [
+        "safestats.c",
+        "//sys/dev/safe:hdrs",
+    ],
+    visibility = ["//visibility:public"],
+)

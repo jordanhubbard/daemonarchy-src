@@ -1,0 +1,18 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/athrd/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): SRCS=athrd.c ah_regdomain.c (sys/dev/ath/ath_hal on .PATH) and generated opt_ah.h, CFLAGS -fno-inline, MAN=athrd.1.
+ath_prog(
+    name = "athrd",
+    srcs = ["athrd.c"],
+    hal = ["ah_regdomain.c"],
+    opt_ah = ["#define AH_DEBUG 1", "#define AH_DEBUG_COUNTRY 1"],
+    copts = ["-fno-inline"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["athrd.1"],
+    visibility = ["//visibility:public"],
+)
+
+exports_files(["athrd.1"])

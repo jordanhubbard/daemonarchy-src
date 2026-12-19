@@ -1,0 +1,15 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/athpoke/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): SRCS=athpoke.c dumpregs_5210.c dumpregs_5211.c dumpregs_5212.c dumpregs_5416.c (../common) and generated opt_ah.h; LINKS athpoke athpeek.
+ath_prog(
+    name = "athpoke",
+    srcs = ["athpoke.c"],
+    common = ["dumpregs_5210.c", "dumpregs_5211.c", "dumpregs_5212.c", "dumpregs_5416.c"],
+    opt_ah = ["#define AH_DEBUG 1", "#define AH_DEBUG_COUNTRY 1"],
+)
+
+# LINKS=${BINDIR}/athpoke ${BINDIR}/athpeek (a hard link at install)
+alias(
+    name = "athpeek",
+    actual = ":athpoke",
+)

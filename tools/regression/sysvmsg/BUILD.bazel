@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sysvmsg/Makefile, read by hand: PROG=msgtest.
+cc_binary(
+    name = "msgtest",
+    srcs = ["msgtest.c"],
+    visibility = ["//visibility:public"],
+)

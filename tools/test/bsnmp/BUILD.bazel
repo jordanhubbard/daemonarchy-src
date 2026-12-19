@@ -1,0 +1,26 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//lib/libc++:cxx.bzl", "cxx_link")
+
+# tools/test/bsnmp/Makefile: PROG_CXX=ctest, SRCS=main.cc asn1.cc snmp_parse_server.cc (contrib/bsnmp/tests on .PATH), CFLAGS -I contrib/bsnmp/lib
+# -DBOGUS_CVE_2019_5610_FIX, CXXFLAGS -std=c++2a, LIBADD=bsnmp, MK_MAN=no.
+_LIBS_ctest = ["//lib/libbsnmp/libbsnmp:libbsnmp.so.7"]
+
+cc_binary(
+    name = "ctest",
+    srcs = [
+        "//contrib/bsnmp:tests/main.cc",
+        "//contrib/bsnmp:tests/asn1.cc",
+        "//contrib/bsnmp:tests/snmp_parse_server.cc",
+        "//contrib/bsnmp:tests/catch.hpp",
+        "//contrib/bsnmp:tests/constbuf.h",
+    ],
+    copts = [
+        "-Icontrib/bsnmp/lib",
+        "-DBOGUS_CVE_2019_5610_FIX",
+    ],
+    cxxopts = ["-std=c++2a"],
+    deps = ["//lib/libbsnmp/libbsnmp:bsnmp_headers"],
+    linkopts = cxx_link(extra = _LIBS_ctest)[0],
+    additional_linker_inputs = cxx_link(extra = _LIBS_ctest)[1],
+    visibility = ["//visibility:public"],
+)

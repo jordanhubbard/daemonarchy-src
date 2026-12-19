@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/posixsem2/Makefile, read by hand: PROG=semtest, SRCS=semtest.c.
+cc_binary(
+    name = "semtest",
+    srcs = ["semtest.c"],
+    visibility = ["//visibility:public"],
+)

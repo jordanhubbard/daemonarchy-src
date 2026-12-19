@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/net80211/wlaninject/Makefile, read by hand: PROG=wlaninject.
+cc_binary(
+    name = "wlaninject",
+    srcs = ["wlaninject.c"],
+    visibility = ["//visibility:public"],
+)

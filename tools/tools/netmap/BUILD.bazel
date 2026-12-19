@@ -1,0 +1,100 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/netmap/Makefile: PROGS=pkt-gen nmreplay bridge lb (lb also pkt_hash.c), LDFLAGS -lpthread -lnetmap -lpcap -lm, CFLAGS -Wno-cast-align.
+_LIBS_pkt_gen = [
+    "//lib/libnetmap:libnetmap.so.5",
+    "//lib/libpcap:libpcap.so.8",
+    "//lib/msun:libm.so.5",
+]
+
+cc_binary(
+    name = "pkt-gen",
+    srcs = [
+        "ctrs.h",
+        "pkt-gen.c",
+        "pkt_hash.h",
+    ],
+    copts = ["-Wno-cast-align"],
+    deps = [
+        "//lib/libnetmap:netmap_headers",
+        "//lib/libpcap:pcap_headers",
+        "//lib/msun:m_headers",
+    ],
+    linkopts = ["-lpthread"] + shared_link(_LIBS_pkt_gen)[0],
+    additional_linker_inputs = shared_link(_LIBS_pkt_gen)[1],
+    visibility = ["//visibility:public"],
+)
+
+_LIBS_bridge = [
+    "//lib/libnetmap:libnetmap.so.5",
+    "//lib/libpcap:libpcap.so.8",
+    "//lib/msun:libm.so.5",
+]
+
+cc_binary(
+    name = "bridge",
+    srcs = [
+        "bridge.c",
+        "ctrs.h",
+        "pkt_hash.h",
+    ],
+    copts = ["-Wno-cast-align"],
+    deps = [
+        "//lib/libnetmap:netmap_headers",
+        "//lib/libpcap:pcap_headers",
+        "//lib/msun:m_headers",
+    ],
+    linkopts = ["-lpthread"] + shared_link(_LIBS_bridge)[0],
+    additional_linker_inputs = shared_link(_LIBS_bridge)[1],
+    visibility = ["//visibility:public"],
+)
+
+_LIBS_nmreplay = [
+    "//lib/libnetmap:libnetmap.so.5",
+    "//lib/libpcap:libpcap.so.8",
+    "//lib/msun:libm.so.5",
+]
+
+cc_binary(
+    name = "nmreplay",
+    srcs = [
+        "ctrs.h",
+        "nmreplay.c",
+        "pkt_hash.h",
+    ],
+    copts = ["-Wno-cast-align"],
+    deps = [
+        "//lib/libnetmap:netmap_headers",
+        "//lib/libpcap:pcap_headers",
+        "//lib/msun:m_headers",
+    ],
+    linkopts = ["-lpthread"] + shared_link(_LIBS_nmreplay)[0],
+    additional_linker_inputs = shared_link(_LIBS_nmreplay)[1],
+    visibility = ["//visibility:public"],
+)
+
+_LIBS_lb = [
+    "//lib/libnetmap:libnetmap.so.5",
+    "//lib/libpcap:libpcap.so.8",
+    "//lib/msun:libm.so.5",
+]
+
+cc_binary(
+    name = "lb",
+    srcs = [
+        "ctrs.h",
+        "lb.c",
+        "pkt_hash.c",
+        "pkt_hash.h",
+    ],
+    copts = ["-Wno-cast-align"],
+    deps = [
+        "//lib/libnetmap:netmap_headers",
+        "//lib/libpcap:pcap_headers",
+        "//lib/msun:m_headers",
+    ],
+    linkopts = ["-lpthread"] + shared_link(_LIBS_lb)[0],
+    additional_linker_inputs = shared_link(_LIBS_lb)[1],
+    visibility = ["//visibility:public"],
+)

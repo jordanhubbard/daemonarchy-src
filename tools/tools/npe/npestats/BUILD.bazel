@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/npe/npestats/Makefile, read by hand: PROG=npestats, SRCS=main.c npestats.c, LIBADD=bsdstat.
+_LIBS_npestats = ["//lib/libbsdstat:libprivatebsdstat.so.1"]
+
+cc_binary(
+    name = "npestats",
+    srcs = [
+        "main.c",
+        "npestats.c",
+        "npestats.h",
+    ],
+    deps = ["//lib/libbsdstat:bsdstat_headers"],
+    linkopts = shared_link(_LIBS_npestats)[0],
+    additional_linker_inputs = shared_link(_LIBS_npestats)[1],
+    visibility = ["//visibility:public"],
+)

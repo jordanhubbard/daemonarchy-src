@@ -1,0 +1,21 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/test/stress2/testcases/shm/Makefile with testcases/Makefile.inc: PROG=shm, LDADD=-lstress (the lib/ archive), CFLAGS -I ../../include.
+_LIBS_shm = ["//lib/libutil:libutil.so.10"]
+
+cc_binary(
+    name = "shm",
+    srcs = [
+        "shm.c",
+        "//tools/test/stress2:include/stress.h",
+    ],
+    copts = ["-Itools/test/stress2/include"],
+    deps = [
+        "//lib/libutil:util_headers",
+        "//tools/test/stress2/lib:stress",
+    ],
+    linkopts = shared_link(_LIBS_shm)[0],
+    additional_linker_inputs = shared_link(_LIBS_shm)[1],
+    visibility = ["//visibility:public"],
+)

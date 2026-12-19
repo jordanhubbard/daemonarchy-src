@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/fib_multibind/Makefile, read by hand: PROG=sink.
+cc_binary(
+    name = "sink",
+    srcs = ["sink.c"],
+    visibility = ["//visibility:public"],
+)

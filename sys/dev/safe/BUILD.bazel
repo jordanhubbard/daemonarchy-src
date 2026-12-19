@@ -1,0 +1,6 @@
+# Header-only package: safevar.h, which tools/tools/crypto/safestats includes by relative path.
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

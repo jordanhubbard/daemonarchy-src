@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/test/stress2/testcases/creat/Makefile with testcases/Makefile.inc: PROG=creat, LDADD=-lstress (the lib/ archive), CFLAGS -I ../../include.
+cc_binary(
+    name = "creat",
+    srcs = [
+        "creat.c",
+        "//tools/test/stress2:include/stress.h",
+    ],
+    copts = ["-Itools/test/stress2/include"],
+    deps = ["//tools/test/stress2/lib:stress"],
+    visibility = ["//visibility:public"],
+)

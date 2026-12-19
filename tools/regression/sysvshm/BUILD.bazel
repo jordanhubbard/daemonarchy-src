@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sysvshm/Makefile, read by hand: PROG=shmtest.
+cc_binary(
+    name = "shmtest",
+    srcs = ["shmtest.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,6 @@
+# Header-only package: ioat_test.h, which tools/tools/ioat reaches with CFLAGS+=-I sys/dev/ioat.
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

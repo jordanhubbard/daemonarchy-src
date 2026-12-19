@@ -1,0 +1,11 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/find-sb/Makefile, read by hand: PROG=find-sb.
+cc_binary(
+    name = "find-sb",
+    srcs = [
+        "find-sb.c",
+        "mini_ufs.h",
+    ],
+    visibility = ["//visibility:public"],
+)

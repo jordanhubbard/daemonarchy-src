@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/msocket_ifnet_remove/Makefile, read by hand: PROG=msocket_ifnet_remove.
+cc_binary(
+    name = "msocket_ifnet_remove",
+    srcs = ["msocket_ifnet_remove.c"],
+    visibility = ["//visibility:public"],
+)

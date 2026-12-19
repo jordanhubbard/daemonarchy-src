@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/unix_close_race/Makefile, read by hand: PROG=unix_close_race.
+cc_binary(
+    name = "unix_close_race",
+    srcs = ["unix_close_race.c"],
+    visibility = ["//visibility:public"],
+)

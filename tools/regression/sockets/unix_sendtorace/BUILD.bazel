@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/unix_sendtorace/Makefile, read by hand: PROG=unix_sendtorace.
+cc_binary(
+    name = "unix_sendtorace",
+    srcs = ["unix_sendtorace.c"],
+    visibility = ["//visibility:public"],
+)

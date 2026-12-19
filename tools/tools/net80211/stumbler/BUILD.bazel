@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/net80211/stumbler/Makefile, read by hand: PROG=stumbler, LIBADD=pcap tinfow ncursesw.
+_LIBS_stumbler = [
+    "//lib/libpcap:libpcap.so.8",
+    "//lib/ncurses/tinfo:libtinfow.so.9",
+    "//lib/ncurses/ncurses:libncursesw.so.9",
+]
+
+cc_binary(
+    name = "stumbler",
+    srcs = ["stumbler.c"],
+    deps = [
+        "//lib/libpcap:pcap_headers",
+        "//lib/ncurses/tinfo:tinfow_headers",
+        "//lib/ncurses/ncurses:ncursesw_headers",
+    ],
+    linkopts = shared_link(_LIBS_stumbler)[0],
+    additional_linker_inputs = shared_link(_LIBS_stumbler)[1],
+    visibility = ["//visibility:public"],
+)

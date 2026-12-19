@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/udpconnectjail/Makefile, read by hand: PROG=udpconnectjail.
+cc_binary(
+    name = "udpconnectjail",
+    srcs = ["udpconnectjail.c"],
+    visibility = ["//visibility:public"],
+)

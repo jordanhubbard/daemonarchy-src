@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/fsx/Makefile, read by hand: PROG=fsx.
+cc_binary(
+    name = "fsx",
+    srcs = ["fsx.c"],
+    visibility = ["//visibility:public"],
+)

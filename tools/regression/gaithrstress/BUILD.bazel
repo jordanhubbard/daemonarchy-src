@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/gaithrstress/Makefile, read by hand: PROG=gaithrstress, LIBADD=pthread.
+cc_binary(
+    name = "gaithrstress",
+    srcs = ["gaithrstress.c"],
+    linkopts = ["-lpthread"],
+    visibility = ["//visibility:public"],
+)

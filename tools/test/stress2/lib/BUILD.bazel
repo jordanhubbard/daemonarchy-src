@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# tools/test/stress2/lib/Makefile: LIB=stress, INTERNALLIB (static archive linked into every testcase), SRCS=main.c options.c
+# random_int.c resources.c, CFLAGS -fPIE and -I ../../include.
+cc_library(
+    name = "stress",
+    srcs = [
+        "main.c",
+        "options.c",
+        "random_int.c",
+        "resources.c",
+        "//tools/test/stress2:include/stress.h",
+    ],
+    copts = [
+        "-fPIE",
+        "-Itools/test/stress2/include",
+    ],
+    alwayslink = True,
+    visibility = ["//visibility:public"],
+)

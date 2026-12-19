@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/vimage/Makefile, read by hand: PROG=vimage, LIBADD=jail, MAN=vimage.8.
+_LIBS_vimage = ["//lib/libjail:libjail.so.1"]
+
+cc_binary(
+    name = "vimage",
+    srcs = ["vimage.c"],
+    deps = ["//lib/libjail:jail_headers"],
+    linkopts = shared_link(_LIBS_vimage)[0],
+    additional_linker_inputs = shared_link(_LIBS_vimage)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["vimage.8"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files(["vimage.8"])

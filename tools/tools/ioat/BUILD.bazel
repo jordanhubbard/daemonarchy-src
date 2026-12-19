@@ -1,0 +1,27 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/ioat/Makefile, read by hand: PROG=ioatcontrol, LIBADD=util, MAN=ioatcontrol.8.
+_LIBS_ioatcontrol = ["//lib/libutil:libutil.so.10"]
+
+cc_binary(
+    name = "ioatcontrol",
+    srcs = [
+        "ioatcontrol.c",
+        "//sys/dev/ioat:hdrs",
+    ],
+    copts = ["-Isys/dev/ioat"],
+    deps = ["//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS_ioatcontrol)[0],
+    additional_linker_inputs = shared_link(_LIBS_ioatcontrol)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["ioatcontrol.8"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files(["ioatcontrol.8"])

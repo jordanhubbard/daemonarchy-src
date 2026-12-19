@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/fstat/Makefile, read by hand: PROG=fstat.
+cc_binary(
+    name = "fstat",
+    srcs = ["fstat.c"],
+    visibility = ["//visibility:public"],
+)

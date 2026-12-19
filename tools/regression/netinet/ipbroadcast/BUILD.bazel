@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/ipbroadcast/Makefile, read by hand: PROG=ipbroadcast.
+cc_binary(
+    name = "ipbroadcast",
+    srcs = ["ipbroadcast.c"],
+    visibility = ["//visibility:public"],
+)

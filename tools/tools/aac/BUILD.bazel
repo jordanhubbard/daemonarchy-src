@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/aac/Makefile, read by hand: PROG=aac_checkq.
+cc_binary(
+    name = "aac_checkq",
+    srcs = ["aac_checkq.c"],
+    visibility = ["//visibility:public"],
+)

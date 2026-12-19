@@ -18,6 +18,9 @@ exports_files(
         "snmp_usm/*.def",
         "snmp_vacm/*.c",
         "snmp_vacm/*.def",
+        "tests/*.cc",
+        "tests/*.h",
+        "tests/*.hpp",
     ]),
     visibility = ["//visibility:public"],
 )

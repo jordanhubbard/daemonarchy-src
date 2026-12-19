@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/security/open_to_operation/Makefile, read by hand: PROG=open_to_operation.
+cc_binary(
+    name = "open_to_operation",
+    srcs = ["open_to_operation.c"],
+    visibility = ["//visibility:public"],
+)

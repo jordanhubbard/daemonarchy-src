@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/sortbench/Makefile, read by hand: PROG=sort_bench, LIBADD=m.
+_LIBS_sort_bench = ["//lib/msun:libm.so.5"]
+
+cc_binary(
+    name = "sort_bench",
+    srcs = ["sort_bench.c"],
+    deps = ["//lib/msun:m_headers"],
+    linkopts = shared_link(_LIBS_sort_bench)[0],
+    additional_linker_inputs = shared_link(_LIBS_sort_bench)[1],
+    visibility = ["//visibility:public"],
+)

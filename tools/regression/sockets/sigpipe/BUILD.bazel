@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/sigpipe/Makefile, read by hand: PROG=sigpipe.
+cc_binary(
+    name = "sigpipe",
+    srcs = ["sigpipe.c"],
+    visibility = ["//visibility:public"],
+)

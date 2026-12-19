@@ -1,0 +1,13 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/athstats/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): SRCS=main.c athstats.c ctrl.c (../common) and generated opt_ah.h and ah_osdep.h, CFLAGS -DATH_SUPPORT_ANI -DATH_SUPPORT_TDMA -I lib/libbsdstat -fbracket-depth=512, LIBADD=bsdstat.
+ath_prog(
+    name = "athstats",
+    srcs = ["main.c", "athstats.c", "athstats.h"],
+    common = ["ctrl.c"],
+    opt_ah = ["#define AH_DEBUG 1", "#define AH_DEBUG_COUNTRY 1"],
+    osdep = ["typedef void *HAL_SOFTC;", "typedef int HAL_BUS_TAG;", "typedef void *HAL_BUS_HANDLE;", "typedef uint32_t HAL_DMA_ADDR;"],
+    copts = ["-DATH_SUPPORT_ANI", "-DATH_SUPPORT_TDMA", "-Ilib/libbsdstat", "-fbracket-depth=512"],
+    deps = ["//lib/libbsdstat:bsdstat_headers"],
+    shared = ["//lib/libbsdstat:libprivatebsdstat.so.1"],
+)

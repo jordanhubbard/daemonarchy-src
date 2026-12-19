@@ -1,0 +1,18 @@
+# tools/tools/makeroot/Makefile, read by hand: SCRIPTS=makeroot.sh, MAN=makeroot.8. A script has no build step.
+filegroup(
+    name = "makeroot",
+    srcs = ["makeroot.sh"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["makeroot.8"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "makeroot.8",
+    "makeroot.sh",
+])

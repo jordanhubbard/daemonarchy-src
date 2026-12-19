@@ -1,0 +1,6 @@
+# Header-only package: if_mwlioctl.h, which tools/tools/mwl/mwlstats includes by relative path.
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

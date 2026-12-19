@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/usbtest/Makefile, read by hand: PROG=usbtest, SRCS=usbtest.c usb_msc_test.c usb_modem_test.c usb_control_ep_test.c, LIBADD=usb.
+_LIBS_usbtest = ["//lib/libusb:libusb.so.4"]
+
+cc_binary(
+    name = "usbtest",
+    srcs = [
+        "usb_control_ep_test.c",
+        "usb_modem_test.c",
+        "usb_msc_test.c",
+        "usb_msc_test.h",
+        "usbtest.c",
+        "usbtest.h",
+        "//sys/dev/usb/gadget:hdrs",
+    ],
+    copts = ["-Isys/dev/usb/gadget"],
+    deps = ["//lib/libusb:usb_headers"],
+    linkopts = shared_link(_LIBS_usbtest)[0],
+    additional_linker_inputs = shared_link(_LIBS_usbtest)[1],
+    visibility = ["//visibility:public"],
+)

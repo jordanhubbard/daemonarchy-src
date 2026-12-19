@@ -1,0 +1,9 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/athdecode/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): SRCS=main.c dumpregs_5210.c dumpregs_5211.c dumpregs_5212.c dumpregs_5416.c (../common on .PATH.c) and generated opt_ah.h.
+ath_prog(
+    name = "athdecode",
+    srcs = ["main.c"],
+    common = ["dumpregs_5210.c", "dumpregs_5211.c", "dumpregs_5212.c", "dumpregs_5416.c"],
+    opt_ah = ["#define AH_DEBUG 1", "#define AH_DEBUG_COUNTRY 1"],
+)

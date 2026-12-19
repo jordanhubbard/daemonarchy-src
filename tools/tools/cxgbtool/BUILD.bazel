@@ -1,0 +1,30 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+# tools/tools/cxgbtool/Makefile: PROG=cxgbtool, SRCS=cxgbtool.c, CFLAGS -I sys/dev/cxgb -I. -DCONFIG_T3_REGS -DCHELSIO_INTERNAL, WARNS=3.
+# reg_defs.c #includes the reg_defs_t3*.c register tables textually, so they are not compiled by themselves.
+cc_library(
+    name = "reg_defs",
+    textual_hdrs = [
+        "reg_defs.c",
+        "reg_defs_t3.c",
+        "reg_defs_t3b.c",
+        "reg_defs_t3c.c",
+    ],
+)
+
+cc_binary(
+    name = "cxgbtool",
+    srcs = [
+        "cxgbtool.c",
+        "version.h",
+        "//sys/dev/cxgb:hdrs",
+    ],
+    copts = [
+        "-Isys/dev/cxgb",
+        "-Itools/tools/cxgbtool",
+        "-DCONFIG_T3_REGS",
+        "-DCHELSIO_INTERNAL",
+    ],
+    deps = [":reg_defs"],
+    visibility = ["//visibility:public"],
+)

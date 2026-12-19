@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/iwn/iwnstats/Makefile, read by hand: PROG=iwnstats, SRCS=main.c iwn_ioctl.c.
+cc_binary(
+    name = "iwnstats",
+    srcs = [
+        "iwn_ioctl.c",
+        "iwn_ioctl.h",
+        "iwnstats.h",
+        "main.c",
+        "//sys/dev/iwn:hdrs",
+    ],
+    copts = [
+        "-Isys/dev/iwn",
+        "-Isys",
+    ],
+    visibility = ["//visibility:public"],
+)

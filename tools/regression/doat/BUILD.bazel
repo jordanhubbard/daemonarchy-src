@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/doat/Makefile, read by hand: PROG=doat.
+cc_binary(
+    name = "doat",
+    srcs = ["doat.c"],
+    visibility = ["//visibility:public"],
+)

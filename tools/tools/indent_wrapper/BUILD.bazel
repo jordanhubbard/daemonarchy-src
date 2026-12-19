@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/indent_wrapper/Makefile, read by hand: PROG=indent_wrapper, SRCS=indent_wrapper.c.
+cc_binary(
+    name = "indent_wrapper",
+    srcs = ["indent_wrapper.c"],
+    visibility = ["//visibility:public"],
+)

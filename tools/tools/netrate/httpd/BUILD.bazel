@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/netrate/httpd/Makefile, read by hand: PROG=httpd, LIBADD=pthread.
+cc_binary(
+    name = "httpd",
+    srcs = ["httpd.c"],
+    linkopts = ["-lpthread"],
+    visibility = ["//visibility:public"],
+)

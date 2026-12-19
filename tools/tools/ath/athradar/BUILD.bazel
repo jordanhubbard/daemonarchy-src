@@ -1,0 +1,8 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/athradar/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): SRCS=athradar.c and generated opt_ah.h.
+ath_prog(
+    name = "athradar",
+    srcs = ["athradar.c"],
+    opt_ah = ["#define AH_DEBUG 1", "#define AH_DEBUG_COUNTRY 1"],
+)

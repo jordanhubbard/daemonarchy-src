@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/sblock/Makefile, read by hand: PROG=sblock.
+cc_binary(
+    name = "sblock",
+    srcs = ["sblock.c"],
+    visibility = ["//visibility:public"],
+)

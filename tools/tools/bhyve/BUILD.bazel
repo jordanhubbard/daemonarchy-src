@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/bhyve/Makefile: PROGS=fwctl_fetch (x86 port I/O: inb/outw), MAN=, LIBADD.fwctl_fetch=util; amd64 only.
+_LIBS_fwctl_fetch = ["//lib/libutil:libutil.so.10"]
+
+cc_binary(
+    name = "fwctl_fetch",
+    srcs = ["fwctl_fetch.c"],
+    deps = ["//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS_fwctl_fetch)[0],
+    additional_linker_inputs = shared_link(_LIBS_fwctl_fetch)[1],
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+    visibility = ["//visibility:public"],
+)

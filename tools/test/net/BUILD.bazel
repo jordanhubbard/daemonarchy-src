@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/test/net/Makefile: PROGS=listen connect.
+cc_binary(
+    name = "listen",
+    srcs = ["listen.c"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "connect",
+    srcs = ["connect.c"],
+    visibility = ["//visibility:public"],
+)

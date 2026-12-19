@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/regression/geom/MdLoad/Makefile, read by hand: PROG=MdLoad, LIBADD=sbuf bsdxml.
+_LIBS_MdLoad = [
+    "//lib/libsbuf:libsbuf.so.6",
+    "//lib/libexpat:libbsdxml.so.4",
+]
+
+cc_binary(
+    name = "MdLoad",
+    srcs = ["MdLoad.c"],
+    deps = [
+        "//lib/libsbuf:sbuf_headers",
+        "//lib/libexpat:bsdxml_headers",
+    ],
+    linkopts = shared_link(_LIBS_MdLoad)[0],
+    additional_linker_inputs = shared_link(_LIBS_MdLoad)[1],
+    visibility = ["//visibility:public"],
+)

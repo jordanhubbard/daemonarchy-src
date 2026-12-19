@@ -1,0 +1,21 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/mwl/mwlstats/Makefile, read by hand: PROG=mwlstats, SRCS=main.c mwlstats.c, LIBADD=bsdstat.
+_LIBS_mwlstats = ["//lib/libbsdstat:libprivatebsdstat.so.1"]
+
+cc_binary(
+    name = "mwlstats",
+    srcs = [
+        "main.c",
+        "mwlstats.c",
+        "mwlstats.h",
+        "//sys/net80211:hdrs",
+        "//sys/dev/mwl:hdrs",
+    ],
+    copts = ["-Ilib/libbsdstat"],
+    deps = ["//lib/libbsdstat:bsdstat_headers"],
+    linkopts = shared_link(_LIBS_mwlstats)[0],
+    additional_linker_inputs = shared_link(_LIBS_mwlstats)[1],
+    visibility = ["//visibility:public"],
+)

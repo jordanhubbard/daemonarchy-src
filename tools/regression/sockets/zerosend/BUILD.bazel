@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/zerosend/Makefile, read by hand: PROG=zerosend.
+cc_binary(
+    name = "zerosend",
+    srcs = ["zerosend.c"],
+    visibility = ["//visibility:public"],
+)

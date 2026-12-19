@@ -1,0 +1,3 @@
+# tools/tools/mctest/Makefile: PROG_CXX=mctest, LIBADD=pthread. mctest.cc does not compile with the current libc++ (std::bind result compared
+# with int), so only the header tools/tools/mcgrab shares is exported here.
+exports_files(["mctest.h"], visibility = ["//visibility:public"])

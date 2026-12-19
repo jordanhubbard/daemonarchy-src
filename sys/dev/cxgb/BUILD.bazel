@@ -1,0 +1,6 @@
+# Header-only package: cxgb_ioctl.h and the register headers tools/tools/cxgbtool compiles against (CFLAGS+=-I sys/dev/cxgb).
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h", "common/*.h"]),
+    visibility = ["//visibility:public"],
+)

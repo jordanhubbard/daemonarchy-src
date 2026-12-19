@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/test/malloc/Makefile: PROG=malloc (main.c), MAN=; calls sbrk(), which libc no longer exports on arm64, so amd64 only.
+cc_binary(
+    name = "malloc",
+    srcs = ["main.c"],
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+    visibility = ["//visibility:public"],
+)

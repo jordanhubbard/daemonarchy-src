@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/iwi/Makefile, read by hand: PROG=iwistats.
+cc_binary(
+    name = "iwistats",
+    srcs = ["iwistats.c"],
+    visibility = ["//visibility:public"],
+)

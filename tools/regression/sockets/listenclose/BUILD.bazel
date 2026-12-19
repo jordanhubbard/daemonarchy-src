@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/listenclose/Makefile, read by hand: PROG=listenclose.
+cc_binary(
+    name = "listenclose",
+    srcs = ["listenclose.c"],
+    visibility = ["//visibility:public"],
+)

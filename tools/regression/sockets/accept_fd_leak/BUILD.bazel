@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/accept_fd_leak/Makefile, read by hand: PROG=accept_fd_leak.
+cc_binary(
+    name = "accept_fd_leak",
+    srcs = ["accept_fd_leak.c"],
+    visibility = ["//visibility:public"],
+)

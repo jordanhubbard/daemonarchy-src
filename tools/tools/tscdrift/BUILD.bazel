@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/tscdrift/Makefile: PROG=tscdrift (x86 rdtsc assembly), LIBADD=pthread m, MAN=; amd64 only.
+_LIBS_tscdrift = ["//lib/msun:libm.so.5"]
+
+cc_binary(
+    name = "tscdrift",
+    srcs = ["tscdrift.c"],
+    deps = ["//lib/msun:m_headers"],
+    linkopts = ["-lpthread"] + shared_link(_LIBS_tscdrift)[0],
+    additional_linker_inputs = shared_link(_LIBS_tscdrift)[1],
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+    visibility = ["//visibility:public"],
+)

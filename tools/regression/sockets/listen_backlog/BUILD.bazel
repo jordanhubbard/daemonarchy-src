@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/listen_backlog/Makefile, read by hand: PROG=listen_backlog.
+cc_binary(
+    name = "listen_backlog",
+    srcs = ["listen_backlog.c"],
+    visibility = ["//visibility:public"],
+)

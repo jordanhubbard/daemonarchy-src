@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/include/tgmath/Makefile, read by hand: PROG=tgmath.
+cc_binary(
+    name = "tgmath",
+    srcs = ["tgmath.c"],
+    visibility = ["//visibility:public"],
+)

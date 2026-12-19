@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/net80211/wesside/wesside/Makefile, read by hand: PROG=wesside, SRCS=wesside.c aircrack-ptw-lib.c, LIBADD=z.
+_LIBS_wesside = ["//lib/libz:libz.so.6"]
+
+cc_binary(
+    name = "wesside",
+    srcs = [
+        "aircrack-ptw-lib.c",
+        "aircrack-ptw-lib.h",
+        "wesside.c",
+    ],
+    deps = ["//lib/libz:z_headers"],
+    linkopts = shared_link(_LIBS_wesside)[0],
+    additional_linker_inputs = shared_link(_LIBS_wesside)[1],
+    visibility = ["//visibility:public"],
+)

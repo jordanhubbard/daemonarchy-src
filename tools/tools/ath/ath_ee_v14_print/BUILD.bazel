@@ -1,0 +1,7 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/ath_ee_v14_print/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): PROG=ath_ee_v14_print.
+ath_prog(
+    name = "ath_ee_v14_print",
+    srcs = ["ath_ee_v14_print.c"],
+)

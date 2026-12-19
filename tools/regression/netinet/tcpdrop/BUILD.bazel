@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/tcpdrop/Makefile, read by hand: PROG=tcpdrop.
+cc_binary(
+    name = "tcpdrop",
+    srcs = ["tcpdrop.c"],
+    visibility = ["//visibility:public"],
+)

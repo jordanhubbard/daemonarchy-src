@@ -1,0 +1,12 @@
+# Header-only package: the ath driver headers that tools/tools/ath programs compile against (CFLAGS+=-I sys/dev/ath
+# -I sys/dev/ath/ath_hal, and <dev/ath/if_ath_alq.h> from the sys/ include root); ath_hal sources some of them list on .PATH.
+filegroup(
+    name = "hdrs",
+    srcs = glob(["**/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+exports_files(
+    glob(["ath_hal/*.c"]),
+    visibility = ["//visibility:public"],
+)

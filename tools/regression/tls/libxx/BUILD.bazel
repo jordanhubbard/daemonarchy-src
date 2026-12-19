@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/tls/libxx/Makefile: SHLIB_NAME=libxx.so, SRCS=xx.c (thread-local variables xx1, xx2, xxa; a shared object with no version).
+cc_binary(
+    name = "libxx.so",
+    srcs = ["xx.c"],
+    linkopts = ["-Wl,-soname,libxx.so"],
+    linkshared = True,
+    visibility = ["//visibility:public"],
+)

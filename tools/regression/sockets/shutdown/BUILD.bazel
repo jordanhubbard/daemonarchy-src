@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/shutdown/Makefile, read by hand: PROG=shutdown.
+cc_binary(
+    name = "shutdown",
+    srcs = ["shutdown.c"],
+    visibility = ["//visibility:public"],
+)

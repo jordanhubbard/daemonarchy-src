@@ -1,0 +1,3 @@
+# tools/tools/shlib-compat/test/Makefile: SUBDIR=libtest1 libtest2 libtest3 libtestsys. test/Makefile.inc gives each library
+# VERSION_DEF=../Versions.def and its own Symbol.map.
+exports_files(["Versions.def"], visibility = ["//visibility:public"])

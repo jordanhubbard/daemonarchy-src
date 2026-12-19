@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/tcpstream/Makefile, read by hand: PROG=tcpstream.
+cc_binary(
+    name = "tcpstream",
+    srcs = ["tcpstream.c"],
+    visibility = ["//visibility:public"],
+)

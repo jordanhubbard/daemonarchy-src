@@ -1,0 +1,7 @@
+# Header-only package: the ath HAL headers under sys/contrib/dev/ath/ath_hal that tools/tools/ath programs reach with
+# CFLAGS+=-I sys/contrib/dev/ath/ath_hal.
+filegroup(
+    name = "hdrs",
+    srcs = glob(["ath_hal/**/*.h"]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/intel-ucode-split/Makefile, read by hand: PROG=intel-ucode-split.
+cc_binary(
+    name = "intel-ucode-split",
+    srcs = ["intel-ucode-split.c"],
+    visibility = ["//visibility:public"],
+)

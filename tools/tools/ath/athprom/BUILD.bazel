@@ -1,0 +1,15 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/athprom/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): SRCS=athprom.c and generated opt_ah.h, CFLAGS -DDIR_TEMPLATE=/usr/local/libdata/athprom; the eeprom-* templates are installed there.
+ath_prog(
+    name = "athprom",
+    srcs = ["athprom.c"],
+    opt_ah = ["#define AH_DEBUG 1", "#define AH_DEBUG_COUNTRY 1"],
+    copts = ["-DDIR_TEMPLATE=\\\"/usr/local/libdata/athprom\\\""],
+)
+
+filegroup(
+    name = "templates",
+    srcs = glob(["eeprom-*"]),
+    visibility = ["//visibility:public"],
+)

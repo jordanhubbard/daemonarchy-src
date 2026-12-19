@@ -1,0 +1,17 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/test/stress2/testcases/thr1/Makefile with testcases/Makefile.inc: PROG=thr1, LDADD=-lstress (the lib/ archive), CFLAGS -I ../../include.
+cc_binary(
+    name = "thr1",
+    srcs = [
+        "thr1.c",
+        "//tools/test/stress2:include/stress.h",
+    ],
+    copts = [
+        "-Itools/test/stress2/include",
+        "-pthread",
+    ],
+    deps = ["//tools/test/stress2/lib:stress"],
+    linkopts = ["-lpthread"],
+    visibility = ["//visibility:public"],
+)

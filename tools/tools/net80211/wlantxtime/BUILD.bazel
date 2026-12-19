@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/net80211/wlantxtime/Makefile, read by hand: PROG=wlantxtime.
+cc_binary(
+    name = "wlantxtime",
+    srcs = ["wlantxtime.c"],
+    visibility = ["//visibility:public"],
+)

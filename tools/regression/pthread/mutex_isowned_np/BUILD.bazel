@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/pthread/mutex_isowned_np/Makefile, read by hand: PROG=mutex_isowned_np, LIBADD=pthread.
+cc_binary(
+    name = "mutex_isowned_np",
+    srcs = ["mutex_isowned_np.c"],
+    linkopts = ["-lpthread"],
+    visibility = ["//visibility:public"],
+)

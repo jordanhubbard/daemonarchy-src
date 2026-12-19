@@ -1,0 +1,6 @@
+# Header-only package: the wtap ioctl headers tools/tools/wtap programs compile against (CFLAGS+=-I sys/dev/wtap).
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h", "plugins/*.h"]),
+    visibility = ["//visibility:public"],
+)

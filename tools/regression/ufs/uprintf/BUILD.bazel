@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/ufs/uprintf/Makefile, read by hand: PROG=ufs_uprintf.
+cc_binary(
+    name = "ufs_uprintf",
+    srcs = ["ufs_uprintf.c"],
+    visibility = ["//visibility:public"],
+)

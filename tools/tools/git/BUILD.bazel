@@ -1,0 +1,29 @@
+# tools/tools/git/Makefile, read by hand: SCRIPTS=git-arc.sh git-mfc, MAN=git-arc.1 git-mfc.1. A script has no build step.
+filegroup(
+    name = "git-arc",
+    srcs = ["git-arc.sh"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "git-mfc_script",
+    srcs = ["git-mfc"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = [
+        "git-arc.1",
+        "git-mfc.1",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "git-arc.1",
+    "git-arc.sh",
+    "git-mfc",
+    "git-mfc.1",
+])
