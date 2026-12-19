@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/rs/Makefile: PROG_CXX=rs (rs.cc); no LIBADD. The Makefile links with ${CXX}, which adds -lc++ -lm; here linkopts do.
+
+cc_binary(
+    name = "rs",
+    srcs = ["rs.cc"],
+    linkopts = ["-lc++", "-lm"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,17 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# lib/libopenbsd/Makefile: LIB=openbsd, INTERNALLIB (a static archive only, never installed), SRCS=imsg-buffer.c imsg.c ohash.c
+# getdtablecount.c (recallocarray.c only when BOOTSTRAPPING), CFLAGS -I${.CURDIR}. Consumers compile with -I lib/libopenbsd.
+cc_library(
+    name = "openbsd",
+    srcs = [
+        "getdtablecount.c",
+        "imsg-buffer.c",
+        "imsg.c",
+        "ohash.c",
+    ],
+    hdrs = glob(["*.h", "sys/*.h"]),
+    includes = ["."],
+    alwayslink = True,
+    visibility = ["//visibility:public"],
+)

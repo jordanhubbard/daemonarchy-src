@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Headers usr.bin/mkcsmapper compiles with (-I lib/libiconv_modules/mapper_std).
+cc_library(
+    name = "mapper_std_headers",
+    hdrs = glob(["*.h"]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)

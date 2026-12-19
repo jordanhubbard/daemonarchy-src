@@ -1,0 +1,39 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# ldef.h and the lex_c and yacc_c outputs are also used by usr.bin/mkcsmapper_static.
+exports_files(["ldef.h"])
+
+# usr.bin/mkcsmapper/Makefile (and Makefile.inc): PROG=mkcsmapper, SRCS=lex.l yacc.y (nothing else: BOOTSTRAPPING is not defined, so the
+# citrus code comes from libc), CFLAGS -I${.CURDIR} -I usr.bin/mkcsmapper -I lib/libc/iconv -I lib/libiconv_modules/mapper_std. bsd.dep.mk turns lex.l into lex.c with `lex -o` and yacc.y into
+# yacc.c and yacc.h with `yacc -d -o` (YFLAGS=-d); those two host tools are used the same way here.
+genrule(
+    name = "lex_c",
+    srcs = ["lex.l"],
+    outs = ["lex.c"],
+    cmd = "/usr/bin/lex -o$@ $<",
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "yacc_c",
+    srcs = ["yacc.y"],
+    outs = [
+        "yacc.c",
+        "yacc.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location yacc.c) $<",
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "mkcsmapper",
+    srcs = [
+        "ldef.h",
+        "//lib/libc:iconv_headers",
+        ":lex_c",
+        ":yacc_c",
+    ],
+    copts = ["-Iusr.bin/mkcsmapper", "-Ilib/libc/iconv"],
+    deps = ["//lib/libiconv_modules/mapper_std:mapper_std_headers"],
+    visibility = ["//visibility:public"],
+)
