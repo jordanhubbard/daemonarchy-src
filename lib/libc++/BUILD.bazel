@@ -1,5 +1,5 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
-load("//lib/libc:libc.bzl", "static_archive")
+load("//lib/libc:libc.bzl", "AARCH64_BUILTINS", "static_archive")
 
 # lib/libc++/Makefile, read by hand: LIB=c++, SHLIB_MAJOR=1, SHLIBDIR=/lib, SHLIB_LDSCRIPT=libc++.ldscript, LIBADD=cxxrt, WARNS=0,
 # C++ standard c++23 (clang), no VERSION_MAP. SRCS are the 55 libcxx/src files below. CFLAGS: -isystem libcxx/src, this directory
@@ -124,11 +124,7 @@ COPTS = [
     "-fno-semantic-interposition",
     "-fvisibility-inlines-hidden",
     "-fvisibility=hidden",
-] + select({
-    # The installed library has no __aarch64_* outline atomics references; with them the shared object would not load.
-    "@platforms//cpu:aarch64": ["-mno-outline-atomics"],
-    "//conditions:default": [],
-})
+]
 
 HDRS = [
     ":headers",
@@ -180,7 +176,7 @@ cc_binary(
         "-Wl,$(location //lib/libcxxrt:libcxxrt.so.1)",
         "-Wl,$(location //lib/libgcc_s:libgcc_s.so.1)",
         "-Wl,$(location //lib/libc:libc.so.7)",
-    ],
+    ] + AARCH64_BUILTINS,
     additional_linker_inputs = [
         "//lib/libcxxrt:libcxxrt.so.1",
         "//lib/libgcc_s:libgcc_s.so.1",

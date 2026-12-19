@@ -5,9 +5,10 @@ load("//lib/libc:libc.bzl", "shared_object", "static_archive")
 # guard.cc libelftc_dem_gnu3.c memory.cc stdexcept.cc terminate.cc typeinfo.cc from contrib/libcxxrt, CFLAGS -isystem contrib/libcxxrt
 # -nostdinc++, C++ standard gnu++17 (bsd.sys.mk). Shared objects are compiled -fPIC -DPIC. No Version.map.<MACHINE> exists for amd64 or
 # aarch64 (only arm), so VERSION_MAP is Version-64.map: Version.map with %%NEW_DELETE_TYPE%% replaced by long (LP64).
-# aarch64 adds -mno-outline-atomics: the installed library has no __aarch64_* references (they would be unresolved at run time).
+# Outline atomics stay on (clang's default, as in the make build); shared_object links libgcc.a statically on aarch64, as the installed library does.
 # Linked as installed: NEEDED libgcc_s.so.1 and libc.so.7, no default libraries. The compiler-rt builtins the installed library links in
-# statically are taken from libgcc_s.so.1 at run time instead (the shared object comes first on the link line).
+# statically are taken from libgcc_s.so.1 at run time instead (the shared object comes first on the link line), except the aarch64
+# outline atomics helpers, which libgcc.a supplies (shared_object).
 #   :libcxxrt.so.1  soname libcxxrt.so.1
 #   :libcxxrt_a     libcxxrt.a
 
@@ -30,10 +31,7 @@ SRCS = [
         name = "cxxrt" + suffix,
         srcs = ["//contrib/libcxxrt:" + s for s in SRCS],
         textual_hdrs = ["//contrib/libcxxrt:headers"],
-        copts = ["-w", "-isystem", "contrib/libcxxrt", "-nostdinc++"] + extra + select({
-            "@platforms//cpu:aarch64": ["-mno-outline-atomics"],
-            "//conditions:default": [],
-        }),
+        copts = ["-w", "-isystem", "contrib/libcxxrt", "-nostdinc++"] + extra,
         cxxopts = ["-std=gnu++17"],
         alwayslink = True,
         visibility = ["//visibility:public"],
