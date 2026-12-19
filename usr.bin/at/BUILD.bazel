@@ -39,3 +39,10 @@ filegroup(
     srcs = [":at_1"],
     visibility = ["//visibility:public"],
 )
+
+# The headers of usr.bin/at, which libexec/atrun compiles with -I of this directory.
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

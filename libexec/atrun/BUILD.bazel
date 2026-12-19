@@ -1,0 +1,43 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# libexec/atrun/Makefile and usr.bin/at/Makefile.inc, read by hand: PROG=atrun, SRCS=atrun.c gloadavg.c,
+# CFLAGS from Makefile.inc with its defaults (as in usr.bin/at) + -I usr.bin/at -I libexec/atrun -DLOGIN_CAP -DPAM,
+# WFORMAT=0, LIBADD=pam util, linked shared by path as shipped. atrun.8 (made from atrun.man) is not built.
+_LIBS = [
+    "//lib/libpam/libpam:libpam.so.6",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "atrun",
+    srcs = [
+        "atrun.c",
+        "gloadavg.c",
+        "gloadavg.h",
+        "//usr.bin/at:hdrs",
+    ],
+    copts = [
+        "-Iusr.bin/at",
+        "-Ilibexec/atrun",
+        "-DLOGIN_CAP",
+        "-DPAM",
+        "-DATJOB_DIR=\\\"/var/at/jobs/\\\"",
+        "-DLFILE=\\\"/var/at/jobs//.lockfile\\\"",
+        "-DLOADAVG_MX=1.5",
+        "-DATSPOOL_DIR=\\\"/var/at/spool\\\"",
+        "-DDAEMON_UID=1",
+        "-DDAEMON_GID=1",
+        "-DDEFAULT_BATCH_QUEUE=\\'E\\'",
+        "-DDEFAULT_AT_QUEUE=\\'c\\'",
+        "-DPERM_PATH=\\\"/var/at/\\\"",
+        "-Wno-format",
+    ],
+    deps = [
+        "//lib/libpam/libpam:pam_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

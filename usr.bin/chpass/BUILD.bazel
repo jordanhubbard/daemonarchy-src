@@ -1,0 +1,6 @@
+# usr.bin/chpass: the program is not converted yet (it needs libypclnt, which has no native rule). Files that
+# usr.sbin/rpc.yppasswdd takes from here through .PATH and -I are exported.
+exports_files([
+    "chpass.h",
+    "util.c",
+])
