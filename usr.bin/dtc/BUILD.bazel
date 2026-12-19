@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//lib/libc++:cxx.bzl", "cxx_link")
+
+# usr.bin/dtc/Makefile, read by hand: PROG_CXX=dtc, SRCS=dtc.cc input_buffer.cc string.cc dtb.cc fdt.cc checking.cc, MAN=dtc.1, WARNS=3,
+# CXXFLAGS -fno-rtti -fno-exceptions (and the bsd.sys.mk standard, gnu++17). No LIBADD; linked with the C++ driver, so libc++, libcxxrt and libm
+# (NEEDED as installed: libc++.so.1 libcxxrt.so.1 libm.so.5 libc.so.7, no libgcc_s) come from //lib/libc++:cxx.bzl.
+
+cc_binary(
+    name = "dtc",
+    srcs = [
+        "dtc.cc",
+        "input_buffer.cc",
+        "string.cc",
+        "dtb.cc",
+        "fdt.cc",
+        "checking.cc",
+    ] + glob(["*.hh"]),
+    copts = ["-fno-rtti", "-fno-exceptions"],
+    cxxopts = ["-std=gnu++17"],
+    linkopts = cxx_link(gcc_s = False)[0],
+    additional_linker_inputs = cxx_link(gcc_s = False)[1],
+    visibility = ["//visibility:public"],
+)

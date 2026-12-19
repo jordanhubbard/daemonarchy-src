@@ -1,0 +1,77 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//lib/libc++:cxx.bzl", "cxx_link")
+
+# sbin/devd/Makefile, read by hand: PROG_CXX=devd, SRCS=devd.cc token.l parse.y y.tab.h, MAN=devd.8 devd.conf.5, LIBADD=util, WARNS=6,
+# CFLAGS -I. -I${.CURDIR} (clang: -Wno-missing-variable-declarations). As bsd.dep.mk does with y.tab.h in SRCS: `yacc -d parse.y` (y.tab.c becomes
+# parse.c, y.tab.h is kept) and `lex -t token.l > token.c`. YFLAGS -v only writes y.output. Linked with the C++ driver: libc++, libcxxrt,
+# libm and libgcc_s by path (//lib/libc++:cxx.bzl), libutil shared by path as shipped.
+# The configuration files the Makefile installs under /etc (devd.conf) and /etc/devd are the :conf and :devd_conf groups; their
+# per-feature selection (MK_ACPI, MK_AUTOFS, MK_BLUETOOTH, MK_HYPERV, MK_SOUND, MK_USB, MK_ZFS all default on; apple.conf is powerpc only) is
+# listed as it applies to amd64 and aarch64.
+
+genrule(
+    name = "parse_c",
+    srcs = ["parse.y"],
+    outs = [
+        "parse.c",
+        "y.tab.h",
+    ],
+    cmd = "cd $(@D) && /usr/bin/yacc -d $$OLDPWD/$(location parse.y) && mv y.tab.c parse.c",
+)
+
+genrule(
+    name = "token_c",
+    srcs = ["token.l"],
+    outs = ["token.c"],
+    cmd = "/usr/bin/lex -t $(location token.l) > $@",
+)
+
+_LIBS = ["//lib/libutil:libutil.so.10"]
+
+cc_binary(
+    name = "devd",
+    srcs = [
+        "devd.cc",
+        ":parse_c",
+        ":token_c",
+    ] + glob(["*.h", "*.hh"]),
+    copts = [
+        "-Isbin/devd",
+        "-I$(BINDIR)/sbin/devd",
+        "-Wno-missing-variable-declarations",
+    ],
+    cxxopts = ["-std=gnu++17"],
+    deps = ["//lib/libutil:util_headers"],
+    linkopts = cxx_link(_LIBS)[0],
+    additional_linker_inputs = cxx_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "conf",
+    srcs = ["devd.conf"],
+    visibility = ["//visibility:public"],
+)
+
+# /etc/devd/*.conf: DEVD, AUTOFS, DHCLIENT, POWERPROFILE (amd64, arm64), CONSOLE, BLUETOOTH, HYPERV, NVME, SND, USB and ZFS groups.
+filegroup(
+    name = "devd_conf",
+    srcs = [
+        "asus.conf",
+        "autofs.conf",
+        "bluetooth.conf",
+        "devmatch.conf",
+        "dhclient.conf",
+        "growfs_postboot.conf",
+        "hyperv.conf",
+        "moused.conf",
+        "nvmf.conf",
+        "power_profile.conf",
+        "snd.conf",
+        "syscons.conf",
+        "uath.conf",
+        "ulpt.conf",
+        "zfs.conf",
+    ],
+    visibility = ["//visibility:public"],
+)

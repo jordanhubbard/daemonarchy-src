@@ -1,0 +1,47 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//lib/libc:libc.bzl", "static_archive")
+load("//lib/libc++:cxx.bzl", "CXX_SHARED", "GCC_S")
+load("//lib/libz:zl.bzl", "freebsd_lib_ex")
+
+# lib/libdevdctl/Makefile, read by hand: LIB_CXX=devdctl, PRIVATELIB, SHLIB_MAJOR=0 (so libprivatedevdctl.so.0 and a static archive), SRCS=consumer.cc
+# event.cc event_factory.cc exception.cc guid.cc, INCS=consumer.h event.h event_factory.h exception.h guid.h installed under
+# /usr/include/devdctl, WARNS=3, CXXWARNFLAGS -Wno-deprecated-declarations. Linked with the C++ driver: libc++, libcxxrt, libm and libgcc_s by
+# path (//lib/libc++:cxx.bzl), as the installed library is.
+#   :libprivatedevdctl.so.0   the shared object
+#   :libprivatedevdctl_a      libprivatedevdctl.a
+#   :devdctl_prefixed         the headers as <devdctl/consumer.h> and so on, for cddl/usr.sbin/zfsd
+
+_HDRS = [
+    "consumer.h",
+    "event.h",
+    "event_factory.h",
+    "exception.h",
+    "guid.h",
+]
+
+# The headers are included as <devdctl/...>, the directory they are installed to.
+cc_library(
+    name = "devdctl_prefixed",
+    hdrs = _HDRS,
+    include_prefix = "devdctl",
+    strip_include_prefix = ".",
+    visibility = ["//visibility:public"],
+)
+
+freebsd_lib_ex(
+    name = "devdctl",
+    shlib_major = 0,
+    private = True,
+    srcs = [
+        "consumer.cc",
+        "event.cc",
+        "event_factory.cc",
+        "exception.cc",
+        "guid.cc",
+    ],
+    hdrs = _HDRS,
+    copts = ["-Wno-deprecated-declarations", "-Ilib/libdevdctl", "-std=gnu++17"],
+    shared_deps = CXX_SHARED + [GCC_S],
+)
+
+static_archive(name = "libprivatedevdctl_a", out = "libprivatedevdctl.a", deps = [":devdctl"], visibility = ["//visibility:public"])
