@@ -1,0 +1,5 @@
+# Sources of file(1) and libmagic, named by label from lib/libmagic and usr.bin/file.
+exports_files(
+    glob(["src/*"]),
+    visibility = ["//visibility:public"],
+)
