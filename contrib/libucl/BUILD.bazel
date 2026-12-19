@@ -16,3 +16,6 @@ filegroup(
         "klib/*.h",
     ]),
 )
+
+# lua_ucl.c of the flua ucl module (libexec/flua/libucl: .PATH contrib/libucl/lua).
+exports_files(["lua/lua_ucl.c"])

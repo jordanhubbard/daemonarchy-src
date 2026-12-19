@@ -1,0 +1,43 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/ngctl/Makefile: PROG=ngctl, SRCS=main.c mkpeer.c config.c connect.c dot.c name.c show.c list.c msg.c debug.c
+# shutdown.c rmhook.c status.c types.c write.c, CFLAGS+= -DEDITLINE, LIBADD=netgraph edit pthread and, with MK_JAIL
+# (on by default) -DJAIL and jail. All linked shared by path as shipped (pthread is libthr.so.3).
+_LIBS = [
+    "//lib/libnetgraph:libnetgraph.so.4",
+    "//lib/libedit:libedit.so.8",
+    "//lib/libjail:libjail.so.1",
+    "//lib/libthr:libthr.so.3",
+]
+
+cc_binary(
+    name = "ngctl",
+    srcs = [
+        "config.c",
+        "connect.c",
+        "debug.c",
+        "dot.c",
+        "list.c",
+        "main.c",
+        "mkpeer.c",
+        "msg.c",
+        "name.c",
+        "ngctl.h",
+        "rmhook.c",
+        "show.c",
+        "shutdown.c",
+        "status.c",
+        "types.c",
+        "write.c",
+    ],
+    copts = ["-DEDITLINE", "-DJAIL"],
+    deps = [
+        "//lib/libnetgraph:netgraph_headers",
+        "//lib/libedit:edit_headers",
+        "//lib/libjail:jail_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

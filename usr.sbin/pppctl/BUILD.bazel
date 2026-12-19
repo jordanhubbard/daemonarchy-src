@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/pppctl/Makefile: PROG=pppctl (pppctl.c), LIBADD=edit pthread, linked shared by path as shipped (pthread is
+# libthr.so.3).
+_LIBS = [
+    "//lib/libedit:libedit.so.8",
+    "//lib/libthr:libthr.so.3",
+]
+
+cc_binary(
+    name = "pppctl",
+    srcs = ["pppctl.c"],
+    deps = ["//lib/libedit:edit_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

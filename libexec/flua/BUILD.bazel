@@ -42,3 +42,105 @@ cc_binary(
     additional_linker_inputs = shared_link(_LIBS)[1],
     visibility = ["//visibility:public"],
 )
+
+# The flua modules, loadable shared objects (SHLIB_NAME=<name>.so, no version; the soname is the file name; installed
+# in /usr/lib/flua). libexec/flua/Makefile.inc: CFLAGS+= -I contrib/lua/src -I lib/liblua -I libexec/flua. Each
+# Makefile.inc/Makefile of the module directories was read by hand. LIBADD libraries are linked shared by path as
+# shipped. liblyaml (yaml.so, needs libprivateyaml and contrib/lyaml) is not converted: libyaml has no native rule.
+_MOD_COPTS = [
+    "-Icontrib/lua/src",
+    "-Ilib/liblua",
+    "-Ilibexec/flua",
+]
+
+_MOD_HDRS = ["bootstrap.h", "//lib/liblua:luaconf.local.h"]
+
+_MOD_DEPS = ["//lib/liblua:lua_headers"]
+
+# lfbsd: SRCS=lfbsd.c
+cc_binary(
+    name = "fbsd.so",
+    srcs = ["lfbsd/lfbsd.c", "lfbsd/lfbsd.h"] + _MOD_HDRS,
+    copts = _MOD_COPTS,
+    deps = _MOD_DEPS,
+    linkshared = True,
+    linkopts = ["-Wl,-soname,fbsd.so"],
+    visibility = ["//visibility:public"],
+)
+
+# lfs: SRCS=lfs.c
+cc_binary(
+    name = "lfs.so",
+    srcs = ["lfs/lfs.c", "lfs/lfs.h"] + _MOD_HDRS,
+    copts = _MOD_COPTS,
+    deps = _MOD_DEPS,
+    linkshared = True,
+    linkopts = ["-Wl,-soname,lfs.so"],
+    visibility = ["//visibility:public"],
+)
+
+# libhash: SRCS=lhash.c, LIBADD=md
+cc_binary(
+    name = "hash.so",
+    srcs = ["libhash/lhash.c", "libhash/lhash.h"] + _MOD_HDRS,
+    copts = _MOD_COPTS,
+    deps = _MOD_DEPS + ["//lib/libmd:md_headers"],
+    linkshared = True,
+    linkopts = ["-Wl,-soname,hash.so"] + shared_link(["//lib/libmd:libmd.so.7"])[0],
+    additional_linker_inputs = ["//lib/libmd:libmd.so.7"],
+    visibility = ["//visibility:public"],
+)
+
+# libjail: SRCS=lua_jail.c, LIBADD=jail
+cc_binary(
+    name = "jail.so",
+    srcs = ["libjail/lua_jail.c"] + _MOD_HDRS,
+    copts = _MOD_COPTS,
+    deps = _MOD_DEPS + ["//lib/libjail:jail_headers"],
+    linkshared = True,
+    linkopts = ["-Wl,-soname,jail.so"] + shared_link(["//lib/libjail:libjail.so.1"])[0],
+    additional_linker_inputs = ["//lib/libjail:libjail.so.1"],
+    visibility = ["//visibility:public"],
+)
+
+# libucl: SRCS=lua_ucl.c from contrib/libucl/lua, CFLAGS+= -I contrib/libucl/include -I src -I uthash, LIBADD=ucl
+# (libprivateucl.so.1; WARNS=2).
+cc_binary(
+    name = "ucl.so",
+    srcs = [
+        "//contrib/libucl:lua/lua_ucl.c",
+        "//contrib/libucl:headers",
+    ] + _MOD_HDRS,
+    copts = _MOD_COPTS + [
+        "-Icontrib/libucl/include",
+        "-Icontrib/libucl/src",
+        "-Icontrib/libucl/uthash",
+    ],
+    deps = _MOD_DEPS + ["//lib/libucl:ucl_headers"],
+    linkshared = True,
+    linkopts = ["-Wl,-soname,ucl.so"] + shared_link(["//lib/libucl:libprivateucl.so.1"])[0],
+    additional_linker_inputs = ["//lib/libucl:libprivateucl.so.1"],
+    visibility = ["//visibility:public"],
+)
+
+# libfreebsd/kenv: SRCS=kenv.c (SHLIBDIR /usr/lib/flua/freebsd)
+cc_binary(
+    name = "freebsd/kenv.so",
+    srcs = ["libfreebsd/kenv/kenv.c"] + _MOD_HDRS,
+    copts = _MOD_COPTS,
+    deps = _MOD_DEPS,
+    linkshared = True,
+    linkopts = ["-Wl,-soname,kenv.so"],
+    visibility = ["//visibility:public"],
+)
+
+# libfreebsd/sys/linker: SRCS=linker.c (SHLIBDIR /usr/lib/flua/freebsd/sys)
+cc_binary(
+    name = "freebsd/sys/linker.so",
+    srcs = ["libfreebsd/sys/linker/linker.c"] + _MOD_HDRS,
+    copts = _MOD_COPTS,
+    deps = _MOD_DEPS,
+    linkshared = True,
+    linkopts = ["-Wl,-soname,linker.so"],
+    visibility = ["//visibility:public"],
+)
