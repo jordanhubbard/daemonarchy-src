@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/ypset/Makefile: PROG=ypset, no SRCS (ypset.c), no LIBADD.
+cc_binary(
+    name = "ypset",
+    srcs = ["ypset.c"],
+    visibility = ["//visibility:public"],
+)

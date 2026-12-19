@@ -1,0 +1,17 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/ndp/Makefile: SRCS=ndp.c, plus ndp_netlink.c when MK_NETLINK_SUPPORT != no (default on); CFLAGS -D_U_="" (the -I. -I${.CURDIR} are the object and source directory); LIBADD=xo (linked shared by path as shipped).
+_LIBS = [
+    "//lib/libxo/libxo:libxo.so.0",
+]
+
+cc_binary(
+    name = "ndp",
+    srcs = ["ndp.c", "ndp_netlink.c"] + glob(["*.h"]),
+    copts = ["-D_U_="],
+    deps = ["//lib/libxo/libxo:xo_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

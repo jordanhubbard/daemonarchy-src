@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/pwd_mkdb/Makefile: SRCS=pw_scan.c pwd_mkdb.c, with .PATH lib/libc/gen (pw_scan.c and pw_scan.h, filegroup //lib/libc:gen_pw_scan.c); CFLAGS -I lib/libc/gen; no LIBADD. BOOTSTRAPPING and the tests subdirectory do not apply.
+cc_binary(
+    name = "pwd_mkdb",
+    srcs = ["pwd_mkdb.c", "//lib/libc:gen_pw_scan.c"],
+    copts = ["-Ilib/libc/gen"],
+    visibility = ["//visibility:public"],
+)

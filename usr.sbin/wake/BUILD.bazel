@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/wake/Makefile: PROG=wake, no SRCS (wake.c), no LIBADD.
+cc_binary(
+    name = "wake",
+    srcs = ["wake.c"],
+    visibility = ["//visibility:public"],
+)

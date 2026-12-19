@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/pmcannotate/Makefile: SRCS=pmcannotate.c, no LIBADD.
+cc_binary(
+    name = "pmcannotate",
+    srcs = ["pmcannotate.c"],
+    visibility = ["//visibility:public"],
+)

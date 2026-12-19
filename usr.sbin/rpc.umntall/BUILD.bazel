@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/rpc.umntall/Makefile: SRCS=rpc.umntall.c mounttab.c, no LIBADD.
+cc_binary(
+    name = "rpc.umntall",
+    srcs = ["rpc.umntall.c", "mounttab.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

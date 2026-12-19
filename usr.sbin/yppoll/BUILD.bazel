@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/yppoll/Makefile: PROG=yppoll, no SRCS (yppoll.c), no LIBADD.
+cc_binary(
+    name = "yppoll",
+    srcs = ["yppoll.c"],
+    visibility = ["//visibility:public"],
+)

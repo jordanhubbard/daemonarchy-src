@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/pciconf/Makefile: SRCS=pciconf.c cap.c err.c, no LIBADD.
+cc_binary(
+    name = "pciconf",
+    srcs = ["pciconf.c", "cap.c", "err.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

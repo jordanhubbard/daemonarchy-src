@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/spi/Makefile: PROG=spi, no SRCS (spi.c), no LIBADD.
+cc_binary(
+    name = "spi",
+    srcs = ["spi.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/setfmac/Makefile: PROG=setfmac, no SRCS (setfmac.c), no LIBADD. The setfsmac link is an install-time LINKS entry.
+cc_binary(
+    name = "setfmac",
+    srcs = ["setfmac.c"],
+    visibility = ["//visibility:public"],
+)

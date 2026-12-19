@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/nologin/Makefile: PROG=nologin, NO_SHARED=YES (linked static). The /sbin/nologin link is an install-time SYMLINKS entry.
+cc_binary(
+    name = "nologin",
+    srcs = ["nologin.c"],
+    linkopts = ["-static", "-Wl,-no-pie"],
+    features = ["-pic"],
+    visibility = ["//visibility:public"],
+)

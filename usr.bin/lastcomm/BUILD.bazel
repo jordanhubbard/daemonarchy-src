@@ -6,3 +6,6 @@ cc_binary(
     srcs = ["lastcomm.c", "readrec.c"] + glob(["*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# usr.sbin/sa builds readrec.c (and its pathnames.h) from here (its Makefile .PATH).
+exports_files(["readrec.c", "pathnames.h"])

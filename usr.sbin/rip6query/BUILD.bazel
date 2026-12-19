@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/rip6query/Makefile: PROG=rip6query, no SRCS (rip6query.c); CFLAGS -I../route6d (route6d.h, exported by //usr.sbin/route6d); no LIBADD.
+cc_binary(
+    name = "rip6query",
+    srcs = ["rip6query.c", "//usr.sbin/route6d:route6d.h"],
+    copts = ["-Iusr.sbin/route6d"],
+    visibility = ["//visibility:public"],
+)

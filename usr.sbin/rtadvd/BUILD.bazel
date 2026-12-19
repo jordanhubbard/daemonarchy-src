@@ -1,0 +1,25 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/rtadvd/Makefile: SRCS as listed, LIBADD=util (linked shared by path as shipped).
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "rtadvd",
+    srcs = ["rtadvd.c", "rrenum.c", "advcap.c", "if.c", "config.c", "timer.c", "timer_subr.c", "control.c", "control_server.c"] + glob(["*.h"]),
+    deps = ["//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+# rtadvctl builds control.c, control_client.c, if.c and timer_subr.c from here (its Makefile .PATH).
+exports_files(["control.c", "control_client.c", "if.c", "timer_subr.c"])
+
+filegroup(
+    name = "rtadvd_headers",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

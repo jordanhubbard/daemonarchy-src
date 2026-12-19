@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/zzz/Makefile: PROG=zzz, no SRCS (zzz.c), no LIBADD.
+cc_binary(
+    name = "zzz",
+    srcs = ["zzz.c"],
+    visibility = ["//visibility:public"],
+)

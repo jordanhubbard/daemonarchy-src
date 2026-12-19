@@ -1,0 +1,16 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/sesutil/Makefile: SRCS=sesutil.c eltsub.c, LIBADD=xo (linked shared by path as shipped).
+_LIBS = [
+    "//lib/libxo/libxo:libxo.so.0",
+]
+
+cc_binary(
+    name = "sesutil",
+    srcs = ["sesutil.c", "eltsub.c"] + glob(["*.h"]),
+    deps = ["//lib/libxo/libxo:xo_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

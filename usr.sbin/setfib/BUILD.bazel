@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/setfib/Makefile: PROG=setfib, no SRCS (setfib.c), no LIBADD.
+cc_binary(
+    name = "setfib",
+    srcs = ["setfib.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/ypbind/Makefile: SRCS=ypbind.c yp_ping.c; CFLAGS -DDAEMON; no LIBADD.
+cc_binary(
+    name = "ypbind",
+    srcs = ["ypbind.c", "yp_ping.c"] + glob(["*.h"]),
+    copts = ["-DDAEMON"],
+    visibility = ["//visibility:public"],
+)

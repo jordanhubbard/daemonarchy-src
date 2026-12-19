@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/pwm/Makefile: PROG=pwm, no SRCS (pwm.c), no LIBADD.
+cc_binary(
+    name = "pwm",
+    srcs = ["pwm.c"],
+    visibility = ["//visibility:public"],
+)

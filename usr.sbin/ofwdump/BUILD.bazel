@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/ofwdump/Makefile: SRCS=ofwdump.c ofw_util.c, no LIBADD.
+cc_binary(
+    name = "ofwdump",
+    srcs = ["ofwdump.c", "ofw_util.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

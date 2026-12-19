@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/rmt/Makefile: PROG=rmt, no SRCS (rmt.c), no LIBADD.
+cc_binary(
+    name = "rmt",
+    srcs = ["rmt.c"],
+    visibility = ["//visibility:public"],
+)
