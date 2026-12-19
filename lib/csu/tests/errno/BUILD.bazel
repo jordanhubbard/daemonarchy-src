@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# lib/csu/tests/errno/Makefile: PLAIN_TESTS_C=errno_test errno_static_test errno_thr_test errno_thr_static_test, all from errno_test.c; the static
+# ones link with -static, the thr ones with LIBADD=pthread (libthr; the static one links libpthread.a from the system), and MK_PIE:=no makes
+# them all non-PIE executables.
+_THR = ["//lib/libthr:libthr.so.3"]
+
+[cc_binary(
+    name = name,
+    srcs = ["errno_test.c"],
+    copts = ["-fno-PIE"],
+    features = ["-freebsd_exe_link_flags"],
+    linkopts = ["-no-pie"] + static + thr,
+    additional_linker_inputs = shared_link(_THR)[1] if thr else [],
+    visibility = ["//visibility:public"],
+) for name, static, thr in [
+    ("errno_test", [], []),
+    ("errno_static_test", ["-static"], []),
+    ("errno_thr_test", [], shared_link(_THR)[0]),
+    ("errno_thr_static_test", ["-static", "-lpthread"], []),
+]]

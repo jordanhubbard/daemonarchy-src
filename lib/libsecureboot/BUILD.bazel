@@ -1,0 +1,81 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load(":secureboot.bzl", "secureboot_headers", "signature_list", "ve_defines")
+
+# lib/libsecureboot/Makefile with Makefile.inc and local.trust.mk, read by hand: LIB=secureboot (a static archive, INCS=h/libsecureboot.h),
+# SRCS=readfile.c brf.c vesigned.c vets.c veta.c (veta.c as the directory is libsecureboot) and xmem.c vector.c of contrib/bearssl/tools (BRSSL_SRCS),
+# OBJS_SRCS_FILTER=T R (objects named by basename), CFLAGS+=-I. -I h -DHAVE_BR_X509_TIME_CHECK -DTRUST_ANCHOR_STR=ta_PEM -DVE_<x>_SUPPORT
+# (secureboot.bzl), -I contrib/bearssl/inc (libbearssl/Makefile.inc) and, for the BRSSL files (brf.c vets.c veta.c xmem.c vector.c), -I
+# contrib/bearssl/tools. MK_BEARSSL is off by default, so this is not in the default world; and it needs trust anchors the tree does not carry
+# (the Makefile .errors without them): put the anchors named in local.trust.mk (t*.pem, e.g. ta_sig.pem; and v*.pem certificates verifiable by
+# them, for the self-tests) next to this file and the glob below finds them, as the Makefile's `ls *.pem` does. Without them the targets are
+# tagged manual and :ta_h fails when built. The sources are exported for tests/tvo (Makefile.libsa.inc adds vectx.c veopen.c vepcr.c
+# verify_file.c and -DVE_PCR_SUPPORT for libsa and tvo).
+exports_files(
+    glob([
+        "*.c",
+        "*.h",
+        "h/*.h",
+        "openpgp/*",
+    ]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "headers",
+    srcs = glob(["*.h", "h/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+_TA = glob(["t*.pem"], exclude = ["*crl*"], allow_empty = True)
+_VC = glob(["v*.pem"], exclude = ["*crl*"], allow_empty = True)
+
+# Without anchors every target below is manual (skipped by //...) and :ta_h fails when built, as the Makefile's .error does.
+_TAGS = [] if _TA else ["manual"]
+
+secureboot_headers(_TA, _VC, tags = _TAGS)
+
+# The generated headers and the defines that go with them (-DVE_<x>_SUPPORT, TRUST_ANCHOR_STR, the self-test strings), for every user.
+cc_library(
+    name = "generated_headers",
+    hdrs = [":ta_h", ":vsi_h", ":vse_h", ":manifests_h"],
+    defines = [
+        "HAVE_BR_X509_TIME_CHECK",
+        "TRUST_ANCHOR_STR=ta_PEM",
+        "VERIFY_CERTS_STR=vc_PEM",
+        "VE_HASH_KAT_STR=\\\"self-tests-are-good\\\"",
+        "VE_HASH_KAT_STRLEN=strlen",
+    ] + [d[2:] for d in ve_defines(signature_list(_TA))],
+    includes = ["."],
+    tags = _TAGS,
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "secureboot",
+    srcs = [
+        "readfile.c",
+        "brf.c",
+        "vesigned.c",
+        "vets.c",
+        "veta.c",
+        "libsecureboot-priv.h",
+        "h/libsecureboot.h",
+        "h/verify_file.h",
+        "//contrib/bearssl:tools/xmem.c",
+        "//contrib/bearssl:tools/vector.c",
+        "//contrib/bearssl:public_headers",
+        "//contrib/bearssl:private_headers",
+    ],
+    hdrs = ["h/libsecureboot.h"],
+    copts = [
+        "-Ilib/libsecureboot",
+        "-Ilib/libsecureboot/h",
+        "-Icontrib/bearssl/inc",
+        "-Icontrib/bearssl/tools",
+    ],
+    includes = ["h"],
+    tags = _TAGS,
+    deps = [":generated_headers"],
+    alwayslink = True,
+    visibility = ["//visibility:public"],
+)

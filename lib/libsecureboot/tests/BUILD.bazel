@@ -1,0 +1,45 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# lib/libsecureboot/tests/Makefile, read by hand: PROG=tvo (static, NO_SHARED), SRCS=tvo.c plus those of ../Makefile.libsa.inc (readfile.c brf.c
+# vesigned.c vets.c veta.c xmem.c vector.c, and vectx.c veopen.c vepcr.c verify_file.c with -DVE_PCR_SUPPORT; MK_LOADER_EFI_SECUREBOOT=no so no
+# efi/ files, no pass_manifest.c), CFLAGS+=-DUNIT_TEST -g -O0 and ../Makefile.inc's, XCFLAGS.verify_file+=-DSOPEN_MAX=64, BRSSL_CFLAGS without
+# -DNO_STDIO, LIBADD=bearssl (the static archive). It needs the generated headers of ../:generated_headers, which need trust anchors
+# there (see ../BUILD.bazel); without them the target is manual and fails as the Makefile does.
+cc_binary(
+    name = "tvo",
+    srcs = [
+        "tvo.c",
+        "//lib/libsecureboot:readfile.c",
+        "//lib/libsecureboot:brf.c",
+        "//lib/libsecureboot:vesigned.c",
+        "//lib/libsecureboot:vets.c",
+        "//lib/libsecureboot:veta.c",
+        "//lib/libsecureboot:vectx.c",
+        "//lib/libsecureboot:veopen.c",
+        "//lib/libsecureboot:vepcr.c",
+        "//lib/libsecureboot:verify_file.c",
+        "//lib/libsecureboot:headers",
+        "//contrib/bearssl:tools/xmem.c",
+        "//contrib/bearssl:tools/vector.c",
+        "//contrib/bearssl:public_headers",
+        "//contrib/bearssl:private_headers",
+    ],
+    copts = [
+        "-DUNIT_TEST",
+        "-g",
+        "-O0",
+        "-Ilib/libsecureboot",
+        "-Ilib/libsecureboot/h",
+        "-DVE_PCR_SUPPORT",
+        "-DSOPEN_MAX=64",
+        "-Icontrib/bearssl/inc",
+        "-Icontrib/bearssl/tools",
+    ],
+    tags = ["manual"],
+    linkopts = ["-static"],
+    features = ["-freebsd_exe_link_flags"],
+    deps = [
+        "//lib/libsecureboot:generated_headers",
+        "//lib/libbearssl:bearssl",
+    ],
+)

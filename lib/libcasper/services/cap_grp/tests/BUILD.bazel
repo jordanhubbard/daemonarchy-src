@@ -1,0 +1,24 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# lib/libcasper/services/cap_grp/tests/Makefile: TAP_TESTS_C=grp_test, MK_CASPER on: LIBADD=casper cap_grp nv (shared, by path) and
+# CFLAGS+=-DWITH_CASPER.
+_LIBS = [
+    "//lib/libcasper/libcasper:libcasper.so.1",
+    "//lib/libcasper/services/cap_grp:libcap_grp.so.1",
+    "//lib/libnv:libnv.so.1",
+]
+
+cc_binary(
+    name = "grp_test",
+    srcs = ["grp_test.c"],
+    copts = ["-DWITH_CASPER"],
+    deps = [
+        "//lib/libcasper/libcasper:casper_headers",
+        "//lib/libcasper/services/cap_grp:cap_grp_headers",
+        "//lib/libnv:nv_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

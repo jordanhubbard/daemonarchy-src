@@ -1,0 +1,59 @@
+load("//build:ltest.bzl", "test_prog", "test_so")
+
+# The helper programs and libraries of the lib/libc/tests subdirectories that do not link libatf-c (that library is converted separately, so none
+# of the ATF_TESTS_C / NETBSD_ATF_TESTS_C programs, nor the c063, gen, iconv, inet, locale, net, nss, resolv, rpc, secure, setjmp, stdbit,
+# stdio, stdlib, stdtime, string, sys, termios, time, tls and ttyio tests themselves, are here). Directory by directory, from the Makefiles
+# read by hand (Makefile.netbsd-tests: TESTSRC=contrib/netbsd-tests/lib/libc/<dir>, WARNS?=2):
+#   ssp:        PROGS=h_fgets h_gets h_getcwd h_memcpy h_memmove h_memset h_read h_readlink h_snprintf h_sprintf h_stpcpy h_stpncpy h_strcat h_strcpy
+#               h_strncat h_strncpy h_vsnprintf h_vsprintf, LIBADD+=sys (COMPILER_TYPE clang; linked with -lsys from the system, the tree's libsys target does not link on its own). h_raw needs libclang_rt's ubsan runtime, which is
+#               owned by another conversion, and is left out.
+#   db:         PROGS=h_db h_lfsr. h_db includes lib/libc/db/btree/btree.h, which //lib/libc does not export, so only h_lfsr is here.
+#   hash:       PROGS=h_hash, LIBADD=md, CFLAGS.h_hash+=-I lib/libnetbsd.
+#   net/getaddrinfo: PROGS=h_gai.
+#   gen/posix_spawn: PROGS=h_fileactions h_spawn h_spawnattr (the SCRIPTS h_nonexec and h_zero are data).
+#   gen/libdummy: SHLIB=dummy, SHLIB_MAJOR=0 (libdummy.so.0), SRCS=libdummy.c.
+#   stdlib/dynthr_mod: SHLIB_NAME=dynthr_mod.so (soname dynthr_mod.so), LIBADD=pthread.
+#   tls/dso: SHLIB_NAME=h_tls_dlopen.so, SRCS=h_tls_dlopen.c from contrib/netbsd-tests.
+_N = "//contrib/netbsd-tests:"
+
+[test_prog(
+    name = t,
+    srcs = [_N + "lib/libc/ssp/" + t + ".c", _N + "headers"],
+    linkopts = ["-lsys"],
+) for t in [
+    "h_fgets",
+    "h_gets",
+    "h_getcwd",
+    "h_memcpy",
+    "h_memmove",
+    "h_memset",
+    "h_read",
+    "h_readlink",
+    "h_snprintf",
+    "h_sprintf",
+    "h_stpcpy",
+    "h_stpncpy",
+    "h_strcat",
+    "h_strcpy",
+    "h_strncat",
+    "h_strncpy",
+    "h_vsnprintf",
+    "h_vsprintf",
+]]
+
+test_prog("h_lfsr", [_N + "lib/libc/db/h_lfsr.c", _N + "headers"])
+test_prog("h_hash", [_N + "lib/libc/hash/h_hash.c", _N + "headers"], copts = ["-Ilib/libnetbsd"], shared = ["//lib/libmd:libmd.so.7"], deps = ["//lib/libnetbsd:netbsd_headers", "//lib/libmd:md_headers"])
+test_prog("h_gai", [_N + "lib/libc/net/getaddrinfo/h_gai.c", _N + "headers"])
+
+[test_prog(
+    name = t,
+    srcs = [_N + "lib/libc/gen/posix_spawn/" + t + ".c", _N + "headers"],
+) for t in [
+    "h_fileactions",
+    "h_spawn",
+    "h_spawnattr",
+]]
+
+test_so("libdummy.so.0", "libdummy.so.0", ["gen/libdummy/libdummy.c"])
+test_so("dynthr_mod.so", "dynthr_mod.so", ["stdlib/dynthr_mod/dynthr_mod.c"], shared = ["//lib/libthr:libthr.so.3"])
+test_so("h_tls_dlopen.so", "h_tls_dlopen.so", [_N + "lib/libc/tls/dso/h_tls_dlopen.c", _N + "headers"])
