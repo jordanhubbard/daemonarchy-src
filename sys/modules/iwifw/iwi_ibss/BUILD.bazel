@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iwi_ibss",
+    srcs = ["g:iwi_ibss.c"],
+    firmws = ["iwi_ibss:iwi_ibss:300"],
+    firmw_paths = {
+        "iwi_ibss": "$W/iwi_ibss",
+    },
+    firmw_license = "intel_iwi",
+    gen_rules = {
+        "iwi_ibss": "uudecode -p $S/contrib/dev/iwi/ipw2200-ibss.fw.uu > iwi_ibss",
+    },
+    archs = ["amd64"],
+)

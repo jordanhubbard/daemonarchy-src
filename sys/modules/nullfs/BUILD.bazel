@@ -1,0 +1,11 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nullfs",
+    srcs = [
+        "g:vnode_if.h",
+        "s:fs/nullfs/null_subr.c",
+        "s:fs/nullfs/null_vfsops.c",
+        "s:fs/nullfs/null_vnops.c",
+    ],
+)

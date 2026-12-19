@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ppp",
+    kmod = "ng_ppp",
+    srcs = ["s:netgraph/ng_ppp.c", "g:opt_netgraph.h"],
+)

@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nvmf_transport",
+    srcs = ["s:dev/nvmf/nvmf_transport.c"],
+    export_syms_kind = "yes",
+)

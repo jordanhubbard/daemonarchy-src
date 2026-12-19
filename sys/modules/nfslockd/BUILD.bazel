@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nfslockd",
+    srcs = [
+        "g:vnode_if.h",
+        "s:nlm/nlm_advlock.c",
+        "s:nlm/nlm_prot_clnt.c",
+        "s:nlm/nlm_prot_impl.c",
+        "s:nlm/nlm_prot_server.c",
+        "s:nlm/nlm_prot_svc.c",
+        "s:nlm/nlm_prot_xdr.c",
+        "s:nlm/sm_inter_xdr.c",
+        "g:opt_inet6.h",
+        "g:opt_nfs.h",
+    ],
+)

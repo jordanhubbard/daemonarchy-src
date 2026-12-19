@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nfssvc",
+    srcs = ["s:nfs/nfs_nfssvc.c", "g:opt_nfs.h"],
+    export_syms_kind = "yes",
+)

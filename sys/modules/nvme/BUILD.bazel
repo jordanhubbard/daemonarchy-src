@@ -1,0 +1,31 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nvme",
+    srcs = [
+        "s:dev/nvme/nvme.c",
+        "s:dev/nvme/nvme_ahci.c",
+        "s:dev/nvme/nvme_ctrlr.c",
+        "s:dev/nvme/nvme_ctrlr_cmd.c",
+        "s:dev/nvme/nvme_ns.c",
+        "s:dev/nvme/nvme_ns_cmd.c",
+        "s:dev/nvme/nvme_pci.c",
+        "s:dev/nvme/nvme_qpair.c",
+        "s:dev/nvme/nvme_sim.c",
+        "s:dev/nvme/nvme_sysctl.c",
+        "s:dev/nvme/nvme_test.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:nvme_if.h",
+        "g:opt_cam.h",
+        "g:opt_nvme.h",
+        "g:pci_if.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "nvme_if": "dev/nvme/nvme_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

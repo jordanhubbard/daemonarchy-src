@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ksocket",
+    kmod = "ng_ksocket",
+    srcs = ["s:netgraph/ng_ksocket.c", "g:opt_inet6.h", "g:opt_netgraph.h"],
+)

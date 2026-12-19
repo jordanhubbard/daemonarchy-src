@@ -1,0 +1,11 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nvmft",
+    srcs = [
+        "s:dev/nvmf/controller/ctl_frontend_nvmf.c",
+        "s:dev/nvmf/controller/nvmft_controller.c",
+        "s:dev/nvmf/controller/nvmft_subr.c",
+        "s:dev/nvmf/controller/nvmft_qpair.c",
+    ],
+)

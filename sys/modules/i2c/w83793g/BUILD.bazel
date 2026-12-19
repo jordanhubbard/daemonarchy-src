@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "w83793g",
+    srcs = [
+        "s:dev/iicbus/sensor//w83793g.c",
+        "g:bus_if.h",
+        "g:clock_if.h",
+        "g:device_if.h",
+        "g:iicbus_if.h",
+        "g:opt_platform.h",
+        "g:ofw_bus_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "clock_if": "kern/clock_if.m",
+        "device_if": "kern/device_if.m",
+        "iicbus_if": "dev/iicbus/iicbus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+    },
+    archs = ["arm64"],
+)

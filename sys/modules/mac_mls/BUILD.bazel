@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mac_mls",
+    srcs = ["g:vnode_if.h", "s:security/mac_mls/mac_mls.c"],
+)

@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "frame_relay",
+    kmod = "ng_frame_relay",
+    srcs = ["s:netgraph/ng_frame_relay.c", "g:opt_netgraph.h"],
+)

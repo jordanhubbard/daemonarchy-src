@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nfsd",
+    srcs = [
+        "g:vnode_if.h",
+        "s:fs/nfsserver/nfs_fha_new.c",
+        "s:fs/nfsserver/nfs_nfsdserv.c",
+        "s:fs/nfsserver/nfs_nfsdcache.c",
+        "s:fs/nfsserver/nfs_nfsdkrpc.c",
+        "s:fs/nfsserver/nfs_nfsdsocket.c",
+        "s:fs/nfsserver/nfs_nfsdstate.c",
+        "s:fs/nfsserver/nfs_nfsdsubs.c",
+        "s:fs/nfsserver/nfs_nfsdport.c",
+        "g:opt_ufs.h",
+        "g:opt_nfs.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_kern_tls.h",
+        "g:opt_kgssapi.h",
+    ],
+)

@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "bridge",
+    kmod = "ng_bridge",
+    srcs = ["s:netgraph/ng_bridge.c", "g:opt_netgraph.h"],
+)

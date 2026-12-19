@@ -1,0 +1,12 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "gif",
+    kmod = "ng_gif",
+    srcs = [
+        "s:netgraph/ng_gif.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_netgraph.h",
+    ],
+)

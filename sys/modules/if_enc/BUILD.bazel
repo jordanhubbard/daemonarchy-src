@@ -1,0 +1,11 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "if_enc",
+    srcs = [
+        "s:net/if_enc.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_ipsec.h",
+    ],
+)

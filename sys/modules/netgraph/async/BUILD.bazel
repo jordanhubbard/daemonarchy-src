@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "async",
+    kmod = "ng_async",
+    srcs = ["s:netgraph/ng_async.c", "g:opt_netgraph.h"],
+)

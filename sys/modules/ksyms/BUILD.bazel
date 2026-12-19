@@ -1,0 +1,9 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ksyms",
+    srcs = ["s:dev/ksyms/ksyms.c", "g:linker_if.h"],
+    m_files = {
+        "linker_if": "kern/linker_if.m",
+    },
+)

@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "pptpgre",
+    kmod = "ng_pptpgre",
+    srcs = ["s:netgraph/ng_pptpgre.c", "g:opt_netgraph.h"],
+)

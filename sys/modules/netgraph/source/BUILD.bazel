@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "source",
+    kmod = "ng_source",
+    srcs = ["s:netgraph/ng_source.c", "g:opt_netgraph.h"],
+)

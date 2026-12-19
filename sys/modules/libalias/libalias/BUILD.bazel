@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "libalias",
+    srcs = [
+        "s:netinet/libalias/alias.c",
+        "s:netinet/libalias/alias_db.c",
+        "s:netinet/libalias/alias_proxy.c",
+        "s:netinet/libalias/alias_util.c",
+        "s:netinet/libalias/alias_mod.c",
+        "s:netinet/libalias/alias_sctp.c",
+    ],
+    export_syms_kind = "yes",
+)

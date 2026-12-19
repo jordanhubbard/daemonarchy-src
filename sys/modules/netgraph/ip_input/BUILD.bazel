@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ip_input",
+    kmod = "ng_ip_input",
+    srcs = ["s:netgraph/ng_ip_input.c", "g:opt_netgraph.h"],
+)

@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "patch",
+    kmod = "ng_patch",
+    srcs = ["s:netgraph/ng_patch.c", "g:opt_netgraph.h"],
+)

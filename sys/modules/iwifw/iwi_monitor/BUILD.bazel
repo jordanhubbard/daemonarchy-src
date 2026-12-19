@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iwi_monitor",
+    srcs = ["g:iwi_monitor.c"],
+    firmws = ["iwi_monitor:iwi_monitor:300"],
+    firmw_paths = {
+        "iwi_monitor": "$W/iwi_monitor",
+    },
+    firmw_license = "intel_iwi",
+    gen_rules = {
+        "iwi_monitor": "uudecode -p $S/contrib/dev/iwi/ipw2200-sniffer.fw.uu > iwi_monitor",
+    },
+    archs = ["amd64"],
+)

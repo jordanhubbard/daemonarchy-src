@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mac_ipacl",
+    srcs = ["s:security/mac_ipacl/mac_ipacl.c", "g:opt_inet.h", "g:opt_inet6.h"],
+)

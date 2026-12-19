@@ -1,0 +1,20 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "miiproxy",
+    srcs = [
+        "s:dev/etherswitch/miiproxy.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:mdio_if.h",
+        "g:miibus_if.h",
+        "g:opt_platform.h",
+    ],
+    incs = ["-I$S/dev/etherswitch"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "mdio_if": "dev/mdio/mdio_if.m",
+        "miibus_if": "dev/mii/miibus_if.m",
+    },
+)

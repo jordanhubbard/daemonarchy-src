@@ -1,0 +1,13 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mppc",
+    kmod = "ng_mppc",
+    srcs = [
+        "s:netgraph/ng_mppc.c",
+        "g:opt_netgraph.h",
+        "s:net/mppcc.c",
+        "s:net/mppcd.c",
+        "s:crypto/sha1.c",
+    ],
+)

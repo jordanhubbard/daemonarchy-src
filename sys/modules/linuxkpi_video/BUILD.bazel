@@ -1,0 +1,46 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "linuxkpi_video",
+    srcs = [
+        "s:compat/linuxkpi/common/src/linux_hdmi.c",
+        "s:compat/linuxkpi/common/src/linux_aperture.c",
+        "s:compat/linuxkpi/common/src/linux_cmdline.c",
+        "s:compat/linuxkpi/common/src/linuxkpi_videokmod.c",
+        "g:backlight_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:iicbus_if.h",
+        "g:iicbb_if.h",
+        "g:lkpi_iic_if.c",
+        "g:lkpi_iic_if.h",
+        "g:pci_if.h",
+        "g:pci_iov_if.h",
+        "g:pcib_if.h",
+        "g:vnode_if.h",
+        "g:opt_stack.h",
+        "g:usb_if.h",
+        "g:opt_usb.h",
+    ],
+    copts_pre = ["-include", "$S/compat/linuxkpi/common/include/linux/kconfig.h"],
+    incs = [
+        "-I$S/compat/linuxkpi/common/include",
+        "-I$S/compat/linuxkpi/dummy/include",
+    ],
+    file_copts = {
+        "linux_hdmi.c": ["-Wno-cast-qual"],
+    },
+    export_syms_kind = "yes",
+    m_files = {
+        "backlight_if": "dev/backlight/backlight_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "iicbb_if": "dev/iicbus/iicbb_if.m",
+        "iicbus_if": "dev/iicbus/iicbus_if.m",
+        "lkpi_iic_if": "compat/linuxkpi/common/src/lkpi_iic_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+        "pci_iov_if": "dev/pci/pci_iov_if.m",
+        "pcib_if": "dev/pci/pcib_if.m",
+        "usb_if": "dev/usb/usb_if.m",
+    },
+)

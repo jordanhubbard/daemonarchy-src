@@ -1,0 +1,28 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mpr",
+    srcs = [
+        "s:dev/mpr/mpr_pci.c",
+        "s:dev/mpr/mpr.c",
+        "s:dev/mpr/mpr_sas.c",
+        "s:dev/mpr/mpr_table.c",
+        "s:dev/mpr/mpr_user.c",
+        "s:dev/mpr/mpr_config.c",
+        "s:dev/mpr/mpr_mapping.c",
+        "s:dev/mpr/mpr_sas_lsi.c",
+        "g:opt_cam.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+    ],
+    file_copts = {
+        "mpr_mapping.c": ["-Wno-error=sometimes-uninitialized"],
+        "mpr_sas.c": ["-Wno-error=unneeded-internal-declaration"],
+    },
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

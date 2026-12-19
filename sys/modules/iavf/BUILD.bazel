@@ -1,0 +1,31 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iavf",
+    kmod = "if_iavf",
+    srcs = [
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:ifdi_if.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_rss.h",
+        "g:opt_iflib.h",
+        "s:dev/iavf/if_iavf_iflib.c",
+        "s:dev/iavf/iavf_lib.c",
+        "s:dev/iavf/iavf_osdep.c",
+        "s:dev/iavf/iavf_txrx_iflib.c",
+        "s:dev/iavf/iavf_vc_common.c",
+        "s:dev/iavf/iavf_vc_iflib.c",
+        "s:dev/iavf/iavf_adminq.c",
+        "s:dev/iavf/iavf_common.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ifdi_if": "net/ifdi_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)

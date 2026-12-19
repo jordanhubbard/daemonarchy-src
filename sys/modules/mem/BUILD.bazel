@@ -1,0 +1,26 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mem",
+    srcs = select({
+        "@platforms//cpu:aarch64": [
+            "s:arm64/arm64/mem.c",
+            "s:dev/mem/memdev.c",
+            "s:dev/mem/memutil.c",
+            "g:bus_if.h",
+            "g:device_if.h",
+        ],
+        "//conditions:default": [
+            "s:amd64/amd64/mem.c",
+            "s:dev/mem/memdev.c",
+            "s:dev/mem/memutil.c",
+            "s:x86/x86/x86_mem.c",
+            "g:bus_if.h",
+            "g:device_if.h",
+        ],
+    }),
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

@@ -1,0 +1,25 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "oce",
+    kmod = "if_oce",
+    srcs = [
+        "s:dev/oce/oce_if.c",
+        "s:dev/oce/oce_hw.c",
+        "s:dev/oce/oce_mbox.c",
+        "s:dev/oce/oce_util.c",
+        "s:dev/oce/oce_queue.c",
+        "s:dev/oce/oce_sysctl.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:pci_if.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+    ],
+    incs = ["-I$S/dev/oce"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

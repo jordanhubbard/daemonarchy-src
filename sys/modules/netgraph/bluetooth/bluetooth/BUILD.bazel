@@ -1,0 +1,9 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "bluetooth",
+    kmod = "ng_bluetooth",
+    srcs = ["s:netgraph/bluetooth/common/ng_bluetooth.c", "g:opt_netgraph.h"],
+    incs = ["-I$S/netgraph/bluetooth/include"],
+    export_syms_kind = "yes",
+)

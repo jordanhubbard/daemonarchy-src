@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "vlan_rotate",
+    kmod = "ng_vlan_rotate",
+    srcs = ["s:netgraph/ng_vlan_rotate.c", "g:opt_netgraph.h"],
+)

@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nvram",
+    srcs = ["s:dev/nvram/nvram.c"],
+    archs = ["amd64"],
+)

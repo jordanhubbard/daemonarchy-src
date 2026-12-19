@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "msdosfs_iconv",
+    srcs = ["s:fs/msdosfs/msdosfs_iconv.c"],
+)

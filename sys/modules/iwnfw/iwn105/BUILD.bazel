@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iwn105",
+    kmod = "iwn105fw",
+    srcs = ["g:iwn105fw.c"],
+    firmws = ["iwlwifi-105-6-18.168.6.1.fw:iwn105fw"],
+    firmw_paths = {
+        "iwlwifi-105-6-18.168.6.1.fw": "$W/iwlwifi-105-6-18.168.6.1.fw",
+    },
+    gen_rules = {
+        "iwlwifi-105-6-18.168.6.1.fw": "uudecode -p $S/contrib/dev/iwn/iwlwifi-105-6-18.168.6.1.fw.uu > iwlwifi-105-6-18.168.6.1.fw",
+    },
+    archs = ["amd64"],
+)

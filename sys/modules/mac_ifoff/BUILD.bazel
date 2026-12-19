@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mac_ifoff",
+    srcs = ["g:vnode_if.h", "s:security/mac_ifoff/mac_ifoff.c"],
+)

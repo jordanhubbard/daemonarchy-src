@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "socket",
+    kmod = "ng_btsocket",
+    srcs = [
+        "s:netgraph/bluetooth/socket/ng_btsocket.c",
+        "s:netgraph/bluetooth/socket/ng_btsocket_hci_raw.c",
+        "s:netgraph/bluetooth/socket/ng_btsocket_l2cap_raw.c",
+        "s:netgraph/bluetooth/socket/ng_btsocket_l2cap.c",
+        "s:netgraph/bluetooth/socket/ng_btsocket_rfcomm.c",
+        "s:netgraph/bluetooth/socket/ng_btsocket_sco.c",
+        "g:opt_netgraph.h",
+    ],
+    incs = ["-I$S/netgraph/bluetooth/include"],
+    export_syms_kind = "yes",
+)

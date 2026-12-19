@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mmc",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "s:dev/mmc/mmc_subr.c",
+        "s:dev/mmc/mmc.c",
+        "g:mmcbr_if.h",
+        "g:mmcbus_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "mmcbr_if": "dev/mmc/mmcbr_if.m",
+        "mmcbus_if": "dev/mmc/mmcbus_if.m",
+    },
+)

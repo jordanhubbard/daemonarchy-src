@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "md",
+    kmod = "geom_md",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "s:dev/md/md.c",
+        "g:opt_md.h",
+        "g:opt_geom.h",
+        "g:opt_rootdevname.h",
+        "g:vnode_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ipw_monitor",
+    srcs = ["g:ipw_monitor.c"],
+    firmws = ["ipw_monitor:ipw_monitor:130"],
+    firmw_paths = {
+        "ipw_monitor": "$W/ipw_monitor",
+    },
+    firmw_license = "intel_ipw",
+    gen_rules = {
+        "ipw_monitor": "uudecode -p $S/contrib/dev/ipw/ipw2100-1.3-p.fw.uu > ipw_monitor",
+    },
+    archs = ["amd64"],
+)

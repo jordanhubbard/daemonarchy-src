@@ -1,0 +1,23 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iicbb",
+    srcs = [
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:iicbus_if.h",
+        "g:iicbb_if.h",
+        "g:iicbb_if.c",
+        "s:dev/iicbus/iicbb.c",
+        "g:ofw_bus_if.h",
+        "g:opt_platform.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "iicbb_if": "dev/iicbus/iicbb_if.m",
+        "iicbus_if": "dev/iicbus/iicbus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+    },
+)

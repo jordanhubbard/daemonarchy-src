@@ -1,0 +1,13 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "otusfw_main",
+    srcs = ["g:otusfw_main.c"],
+    firmws = ["otusfw_main:otusfw_main:1"],
+    firmw_paths = {
+        "otusfw_main": "$W/otusfw_main",
+    },
+    gen_rules = {
+        "otusfw_main": "cp $S/contrib/dev/otus/otus-main otusfw_main",
+    },
+)

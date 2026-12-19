@@ -1,0 +1,33 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "opensolaris",
+    srcs = [
+        "g:vnode_if.h",
+        "s:cddl/compat/opensolaris/kern/opensolaris.c",
+        "s:cddl/compat/opensolaris/kern/opensolaris_proc.c",
+        "s:contrib/openzfs/module/os/freebsd/spl/spl_cmn_err.c",
+        "s:contrib/openzfs/module/os/freebsd/spl/spl_kmem.c",
+        "s:contrib/openzfs/module/os/freebsd/spl/spl_misc.c",
+        "s:contrib/openzfs/module/os/freebsd/spl/spl_sunddi.c",
+        "s:cddl/compat/opensolaris/kern/opensolaris_atomic.c",
+    ],
+    copts_pre = [
+        "-D_SYS_VMEM_H_",
+        "-D__KERNEL__",
+        "-nostdinc",
+        "-DSMP",
+        "-include",
+        "$S/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+    ],
+    incs = [
+        "-I$S/contrib/openzfs/include",
+        "-I$S/contrib/openzfs/include/os/freebsd",
+        "-I$S/contrib/openzfs/include/os/freebsd/spl",
+        "-I$S/contrib/openzfs/include/os/freebsd/zfs",
+        "-I$S/cddl/compat/opensolaris",
+        "-I$S/cddl/contrib/opensolaris/uts/common",
+    ],
+    copts = ["-include", "$S/cddl/compat/opensolaris/sys/debug_compat.h"],
+    export_syms_kind = "yes",
+)

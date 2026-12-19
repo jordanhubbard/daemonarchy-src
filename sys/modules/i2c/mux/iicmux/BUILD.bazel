@@ -1,0 +1,34 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iicmux",
+    srcs = select({
+        "@platforms//cpu:aarch64": [
+            "s:dev/iicbus/mux/iicmux.c",
+            "g:iicmux_if.c",
+            "g:bus_if.h",
+            "g:device_if.h",
+            "g:iicbus_if.h",
+            "g:iicmux_if.h",
+            "g:opt_platform.h",
+            "g:ofw_bus_if.h",
+        ],
+        "//conditions:default": [
+            "s:dev/iicbus/mux/iicmux.c",
+            "g:iicmux_if.c",
+            "g:bus_if.h",
+            "g:device_if.h",
+            "g:iicbus_if.h",
+            "g:iicmux_if.h",
+            "g:opt_platform.h",
+        ],
+    }),
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "iicbus_if": "dev/iicbus/iicbus_if.m",
+        "iicmux_if": "dev/iicbus/mux/iicmux_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+    },
+)

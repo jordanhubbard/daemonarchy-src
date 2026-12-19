@@ -1,0 +1,13 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "if_gif",
+    srcs = [
+        "s:net/if_gif.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "s:netinet/in_gif.c",
+        "s:netinet6/in6_gif.c",
+    ],
+    export_syms_kind = "yes",
+)

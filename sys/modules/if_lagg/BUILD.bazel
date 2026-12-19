@@ -1,0 +1,13 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "if_lagg",
+    srcs = [
+        "s:net/if_lagg.c",
+        "s:net/ieee8023ad_lacp.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_kern_tls.h",
+        "g:opt_ratelimit.h",
+    ],
+)

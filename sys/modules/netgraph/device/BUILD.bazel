@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "device",
+    kmod = "ng_device",
+    srcs = [
+        "s:netgraph/ng_device.c",
+        "g:device_if.h",
+        "g:vnode_if.h",
+        "g:opt_netgraph.h",
+    ],
+    m_files = {
+        "device_if": "kern/device_if.m",
+    },
+)

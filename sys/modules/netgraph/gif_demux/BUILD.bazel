@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "gif_demux",
+    kmod = "ng_gif_demux",
+    srcs = ["s:netgraph/ng_gif_demux.c", "g:opt_netgraph.h"],
+)

@@ -1,0 +1,20 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nge",
+    kmod = "if_nge",
+    srcs = [
+        "s:dev/nge/if_nge.c",
+        "g:miibus_if.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:opt_platform.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "miibus_if": "dev/mii/miibus_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

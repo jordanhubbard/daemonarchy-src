@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "pred1",
+    kmod = "ng_pred1",
+    srcs = ["s:netgraph/ng_pred1.c", "g:opt_netgraph.h"],
+)

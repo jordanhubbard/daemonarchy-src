@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "l2tp",
+    kmod = "ng_l2tp",
+    srcs = ["s:netgraph/ng_l2tp.c", "g:opt_netgraph.h"],
+)

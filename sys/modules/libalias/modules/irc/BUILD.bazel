@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "irc",
+    kmod = "alias_irc",
+    srcs = ["s:netinet/libalias/alias_irc.c"],
+)

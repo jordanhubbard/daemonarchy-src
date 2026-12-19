@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "isp_2800",
+    srcs = ["s:dev/ispfw/ispfw.c"],
+    copts_pre = ["-DISP_2800", "-DMODULE_NAME=\"isp_2800\""],
+)

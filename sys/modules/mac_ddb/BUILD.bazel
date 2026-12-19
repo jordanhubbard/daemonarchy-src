@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mac_ddb",
+    srcs = ["s:security/mac_ddb/mac_ddb.c"],
+)

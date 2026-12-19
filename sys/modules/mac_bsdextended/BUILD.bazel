@@ -1,0 +1,11 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mac_bsdextended",
+    srcs = [
+        "g:vnode_if.h",
+        "s:security/mac_bsdextended/mac_bsdextended.c",
+        "s:security/mac_bsdextended/ugidfw_system.c",
+        "s:security/mac_bsdextended/ugidfw_vnode.c",
+    ],
+)

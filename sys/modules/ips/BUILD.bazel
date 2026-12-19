@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ips",
+    srcs = [
+        "s:dev/ips/ips.c",
+        "s:dev/ips/ips_pci.c",
+        "s:dev/ips/ips_disk.c",
+        "s:dev/ips/ips_commands.c",
+        "s:dev/ips/ips_ioctl.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+    ],
+    file_copts = {
+        "ips.c": ["-Wno-error=sometimes-uninitialized"],
+    },
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)

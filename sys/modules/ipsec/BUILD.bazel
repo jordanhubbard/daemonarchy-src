@@ -1,0 +1,23 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ipsec",
+    srcs = [
+        "s:net/if_ipsec.c",
+        "s:netipsec/ipsec.c",
+        "s:netipsec/ipsec_input.c",
+        "s:netipsec/ipsec_mbuf.c",
+        "s:netipsec/ipsec_mod.c",
+        "s:netipsec/ipsec_offload.c",
+        "s:netipsec/ipsec_output.c",
+        "s:netipsec/xform_ah.c",
+        "s:netipsec/xform_esp.c",
+        "s:netipsec/xform_ipcomp.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_ipsec.h",
+        "g:opt_kern_tls.h",
+        "g:opt_sctp.h",
+        "s:netipsec/udpencap.c",
+    ],
+)

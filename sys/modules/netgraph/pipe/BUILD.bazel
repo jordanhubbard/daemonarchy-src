@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "pipe",
+    kmod = "ng_pipe",
+    srcs = ["s:netgraph/ng_pipe.c", "g:opt_netgraph.h"],
+)

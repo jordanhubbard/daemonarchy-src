@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "hci",
+    kmod = "ng_hci",
+    srcs = [
+        "s:netgraph/bluetooth/hci/ng_hci_main.c",
+        "s:netgraph/bluetooth/hci/ng_hci_cmds.c",
+        "s:netgraph/bluetooth/hci/ng_hci_evnt.c",
+        "s:netgraph/bluetooth/hci/ng_hci_ulpi.c",
+        "s:netgraph/bluetooth/hci/ng_hci_misc.c",
+        "g:opt_netgraph.h",
+    ],
+    incs = ["-I$S/netgraph/bluetooth/include", "-I$S/netgraph/bluetooth/hci"],
+)

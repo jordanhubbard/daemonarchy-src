@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "owc",
+    srcs = [
+        "s:dev/ow/owc_gpiobus.c",
+        "g:gpio_if.h",
+        "g:gpiobus_if.h",
+        "g:owll_if.h",
+        "g:ofw_bus_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_platform.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "gpio_if": "dev/gpio/gpio_if.m",
+        "gpiobus_if": "dev/gpio/gpiobus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+        "owll_if": "dev/ow/owll_if.m",
+    },
+)

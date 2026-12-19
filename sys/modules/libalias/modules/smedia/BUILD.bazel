@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "smedia",
+    kmod = "alias_smedia",
+    srcs = ["s:netinet/libalias/alias_smedia.c"],
+)

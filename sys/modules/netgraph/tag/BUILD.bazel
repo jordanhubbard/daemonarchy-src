@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "tag",
+    kmod = "ng_tag",
+    srcs = ["s:netgraph/ng_tag.c", "g:opt_netgraph.h"],
+)

@@ -1,0 +1,16 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ow_temp",
+    srcs = [
+        "s:dev/ow/ow_temp.c",
+        "g:own_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "own_if": "dev/ow/own_if.m",
+    },
+)

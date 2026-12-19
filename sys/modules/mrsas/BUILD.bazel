@@ -1,0 +1,25 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mrsas",
+    srcs = [
+        "s:dev/mrsas/mrsas.c",
+        "s:dev/mrsas/mrsas_cam.c",
+        "s:dev/mrsas/mrsas_ioctl.c",
+        "s:dev/mrsas/mrsas_fp.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:opt_cam.h",
+        "g:opt_scsi.h",
+    ],
+    copts = select({
+        "@platforms//cpu:aarch64": ["-fgnu89-inline"],
+        "//conditions:default": ["-fgnu89-inline", "-DCOMPAT_FREEBSD32"],
+    }),
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

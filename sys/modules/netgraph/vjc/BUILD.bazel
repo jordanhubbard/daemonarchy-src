@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "vjc",
+    kmod = "ng_vjc",
+    srcs = ["s:netgraph/ng_vjc.c", "s:net/slcompress.c", "g:opt_netgraph.h"],
+)

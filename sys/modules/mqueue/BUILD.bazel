@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mqueue",
+    kmod = "mqueuefs",
+    srcs = [
+        "s:kern/uipc_mqueue.c",
+        "g:vnode_if.h",
+        "g:opt_posix.h",
+        "g:opt_capsicum.h",
+    ],
+    export_syms_kind = "list",
+    export_syms = [
+        "kern_kmq_notify",
+        "kern_kmq_open",
+        "kern_kmq_setattr",
+        "kern_kmq_timedreceive",
+        "kern_kmq_timedsend",
+        "sys_kmq_unlink",
+    ],
+)
