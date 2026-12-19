@@ -1,0 +1,76 @@
+load("//build:snmp.bzl", "snmp_module")
+
+# usr.sbin/bsnmpd/modules/snmp_hast/Makefile, read by hand (see snmp_bridge; MOD=hast, XSYM=begemotHast, DEFS=hast_tree.def, BMIBS=BEGEMOT-HAST-MIB.txt):
+# .PATH sbin/hastd; SRCS=ebuf.c hast_compression.c hast_proto.c hast_snmp.c lzf.c nv.c parse.y pjdlog.c proto.c proto_common.c proto_uds.c token.l y.tab.h
+# (yacc -d and lex -t, as in sbin/hastctl); CFLAGS+=-I sbin/hastd -DHAVE_CAPSICUM -DINET -DINET6 (MK_INET6_SUPPORT) -DYY_NO_UNPUT -DYY_NO_INPUT;
+# LIBADD=util (shared, by path).
+exports_files(["BEGEMOT-HAST-MIB.txt", "hast_tree.def"])
+
+genrule(
+    name = "parse",
+    srcs = ["//sbin/hastd:parse.y"],
+    outs = [
+        "y.tab.c",
+        "y.tab.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location y.tab.c) $(location //sbin/hastd:parse.y)",
+)
+
+genrule(
+    name = "token",
+    srcs = ["//sbin/hastd:token.l"],
+    outs = ["token.c"],
+    cmd = "/usr/bin/lex -t $(location //sbin/hastd:token.l) > $@",
+)
+
+snmp_module(
+    mod = "hast",
+    srcs = [
+        "hast_snmp.c",
+        ":parse",
+        ":token",
+        "//sbin/hastd:ebuf.c",
+        "//sbin/hastd:hast_compression.c",
+        "//sbin/hastd:hast_proto.c",
+        "//sbin/hastd:lzf.c",
+        "//sbin/hastd:nv.c",
+        "//sbin/hastd:pjdlog.c",
+        "//sbin/hastd:proto.c",
+        "//sbin/hastd:proto_common.c",
+        "//sbin/hastd:proto_uds.c",
+    ],
+    hdrs = [
+        "//contrib/bsnmp:lib_headers",
+        "//contrib/bsnmp:snmpd_headers",
+        "//sbin/hastd:activemap.h",
+        "//sbin/hastd:ebuf.h",
+        "//sbin/hastd:hast.h",
+        "//sbin/hastd:hast_checksum.h",
+        "//sbin/hastd:hast_compression.h",
+        "//sbin/hastd:hast_proto.h",
+        "//sbin/hastd:lzf.h",
+        "//sbin/hastd:metadata.h",
+        "//sbin/hastd:nv.h",
+        "//sbin/hastd:pjdlog.h",
+        "//sbin/hastd:proto.h",
+        "//sbin/hastd:proto_impl.h",
+        "//sbin/hastd:subr.h",
+        "//sbin/hastd:synch.h",
+    ],
+    xsym = "begemotHast",
+    tree_def = "hast_tree.def",
+    copts = [
+        "-Icontrib/bsnmp/lib",
+        "-Icontrib/bsnmp/snmpd",
+        "-Isbin/hastd",
+        "-DHAVE_CAPSICUM",
+        "-DINET",
+        "-DINET6",
+        "-DYY_NO_UNPUT",
+        "-DYY_NO_INPUT",
+        "-Wno-format",
+        "-Wno-cast-align",
+    ],
+    deps = ["//lib/libutil:util_headers"],
+    shared_deps = ["//lib/libutil:libutil.so.10"],
+)
