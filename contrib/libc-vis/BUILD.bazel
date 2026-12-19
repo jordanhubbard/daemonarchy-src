@@ -1,0 +1,8 @@
+# lib/libc/gen builds unvis.c and vis.c from here (-I contrib/libc-vis).
+exports_files(glob(["*.c"]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

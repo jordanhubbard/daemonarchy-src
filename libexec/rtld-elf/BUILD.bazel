@@ -1,2 +1,9 @@
 # rtld_paths.h is included by usr.bin/ldd (and rtld itself); exported so those can name it.
 exports_files(["rtld_paths.h"], visibility = ["//visibility:public"])
+
+# The headers lib/libc/gen/dlfcn.c and tls.c reach into (RTLD_HDRS: -I libexec/rtld-elf/<arch> -I libexec/rtld-elf).
+filegroup(
+    name = "rtld_headers",
+    srcs = glob(["*.h", "amd64/*.h", "aarch64/*.h"]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,8 @@
+# lib/libc builds these as gdtoa_<name>.c (lib/libc/gdtoa/Makefile.inc links them into the object directory).
+exports_files(glob(["*.c"]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

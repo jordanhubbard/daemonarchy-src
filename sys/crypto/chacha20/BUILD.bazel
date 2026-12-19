@@ -1,0 +1,6 @@
+# lib/libc/gen/arc4random.c includes chacha.c and the headers from here (-I sys -I sys/crypto/chacha20).
+filegroup(
+    name = "chacha20",
+    srcs = glob(["*.c", "*.h"]),
+    visibility = ["//visibility:public"],
+)
