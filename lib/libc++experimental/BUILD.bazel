@@ -1,0 +1,29 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//lib/libc:libc.bzl", "static_archive")
+
+# lib/libc++experimental/Makefile, read by hand: LIB=c++experimental, NO_PIC (static only), WARNS=0, SRCS=experimental/keep.cpp from
+# libcxx/src, CXXFLAGS ${PICFLAG} -isystem libcxx/include -nostdinc++ -D_LIBCPP_BUILDING_LIBRARY -DLIBCXXRT, CFLAGS -isystem lib/libc++,
+# CXXSTD=c++20.
+#   :libc++experimental_a  libc++experimental.a
+
+cc_library(
+    name = "cxx_experimental",
+    srcs = ["//contrib/llvm-project/libcxx:src/experimental/keep.cpp"],
+    textual_hdrs = [
+        "//lib/libc++:headers",
+        "//contrib/llvm-project/libcxx:src_headers",
+    ],
+    copts = [
+        "-w",
+        "-fPIC",
+        "-isystem", "lib/libc++",
+        "-isystem", "contrib/llvm-project/libcxx/include",
+        "-nostdinc++",
+        "-D_LIBCPP_BUILDING_LIBRARY",
+        "-DLIBCXXRT",
+    ],
+    cxxopts = ["-std=c++20"],
+    alwayslink = True,
+)
+
+static_archive(name = "libc++experimental_a", out = "libc++experimental.a", deps = [":cxx_experimental"], visibility = ["//visibility:public"])

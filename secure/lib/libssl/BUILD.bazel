@@ -24,7 +24,8 @@ shared_object(
     deps = [":ssl_so"],
     version_map = "Version.map",
     shared_deps = ["//secure/lib/libcrypto:libcrypto.so.35", "//lib/libthr:libthr.so.3", "//lib/libc:libc.so.7"],
-    linkopts = ["-lcompiler_rt"],
+    extra_inputs = ["//lib/libcompiler_rt:libcompiler_rt_a"],
+    linkopts = ["$(location //lib/libcompiler_rt:libcompiler_rt_a)"],
 )
 
 static_archive(name = "libssl_a", out = "libssl.a", deps = [":ssl"])

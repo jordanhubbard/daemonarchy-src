@@ -89,8 +89,8 @@ shared_object(
     soname = "libthr.so.3",
     deps = [":thr_so", ":thr_rtld_so"],
     version_map = ":thr_version_map",
-    shared_deps = ["//lib/libc:libc.so.7", "//lib/libsys:libsys.so.7"],
-    linkopts = ["-Wl,-znodelete", "-Wl,-zinitfirst", "-Wl,--auxiliary,libsys.so.7", "-lgcc_s"],
+    shared_deps = ["//lib/libc:libc.so.7", "//lib/libsys:libsys.so.7", "//lib/libgcc_s:libgcc_s.so.1"],
+    linkopts = ["-Wl,-znodelete", "-Wl,-zinitfirst", "-Wl,--auxiliary,libsys.so.7"],
 )
 
 static_archive(name = "libthr_a", out = "libthr.a", deps = [":thr", ":thr_rtld"])

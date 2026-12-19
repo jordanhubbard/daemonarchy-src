@@ -1,0 +1,52 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//lib/libc:libc.bzl", "static_archive")
+load(":compiler_rt.bzl", "CRT_COPTS", "CRT_HDRS", "CRT_SRCS")
+
+# lib/libcompiler_rt/Makefile and Makefile.inc, read by hand: LIB=compiler_rt, NO_PIC (static only), MK_SSP=no, WARNS=2.
+# CFLAGS ${PICFLAG} -fvisibility=hidden -DVISIBILITY_HIDDEN -I libunwind/include, plus Makefile.inc's _Float16/__bf16 defines.
+# SRCS are the compiler-rt builtins for the CPU (compiler_rt.bzl). On aarch64 the 125 out-of-line LSE atomics helpers
+# outline_atomic_<op><size>_<model>.S are lse.S with -DL_<op> -DSIZE -DMODEL (the Makefile symlinks lse.S and sets ACFLAGS);
+# here a generated one-line wrapper per helper does the same. SYMLINKS libgcc.a -> libcompiler_rt.a is install-time only.
+#   :libcompiler_rt_a  libcompiler_rt.a, the archive libc, libsys, libcrypto and libssl link instead of the host's.
+
+_LSE = [
+    (op, size, model)
+    for op in ["cas", "swp", "ldadd", "ldclr", "ldeor", "ldset"]
+    for size in [1, 2, 4, 8, 16]
+    for model in [1, 2, 3, 4, 5]
+    if op == "cas" or size != 16
+]
+
+genrule(
+    name = "lse_wrappers",
+    outs = ["outline_atomic_%s%d_%d.S" % l for l in _LSE],
+    cmd = "; ".join([
+        "printf '#define L_%s\\n#define SIZE %d\\n#define MODEL %d\\n#include \"aarch64/lse.S\"\\n' > $(RULEDIR)/outline_atomic_%s%d_%d.S" % (l[0], l[1], l[2], l[0], l[1], l[2])
+        for l in _LSE
+    ]),
+    target_compatible_with = ["@platforms//cpu:aarch64"],
+)
+
+cc_library(
+    name = "compiler_rt",
+    srcs = CRT_SRCS + select({
+        "@platforms//cpu:aarch64": [":lse_wrappers"],
+        "//conditions:default": [],
+    }),
+    textual_hdrs = CRT_HDRS + select({
+        "@platforms//cpu:aarch64": ["//contrib/llvm-project/compiler-rt/lib/builtins:aarch64/lse.S"],
+        "//conditions:default": [],
+    }),
+    copts = CRT_COPTS + [
+        "-fPIC",
+        "-fvisibility=hidden",
+        "-DVISIBILITY_HIDDEN",
+        "-Icontrib/llvm-project/compiler-rt/lib/builtins",
+    ],
+    alwayslink = True,
+    visibility = ["//visibility:public"],
+)
+
+static_archive(name = "libcompiler_rt_a", out = "libcompiler_rt.a", deps = [":compiler_rt"], visibility = ["//visibility:public"])
+
+exports_files(["compiler_rt.bzl"], visibility = ["//visibility:public"])

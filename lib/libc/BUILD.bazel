@@ -240,7 +240,8 @@ shared_object(
     deps = [":c_shared"],
     version_map = ":c_version_map",
     shared_deps = ["//lib/libsys:libsys.so.7"],
-    linkopts = ["-Wl,--auxiliary,libsys.so.7", "-lcompiler_rt"],
+    extra_inputs = ["//lib/libcompiler_rt:libcompiler_rt_a"],
+    linkopts = ["-Wl,--auxiliary,libsys.so.7", "$(location //lib/libcompiler_rt:libcompiler_rt_a)"],
 )
 
 static_archive(name = "libc_a", out = "libc.a", deps = [":c_static"])
@@ -321,5 +322,12 @@ exports_files(
         "iconv/citrus_lookup_factory.c",
         "iconv/citrus_pivot_factory.c",
     ],
+    visibility = ["//visibility:public"],
+)
+
+# CPU headers of lib/libc (_fpmath.h, _limits.h, ...) that lib/libgcc_s compiles against (-I lib/libc/<cpu>).
+filegroup(
+    name = "cpu_hdrs",
+    srcs = glob(["amd64/*.h", "aarch64/*.h"]),
     visibility = ["//visibility:public"],
 )

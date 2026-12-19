@@ -1,0 +1,20 @@
+# Sources and headers of LLVM libc++ (BAZEL-001): lib/libc++ and lib/libc++experimental build from them, and the
+# header tree is what lib/libc++ installs under /usr/include/c++/v1.
+exports_files(
+    glob(["src/**/*.cpp"]),
+    visibility = ["//visibility:public"],
+)
+
+# Private headers of the library sources (src/include, src/ryu, src/filesystem, ...).
+filegroup(
+    name = "src_headers",
+    srcs = glob(["src/**/*.h", "src/**/*.ipp"]),
+    visibility = ["//visibility:public"],
+)
+
+# The public headers, as install by lib/libc++/Makefile (every file under include/ except the CMake lists).
+filegroup(
+    name = "headers",
+    srcs = glob(["include/**"], exclude = ["include/CMakeLists.txt", "include/**/*.in"]),
+    visibility = ["//visibility:public"],
+)

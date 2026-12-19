@@ -1,11 +1,12 @@
 load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//lib/libc++:cxx.bzl", "CXX_SHARED", "GCC_S")
 load("//lib/libz:zl.bzl", "freebsd_lib_ex")
 
 # lib/libpmc/Makefile, read by hand: LIB_CXX=pmc, SHLIB_MAJOR=5 (lib/libpmc/Makefile.inc only sets WARNS?=3), SRCS=libpmc.c pmclog.c libpmc_pmu_util.c
 # libpmc_json.cc and the generated libpmc_events.c, INCS=pmc.h pmclog.h pmcformat.h, CFLAGS+=-I lib/libpmcstat -I. -I sys. libpmc_events.c is
 # `jevents <EVENT_ARCH> pmu-events/arch libpmc_events.c` with EVENT_ARCH "x86" on amd64 and "arm64" on aarch64 (jevents is lib/libpmc/pmu-events).
-# libpmc_json.cc is C++, linked as the Makefile does through the C++ driver: libc++ and libm come from the build host (-lc++ -lm), as for the other C++
-# programs of the tree; libcxxrt and libgcc_s have no Bazel target. <sys/pmc.h> and the other system headers are the host's (-I sys has no
+# libpmc_json.cc is C++, linked as the Makefile does through the C++ driver: libc++, libcxxrt, libm and libgcc_s are the tree's own, linked by path (//lib/libc++:cxx.bzl).
+# <sys/pmc.h> and the other system headers are the host's (-I sys has no
 # declared inputs, as in lib/libprocstat). No Symbol.map, no VERSION_MAP. The tests are not built.
 exports_files(["libpmcinternal.h"])
 
@@ -50,5 +51,5 @@ freebsd_lib_ex(
     ],
     deps = ["//lib/libpmc/pmu-events:pmu_events_hdrs", "//lib/libpmcstat:pmcstat_headers"],
     obj_deps = [":pmc_json"],
-    extra_linkopts = ["-lc++", "-lm"],
+    shared_deps = CXX_SHARED + [GCC_S],
 )
