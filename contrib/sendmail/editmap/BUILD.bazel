@@ -1,0 +1,2 @@
+# The source usr.sbin/editmap builds from here through .PATH.
+exports_files(["editmap.c"])
