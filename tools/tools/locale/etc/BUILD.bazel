@@ -1,0 +1,5 @@
+# The charmaps and character widths that share/colldef, colldef_unicode and ctypedef give to localedef (their MAPLOC).
+exports_files(
+    glob(["final-maps/*"]),
+    visibility = ["//visibility:public"],
+)
