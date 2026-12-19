@@ -1,0 +1,5 @@
+# Sources and headers libexec/dma/* take from here through .PATH (DMA_SOURCES) and -I.
+exports_files(glob([
+    "*.c",
+    "*.h",
+]))

@@ -1,0 +1,24 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Sources and headers lib/libblocklist takes from here through .PATH (lib, include, port), and -I include -I port;
+# libexec/blocklistd-helper installs the script libexec/blocklistd-helper from here.
+exports_files(glob([
+    "libexec/blocklistd-helper",
+    "lib/*.c",
+    "include/*.h",
+    "port/*.c",
+    "port/*.h",
+]))
+
+cc_library(
+    name = "headers",
+    hdrs = [
+        "include/blocklist.h",
+        "port/config.h",
+    ],
+    includes = [
+        "include",
+        "port",
+    ],
+    visibility = ["//visibility:public"],
+)

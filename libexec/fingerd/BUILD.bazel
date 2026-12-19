@@ -1,0 +1,32 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# libexec/fingerd/Makefile: PROG=fingerd, SRCS defaults to fingerd.c, LIBADD=util; with MK_BLOCKLIST_SUPPORT != no
+# (the default, which is built here; there is no //config knob for it) CFLAGS+=-DUSE_BLOCKLIST and
+# -I contrib/blocklist/include, LIBADD+=blocklist. Libraries linked shared by path, as shipped.
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+    "//lib/libblocklist:libblocklist.so.0",
+]
+
+cc_binary(
+    name = "fingerd",
+    srcs = [
+        "fingerd.c",
+        "pathnames.h",
+    ],
+    copts = ["-DUSE_BLOCKLIST"],
+    deps = [
+        "//lib/libblocklist:blocklist_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["fingerd.8"],
+    visibility = ["//visibility:public"],
+)

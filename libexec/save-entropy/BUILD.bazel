@@ -1,0 +1,13 @@
+# libexec/save-entropy/Makefile: SCRIPTS=save-entropy.sh, MAN=save-entropy.8. A script has no build step; the
+# install name (save-entropy) is the Makefile's script name without .sh.
+filegroup(
+    name = "save-entropy",
+    srcs = ["save-entropy.sh"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["save-entropy.8"],
+    visibility = ["//visibility:public"],
+)

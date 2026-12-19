@@ -1,0 +1,6 @@
+# Sources libexec/talkd takes from here through .PATH (ttymsg.c) and -I (ttymsg.h). usr.bin/wall/Makefile itself is
+# not converted here.
+exports_files([
+    "ttymsg.c",
+    "ttymsg.h",
+])

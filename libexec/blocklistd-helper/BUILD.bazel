@@ -1,0 +1,10 @@
+# libexec/blocklistd-helper/Makefile: SCRIPTS=contrib/blocklist/libexec/blocklistd-helper and the local
+# blacklistd-helper (a compatibility wrapper). Scripts have no build step.
+filegroup(
+    name = "blocklistd-helper",
+    srcs = [
+        "//contrib/blocklist:libexec/blocklistd-helper",
+        "blacklistd-helper",
+    ],
+    visibility = ["//visibility:public"],
+)

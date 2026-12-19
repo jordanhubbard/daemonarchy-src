@@ -1,0 +1,56 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+# lib/libblocklist/Makefile: SHLIB_MAJOR=0, SRCS=bl.c blocklist.c vsyslog_r.c (.PATH contrib/blocklist/{lib,include,
+# port}), LIBADD=pthread, no symbol map. CFLAGS: -I include -I port -D_REENTRANT -DHAVE_CONFIG_H -DHAVE_DB_H
+# -DHAVE_LIBUTIL_H -DHAVE_CLOCK_GETTIME -DHAVE_FGETLN -DHAVE_GETPROGNAME -DHAVE_STRLCAT -DHAVE_STRLCPY
+# -DHAVE_STRUCT_SOCKADDR_SA_LEN -DHAVE_SYS_CDEFS_H, clang -Wno-thread-safety-analysis.
+# Written out rather than with freebsd_lib: libthr has no native rule and is linked from the system (-lthr, giving
+# NEEDED libthr.so.3 as shipped), which freebsd_lib cannot express.
+_SRCS = [
+    "//contrib/blocklist:lib/bl.c",
+    "//contrib/blocklist:lib/blocklist.c",
+    "//contrib/blocklist:port/vsyslog_r.c",
+    "//contrib/blocklist:include/bl.h",
+    "//contrib/blocklist:include/blocklist.h",
+    "//contrib/blocklist:port/config.h",
+    "//contrib/blocklist:port/port.h",
+]
+
+cc_library(
+    name = "blocklist",
+    srcs = _SRCS,
+    copts = [
+        "-D_REENTRANT",
+        "-DHAVE_CONFIG_H",
+        "-DHAVE_DB_H",
+        "-DHAVE_LIBUTIL_H",
+        "-DHAVE_CLOCK_GETTIME",
+        "-DHAVE_FGETLN",
+        "-DHAVE_GETPROGNAME",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-DHAVE_STRUCT_SOCKADDR_SA_LEN",
+        "-DHAVE_SYS_CDEFS_H",
+        "-Wno-thread-safety-analysis",
+    ],
+    deps = ["//contrib/blocklist:headers"],
+    alwayslink = True,
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "blocklist_headers",
+    deps = ["//contrib/blocklist:headers"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "libblocklist.so.0",
+    linkshared = True,
+    linkopts = [
+        "-Wl,-soname,libblocklist.so.0",
+        "-lthr",
+    ],
+    deps = [":blocklist"],
+    visibility = ["//visibility:public"],
+)
