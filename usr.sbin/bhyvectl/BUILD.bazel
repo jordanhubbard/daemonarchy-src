@@ -1,0 +1,37 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/bhyvectl/Makefile, read by hand: PROG=bhyvectl, SRCS=bhyvectl.c plus bhyvectl_machdep.c of
+# ${MACHINE_CPUARCH}/Makefile.inc (amd64 and aarch64; riscv not built by Bazel), CFLAGS -I. -I sys/amd64/vmm -I usr.sbin/bhyve,
+# LIBADD=vmmapi util nv (linked shared by path, as shipped). MK_BHYVE_SNAPSHOT is off by default, so no -DBHYVE_SNAPSHOT.
+_LIBS = [
+    "//lib/libvmmapi:libvmmapi.so.7",
+    "//lib/libutil:libutil.so.10",
+    "//lib/libnv:libnv.so.1",
+]
+
+cc_binary(
+    name = "bhyvectl",
+    srcs = [
+        "bhyvectl.c",
+        "bhyvectl.h",
+    ] + select({
+        "@platforms//cpu:x86_64": ["amd64/bhyvectl_machdep.c"],
+        "@platforms//cpu:aarch64": ["aarch64/bhyvectl_machdep.c"],
+    }),
+    copts = [
+        "-Iusr.sbin/bhyvectl",
+        "-Isys/amd64/vmm",
+        "-Iusr.sbin/bhyve",
+    ],
+    deps = [
+        "//sys/amd64/vmm:headers",
+        "//usr.sbin/bhyve:headers",
+        "//lib/libnv:nv_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libvmmapi:vmmapi_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

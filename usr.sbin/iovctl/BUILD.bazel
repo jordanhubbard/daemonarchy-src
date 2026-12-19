@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/iovctl/Makefile, read by hand: PROG=iovctl, SRCS=iovctl.c parse.c validate.c, CFLAGS -I contrib/libucl/include,
+# LIBADD=nv ucl m (linked shared by path, as shipped: libprivateucl).
+_LIBS = [
+    "//lib/libnv:libnv.so.1",
+    "//lib/libucl:libprivateucl.so.1",
+    "//lib/msun:libm.so.5",
+]
+
+cc_binary(
+    name = "iovctl",
+    srcs = [
+        "iovctl.c",
+        "iovctl.h",
+        "parse.c",
+        "validate.c",
+    ],
+    copts = ["-Icontrib/libucl/include"],
+    deps = [
+        "//lib/libnv:nv_headers",
+        "//lib/libucl:ucl_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

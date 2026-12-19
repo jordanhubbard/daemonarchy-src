@@ -1,0 +1,7 @@
+# usr.sbin/spkrtest/Makefile, read by hand: SCRIPTS=spkrtest.sh, MAN=spkrtest.8. A script has no build step; each filegroup is named for the install name.
+
+filegroup(
+    name = "spkrtest",
+    srcs = ["spkrtest.sh"],
+    visibility = ["//visibility:public"],
+)

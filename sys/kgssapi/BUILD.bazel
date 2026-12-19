@@ -1,0 +1,2 @@
+# The gssd source usr.sbin/gssd builds from here through .PATH (RPCSRC=sys/kgssapi/gssd.x is run through rpcgen).
+exports_files(["gssd.x", "gssd_prot.c"])

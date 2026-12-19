@@ -1,0 +1,41 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+load("//sbin/ipf/common:ipf.bzl", "ipf_parser")
+
+# sbin/ipf/ippool/Makefile + sbin/ipf/Makefile.inc, read by hand: PROG=ippool, SRCS=ippool.c ippool_y.c ippool_l.c (ippool_y.y here, lexer.c and
+# lexer.h of sbin/ipf/common, made into ippool_y.[ch] and ippool_l.[ch], see ipf_parser), CFLAGS -I. and the Makefile.inc flags, LIBADD=ipf kvm
+# (ipf is the INTERNALLIB archive linked in; kvm linked shared by path, as shipped).
+_LIBS = ["//lib/libkvm:libkvm.so.7"]
+
+ipf_parser("ippool", "ippool_y.y", fix_names = True)
+
+cc_binary(
+    name = "ippool",
+    srcs = [
+        "ippool.c",
+        ":ippool_l_c",
+        ":ippool_l_h",
+        ":ippool_y_c",
+        ":ippool_y_h",
+        "//sbin/ipf/common:hdrs",
+        "//sys/netpfil/ipfilter/netinet:hdrs",
+    ],
+    copts = [
+        "-Isbin/ipf/ippool",
+        "-I$(BINDIR)/sbin/ipf/ippool",
+        "-Isys",
+        "-Isys/netpfil/ipfilter",
+        "-Isbin/ipf/common",
+        "-DSTATETOP",
+        "-D__UIO_EXPOSE",
+        "-DUSE_INET6",
+        "-Wno-error=unused-but-set-variable",
+    ],
+    deps = [
+        "//lib/libkvm:kvm_headers",
+        "//sbin/ipf/libipf:ipf",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

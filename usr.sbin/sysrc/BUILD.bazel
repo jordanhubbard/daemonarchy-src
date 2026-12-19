@@ -1,0 +1,6 @@
+# usr.sbin/sysrc/Makefile, read by hand: SCRIPTS=sysrc, FILES=sysrc.subr (installed to /usr/share/sysrc), MAN=sysrc.8 (the tests subdirectory is not built). A script has no build step; the install name is the file itself (exports_files) or a filegroup of it.
+
+exports_files(
+    ["sysrc", "sysrc.subr"],
+    visibility = ["//visibility:public"],
+)

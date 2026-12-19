@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/fifolog/fifolog_reader/Makefile, read by hand: PROG=fifolog_reader, CFLAGS+=-I ../lib, LIBADD=fifolog (the INTERNALLIB
+# archive, linked in; its LIBADD=z is linked shared), no man page.
+_LIBS = ["//lib/libz:libz.so.6"]
+
+cc_binary(
+    name = "fifolog_reader",
+    srcs = ["fifolog_reader.c"],
+    deps = ["//usr.sbin/fifolog/lib:fifolog"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

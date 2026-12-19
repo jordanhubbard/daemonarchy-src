@@ -1,0 +1,43 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/nscd/Makefile, read by hand: PROG=nscd, SRCS=agent.c nscd.c nscdcli.c cachelib.c cacheplcs.c debug.c log.c config.c query.c
+# mp_ws_query.c mp_rs_query.c singletons.c protocol.c parser.c plus agents/Makefile.inc (passwd.c group.c services.c, on .PATH),
+# CFLAGS -DCONFIG_PATH="/etc/nscd.conf" (PREFIX is empty), LIBADD=util pthread (libutil and libthr linked shared by path, as shipped).
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+    "//lib/libthr:libthr.so.3",
+]
+
+cc_binary(
+    name = "nscd",
+    srcs = [
+        "agent.c",
+        "cachelib.c",
+        "cacheplcs.c",
+        "config.c",
+        "debug.c",
+        "log.c",
+        "mp_rs_query.c",
+        "mp_ws_query.c",
+        "nscd.c",
+        "nscdcli.c",
+        "parser.c",
+        "protocol.c",
+        "query.c",
+        "singletons.c",
+    ] + glob(["*.h"]) + [
+        "agents/group.c",
+        "agents/passwd.c",
+        "agents/services.c",
+    ] + glob(["agents/*.h"]),
+    copts = [
+        "-Iusr.sbin/nscd",
+        "-Iusr.sbin/nscd/agents",
+        "-DCONFIG_PATH=\\\"/etc/nscd.conf\\\"",
+    ],
+    deps = ["//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

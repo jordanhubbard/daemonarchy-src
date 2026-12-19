@@ -1,0 +1,36 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/ipf/ipfstat/Makefile + sbin/ipf/Makefile.inc, read by hand: PROG=ipfstat (ipfstat.c), CFLAGS the Makefile.inc flags,
+# LIBADD=tinfow ncursesw ipf kvm (ipf is the INTERNALLIB archive linked in; the rest shared by path, as shipped).
+_LIBS = [
+    "//lib/ncurses/tinfo:libtinfow.so.9",
+    "//lib/ncurses/ncurses:libncursesw.so.9",
+    "//lib/libkvm:libkvm.so.7",
+]
+
+cc_binary(
+    name = "ipfstat",
+    srcs = [
+        "ipfstat.c",
+        "//sbin/ipf/common:hdrs",
+        "//sys/netpfil/ipfilter/netinet:hdrs",
+    ],
+    copts = [
+        "-Isys",
+        "-Isys/netpfil/ipfilter",
+        "-Isbin/ipf/common",
+        "-DSTATETOP",
+        "-D__UIO_EXPOSE",
+        "-DUSE_INET6",
+    ],
+    deps = [
+        "//lib/libkvm:kvm_headers",
+        "//lib/ncurses/ncurses:ncursesw_headers",
+        "//lib/ncurses/tinfo:tinfow_headers",
+        "//sbin/ipf/libipf:ipf",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

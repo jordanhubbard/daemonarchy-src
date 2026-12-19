@@ -1,0 +1,62 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/gssd/Makefile, read by hand: SRCS=gssd.c gssd.h gssd_svc.c gssd_xdr.c gssd_prot.c, gssd_prot.c from sys/kgssapi
+# (gssd_prot.c on .PATH), the others rpcgen output of sys/kgssapi/gssd.x (RPCGEN=RPCGEN_CPP=cpp rpcgen -L -C -M; -h, -m and -c), CFLAGS+=-I.
+# -DMK_MITKRB5=yes, LIBADD=gssapi_krb5 krb5 k5crypto krb5profile krb5support (MK_MITKRB5 is on; shared by path as shipped:
+# NEEDED libgssapi_krb5 libkrb5 libk5crypto libkrb5support, and the INTERNALLIB profile archive linked in).
+_LIBS = [
+    "//krb5/lib/gssapi:libgssapi_krb5.so.122",
+    "//krb5/lib/krb5:libkrb5.so.122",
+    "//krb5/lib/crypto:libk5crypto.so.122",
+    "//krb5/util/support:libkrb5support.so.122",
+]
+
+genrule(
+    name = "gssd_h",
+    srcs = ["//sys/kgssapi:gssd.x"],
+    outs = ["gssd.h"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -L -C -M -h -o $@ $(location //sys/kgssapi:gssd.x)",
+)
+
+genrule(
+    name = "gssd_svc_c",
+    srcs = ["//sys/kgssapi:gssd.x"],
+    outs = ["gssd_svc.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -L -C -M -m -o $@ $(location //sys/kgssapi:gssd.x)",
+)
+
+genrule(
+    name = "gssd_xdr_c",
+    srcs = ["//sys/kgssapi:gssd.x"],
+    outs = ["gssd_xdr.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -L -C -M -c -o $@ $(location //sys/kgssapi:gssd.x)",
+)
+
+cc_binary(
+    name = "gssd",
+    srcs = [
+        "gssd.c",
+        "//sys/kgssapi:gssd_prot.c",
+        ":gssd_h",
+        ":gssd_svc_c",
+        ":gssd_xdr_c",
+    ],
+    copts = [
+        "-Iusr.sbin/gssd",
+        "-I$(BINDIR)/usr.sbin/gssd",
+        "-DMK_MITKRB5=yes",
+    ],
+    deps = [
+        "//krb5/include:headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/lib/gssapi:gssapi_krb5_headers",
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/profile:krb5profile_headers",
+        "//krb5/util/support:krb5support_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

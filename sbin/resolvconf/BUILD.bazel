@@ -1,0 +1,29 @@
+# sbin/resolvconf/Makefile, read by hand: DIST=contrib/openresolv on .PATH, SCRIPTS=resolvconf, FILES=libc dnsmasq named pdnsd
+# pdns_recursor unbound (installed to /libexec/resolvconf), each made from <name>.in by the Makefile's sed: @SYSCONFDIR@=/etc,
+# @LIBEXECDIR@=/libexec/resolvconf, @VARDIR@=/var/run/resolvconf, @RESTARTCMD@ (service onestatus && service restart), @RCDIR@=/etc/rc.d,
+# @SBINDIR@=/sbin, and " vpn " becomes " ng[0-9]* vpn ". The output of each rule is <name>.out; install it under <name>.
+_SED = " ".join([
+    "-e 's:@SYSCONFDIR@:/etc:g'",
+    "-e 's:@LIBEXECDIR@:/libexec/resolvconf:g'",
+    "-e 's:@VARDIR@:/var/run/resolvconf:g'",
+    "-e 's:@RESTARTCMD@:\"/usr/sbin/service \\\\$$1 onestatus >/dev/null 2>\\&1 \\&\\& /usr/sbin/service \\\\$$1 restart\":g'",
+    "-e 's:@RCDIR@:/etc/rc.d:g'",
+    "-e 's:@SBINDIR@:/sbin:g'",
+    "-e 's: vpn : ng[0-9]*&:g'",
+])
+
+[genrule(
+    name = n,
+    srcs = ["//contrib/openresolv:%s.in" % n],
+    outs = [n + ".out"],
+    cmd = "sed " + _SED + " $< > $@",
+    visibility = ["//visibility:public"],
+) for n in [
+    "resolvconf",
+    "libc",
+    "dnsmasq",
+    "named",
+    "pdnsd",
+    "pdns_recursor",
+    "unbound",
+]]

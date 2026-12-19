@@ -1,0 +1,7 @@
+# usr.sbin/service/Makefile, read by hand: SCRIPTS=service.sh, MAN=service.8. A script has no build step; each filegroup is named for the install name.
+
+filegroup(
+    name = "service",
+    srcs = ["service.sh"],
+    visibility = ["//visibility:public"],
+)

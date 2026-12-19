@@ -1,0 +1,30 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/ipf/ipfs/Makefile + sbin/ipf/Makefile.inc, read by hand: PROG=ipfs (ipfs.c), CFLAGS the Makefile.inc flags, LIBADD=ipf kvm (ipf is
+# the INTERNALLIB archive linked in; kvm shared by path). MK_IPFILTER_IPFS is not set in the installed system, so ipfs is not in it.
+_LIBS = ["//lib/libkvm:libkvm.so.7"]
+
+cc_binary(
+    name = "ipfs",
+    srcs = [
+        "ipfs.c",
+        "//sbin/ipf/common:hdrs",
+        "//sys/netpfil/ipfilter/netinet:hdrs",
+    ],
+    copts = [
+        "-Isys",
+        "-Isys/netpfil/ipfilter",
+        "-Isbin/ipf/common",
+        "-DSTATETOP",
+        "-D__UIO_EXPOSE",
+        "-DUSE_INET6",
+    ],
+    deps = [
+        "//lib/libkvm:kvm_headers",
+        "//sbin/ipf/libipf:ipf",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

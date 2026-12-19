@@ -1,0 +1,5 @@
+# The pflogd sources sbin/pflogd builds from here through .PATH.
+exports_files(
+    glob(["*.c", "*.h"]),
+    visibility = ["//visibility:public"],
+)

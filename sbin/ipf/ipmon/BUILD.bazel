@@ -1,0 +1,42 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+load("//sbin/ipf/common:ipf.bzl", "ipf_parser")
+
+# sbin/ipf/ipmon/Makefile + sbin/ipf/Makefile.inc, read by hand: PROG=ipmon, SRCS=ipmon.c ipmon_y.c ipmon_l.c (ipmon_y.y here, lexer.c and
+# lexer.h of sbin/ipf/common, made into ipmon_y.[ch] and ipmon_l.[ch], see ipf_parser), CFLAGS -I. and the Makefile.inc flags, LIBADD=ipf kvm
+# (ipf is the INTERNALLIB archive linked in; kvm linked shared by path, as shipped).
+_LIBS = ["//lib/libkvm:libkvm.so.7"]
+
+ipf_parser("ipmon", "ipmon_y.y", fix_names = True)
+
+cc_binary(
+    name = "ipmon",
+    srcs = [
+        "ipmon.c",
+        ":ipmon_l_c",
+        ":ipmon_l_h",
+        ":ipmon_y_c",
+        ":ipmon_y_h",
+        "//sbin/ipf/common:hdrs",
+        "//sys/netpfil/ipfilter/netinet:hdrs",
+    ],
+    copts = [
+        "-Isbin/ipf/ipmon",
+        "-DLOGFAC=LOG_LOCAL0",
+        "-I$(BINDIR)/sbin/ipf/ipmon",
+        "-Isys",
+        "-Isys/netpfil/ipfilter",
+        "-Isbin/ipf/common",
+        "-DSTATETOP",
+        "-D__UIO_EXPOSE",
+        "-DUSE_INET6",
+        "-Wno-error=unused-but-set-variable",
+    ],
+    deps = [
+        "//lib/libkvm:kvm_headers",
+        "//sbin/ipf/libipf:ipf",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

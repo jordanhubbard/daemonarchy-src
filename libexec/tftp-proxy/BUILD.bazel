@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# libexec/tftp-proxy/Makefile, read by hand: PROG=tftp-proxy, SRCS=tftp-proxy.c filter.c (contrib/pf/tftp-proxy on .PATH),
+# CFLAGS -I lib/libpfctl, LIBADD=pfctl (an INTERNALLIB archive linked in from source; its LIBADD=nv is linked shared, as shipped).
+_LIBS = ["//lib/libnv:libnv.so.1"]
+
+cc_binary(
+    name = "tftp-proxy",
+    srcs = [
+        "//contrib/pf/tftp-proxy:filter.c",
+        "//contrib/pf/tftp-proxy:filter.h",
+        "//contrib/pf/tftp-proxy:tftp-proxy.c",
+    ],
+    deps = [
+        "//lib/libnv:nv_headers",
+        "//lib/libpfctl:pfctl",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

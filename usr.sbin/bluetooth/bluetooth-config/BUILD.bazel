@@ -1,0 +1,7 @@
+# usr.sbin/bluetooth/bluetooth-config/Makefile, read by hand: SCRIPTS=bluetooth-config.sh, MAN=bluetooth-config.8. A script has no build step; each filegroup is named for the install name.
+
+filegroup(
+    name = "bluetooth-config",
+    srcs = ["bluetooth-config.sh"],
+    visibility = ["//visibility:public"],
+)

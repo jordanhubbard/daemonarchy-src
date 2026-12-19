@@ -1,0 +1,27 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/pflogd/Makefile, read by hand: PROG=pflogd, SRCS=pflogd.c pidfile.c privsep.c privsep_fdpass.c (contrib/pf/pflogd on .PATH),
+# CFLAGS -include lib/libpcap/config.h -I contrib/libpcap, LIBADD=pcap (linked shared by path, as shipped).
+_LIBS = ["//lib/libpcap:libpcap.so.8"]
+
+cc_binary(
+    name = "pflogd",
+    srcs = [
+        "//contrib/pf/pflogd:pflogd.c",
+        "//contrib/pf/pflogd:pflogd.h",
+        "//contrib/pf/pflogd:pidfile.c",
+        "//contrib/pf/pflogd:pidfile.h",
+        "//contrib/pf/pflogd:privsep.c",
+        "//contrib/pf/pflogd:privsep_fdpass.c",
+        "//lib/libpcap:config.h",
+    ],
+    copts = [
+        "-include",
+        "lib/libpcap/config.h",
+    ],
+    deps = ["//contrib/libpcap:headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

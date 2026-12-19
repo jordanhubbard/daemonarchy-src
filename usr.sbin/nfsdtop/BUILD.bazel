@@ -1,0 +1,6 @@
+# usr.sbin/nfsdtop/Makefile, read by hand: SCRIPTS=nfsdtop (the file of that name), MAN=nfsdtop.8. A script has no build step; the install name is the file itself (exports_files) or a filegroup of it.
+
+exports_files(
+    ["nfsdtop"],
+    visibility = ["//visibility:public"],
+)

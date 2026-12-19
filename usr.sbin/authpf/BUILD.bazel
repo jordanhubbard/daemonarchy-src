@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/authpf/Makefile, read by hand: PROG=authpf, SRCS=authpf.c (contrib/pf/authpf on .PATH), CFLAGS -DENABLE_ALTQ
+# -I lib/libpfctl, LIBADD=m util pfctl (m and util linked shared by path, as shipped; pfctl is an INTERNALLIB archive linked in from
+# source, whose LIBADD=nv is linked shared too). LINKS authpf-noip and the setgid mode 6555 are install steps.
+_LIBS = [
+    "//lib/msun:libm.so.5",
+    "//lib/libutil:libutil.so.10",
+    "//lib/libnv:libnv.so.1",
+]
+
+cc_binary(
+    name = "authpf",
+    srcs = [
+        "//contrib/pf/authpf:authpf.c",
+        "//contrib/pf/authpf:pathnames.h",
+    ],
+    copts = ["-DENABLE_ALTQ"],
+    deps = [
+        "//lib/libnv:nv_headers",
+        "//lib/libpfctl:pfctl",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

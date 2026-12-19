@@ -1,0 +1,16 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/audit/Makefile, read by hand: PROG=audit, SRCS=audit.c (contrib/openbsm/bin/audit on .PATH),
+# CFLAGS -I contrib/openbsm, LIBADD=bsm (linked shared by path, as shipped).
+_LIBS = ["//lib/libbsm:libbsm.so.3"]
+
+cc_binary(
+    name = "audit",
+    srcs = ["//contrib/openbsm:bin/audit/audit.c"],
+    copts = ["-Icontrib/openbsm"],
+    deps = ["//lib/libbsm:bsm_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
