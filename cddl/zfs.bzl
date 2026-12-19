@@ -20,14 +20,21 @@ HDRS = [
 ]
 
 # C files that are included as text (module/icp/include/generic_impl.c), so they must not be compiled on their own.
+# Headers of the DTrace and CTF libraries and tools: the opensolaris userland and kernel trees (-I of their Makefiles) on top of HDRS.
+CTF_HDRS = HDRS + [
+    "//cddl/contrib/opensolaris:hdrs",
+    "//sys/cddl/contrib/opensolaris:hdrs",
+    "//sys/cddl/compat/opensolaris:hdrs",
+]
+
 TEXTUAL = ["//sys/contrib/openzfs:module/icp/include/generic_impl.c"]
 
-def zfs_lib(name, shlib_major, srcs, copts, groups = {}, deps = [], shared_deps = [], extra_linkopts = [], so_stem = None):
+def zfs_lib(name, shlib_major, srcs, copts, groups = {}, deps = [], shared_deps = [], extra_linkopts = [], so_stem = None, hdrs = HDRS):
     gdeps = []
     for g, spec in groups.items():
         cc_library(
             name = name + "_" + g,
-            srcs = spec["srcs"] + HDRS,
+            srcs = spec["srcs"] + hdrs,
             textual_hdrs = TEXTUAL,
             copts = copts + spec.get("copts", []),
             deps = deps,
@@ -37,7 +44,7 @@ def zfs_lib(name, shlib_major, srcs, copts, groups = {}, deps = [], shared_deps 
         gdeps.append(":" + name + "_" + g)
     cc_library(
         name = name,
-        srcs = srcs + HDRS,
+        srcs = srcs + hdrs,
         textual_hdrs = TEXTUAL,
         copts = copts,
         deps = deps + gdeps,
@@ -57,14 +64,14 @@ def zfs_lib(name, shlib_major, srcs, copts, groups = {}, deps = [], shared_deps 
         visibility = ["//visibility:public"],
     )
 
-def zfs_prog(name, srcs, copts, shared_deps, deps = [], groups = {}, linkopts = [], visibility = ["//visibility:public"]):
+def zfs_prog(name, srcs, copts, shared_deps, deps = [], groups = {}, linkopts = [], hdrs = HDRS, visibility = ["//visibility:public"]):
     """A program of cddl/ linked, as shipped, against the shared objects named in shared_deps (NEEDED, no RUNPATH).
     groups are source files that have their own CFLAGS.<file>.c in the Makefile (copts adds to the program's, own_copts replaces them)."""
     gdeps = []
     for g, spec in groups.items():
         cc_library(
             name = name + "_" + g,
-            srcs = spec["srcs"] + HDRS,
+            srcs = spec["srcs"] + hdrs,
             textual_hdrs = TEXTUAL,
             copts = spec["own_copts"] if "own_copts" in spec else copts + spec.get("copts", []),
             deps = deps,
@@ -74,7 +81,7 @@ def zfs_prog(name, srcs, copts, shared_deps, deps = [], groups = {}, linkopts = 
         gdeps.append(":" + name + "_" + g)
     cc_library(
         name = name + "_objs",
-        srcs = srcs + HDRS,
+        srcs = srcs + hdrs,
         textual_hdrs = TEXTUAL,
         copts = copts,
         deps = deps,

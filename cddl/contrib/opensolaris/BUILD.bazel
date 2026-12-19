@@ -1,0 +1,20 @@
+# The OpenSolaris userland sources and headers the CTF and DTrace libraries and tools of cddl/ name through
+# OPENSOLARIS_USR_DISTDIR (lib/libctf, lib/libdtrace, tools/ctf, cmd/dtrace and so on).
+filegroup(
+    name = "hdrs",
+    srcs = glob(["**/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+exports_files(
+    glob(
+        [
+            "**/*.c",
+            "**/*.h",
+            "**/*.y",
+            "**/*.l",
+            "**/*.sh",
+        ],
+        exclude = ["tests/**"],
+    ),
+)

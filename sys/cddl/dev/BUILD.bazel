@@ -1,0 +1,15 @@
+# DTrace kernel sources that libdtrace compiles in userland (dtrace/x86/dis_tables.c, instr_size.c for the CPUs) and the headers
+# of dtrace/ and kinst/ that its Makefile reaches with -I ${SRCTOP}/sys/cddl/dev/{dtrace/<arch>,dtrace/x86,kinst}.
+filegroup(
+    name = "hdrs",
+    srcs = glob([
+        "dtrace/**/*.h",
+        "kinst/**/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)
+
+exports_files(glob([
+    "dtrace/**/*.c",
+    "dtrace/**/*.h",
+]))

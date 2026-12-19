@@ -1,0 +1,42 @@
+load("//cddl:zfs.bzl", "CTF_HDRS", "zfs_lib", "zfs_prog")
+
+# cddl/lib/libctf/Makefile, read by hand: LIB=ctf, SHLIB_MAJOR=2 (cddl/lib/Makefile.inc), LIBADD=spl z, SRCS ctf_create.c ... ctf_util.c along .PATH
+# (OpenSolaris common/ctf and lib/libctf/common), CFLAGS -DCTF_OLD_VERSIONS and the include paths listed there plus cddl/Makefile.inc's.
+zfs_lib(
+    name = "ctf",
+    shlib_major = 2,
+    srcs = [
+        "//cddl/contrib/opensolaris:common/ctf/ctf_create.c",
+        "//cddl/contrib/opensolaris:common/ctf/ctf_decl.c",
+        "//cddl/contrib/opensolaris:common/ctf/ctf_error.c",
+        "//cddl/contrib/opensolaris:common/ctf/ctf_hash.c",
+        "//cddl/contrib/opensolaris:common/ctf/ctf_labels.c",
+        "//cddl/contrib/opensolaris:lib/libctf/common/ctf_lib.c",
+        "//cddl/contrib/opensolaris:common/ctf/ctf_lookup.c",
+        "//cddl/contrib/opensolaris:common/ctf/ctf_open.c",
+        "//cddl/contrib/opensolaris:lib/libctf/common/ctf_subr.c",
+        "//cddl/contrib/opensolaris:common/ctf/ctf_types.c",
+        "//cddl/contrib/opensolaris:common/ctf/ctf_util.c",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-DCTF_OLD_VERSIONS",
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-Isys/cddl/compat/opensolaris",
+        "-Icddl/compat/opensolaris/include",
+        "-Icddl/contrib/opensolaris/head",
+        "-Icddl/contrib/opensolaris/common/ctf",
+        "-Icddl/contrib/opensolaris/lib/libctf/common",
+        "-Isys/cddl/contrib/opensolaris/uts/common",
+    ],
+    shared_deps = ["//cddl/lib/libspl:libspl.so.2", "//lib/libz:libz.so.6"],
+    hdrs = CTF_HDRS,
+)

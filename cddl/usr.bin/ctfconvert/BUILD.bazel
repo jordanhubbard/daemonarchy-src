@@ -1,0 +1,56 @@
+load("//cddl:zfs.bzl", "CTF_HDRS", "zfs_lib", "zfs_prog")
+
+# cddl/usr.bin/ctfconvert/Makefile, read by hand: PROG=ctfconvert, SRCS alist.c ctf.c ctfconvert.c dwarf.c ... util.c along .PATH tools/ctf/common and
+# tools/ctf/cvt, CFLAGS as listed there and in cddl/Makefile.inc, LIBADD=spl dwarf elf z pthread. libdwarf has no Bazel target yet: it is linked as the system -ldwarf.
+
+zfs_prog(
+    name = "ctfconvert",
+    srcs = [
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/alist.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/ctf.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/ctfconvert.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/dwarf.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/fixup_tdescs.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/hash.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/iidesc.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/input.c",
+        "//cddl/contrib/opensolaris:tools/ctf/common/list.c",
+        "//cddl/contrib/opensolaris:tools/ctf/common/memory.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/merge.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/output.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/stack.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/strtab.c",
+        "//cddl/contrib/opensolaris:tools/ctf/common/symbol.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/tdata.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/traverse.c",
+        "//cddl/contrib/opensolaris:tools/ctf/cvt/util.c",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/cddl/compat/opensolaris",
+        "-Icddl/compat/opensolaris/include",
+        "-Icddl/contrib/opensolaris",
+        "-Isys/cddl/contrib/opensolaris",
+        "-Icddl/contrib/opensolaris/head",
+        "-Icddl/contrib/opensolaris/tools/ctf/common",
+        "-Icddl/contrib/opensolaris/tools/ctf/cvt",
+        "-Isys/cddl/contrib/opensolaris/uts/common",
+        "-DHAVE_ISSETUGID",
+    ],
+    shared_deps = [
+        "//cddl/lib/libspl:libspl.so.2",
+        "//lib/libelf:libelf.so.2",
+        "//lib/libz:libz.so.6",
+        "//lib/libthr:libthr.so.3",
+    ],
+    linkopts = [
+        "-ldwarf",
+    ],
+    hdrs = CTF_HDRS,
+)
