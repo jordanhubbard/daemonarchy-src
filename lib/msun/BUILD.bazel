@@ -1,4 +1,5 @@
 load("//build:lib.bzl", "freebsd_lib")
+load("//lib/libc:libc.bzl", "static_archive")
 
 # Sources: lib/msun/Makefile SRCS from make -V SRCS (once per CPU), resolved along .PATH
 # (amd64: amd64, x86, ld80, bsdsrc, src; aarch64: aarch64, ld128, bsdsrc, src), plus amd64_archlevel.c
@@ -710,3 +711,5 @@ exports_files([
     "src/math.h",
     "x86/fenv.h",
 ])
+
+static_archive(name = "libm_a", out = "libm.a", deps = [":m"], visibility = ["//visibility:public"])

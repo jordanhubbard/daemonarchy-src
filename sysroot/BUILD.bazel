@@ -43,7 +43,7 @@ selects.config_setting_group(
 # False only while :libs itself is built (libs.bzl).
 bool_flag(
     name = "hermetic_link",
-    build_setting_default = False,
+    build_setting_default = True,
 )
 
 bool_flag(
@@ -264,6 +264,27 @@ sysroot_libs(
         "//lib/libthr:libthr.so.3": "lib/libthr.so.3",
         "//lib/msun:libm.so.5": "lib/libm.so.5",
         ":libssp_nonshared_a": "usr/lib/libssp_nonshared.a",
+        "//krb5/lib/gssapi:libgssapi_krb5.so.122": "lib/libgssapi_krb5.so.122",
+        "//krb5/lib/krb5:libkrb5.so.122": "lib/libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122": "lib/libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122": "lib/libcom_err.so.122",
+        "//krb5/util/support:libkrb5support.so.122": "lib/libkrb5support.so.122",
+        "//lib/libcasper/libcasper:libcasper.so.1": "lib/libcasper.so.1",
+        "//lib/libcasper/services/cap_dns:libcap_dns.so.2": "lib/libcap_dns.so.2",
+        "//lib/libnv:libnv.so.1": "lib/libnv.so.1",
+        "//lib/ofed/libibverbs:libibverbs.so.1": "lib/libibverbs.so.1",
+        "//lib/ofed/libmlx5:libmlx5.so.1": "lib/libmlx5.so.1",
+        "//lib/ofed/libbnxtre:libbnxtre.so.1": "lib/libbnxtre.so.1",
+        "//lib/libc++:libc++.so.1": "lib/libc++.so.1",
+        "//lib/libcxxrt:libcxxrt.so.1": "lib/libcxxrt.so.1",
+        "//lib/ncurses/tinfo:libtinfow.so.9": "lib/libtinfow.so.9",
+        "//lib/libc:libc_a": "usr/lib/libc.a",
+        "//lib/libc++:libc++_a": "usr/lib/libc++.a",
+        "//lib/libcxxrt:libcxxrt_a": "usr/lib/libcxxrt.a",
+        "//secure/lib/libcrypto:libcrypto.so.35": "lib/libcrypto.so.35",
+        "//lib/libgcc_eh:libgcc_eh_a": "usr/lib/libgcc_eh.a",
+        "//lib/libthr:libthr_a": "usr/lib/libthr.a",
+        "//lib/msun:libm_a": "usr/lib/libm.a",
     },
     links = {
         "usr/lib/libgcc.a": "libcompiler_rt.a",
@@ -271,9 +292,26 @@ sysroot_libs(
         "usr/lib/libpthread.so": "libthr.so",
         "usr/lib/libsys.so": "../../lib/libsys.so.7",
         "usr/lib/libthr.so": "../../lib/libthr.so.3",
+        "usr/lib/libgssapi_krb5.so": "../../lib/libgssapi_krb5.so.122",
+        "usr/lib/libkrb5.so": "../../lib/libkrb5.so.122",
+        "usr/lib/libk5crypto.so": "../../lib/libk5crypto.so.122",
+        "usr/lib/libcom_err.so": "../../lib/libcom_err.so.122",
+        "usr/lib/libkrb5support.so": "../../lib/libkrb5support.so.122",
+        "usr/lib/libcasper.so": "../../lib/libcasper.so.1",
+        "usr/lib/libcap_dns.so": "../../lib/libcap_dns.so.2",
+        "usr/lib/libnv.so": "../../lib/libnv.so.1",
+        "usr/lib/libibverbs.so": "../../lib/libibverbs.so.1",
+        "usr/lib/libmlx5.so": "../../lib/libmlx5.so.1",
+        "usr/lib/libbnxtre.so": "../../lib/libbnxtre.so.1",
+        "usr/lib/libcxxrt.so": "../../lib/libcxxrt.so.1",
+        "usr/lib/libtinfow.so": "../../lib/libtinfow.so.9",
+        "usr/lib/libcrypto.so": "../../lib/libcrypto.so.35",
+        "usr/lib/libtermcapw.so": "../../lib/libtinfow.so.9",
+        "usr/lib/libpthread.a": "libthr.a",
     },
     texts = {
         "usr/lib/libc.so": "GROUP ( /lib/libc.so.7 /usr/lib/libc_nonshared.a )",
+        "usr/lib/libc++.so": "GROUP ( /lib/libc++.so.1 /usr/lib/libcxxrt.so )",
     },
 )
 

@@ -83,6 +83,7 @@ cc_library(
     textual_hdrs = [":headers", "//lib/libc:string/bcopy.c"],
     copts = [
         "-DLIBSYS",
+        "-DPIC",
         "-Ilib/libc/include",
         "-ftls-model=initial-exec",
         "-fno-stack-protector",

@@ -93,7 +93,7 @@ shared_object(
     linkopts = ["-Wl,-znodelete", "-Wl,-zinitfirst", "-Wl,--auxiliary,libsys.so.7"],
 )
 
-static_archive(name = "libthr_a", out = "libthr.a", deps = [":thr", ":thr_rtld"])
+static_archive(name = "libthr_a", out = "libthr.a", deps = [":thr", ":thr_rtld"], visibility = ["//visibility:public"])
 
 # nix: source files installed by the Makefile (nix/gen-components.py)
 exports_files([

@@ -244,7 +244,7 @@ shared_object(
     linkopts = ["-Wl,--auxiliary,libsys.so.7", "$(location //lib/libcompiler_rt:libcompiler_rt_a)"],
 )
 
-static_archive(name = "libc_a", out = "libc.a", deps = [":c_static"])
+static_archive(name = "libc_a", out = "libc.a", deps = [":c_static"], visibility = ["//visibility:public"])
 
 static_archive(name = "libc_nonshared_a", out = "libc_nonshared.a", deps = [":c_nonshared"], visibility = ["//visibility:public"])
 
