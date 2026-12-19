@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/ofed/librdmacm/udaddy/Makefile and ../Makefile.inc, read by hand: PROG=udaddy, SRCS=udaddy.c common.c (contrib/ofed/librdmacm/examples, .PATH), CFLAGS+=-I contrib/ofed,
+# LIBADD=ibverbs rdmacm irdma mlx4 mlx5 bnxtre cxgb4 pthread (shared by path).
+_LIBS = ["//lib/ofed/libibverbs:libibverbs.so.1", "//lib/ofed/librdmacm:librdmacm.so.1", "//lib/ofed/libirdma:libirdma.so.1", "//lib/ofed/libmlx4:libmlx4.so.1", "//lib/ofed/libmlx5:libmlx5.so.1", "//lib/ofed/libbnxtre:libbnxtre.so.1", "//lib/ofed/libcxgb4:libcxgb4.so.1", "//lib/libthr:libthr.so.3"]
+
+cc_binary(
+    name = "udaddy",
+    srcs = [
+        "//contrib/ofed/librdmacm:examples/udaddy.c",
+        "//contrib/ofed/librdmacm:examples/common.c",
+    ],
+    copts = [
+        "-Icontrib/ofed",
+        "-I/usr/include/infiniband",
+    ],
+    deps = ["//contrib/ofed/librdmacm:headers", "//lib/ofed/libibverbs:ibverbs_headers", "//lib/ofed/librdmacm:rdmacm_headers", "//lib/ofed/libirdma:irdma_headers", "//lib/ofed/libmlx4:mlx4_headers", "//lib/ofed/libmlx5:mlx5_headers", "//lib/ofed/libbnxtre:bnxtre_headers", "//lib/ofed/libcxgb4:cxgb4_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,25 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/ofed/infiniband-diags/ibcacheedit/Makefile and ../Makefile.inc, read by hand: PROG=ibcacheedit, SRCS=ibcacheedit.c plus ibdiag_common.c ibdiag_sa.c (contrib/ofed/infiniband-diags/src, .PATH),
+# CFLAGS -DHAVE_CONFIG_H=1 -I contrib/ofed/infiniband-diags -I contrib/ofed/infiniband-diags/src and the infiniband headers of the build host, LIBADD=ibnetdisc osmcomp ibmad ibumad (shared by path).
+_LIBS = ["//lib/ofed/libibnetdisc:libibnetdisc.so.5", "//lib/ofed/complib:libosmcomp.so.3", "//lib/ofed/libibmad:libibmad.so.5", "//lib/ofed/libibumad:libibumad.so.1"]
+
+cc_binary(
+    name = "ibcacheedit",
+    srcs = [
+        "//contrib/ofed/infiniband-diags:src/ibcacheedit.c",
+        "//contrib/ofed/infiniband-diags:src/ibdiag_common.c",
+        "//contrib/ofed/infiniband-diags:src/ibdiag_sa.c",
+    ],
+    copts = [
+        "-DHAVE_CONFIG_H=1",
+        "-Icontrib/ofed/infiniband-diags",
+        "-Icontrib/ofed/infiniband-diags/src",
+        "-I/usr/include/infiniband",
+    ],
+    deps = ["//contrib/ofed/infiniband-diags:headers", "//lib/ofed/libibnetdisc:ibnetdisc_headers", "//lib/ofed/complib:osmcomp_headers", "//lib/ofed/libibmad:ibmad_headers", "//lib/ofed/libibumad:ibumad_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

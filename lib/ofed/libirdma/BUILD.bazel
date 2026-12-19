@@ -1,0 +1,21 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/ofed/libirdma/Makefile, read by hand: LIB=irdma, SHLIB_MAJOR=1, SRCS=irdma_umain.c irdma_uverbs.c irdma_uk.c (contrib/ofed/libirdma, .PATH), VERSION_MAP=libirdma.map, LIBADD=ibverbs pthread; CFLAGS -Icontrib/ofed/libirdma -Icontrib/ofed/libibverbs. The infiniband and rdma
+# headers are the build host's (/usr/include), as the Makefile's -I of the installed include directory.
+freebsd_lib(
+    name = "irdma",
+    shlib_major = 1,
+    srcs = [
+        "//contrib/ofed/libirdma:irdma_umain.c",
+        "//contrib/ofed/libirdma:irdma_uverbs.c",
+        "//contrib/ofed/libirdma:irdma_uk.c",
+    ],
+    copts = [
+        "-Icontrib/ofed/libirdma",
+        "-Icontrib/ofed/libibverbs",
+        "-I/usr/include/infiniband",
+    ],
+    deps = ["//contrib/ofed/libirdma:headers", "//lib/ofed/libibverbs:ibverbs_headers"],
+    shared_deps = ["//lib/ofed/libibverbs:libibverbs.so.1", "//lib/libthr:libthr.so.3"],
+    version_map = "//contrib/ofed/libirdma:libirdma.map",
+)

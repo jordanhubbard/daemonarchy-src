@@ -1,0 +1,18 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/ofed/libibcm/Makefile, read by hand: LIB=ibcm, SHLIB_MAJOR=1, SRCS=cm.c (contrib/ofed/libibcm, .PATH), VERSION_MAP=libibcm.map, LIBADD=ibverbs; CFLAGS -Icontrib/ofed/libibcm. The infiniband and rdma
+# headers are the build host's (/usr/include), as the Makefile's -I of the installed include directory.
+freebsd_lib(
+    name = "ibcm",
+    shlib_major = 1,
+    srcs = [
+        "//contrib/ofed/libibcm:cm.c",
+    ],
+    copts = [
+        "-Icontrib/ofed/libibcm",
+        "-I/usr/include/infiniband",
+    ],
+    deps = ["//contrib/ofed/libibcm:headers", "//lib/ofed/libibverbs:ibverbs_headers"],
+    shared_deps = ["//lib/ofed/libibverbs:libibverbs.so.1"],
+    version_map = "//contrib/ofed/libibcm:libibcm.map",
+)

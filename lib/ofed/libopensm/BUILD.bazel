@@ -1,0 +1,22 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/ofed/libopensm/Makefile, read by hand: LIB=opensm, SHLIB_MAJOR=5, SRCS=osm_log.c osm_mad_pool.c osm_helper.c (contrib/ofed/opensm/opensm, .PATH), VERSION_MAP=libopensm.map, LIBADD=pthread; CFLAGS -Icontrib/ofed/opensm/opensm -Icontrib/ofed/opensm -DHAVE_CONFIG_H=1.
+# The infiniband headers are the build host's (/usr/include/infiniband), as the Makefile's -I of the installed include directory.
+freebsd_lib(
+    name = "opensm",
+    shlib_major = 5,
+    srcs = [
+        "//contrib/ofed/opensm:opensm/osm_log.c",
+        "//contrib/ofed/opensm:opensm/osm_mad_pool.c",
+        "//contrib/ofed/opensm:opensm/osm_helper.c",
+    ],
+    copts = [
+        "-Icontrib/ofed/opensm/opensm",
+        "-Icontrib/ofed/opensm",
+        "-DHAVE_CONFIG_H=1",
+        "-I/usr/include/infiniband",
+    ],
+    deps = ["//contrib/ofed/opensm:headers"],
+    shared_deps = ["//lib/libthr:libthr.so.3"],
+    version_map = "//contrib/ofed/opensm:opensm/libopensm.map",
+)

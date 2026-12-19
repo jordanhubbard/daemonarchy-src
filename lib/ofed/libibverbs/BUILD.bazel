@@ -1,0 +1,25 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/ofed/libibverbs/Makefile, read by hand: LIB=ibverbs, SHLIB_MAJOR=1, SRCS=cmd.c compat-1_0.c device.c enum_strs.c init.c marshall.c memory.c sysfs.c verbs.c (contrib/ofed/libibverbs, .PATH), VERSION_MAP=libibverbs.map, no LIBADD; CFLAGS -Icontrib/ofed/libibverbs. The infiniband and rdma
+# headers are the build host's (/usr/include), as the Makefile's -I of the installed include directory.
+freebsd_lib(
+    name = "ibverbs",
+    shlib_major = 1,
+    srcs = [
+        "//contrib/ofed/libibverbs:cmd.c",
+        "//contrib/ofed/libibverbs:compat-1_0.c",
+        "//contrib/ofed/libibverbs:device.c",
+        "//contrib/ofed/libibverbs:enum_strs.c",
+        "//contrib/ofed/libibverbs:init.c",
+        "//contrib/ofed/libibverbs:marshall.c",
+        "//contrib/ofed/libibverbs:memory.c",
+        "//contrib/ofed/libibverbs:sysfs.c",
+        "//contrib/ofed/libibverbs:verbs.c",
+    ],
+    copts = [
+        "-Icontrib/ofed/libibverbs",
+        "-I/usr/include/infiniband",
+    ],
+    deps = ["//contrib/ofed/libibverbs:headers"],
+    version_map = "//contrib/ofed/libibverbs:libibverbs.map",
+)

@@ -1,0 +1,32 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/ofed/libibmad/Makefile, read by hand: LIB=ibmad, SHLIB_MAJOR=5, SRCS=bm.c cc.c dump.c fields.c gs.c mad.c portid.c register.c resolve.c rpc.c sa.c serv.c smp.c vendor.c (contrib/ofed/libibmad, .PATH), VERSION_MAP=libibmad.map, LIBADD=ibumad; CFLAGS -DHAVE_CONFIG_H=1 -Icontrib/ofed/libibmad. The infiniband and rdma
+# headers are the build host's (/usr/include), as the Makefile's -I of the installed include directory.
+freebsd_lib(
+    name = "ibmad",
+    shlib_major = 5,
+    srcs = [
+        "//contrib/ofed/libibmad:bm.c",
+        "//contrib/ofed/libibmad:cc.c",
+        "//contrib/ofed/libibmad:dump.c",
+        "//contrib/ofed/libibmad:fields.c",
+        "//contrib/ofed/libibmad:gs.c",
+        "//contrib/ofed/libibmad:mad.c",
+        "//contrib/ofed/libibmad:portid.c",
+        "//contrib/ofed/libibmad:register.c",
+        "//contrib/ofed/libibmad:resolve.c",
+        "//contrib/ofed/libibmad:rpc.c",
+        "//contrib/ofed/libibmad:sa.c",
+        "//contrib/ofed/libibmad:serv.c",
+        "//contrib/ofed/libibmad:smp.c",
+        "//contrib/ofed/libibmad:vendor.c",
+    ],
+    copts = [
+        "-DHAVE_CONFIG_H=1",
+        "-Icontrib/ofed/libibmad",
+        "-I/usr/include/infiniband",
+    ],
+    deps = ["//contrib/ofed/libibmad:headers", "//lib/ofed/libibumad:ibumad_headers"],
+    shared_deps = ["//lib/ofed/libibumad:libibumad.so.1"],
+    version_map = "//contrib/ofed/libibmad:libibmad.map",
+)

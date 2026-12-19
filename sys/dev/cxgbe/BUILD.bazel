@@ -9,3 +9,10 @@ cc_library(
     strip_include_prefix = "/sys",
     visibility = ["//visibility:public"],
 )
+
+# The shared headers of the common code and the firmware interface, which lib/ofed/libcxgb4 compiles with (-I sys/dev/cxgbe/common -I sys/dev/cxgbe/firmware).
+cc_library(
+    name = "ofed_headers",
+    textual_hdrs = glob(["common/*.h", "firmware/*.h"]),
+    visibility = ["//visibility:public"],
+)

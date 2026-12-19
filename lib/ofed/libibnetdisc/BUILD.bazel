@@ -1,0 +1,35 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/ofed/libibnetdisc/Makefile, read by hand: LIB_CXX=ibnetdisc, SHLIB_MAJOR=5, SRCS=chassis.c g_hash_table.cpp ibnetdisc.c ibnetdisc_cache.c query_smp.c
+# (contrib/ofed/libibnetdisc, .PATH), VERSION_MAP=libibnetdisc.map, LIBADD=osmcomp ibmad ibumad (shared by path); CFLAGS -DHAVE_CONFIG_H=1
+# -I contrib/ofed/libibnetdisc and the infiniband headers of the build host. LIB_CXX links with the C++ compiler, so the shared object also needs the
+# C++ runtime: -lc++ -lm (NEEDED libc++, libcxxrt, libgcc_s, libm as installed).
+freebsd_lib(
+    name = "ibnetdisc",
+    shlib_major = 5,
+    srcs = [
+        "//contrib/ofed/libibnetdisc:chassis.c",
+        "//contrib/ofed/libibnetdisc:g_hash_table.cpp",
+        "//contrib/ofed/libibnetdisc:ibnetdisc.c",
+        "//contrib/ofed/libibnetdisc:ibnetdisc_cache.c",
+        "//contrib/ofed/libibnetdisc:query_smp.c",
+    ],
+    copts = [
+        "-DHAVE_CONFIG_H=1",
+        "-Icontrib/ofed/libibnetdisc",
+        "-I/usr/include/infiniband",
+    ],
+    deps = [
+        "//contrib/ofed/libibnetdisc:headers",
+        "//lib/ofed/complib:osmcomp_headers",
+        "//lib/ofed/libibmad:ibmad_headers",
+        "//lib/ofed/libibumad:ibumad_headers",
+    ],
+    shared_deps = [
+        "//lib/ofed/complib:libosmcomp.so.3",
+        "//lib/ofed/libibmad:libibmad.so.5",
+        "//lib/ofed/libibumad:libibumad.so.1",
+    ],
+    extra_linkopts = ["-lc++", "-lm"],
+    version_map = "//contrib/ofed/libibnetdisc:libibnetdisc.map",
+)

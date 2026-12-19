@@ -1,0 +1,20 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/ofed/libvendor/Makefile, read by hand: LIB=osmvendor, SHLIB_MAJOR=4, SRCS=osm_vendor_ibumad.c osm_vendor_ibumad_sa.c (contrib/ofed/opensm/libvendor, .PATH), VERSION_MAP=libosmvendor.map, LIBADD=ibumad pthread; CFLAGS -Icontrib/ofed/opensm -DHAVE_CONFIG_H=1.
+# The infiniband headers are the build host's (/usr/include/infiniband), as the Makefile's -I of the installed include directory.
+freebsd_lib(
+    name = "osmvendor",
+    shlib_major = 4,
+    srcs = [
+        "//contrib/ofed/opensm:libvendor/osm_vendor_ibumad.c",
+        "//contrib/ofed/opensm:libvendor/osm_vendor_ibumad_sa.c",
+    ],
+    copts = [
+        "-Icontrib/ofed/opensm",
+        "-DHAVE_CONFIG_H=1",
+        "-I/usr/include/infiniband",
+    ],
+    deps = ["//contrib/ofed/opensm:headers", "//lib/ofed/libibumad:ibumad_headers"],
+    shared_deps = ["//lib/ofed/libibumad:libibumad.so.1", "//lib/libthr:libthr.so.3"],
+    version_map = "//contrib/ofed/opensm:libvendor/libosmvendor.map",
+)
