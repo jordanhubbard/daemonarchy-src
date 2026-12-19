@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/memcontrol/Makefile: PROG=memcontrol, SRCS=memcontrol.c.
+cc_binary(
+    name = "memcontrol",
+    srcs = ["memcontrol.c"],
+    visibility = ["//visibility:public"],
+)

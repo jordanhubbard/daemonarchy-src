@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/apm/Makefile: PROG=apm, SRCS=apm.c.
+# Built only on x86 (usr.sbin/Makefile.amd64 lists it; Makefile.aarch64 does not).
+cc_binary(
+    name = "apm",
+    srcs = ["apm.c"],
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+    visibility = ["//visibility:public"],
+)

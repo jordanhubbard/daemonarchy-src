@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/lastlogin/Makefile: PROG=lastlogin, SRCS=lastlogin.c, LIBADD=xo. Libraries linked shared, by path,
+# as shipped.
+_LIBS = ["//lib/libxo/libxo:libxo.so.0"]
+
+cc_binary(
+    name = "lastlogin",
+    srcs = ["lastlogin.c"],
+    deps = ["//lib/libxo/libxo:xo_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/diskinfo/Makefile: PROG=diskinfo, SRCS=diskinfo.c, LIBADD=util. Libraries linked shared, by path,
+# as shipped.
+_LIBS = ["//lib/libutil:libutil.so.10"]
+
+cc_binary(
+    name = "diskinfo",
+    srcs = ["diskinfo.c"],
+    deps = ["//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

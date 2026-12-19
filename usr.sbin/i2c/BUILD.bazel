@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/i2c/Makefile: PROG=i2c, SRCS=i2c.c.
+cc_binary(
+    name = "i2c",
+    srcs = ["i2c.c"],
+    visibility = ["//visibility:public"],
+)

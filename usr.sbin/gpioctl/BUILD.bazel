@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/gpioctl/Makefile: PROG=gpioctl, SRCS=gpioctl.c, LIBADD=gpio; CFLAGS+=-I${SRCTOP}/lib/libgpio is
+# covered by the gpio_headers dep. Libraries linked shared, by path, as shipped.
+_LIBS = ["//lib/libgpio:libgpio.so.0"]
+
+cc_binary(
+    name = "gpioctl",
+    srcs = ["gpioctl.c"],
+    deps = ["//lib/libgpio:gpio_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

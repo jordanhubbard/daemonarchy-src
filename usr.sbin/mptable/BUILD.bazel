@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/mptable/Makefile: PROG=mptable, SRCS=mptable.c.
+# Built only on x86 (usr.sbin/Makefile.amd64 lists it; Makefile.aarch64 does not).
+cc_binary(
+    name = "mptable",
+    srcs = ["mptable.c"],
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+    visibility = ["//visibility:public"],
+)

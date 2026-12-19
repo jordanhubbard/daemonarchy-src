@@ -1,0 +1,16 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/jls/Makefile: PROG=jls, SRCS=jls.c, LIBADD=jail xo; MK_INET6_SUPPORT and MK_INET_SUPPORT (on by
+# default) give -DINET6 -DINET. Libraries linked shared, by path, as shipped.
+_LIBS = ["//lib/libjail:libjail.so.1", "//lib/libxo/libxo:libxo.so.0"]
+
+cc_binary(
+    name = "jls",
+    srcs = ["jls.c"],
+    copts = ["-DINET6", "-DINET"],
+    deps = ["//lib/libjail:jail_headers", "//lib/libxo/libxo:xo_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

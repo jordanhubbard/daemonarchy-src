@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/chroot/Makefile: PROG=chroot, SRCS=chroot.c.
+cc_binary(
+    name = "chroot",
+    srcs = ["chroot.c"],
+    visibility = ["//visibility:public"],
+)

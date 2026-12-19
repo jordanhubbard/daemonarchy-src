@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/boottrace/Makefile: PROG=boottrace, SRCS=boottrace.c.
+cc_binary(
+    name = "boottrace",
+    srcs = ["boottrace.c"],
+    visibility = ["//visibility:public"],
+)
