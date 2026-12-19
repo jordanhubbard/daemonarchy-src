@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/rtadvctl/Makefile: SRCS=rtadvctl.c control.c control_client.c if.c timer_subr.c, with .PATH ../rtadvd (only rtadvctl.c is in rtadvctl itself; the rest come from //usr.sbin/rtadvd); CFLAGS -I. -I../rtadvd; no LIBADD.
+cc_binary(
+    name = "rtadvctl",
+    srcs = ["rtadvctl.c", "//usr.sbin/rtadvd:control.c", "//usr.sbin/rtadvd:control_client.c", "//usr.sbin/rtadvd:if.c", "//usr.sbin/rtadvd:timer_subr.c", "//usr.sbin/rtadvd:rtadvd_headers"],
+    copts = ["-Iusr.sbin/rtadvd"],
+    visibility = ["//visibility:public"],
+)

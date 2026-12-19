@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/utx/Makefile: PROG=utx, no SRCS (utx.c), no LIBADD.
+cc_binary(
+    name = "utx",
+    srcs = ["utx.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/rwhod/Makefile: PROG=rwhod, no SRCS (rwhod.c), no LIBADD.
+cc_binary(
+    name = "rwhod",
+    srcs = ["rwhod.c"],
+    visibility = ["//visibility:public"],
+)

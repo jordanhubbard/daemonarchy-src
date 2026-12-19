@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/vidcontrol/Makefile: SRCS=vidcontrol.c decode.c, no LIBADD.
+cc_binary(
+    name = "vidcontrol",
+    srcs = ["vidcontrol.c", "decode.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

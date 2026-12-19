@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/nfsdumpstate/Makefile: PROG=nfsdumpstate; CFLAGS -DINET with MK_INET_SUPPORT and -DINET6 with MK_INET6_SUPPORT (both on by default).
+cc_binary(
+    name = "nfsdumpstate",
+    srcs = ["nfsdumpstate.c"],
+    copts = ["-DINET", "-DINET6"],
+    visibility = ["//visibility:public"],
+)

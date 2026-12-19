@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/sa/Makefile: SRCS=main.c db.c pdb.c usrdb.c readrec.c, with .PATH usr.bin/lastcomm (readrec.c, exported by //usr.bin/lastcomm); no LIBADD.
+cc_binary(
+    name = "sa",
+    srcs = ["main.c", "db.c", "pdb.c", "usrdb.c", "//usr.bin/lastcomm:readrec.c", "//usr.bin/lastcomm:pathnames.h"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,17 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/pstat/Makefile: PROG=pstat, LIBADD=kvm util (linked shared by path as shipped). The swapinfo link is an install-time LINKS entry, not built here.
+_LIBS = [
+    "//lib/libkvm:libkvm.so.7",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "pstat",
+    srcs = ["pstat.c"],
+    deps = ["//lib/libkvm:kvm_headers", "//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

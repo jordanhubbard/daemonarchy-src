@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/usbdump/Makefile: SRCS=usbdump.c, no LIBADD.
+cc_binary(
+    name = "usbdump",
+    srcs = ["usbdump.c"],
+    visibility = ["//visibility:public"],
+)

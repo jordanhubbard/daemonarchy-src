@@ -1,6 +1,6 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
 
-# Sources from usr.sbin/tcpdrop/Makefile (make -V SRCS).
+# usr.sbin/tcpdrop/Makefile: PROG=tcpdrop, no SRCS (tcpdrop.c), no LIBADD.
 cc_binary(
     name = "tcpdrop",
     srcs = ["tcpdrop.c"],

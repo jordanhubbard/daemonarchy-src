@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/nfscbd/Makefile: PROG=nfscbd, no SRCS (nfscbd.c), no LIBADD.
+cc_binary(
+    name = "nfscbd",
+    srcs = ["nfscbd.c"],
+    visibility = ["//visibility:public"],
+)

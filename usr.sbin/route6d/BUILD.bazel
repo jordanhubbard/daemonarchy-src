@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/route6d/Makefile: PROG=route6d, no SRCS (route6d.c); CFLAGS -DHAVE_POLL_H; no LIBADD. route6d.h is exported for rip6query.
+cc_binary(
+    name = "route6d",
+    srcs = ["route6d.c"] + glob(["*.h"]),
+    copts = ["-DHAVE_POLL_H"],
+    visibility = ["//visibility:public"],
+)
+
+# rip6query includes route6d.h (its Makefile has -I../route6d).
+exports_files(["route6d.h"])

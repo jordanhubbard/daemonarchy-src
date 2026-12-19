@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/uathload/Makefile: SRCS=uathload.c, no LIBADD. The ar5523.bin firmware FILES target is not part of the program.
+cc_binary(
+    name = "uathload",
+    srcs = ["uathload.c"],
+    visibility = ["//visibility:public"],
+)

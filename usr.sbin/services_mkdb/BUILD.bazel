@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/services_mkdb/Makefile: SRCS=services_mkdb.c uniq.c extern.h, no LIBADD. The afterinstallconfig step is install time.
+cc_binary(
+    name = "services_mkdb",
+    srcs = ["services_mkdb.c", "uniq.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

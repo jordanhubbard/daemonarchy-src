@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/pmcstudy/Makefile: SRCS=pmcstudy.c eval_expr.c, no LIBADD (BINDIR=/usr/bin).
+cc_binary(
+    name = "pmcstudy",
+    srcs = ["pmcstudy.c", "eval_expr.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

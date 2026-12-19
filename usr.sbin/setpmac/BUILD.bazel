@@ -1,6 +1,6 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
 
-# Sources from usr.sbin/setpmac/Makefile (make -V SRCS).
+# usr.sbin/setpmac/Makefile: PROG=setpmac, no SRCS (setpmac.c), no LIBADD.
 cc_binary(
     name = "setpmac",
     srcs = ["setpmac.c"],

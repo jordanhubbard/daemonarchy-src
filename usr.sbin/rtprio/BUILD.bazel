@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/rtprio/Makefile: PROG=rtprio, no SRCS (rtprio.c), no LIBADD. The idprio link is an install-time LINKS entry.
+cc_binary(
+    name = "rtprio",
+    srcs = ["rtprio.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/pnfsdsfile/Makefile: PROG=pnfsdsfile, no SRCS (pnfsdsfile.c), no LIBADD.
+cc_binary(
+    name = "pnfsdsfile",
+    srcs = ["pnfsdsfile.c"],
+    visibility = ["//visibility:public"],
+)
