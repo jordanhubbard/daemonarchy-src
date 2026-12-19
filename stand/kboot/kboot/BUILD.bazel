@@ -1,0 +1,74 @@
+# stand/kboot/kboot/Makefile (PROG=loader.kboot, BINDIR=/boot) with stand/loader.mk, lua.mk, fdt.mk, stand/kboot/Makefile.inc and the arch Makefile.inc, read
+# by hand: the loader that runs under Linux (the host's kexec) with the kboot library. amd64 and aarch64. Options as src.opts.mk defaults them:
+# LOADER_DISK_SUPPORT, LOADER_CD9660_SUPPORT, LOADER_EXT2FS_SUPPORT, LOADER_UFS_SUPPORT and LOADER_ZFS yes, LOADER_MSDOS no, no net, md, gzip, bzip2
+# or xz (set by this Makefile), MK_FDT yes on aarch64 only, the lua interpreter. Targets: loader.kboot and loader.help.kboot.
+
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//stand:stand.bzl", "stand_grp")
+load(":kboot.bzl", "objs")
+
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "stand_hdrs",
+    srcs = glob(["**/*.h"]),
+)
+
+# vers.c: sh newvers.sh -r version "kboot loader" ${MACHINE_ARCH} (x86_64 is amd64, aarch64 stays aarch64).
+genrule(
+    name = "vers",
+    srcs = ["//stand:common/newvers.sh", "version"],
+    outs = ["vers.c"],
+    cmd = "D=$$PWD; cd $(@D) && /bin/sh $$D/$(location //stand:common/newvers.sh) -r $$D/$(location version) 'kboot loader' " + select({
+        "//stand:amd64": "amd64",
+        "//stand:aarch64": "aarch64",
+    }),
+)
+
+stand_grp(
+    name = "vers_o",
+    srcs = [":vers.c"],
+    copts = ["-Wall"],
+    alwayslink = True,
+)
+
+filegroup(
+    name = "ldscript",
+    srcs = select({
+        "//stand:amd64": ["arch/amd64/amd64.ldscript"],
+        "//stand:aarch64": ["arch/aarch64/aarch64.ldscript"],
+    }),
+)
+
+# make links ${OBJS} ${LDADD}: LDADD = ${LDR_INTERP} ${LIBSAFDT} ${LIBSA} ${LIBKBOOT}; LDFLAGS = -nostdlib -static -T <arch>.ldscript. crt1.o of libkboot
+# provides _start.
+cc_binary(
+    name = "loader.kboot",
+    deps = objs() + [":vers_o", "//stand:liblua"] + select({
+        "//stand:amd64": [],
+        "//stand:aarch64": ["//stand:libfdt"],
+    }) + ["//stand:libsa", "//stand/kboot/libkboot"],
+    additional_linker_inputs = [":ldscript"],
+    features = ["-freebsd_link_flags", "-freebsd_exe_link_flags"],
+    linkopts = [
+        "-nostdlib",
+        "-static",
+        "-Wl,-T,$(execpath :ldscript)",
+    ],
+)
+
+# loader.mk: cat help.common [fdt/help.fdt] | awk -f merge_help.awk > loader.help.kboot.
+genrule(
+    name = "help",
+    srcs = ["//stand:common/help.common", "//stand:common/merge_help.awk"] + select({
+        "//stand:amd64": [],
+        "//stand:aarch64": ["//stand:fdt/help.fdt"],
+    }),
+    outs = ["loader.help.kboot"],
+    cmd = "cat $(execpath //stand:common/help.common) " + select({
+        "//stand:amd64": "",
+        "//stand:aarch64": "$(execpath //stand:fdt/help.fdt)",
+    }) + " | /usr/bin/awk -f $(execpath //stand:common/merge_help.awk) > $@",
+)
+
+exports_files(["version"])
