@@ -8,46 +8,57 @@ See sys/conf/README.bazel.md.  Three rules, chained:
                own Makefile (kplan_<arch>.bzl).
   kernel_link  the final ld(1) of kernel.full, kernel.debug and kernel, as make's ${FULLKERNEL} rules do.
 
-The kernel sources are read straight from the workspace's sys/ directory through the execution root.  That is
-what makes one action per object possible (sys/ holds dozens of sub-packages, so the files cannot be listed as
-labels); the actions therefore run without the sandbox (`no-sandbox`) and depend on the digest of the sources
-(@ksys_stamp, //sys/conf:ksrc.bzl), so any change under sys/ outside sys/modules rebuilds the objects.
+The sources come from @ksys (sys/conf/ksrc.bzl), a repository that presents sys/ as one package.  Every action
+declares what it reads: the object's source file, the headers (@ksys//:hdrs), the build directory, the flag
+files and the identity of the host tools (@ksys_tools//:fingerprint).  A compile also writes a dependency file
+and reports the headers it did not include as unused inputs, so a changed header reruns only the objects that
+include it.  The actions run in the sandbox and are cacheable.
 """
 
 load(":kplan_amd64.bzl", "KPLAN_AMD64")
 load(":kplan_arm64.bzl", "KPLAN_ARM64")
 
 _PLANS = {"amd64": KPLAN_AMD64, "arm64": KPLAN_ARM64}
-_NOSB = {"no-sandbox": "1", "local": "1"}
 _PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
 _LD_EMULATION = {"amd64": "elf_x86_64_fbsd", "arm64": "aarch64elf"}
 
-def _sub(s, gen):
-    return s.replace("$S", "sys").replace("$GEN", gen.path)
+def _sub(s, gen, root):
+    return s.replace("$S", root).replace("$GEN", gen.path)
 
-def _rsp(ctx, name, flags, gen):
+def _rsp(ctx, name, flags, gen, root):
     f = ctx.actions.declare_file("%s_rsp/%s" % (ctx.label.name, name))
-    ctx.actions.write(f, "\n".join([_sub(x, gen) for x in flags]) + "\n")
+    ctx.actions.write(f, "\n".join([_sub(x, gen, root) for x in flags]) + "\n")
     return f
 
 def _plan(ctx):
     return _PLANS[ctx.attr.arch]
 
+def _root(ctx):
+    return ctx.file._anchor.dirname
+
+_COMMON = {
+    "_anchor": attr.label(default = "@ksys//:anchor", allow_single_file = True),
+    "_all": attr.label(default = "@ksys//:all"),
+    "_hdrs": attr.label(default = "@ksys//:hdrs"),
+    "_tools": attr.label(default = "@ksys_tools//:fingerprint", allow_single_file = True),
+}
+
 def _kernel_gen_impl(ctx):
     plan = _plan(ctx)
+    root = _root(ctx)
     gen = ctx.actions.declare_directory(ctx.label.name)
     rsp = ctx.actions.declare_file(ctx.label.name + ".cflags.rsp")
-    ctx.actions.write(rsp, "\n".join([_sub(x, gen) for x in plan["base_cflags"]]) + "\n")
+    ctx.actions.write(rsp, "\n".join([_sub(x, gen, root) for x in plan["base_cflags"]]) + "\n")
     mfiles = ctx.actions.declare_file(ctx.label.name + ".mfiles")
     ctx.actions.write(mfiles, "\n".join(plan["mfiles"]) + "\n")
     ctx.actions.run_shell(
         outputs = [gen],
-        inputs = [rsp, mfiles, ctx.file._stamp, ctx.file._kgen, ctx.file._kvers],
+        inputs = depset([rsp, mfiles, ctx.file._tools, ctx.file._kgen], transitive = [ctx.attr._all[DefaultInfo].files]),
         tools = [ctx.executable._config, ctx.executable._rpcgen, ctx.executable._file2c],
         command = "mkdir -p %s && sh %s" % (gen.path, ctx.file._kgen.path),
         env = {
             "PATH": _PATH,
-            "S": "sys",
+            "S": root,
             "G": gen.path,
             "CONFIG": ctx.executable._config.path,
             "RPCGEN": ctx.executable._rpcgen.path,
@@ -58,7 +69,6 @@ def _kernel_gen_impl(ctx):
             "MACHINE_ARCH": plan["machine_arch"],
             "IDENT": plan["ident"],
         },
-        execution_requirements = _NOSB,
         mnemonic = "KernelGen",
         progress_message = "Generating the %s/%s kernel build directory" % (plan["machine"], plan["ident"]),
     )
@@ -66,72 +76,96 @@ def _kernel_gen_impl(ctx):
 
 kernel_gen = rule(
     implementation = _kernel_gen_impl,
-    attrs = {
+    attrs = dict(_COMMON, **{
         "arch": attr.string(mandatory = True, values = ["amd64", "arm64"]),
-        "_stamp": attr.label(default = "@ksys_stamp//:stamp", allow_single_file = True),
         "_kgen": attr.label(default = "//sys/conf:kgen.sh", allow_single_file = True),
-        "_kvers": attr.label(default = "//sys/conf:kvers.sh", allow_single_file = True),
         "_config": attr.label(default = "//usr.sbin/config:config", executable = True, cfg = "exec"),
         "_rpcgen": attr.label(default = "//usr.bin/rpcgen:rpcgen", executable = True, cfg = "exec"),
         "_file2c": attr.label(default = "//usr.bin/file2c:file2c", executable = True, cfg = "exec"),
-    },
+    }),
+)
+
+# Runs after the compiler: turn the dependency file into the list of declared headers the object did not
+# include (Bazel's unused_inputs_list), so changing one of those does not rerun this action.  $ALL is the sorted
+# list of every declared header; the paths in the dependency file are normalised lexically ("a/b/../c" ->
+# "a/c"), because that is how the declared files are named.
+_UNUSED = (
+    "tr -s ' \\\\\\n' '\\n\\n\\n' < \"$DEP\" | grep -v ':$' | " +
+    "awk -F/ '{n=0; for(i=1;i<=NF;i++){if($i==\"\"||$i==\".\")continue; if($i==\"..\"&&n>0&&st[n]!=\"..\")n--; else st[++n]=$i} " +
+    "s=st[1]; for(i=2;i<=n;i++) s=s\"/\"st[i]; print s}' | LC_ALL=C sort -u > \"$DEP.s\" && " +
+    "LC_ALL=C comm -23 \"$ALL\" \"$DEP.s\" > \"$UNUSED\""
 )
 
 def _kernel_objs_impl(ctx):
     plan = _plan(ctx)
+    root = _root(ctx)
     gen = ctx.attr.gen[DefaultInfo].files.to_list()[0]
-    rsps = [_rsp(ctx, "fs%d.rsp" % i, fs, gen) for i, fs in enumerate(plan["flagsets"])]
+    rsps = [_rsp(ctx, "fs%d.rsp" % i, fs, gen, root) for i, fs in enumerate(plan["flagsets"])]
     force_c = ctx.actions.declare_file(ctx.label.name + "_force-dynamic-hack.c")
     ctx.actions.write(force_c, "")
-    base_rsp = _rsp(ctx, "base.rsp", plan["base_cflags"], gen)
+    base_rsp = _rsp(ctx, "base.rsp", plan["base_cflags"], gen, root)
+    srcmap = {f.path: f for f in ctx.files._all}
+    hdrs = ctx.attr._hdrs[DefaultInfo].files
+    # The sorted list of declared headers, for the unused-input computation.
+    hraw = ctx.actions.declare_file(ctx.label.name + ".hdrs.raw")
+    args = ctx.actions.args()
+    args.set_param_file_format("multiline")
+    args.add_all(hdrs)
+    ctx.actions.write(hraw, args)
+    hlist = ctx.actions.declare_file(ctx.label.name + ".hdrs.txt")
+    ctx.actions.run_shell(
+        outputs = [hlist],
+        inputs = [hraw],
+        command = "LC_ALL=C sort -u %s > %s" % (hraw.path, hlist.path),
+        env = {"PATH": _PATH},
+        mnemonic = "KernelHdrList",
+    )
     outs = []
     noctf = {x: True for x in plan["noctf"]}
     entries = list(plan["pre_objs"]) + list(plan["objs"]) + list(plan["post_objs"]) + [plan["vers_obj"]]
+    common_in = depset([ctx.file._tools, hlist, gen], transitive = [hdrs])
     for (obj, src, kind, fs) in entries:
         if kind == "special":
             continue  # made by kernel_gen (the vdso and firmware wrappers)
         o = ctx.actions.declare_file("%s/%s" % (ctx.label.name, obj))
         outs.append(o)
+        extra = []
         if kind == "m":
             s = "%s/%s.c" % (gen.path, src.split("/")[-1][:-2])
         elif src.startswith("$GEN/"):
             s = gen.path + src[4:]
         else:
-            s = "sys/" + src
-        if obj in noctf:
-            ctx.actions.run(
-                executable = "/usr/bin/cc",
-                arguments = ["@" + rsps[fs].path, "-o", o.path, s],
-                inputs = [rsps[fs], gen, ctx.file._stamp],
-                outputs = [o],
-                env = {"PATH": _PATH},
-                execution_requirements = _NOSB,
-                mnemonic = "KernelCc",
-                progress_message = "Compiling kernel object %s" % obj,
-            )
-        else:
-            # NORMAL_CTFCONVERT: ${CTFCONVERT} ${CTFFLAGS} ${.TARGET} with CTFFLAGS=-L VERSION -g.
-            ctx.actions.run_shell(
-                command = "/usr/bin/cc \"$@\" && VERSION=$(cat \"$GEN/ctf.version\") \"$CTFCONVERT\" -L VERSION -g \"$OBJ\"",
-                arguments = ["@" + rsps[fs].path, "-o", o.path, s],
-                inputs = [rsps[fs], gen, ctx.file._stamp],
-                outputs = [o],
-                tools = [ctx.executable._ctfconvert],
-                env = {"PATH": _PATH, "CTFCONVERT": ctx.executable._ctfconvert.path, "OBJ": o.path, "GEN": gen.path},
-                execution_requirements = _NOSB,
-                mnemonic = "KernelCc",
-                progress_message = "Compiling kernel object %s" % obj,
-            )
+            s = root + "/" + src
+            extra = [srcmap[s.replace("//", "/")]]  # some plan paths have a doubled slash (dev/pwm/controller//rockchip)
+        unused = ctx.actions.declare_file("%s.unused/%s" % (ctx.label.name, obj))
+        ctf = "" if obj in noctf else ' && VERSION=$(cat "$GEN/ctf.version") "$CTFCONVERT" -L VERSION -g "$OBJ"'
+        ctx.actions.run(
+            executable = "/bin/sh",
+            arguments = ["-c", 'DEP=$(mktemp) && /usr/bin/cc "$@" -MD -MF "$DEP" -MT "$OBJ"' + ctf + " && " + _UNUSED, "sh", "@" + rsps[fs].path, "-o", o.path, s],
+            inputs = depset([rsps[fs]] + extra, transitive = [common_in]),
+            outputs = [o, unused],
+            tools = [ctx.executable._ctfconvert],
+            env = {
+                "PATH": _PATH,
+                "CTFCONVERT": ctx.executable._ctfconvert.path,
+                "OBJ": o.path,
+                "GEN": gen.path,
+                "ALL": hlist.path,
+                "UNUSED": unused.path,
+            },
+            unused_inputs_list = unused,
+            mnemonic = "KernelCc",
+            progress_message = "Compiling kernel object %s" % obj,
+        )
     # force-dynamic-hack.pico: an empty shared object that makes ld(1) keep the dynamic section.
     hack = ctx.actions.declare_file("%s/force-dynamic-hack.pico" % ctx.label.name)
     outs.append(hack)
     ctx.actions.run(
         executable = "/usr/bin/cc",
         arguments = ["-shared", "@" + base_rsp.path, "-nostdlib", force_c.path, "-o", hack.path],
-        inputs = [base_rsp, force_c, gen],
+        inputs = depset([base_rsp, force_c, gen, ctx.file._tools], transitive = [hdrs]),
         outputs = [hack],
         env = {"PATH": _PATH},
-        execution_requirements = _NOSB,
         mnemonic = "KernelCc",
         progress_message = "Linking force-dynamic-hack.pico",
     )
@@ -139,16 +173,19 @@ def _kernel_objs_impl(ctx):
 
 kernel_objs = rule(
     implementation = _kernel_objs_impl,
-    attrs = {
+    attrs = dict(_COMMON, **{
         "arch": attr.string(mandatory = True, values = ["amd64", "arm64"]),
         "gen": attr.label(mandatory = True),
-        "_stamp": attr.label(default = "@ksys_stamp//:stamp", allow_single_file = True),
         "_ctfconvert": attr.label(default = "//cddl/usr.bin/ctfconvert:ctfconvert", executable = True, cfg = "exec"),
-    },
+    }),
 )
 
 def _kernel_link_impl(ctx):
     plan = _plan(ctx)
+    root = _root(ctx)
+    srcmap = {f.path: f for f in ctx.files._all}
+    ldscript = srcmap[root + "/conf/ldscript." + plan["machine"]]
+    dbgscript = srcmap[root + "/conf/debuginfo.ldscript"]  # INCLUDEd by ldscript.<machine>
     gen = ctx.attr.gen[DefaultInfo].files.to_list()[0]
     objs = {f.basename: f for f in ctx.attr.objs[DefaultInfo].files.to_list()}
     order = []
@@ -160,8 +197,8 @@ def _kernel_link_impl(ctx):
     rsp = ctx.actions.declare_file(ctx.label.name + ".link.rsp")
     ctx.actions.write(rsp, "\n".join(order) + "\n")
     machine = plan["machine"]
-    ld = ["/usr/bin/ld", "-m", _LD_EMULATION[machine], "-Bdynamic", "-L", "sys/conf",
-          "-T", "sys/conf/ldscript." + machine, "--build-id=sha1"]
+    ld = ["/usr/bin/ld", "-m", _LD_EMULATION[machine], "-Bdynamic", "-L", root + "/conf",
+          "-T", ldscript.path, "--build-id=sha1"]
     if machine == "amd64":
         ld += ["-z", "max-page-size=2097152", "-z", "notext", "-z", "ifunc-noplt"]
     else:
@@ -181,11 +218,10 @@ def _kernel_link_impl(ctx):
     script += " && /usr/bin/objcopy --strip-debug --add-gnu-debuglink={d}/kernel.debug {d}/kernel.full {d}/kernel".format(d = out.path)
     ctx.actions.run_shell(
         outputs = [out],
-        inputs = [rsp, gen, ctx.file._stamp] + objs.values(),
+        inputs = [rsp, gen, ctx.file._tools, ldscript, dbgscript] + objs.values(),
         tools = [ctx.executable._ctfmerge],
         command = "mkdir -p %s && %s" % (out.path, script),
         env = {"PATH": _PATH},
-        execution_requirements = _NOSB,
         mnemonic = "KernelLink",
         progress_message = "Linking the %s kernel" % machine,
     )
@@ -193,13 +229,12 @@ def _kernel_link_impl(ctx):
 
 kernel_link = rule(
     implementation = _kernel_link_impl,
-    attrs = {
+    attrs = dict(_COMMON, **{
         "arch": attr.string(mandatory = True, values = ["amd64", "arm64"]),
         "gen": attr.label(mandatory = True),
         "objs": attr.label(mandatory = True),
-        "_stamp": attr.label(default = "@ksys_stamp//:stamp", allow_single_file = True),
         "_ctfmerge": attr.label(default = "//cddl/usr.bin/ctfmerge:ctfmerge", executable = True, cfg = "exec"),
-    },
+    }),
 )
 
 def kernel_build(name, arch, tags = []):
@@ -210,13 +245,12 @@ def kernel_build(name, arch, tags = []):
     kernel_link(name = name, arch = arch, gen = ":" + name + "_gen", objs = ":" + name + "_objs", visibility = vis, tags = tags)
 
 def kplan_check(name, arch, ident = "GENERIC"):
-    """Fails when kplan_<arch>.bzl is not what kplan.py makes from config(8)'s output (reads sys/ unsandboxed)."""
+    """Fails when kplan_<arch>.bzl is not what kplan.py makes from config(8)'s output ."""
     native.genrule(
         name = name,
-        srcs = ["//sys/conf:kplan_%s.bzl" % arch, "//sys/conf:kplan.py", "@ksys_stamp//:stamp"],
+        srcs = ["//sys/conf:kplan_%s.bzl" % arch, "//sys/conf:kplan.py", "@ksys//:all", "@ksys//:anchor", "@ksys_tools//:fingerprint"],
         outs = [name + ".ok"],
         tools = ["//usr.sbin/config:config", "//sys/conf:kplan_check.sh"],
-        cmd = "sh $(location //sys/conf:kplan_check.sh) $(location //usr.sbin/config:config) %s %s $(location //sys/conf:kplan_%s.bzl) $@" % (arch, ident, arch),
-        tags = ["no-sandbox", "local"],
+        cmd = "sh $(location //sys/conf:kplan_check.sh) $(location //usr.sbin/config:config) %s %s $(location //sys/conf:kplan_%s.bzl) $@ $$(dirname $(location @ksys//:anchor))" % (arch, ident, arch),
         visibility = ["//visibility:public"],
     )
