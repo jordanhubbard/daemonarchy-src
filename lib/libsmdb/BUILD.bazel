@@ -1,0 +1,33 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# lib/libsmdb/Makefile: LIB=smdb, INTERNALLIB (a static archive only), .PATH contrib/sendmail/libsmdb, SRCS=sm_os.h smdb.c
+# smdb1.c smdb2.c smndbm.c smcdb.c, CFLAGS+=-I contrib/sendmail/src -I contrib/sendmail/include -I. -DNEWDB -DNOT_SENDMAIL;
+# SENDMAIL_CFLAGS is empty. sm_os.h is the Makefile's symlink to sm/os/sm_os_freebsd.h, made as a copy.
+genrule(
+    name = "sm_os_h",
+    srcs = ["//contrib/sendmail/include:sm/os/sm_os_freebsd.h"],
+    outs = ["sm_os.h"],
+    cmd = "cp $< $@",
+)
+
+cc_library(
+    name = "smdb",
+    srcs = [
+        "//contrib/sendmail/libsmdb:smcdb.c",
+        "//contrib/sendmail/libsmdb:smdb.c",
+        "//contrib/sendmail/libsmdb:smdb1.c",
+        "//contrib/sendmail/libsmdb:smdb2.c",
+        "//contrib/sendmail/libsmdb:smndbm.c",
+        ":sm_os_h",
+    ],
+    copts = [
+        "-DNEWDB",
+        "-DNOT_SENDMAIL",
+    ],
+    includes = ["."],
+    deps = [
+        "//contrib/sendmail/include",
+        "//contrib/sendmail/src:headers",
+    ],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,32 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+# usr.sbin/editmap/Makefile: PROG=editmap, SRCS=editmap.c (contrib/sendmail/editmap on .PATH) sm_os.h, CFLAGS+=-I contrib/sendmail/src
+# -I contrib/sendmail/include -I. "-DNEWDB", "-DNOT_SENDMAIL", LIBADD=smdb smutil sm (the INTERNALLIB static archives, linked in from source); SENDMAIL_CFLAGS,
+# _DPADD, _LDADD and _LDFLAGS are empty. sm_os.h is the Makefile's symlink, made as a copy.
+genrule(
+    name = "sm_os_h",
+    srcs = ["//contrib/sendmail/include:sm/os/sm_os_freebsd.h"],
+    outs = ["sm_os.h"],
+    cmd = "cp $< $@",
+)
+
+cc_library(
+    name = "sm_os_headers",
+    hdrs = [":sm_os_h"],
+    includes = ["."],
+)
+
+cc_binary(
+    name = "editmap",
+    srcs = ["//contrib/sendmail/editmap:editmap.c"],
+    copts = ["-DNEWDB", "-DNOT_SENDMAIL"],
+    deps = [
+        ":sm_os_headers",
+        "//contrib/sendmail/include",
+        "//contrib/sendmail/src:headers",
+        "//lib/libsmdb:smdb",
+        "//lib/libsmutil:smutil",
+        "//lib/libsm:sm",
+    ],
+    visibility = ["//visibility:public"],
+)

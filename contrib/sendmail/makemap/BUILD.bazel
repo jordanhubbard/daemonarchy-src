@@ -1,0 +1,2 @@
+# The source usr.sbin/makemap builds from here through .PATH.
+exports_files(["makemap.c"])

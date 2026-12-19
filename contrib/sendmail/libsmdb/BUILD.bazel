@@ -1,0 +1,2 @@
+# Sources lib/libsmdb takes from here through .PATH.
+exports_files(glob(["*.c"]))
