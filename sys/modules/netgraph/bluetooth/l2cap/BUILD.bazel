@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "l2cap",
+    kmod = "ng_l2cap",
+    srcs = [
+        "s:netgraph/bluetooth/l2cap/ng_l2cap_main.c",
+        "s:netgraph/bluetooth/l2cap/ng_l2cap_cmds.c",
+        "s:netgraph/bluetooth/l2cap/ng_l2cap_evnt.c",
+        "s:netgraph/bluetooth/l2cap/ng_l2cap_ulpi.c",
+        "s:netgraph/bluetooth/l2cap/ng_l2cap_llpi.c",
+        "s:netgraph/bluetooth/l2cap/ng_l2cap_misc.c",
+        "g:opt_netgraph.h",
+    ],
+    incs = [
+        "-I$S/netgraph/bluetooth/include",
+        "-I$S/netgraph/bluetooth/l2cap",
+    ],
+)

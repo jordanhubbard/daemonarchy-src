@@ -1,0 +1,13 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "if_gre",
+    srcs = [
+        "s:net/if_gre.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_rss.h",
+        "s:netinet/ip_gre.c",
+        "s:netinet6/ip6_gre.c",
+    ],
+)

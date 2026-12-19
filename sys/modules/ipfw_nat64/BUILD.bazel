@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ipfw_nat64",
+    srcs = [
+        "s:netpfil/ipfw/nat64/ip_fw_nat64.c",
+        "s:netpfil/ipfw/nat64/nat64_translate.c",
+        "s:netpfil/ipfw/nat64/nat64clat.c",
+        "s:netpfil/ipfw/nat64/nat64clat_control.c",
+        "s:netpfil/ipfw/nat64/nat64lsn.c",
+        "s:netpfil/ipfw/nat64/nat64lsn_control.c",
+        "s:netpfil/ipfw/nat64/nat64stl.c",
+        "s:netpfil/ipfw/nat64/nat64stl_control.c",
+        "g:opt_ipstealth.h",
+    ],
+    incs = ["-I$S/contrib/ck/include"],
+)

@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ktest_tcphpts",
+    srcs = ["s:netinet/tcp_hpts_test.c"],
+)

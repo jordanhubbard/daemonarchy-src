@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "eiface",
+    kmod = "ng_eiface",
+    srcs = ["s:netgraph/ng_eiface.c", "g:opt_netgraph.h"],
+)

@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mac_ntpd",
+    srcs = ["s:security/mac_ntpd/mac_ntpd.c"],
+)

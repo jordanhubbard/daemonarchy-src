@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mac_priority",
+    srcs = ["s:security/mac_priority/mac_priority.c"],
+)

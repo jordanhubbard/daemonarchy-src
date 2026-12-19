@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "pptp",
+    kmod = "alias_pptp",
+    srcs = ["s:netinet/libalias/alias_pptp.c"],
+)

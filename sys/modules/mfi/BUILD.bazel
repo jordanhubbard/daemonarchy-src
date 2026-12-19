@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mfi",
+    srcs = [
+        "s:dev/mfi/mfi.c",
+        "s:dev/mfi/mfi_pci.c",
+        "s:dev/mfi/mfi_disk.c",
+        "s:dev/mfi/mfi_debug.c",
+        "s:dev/mfi/mfi_syspd.c",
+        "s:dev/mfi/mfi_tbolt.c",
+        "g:opt_mfi.h",
+        "g:opt_cam.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

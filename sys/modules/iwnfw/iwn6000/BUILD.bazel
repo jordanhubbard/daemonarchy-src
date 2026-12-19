@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iwn6000",
+    kmod = "iwn6000fw",
+    srcs = ["g:iwn6000fw.c"],
+    firmws = ["iwlwifi-6000-9.221.4.1.fw:iwn6000fw"],
+    firmw_paths = {
+        "iwlwifi-6000-9.221.4.1.fw": "$W/iwlwifi-6000-9.221.4.1.fw",
+    },
+    gen_rules = {
+        "iwlwifi-6000-9.221.4.1.fw": "uudecode -p $S/contrib/dev/iwn/iwlwifi-6000-9.221.4.1.fw.uu > iwlwifi-6000-9.221.4.1.fw",
+    },
+    archs = ["amd64"],
+)

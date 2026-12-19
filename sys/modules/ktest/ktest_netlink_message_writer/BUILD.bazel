@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ktest_netlink_message_writer",
+    srcs = ["s:netlink/ktest_netlink_message_writer.c"],
+)

@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ipfw_nat",
+    srcs = ["s:netpfil/ipfw/ip_fw_nat.c"],
+)

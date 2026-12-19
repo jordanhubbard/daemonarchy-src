@@ -1,0 +1,27 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nvdimm",
+    srcs = [
+        "s:dev/nvdimm/nvdimm.c",
+        "s:dev/nvdimm/nvdimm_acpi.c",
+        "s:dev/nvdimm/nvdimm_e820.c",
+        "s:dev/nvdimm/nvdimm_nfit.c",
+        "s:dev/nvdimm/nvdimm_ns.c",
+        "s:dev/nvdimm/nvdimm_spa.c",
+        "g:acpi_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_acpi.h",
+        "g:opt_ddb.h",
+    ],
+    file_copts = {
+        "nvdimm_e820.c": ["-Wno-missing-braces"],
+    },
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+    archs = ["amd64"],
+)

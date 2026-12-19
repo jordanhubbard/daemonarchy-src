@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iichid",
+    srcs = [
+        "s:dev/iicbus/iichid.c",
+        "g:acpi_if.h",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:hid_if.h",
+        "g:iicbus_if.h",
+        "g:opt_acpi.h",
+        "g:opt_hid.h",
+    ],
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "hid_if": "dev/hid/hid_if.m",
+        "iicbus_if": "dev/iicbus/iicbus_if.m",
+    },
+)

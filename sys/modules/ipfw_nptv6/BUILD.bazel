@@ -1,0 +1,10 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ipfw_nptv6",
+    srcs = [
+        "s:netpfil/ipfw/nptv6/ip_fw_nptv6.c",
+        "s:netpfil/ipfw/nptv6/nptv6.c",
+        "g:opt_ipfw.h",
+    ],
+)

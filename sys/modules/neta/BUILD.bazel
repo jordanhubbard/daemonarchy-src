@@ -1,0 +1,27 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "neta",
+    kmod = "if_mvneta",
+    srcs = [
+        "s:dev/neta/if_mvneta.c",
+        "s:dev/neta/if_mvneta_fdt.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:mdio_if.h",
+        "g:miibus_if.h",
+        "g:ofw_bus_if.h",
+        "g:clknode_if.h",
+        "g:opt_platform.h",
+    ],
+    copts_pre = ["-DFDT"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "clknode_if": "dev/clk/clknode_if.m",
+        "device_if": "kern/device_if.m",
+        "mdio_if": "dev/mdio/mdio_if.m",
+        "miibus_if": "dev/mii/miibus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+    },
+    archs = ["arm64"],
+)

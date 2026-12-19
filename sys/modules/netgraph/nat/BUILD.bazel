@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nat",
+    kmod = "ng_nat",
+    srcs = ["s:netgraph/ng_nat.c", "g:opt_netgraph.h"],
+)

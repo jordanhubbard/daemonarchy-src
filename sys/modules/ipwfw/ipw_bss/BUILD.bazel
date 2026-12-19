@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ipw_bss",
+    srcs = ["g:ipw_bss.c"],
+    firmws = ["ipw_bss:ipw_bss:130"],
+    firmw_paths = {
+        "ipw_bss": "$W/ipw_bss",
+    },
+    firmw_license = "intel_ipw",
+    gen_rules = {
+        "ipw_bss": "uudecode -p $S/contrib/dev/ipw/ipw2100-1.3.fw.uu > ipw_bss",
+    },
+    archs = ["amd64"],
+)

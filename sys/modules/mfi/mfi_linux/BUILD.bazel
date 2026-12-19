@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mfi_linux",
+    srcs = ["s:dev/mfi/mfi_linux.c"],
+    archs = ["amd64"],
+)

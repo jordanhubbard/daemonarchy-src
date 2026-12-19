@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iwx",
+    kmod = "if_iwx",
+    srcs = [
+        "s:dev/iwx/if_iwx.c",
+        "s:dev/iwx/if_iwx_debug.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:opt_wlan.h",
+    ],
+    copts_pre = ["-DIWX_DEBUG=1"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)

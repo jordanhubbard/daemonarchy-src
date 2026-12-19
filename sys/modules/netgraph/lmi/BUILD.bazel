@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "lmi",
+    kmod = "ng_lmi",
+    srcs = ["s:netgraph/ng_lmi.c", "g:opt_netgraph.h"],
+)

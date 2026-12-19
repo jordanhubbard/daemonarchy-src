@@ -1,0 +1,28 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nfscl",
+    srcs = [
+        "g:vnode_if.h",
+        "s:fs/nfsclient/nfs_clrpcops.c",
+        "s:fs/nfsclient/nfs_clkrpc.c",
+        "s:fs/nfsclient/nfs_clstate.c",
+        "s:fs/nfsclient/nfs_clcomsubs.c",
+        "s:fs/nfsclient/nfs_clport.c",
+        "s:fs/nfsclient/nfs_clbio.c",
+        "s:fs/nfsclient/nfs_clnfsiod.c",
+        "s:fs/nfsclient/nfs_clnode.c",
+        "s:fs/nfsclient/nfs_clsubs.c",
+        "s:fs/nfsclient/nfs_clvfsops.c",
+        "s:fs/nfsclient/nfs_clvnops.c",
+        "g:opt_bootp.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_kern_tls.h",
+        "g:opt_kgssapi.h",
+        "g:opt_nfs.h",
+        "g:opt_nfsroot.h",
+        "g:opt_ufs.h",
+        "s:nfs/nfs_diskless.c",
+    ],
+)

@@ -1,0 +1,16 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mwlfw",
+    kmod = "mw88W8363fw",
+    srcs = ["g:mw88W8363fw.c"],
+    firmws = ["mw88W8363.fw:mw88W8363fw", "mwlboot.fw:mwlboot"],
+    firmw_paths = {
+        "mw88W8363.fw": "$W/mw88W8363.fw",
+        "mwlboot.fw": "$W/mwlboot.fw",
+    },
+    gen_rules = {
+        "mw88W8363.fw": "uudecode -p $S/contrib/dev/mwl/mw88W8363.fw.uu > mw88W8363.fw",
+        "mwlboot.fw": "uudecode -p $S/contrib/dev/mwl/mwlboot.fw.uu > mwlboot.fw",
+    },
+)

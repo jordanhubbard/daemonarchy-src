@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "if_geneve",
+    srcs = ["s:net/if_geneve.c", "g:opt_inet.h", "g:opt_inet6.h"],
+)

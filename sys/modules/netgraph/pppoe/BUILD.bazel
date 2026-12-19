@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "pppoe",
+    kmod = "ng_pppoe",
+    srcs = ["s:netgraph/ng_pppoe.c", "g:opt_netgraph.h"],
+)

@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "if_vlan",
+    srcs = [
+        "s:net/if_vlan.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_ipsec.h",
+        "g:opt_kern_tls.h",
+        "g:opt_vlan.h",
+        "g:opt_ratelimit.h",
+    ],
+)

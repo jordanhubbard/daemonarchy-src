@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "netflow",
+    kmod = "ng_netflow",
+    srcs = [
+        "s:netgraph/netflow/ng_netflow.c",
+        "s:netgraph/netflow/netflow.c",
+        "s:netgraph/netflow/netflow_v9.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_netgraph.h",
+    ],
+)

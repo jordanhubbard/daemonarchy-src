@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "tee",
+    kmod = "ng_tee",
+    srcs = ["s:netgraph/ng_tee.c", "g:opt_netgraph.h"],
+)

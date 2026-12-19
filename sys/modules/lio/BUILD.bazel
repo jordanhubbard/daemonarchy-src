@@ -1,0 +1,48 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "lio",
+    kmod = "if_lio",
+    srcs = [
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:vnode_if.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:vnode_if_newproto.h",
+        "g:vnode_if_typedef.h",
+        "s:modules/lio/../../dev/liquidio/lio_main.c",
+        "s:modules/lio/../../dev/liquidio/lio_sysctl.c",
+        "s:modules/lio/../../dev/liquidio/lio_ioctl.c",
+        "s:modules/lio/../../dev/liquidio/lio_core.c",
+        "s:modules/lio/../../dev/liquidio/lio_rxtx.c",
+        "s:modules/lio/../../dev/liquidio/lio_rss.c",
+        "s:modules/lio/../../dev/liquidio/base/lio_device.c",
+        "s:modules/lio/../../dev/liquidio/base/lio_ctrl.c",
+        "s:modules/lio/../../dev/liquidio/base/lio_console.c",
+        "s:modules/lio/../../dev/liquidio/base/cn23xx_pf_device.c",
+        "s:modules/lio/../../dev/liquidio/base/lio_mem_ops.c",
+        "s:modules/lio/../../dev/liquidio/base/lio_droq.c",
+        "s:modules/lio/../../dev/liquidio/base/lio_response_manager.c",
+        "s:modules/lio/../../dev/liquidio/base/lio_request_manager.c",
+        "g:if_lio.c",
+    ],
+    incs = [
+        "-I$S/modules/lio/../../dev/liquidio",
+        "-I$S/modules/lio/../../dev/liquidio/base",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    firmws = ["lio_23xx_nic.bin.fw:lio_23xx_nic.bin"],
+    firmw_paths = {
+        "lio_23xx_nic.bin.fw": "$W/lio_23xx_nic.bin.fw",
+    },
+    gen_rules = {
+        "lio_23xx_nic.bin.fw": "uudecode -p $S/modules/lio/../../contrib/dev/liquidio/lio_23xx_nic.bin.uu > lio_23xx_nic.bin.fw",
+    },
+    archs = ["amd64"],
+)

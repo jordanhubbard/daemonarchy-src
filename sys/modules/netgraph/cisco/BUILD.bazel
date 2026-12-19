@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "cisco",
+    kmod = "ng_cisco",
+    srcs = ["s:netgraph/ng_cisco.c", "g:opt_netgraph.h"],
+)

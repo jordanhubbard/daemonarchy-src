@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "netlink",
+    srcs = [
+        "s:netlink/netlink_module.c",
+        "s:netlink/netlink_domain.c",
+        "s:netlink/netlink_io.c",
+        "s:netlink/netlink_message_writer.c",
+        "s:netlink/netlink_generic.c",
+        "s:netlink/netlink_route.c",
+        "s:netlink/route/iface.c=route/iface.c",
+        "s:netlink/route/iface_drivers.c=route/iface_drivers.c",
+        "s:netlink/route/neigh.c=route/neigh.c",
+        "s:netlink/route/nexthop.c=route/nexthop.c",
+        "s:netlink/route/rt.c=route/rt.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+    ],
+    copts_pre = ["-DNETLINK_MODULE"],
+    export_syms_kind = "yes",
+)

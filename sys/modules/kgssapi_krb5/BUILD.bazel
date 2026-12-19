@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "kgssapi_krb5",
+    srcs = [
+        "s:kgssapi/krb5/krb5_mech.c",
+        "s:kgssapi/krb5/kcrypto.c",
+        "s:kgssapi/krb5/kcrypto_aes.c",
+        "g:opt_inet6.h",
+        "g:kgss_if.h",
+        "g:gssd.h",
+    ],
+    m_files = {
+        "kgss_if": "kgssapi/kgss_if.m",
+    },
+    gen_rules = {
+        "gssd.h": "RPCGEN_CPP=cpp rpcgen -hM $S/kgssapi/gssd.x | grep -v pthread.h > gssd.h",
+    },
+)

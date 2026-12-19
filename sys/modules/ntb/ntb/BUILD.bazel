@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ntb",
+    srcs = [
+        "s:dev/ntb/ntb.c",
+        "g:ntb_if.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:ntb_if.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ntb_if": "dev/ntb/ntb_if.m",
+    },
+    archs = ["amd64"],
+)

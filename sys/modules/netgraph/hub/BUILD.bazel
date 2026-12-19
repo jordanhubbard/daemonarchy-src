@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "hub",
+    kmod = "ng_hub",
+    srcs = ["s:netgraph/ng_hub.c", "g:opt_netgraph.h"],
+)

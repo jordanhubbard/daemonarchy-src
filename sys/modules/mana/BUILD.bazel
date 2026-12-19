@@ -1,0 +1,24 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mana",
+    kmod = "if_mana",
+    srcs = [
+        "s:dev/mana/gdma_main.c",
+        "s:dev/mana/mana_sysctl.c",
+        "s:dev/mana/shm_channel.c",
+        "s:dev/mana/mana_en.c",
+        "s:dev/mana/gdma_util.c",
+        "s:dev/mana/hw_channel.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+    ],
+    incs = ["-I$S/dev/mana"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)

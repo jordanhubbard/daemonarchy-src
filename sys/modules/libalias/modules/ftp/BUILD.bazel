@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ftp",
+    kmod = "alias_ftp",
+    srcs = ["s:netinet/libalias/alias_ftp.c"],
+)

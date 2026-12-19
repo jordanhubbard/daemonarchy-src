@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iwn6050",
+    kmod = "iwn6050fw",
+    srcs = ["g:iwn6050fw.c"],
+    firmws = ["iwlwifi-6050-41.28.5.1.fw:iwn6050fw"],
+    firmw_paths = {
+        "iwlwifi-6050-41.28.5.1.fw": "$W/iwlwifi-6050-41.28.5.1.fw",
+    },
+    gen_rules = {
+        "iwlwifi-6050-41.28.5.1.fw": "uudecode -p $S/contrib/dev/iwn/iwlwifi-6050-41.28.5.1.fw.uu > iwlwifi-6050-41.28.5.1.fw",
+    },
+    archs = ["amd64"],
+)

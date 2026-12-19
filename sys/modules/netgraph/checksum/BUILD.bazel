@@ -1,0 +1,12 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "checksum",
+    kmod = "ng_checksum",
+    srcs = [
+        "s:netgraph/ng_checksum.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_netgraph.h",
+    ],
+)

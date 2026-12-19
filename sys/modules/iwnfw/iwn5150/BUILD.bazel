@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iwn5150",
+    kmod = "iwn5150fw",
+    srcs = ["g:iwn5150fw.c"],
+    firmws = ["iwlwifi-5150-8.24.2.2.fw:iwn5150fw"],
+    firmw_paths = {
+        "iwlwifi-5150-8.24.2.2.fw": "$W/iwlwifi-5150-8.24.2.2.fw",
+    },
+    gen_rules = {
+        "iwlwifi-5150-8.24.2.2.fw": "uudecode -p $S/contrib/dev/iwn/iwlwifi-5150-8.24.2.2.fw.uu > iwlwifi-5150-8.24.2.2.fw",
+    },
+    archs = ["amd64"],
+)

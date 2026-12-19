@@ -1,0 +1,45 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iicbus",
+    srcs = select({
+        "@platforms//cpu:aarch64": [
+            "g:bus_if.h",
+            "g:device_if.h",
+            "s:dev/iicbus/iic_recover_bus.c",
+            "s:dev/iicbus/iicbus.c",
+            "g:iicbus_if.c",
+            "g:iicbus_if.h",
+            "s:dev/iicbus/iiconf.c",
+            "g:opt_platform.h",
+            "s:dev/iicbus/acpi_iicbus.c",
+            "g:opt_acpi.h",
+            "g:acpi_if.h",
+            "s:dev/iicbus/ofw_iicbus.c",
+            "g:ofw_iicbus_if.h",
+            "g:ofw_bus_if.h",
+        ],
+        "//conditions:default": [
+            "g:bus_if.h",
+            "g:device_if.h",
+            "s:dev/iicbus/iic_recover_bus.c",
+            "s:dev/iicbus/iicbus.c",
+            "g:iicbus_if.c",
+            "g:iicbus_if.h",
+            "s:dev/iicbus/iiconf.c",
+            "g:opt_platform.h",
+            "s:dev/iicbus/acpi_iicbus.c",
+            "g:opt_acpi.h",
+            "g:acpi_if.h",
+        ],
+    }),
+    export_syms_kind = "yes",
+    m_files = {
+        "acpi_if": "dev/acpica/acpi_if.m",
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "iicbus_if": "dev/iicbus/iicbus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+        "ofw_iicbus_if": "dev/iicbus/ofw_iicbus_if.m",
+    },
+)

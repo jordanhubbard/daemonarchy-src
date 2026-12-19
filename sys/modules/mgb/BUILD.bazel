@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mgb",
+    kmod = "if_mgb",
+    srcs = [
+        "s:dev/mgb/if_mgb.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:ifdi_if.h",
+        "g:opt_platform.h",
+        "g:miibus_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ifdi_if": "net/ifdi_if.m",
+        "miibus_if": "dev/mii/miibus_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

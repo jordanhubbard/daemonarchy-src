@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mac_portacl",
+    srcs = ["s:security/mac_portacl/mac_portacl.c"],
+)

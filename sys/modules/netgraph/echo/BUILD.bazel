@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "echo",
+    kmod = "ng_echo",
+    srcs = ["s:netgraph/ng_echo.c", "g:opt_netgraph.h"],
+)

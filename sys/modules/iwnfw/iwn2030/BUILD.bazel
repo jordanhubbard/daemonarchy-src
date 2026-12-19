@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iwn2030",
+    kmod = "iwn2030fw",
+    srcs = ["g:iwn2030fw.c"],
+    firmws = ["iwnwifi-2030-18.168.6.1.fw:iwn2030fw"],
+    firmw_paths = {
+        "iwnwifi-2030-18.168.6.1.fw": "$W/iwnwifi-2030-18.168.6.1.fw",
+    },
+    gen_rules = {
+        "iwnwifi-2030-18.168.6.1.fw": "uudecode -p $S/contrib/dev/iwn/iwnwifi-2030-18.168.6.1.fw.uu > iwnwifi-2030-18.168.6.1.fw",
+    },
+    archs = ["amd64"],
+)

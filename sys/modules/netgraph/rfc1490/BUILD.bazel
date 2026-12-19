@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "rfc1490",
+    kmod = "ng_rfc1490",
+    srcs = ["s:netgraph/ng_rfc1490.c", "g:opt_netgraph.h"],
+)

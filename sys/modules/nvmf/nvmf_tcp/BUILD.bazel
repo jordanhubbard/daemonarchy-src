@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nvmf_tcp",
+    srcs = ["s:dev/nvmf/nvmf_tcp.c"],
+)

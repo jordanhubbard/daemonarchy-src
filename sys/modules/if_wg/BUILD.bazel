@@ -1,0 +1,20 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "if_wg",
+    srcs = [
+        "s:dev/wg/if_wg.c",
+        "s:dev/wg/wg_cookie.c",
+        "s:dev/wg/wg_crypto.c",
+        "s:dev/wg/wg_noise.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+    ],
+    copts = ["-include", "$S/dev/wg/compat.h"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

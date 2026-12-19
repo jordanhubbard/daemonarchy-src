@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mac_partition",
+    srcs = ["g:vnode_if.h", "s:security/mac_partition/mac_partition.c"],
+)

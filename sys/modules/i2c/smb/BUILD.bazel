@@ -1,0 +1,16 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "smb",
+    srcs = [
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:smbus_if.h",
+        "s:dev/smbus/smb.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "smbus_if": "dev/smbus/smbus_if.m",
+    },
+)

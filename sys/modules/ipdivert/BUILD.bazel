@@ -1,0 +1,11 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ipdivert",
+    srcs = [
+        "s:netinet/ip_divert.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_sctp.h",
+    ],
+)

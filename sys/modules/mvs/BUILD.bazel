@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mvs",
+    srcs = [
+        "s:dev/mvs/mvs.c",
+        "s:dev/mvs/mvs_pci.c",
+        "g:mvs_if.c",
+        "g:mvs_if.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:opt_cam.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "mvs_if": "dev/mvs/mvs_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+)

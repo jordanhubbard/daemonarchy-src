@@ -1,0 +1,12 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "bpf",
+    kmod = "ng_bpf",
+    srcs = [
+        "g:opt_bpf.h",
+        "s:netgraph/ng_bpf.c",
+        "s:net/bpf_filter.c",
+        "g:opt_netgraph.h",
+    ],
+)

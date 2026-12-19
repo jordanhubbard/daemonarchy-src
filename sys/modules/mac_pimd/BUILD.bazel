@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mac_pimd",
+    srcs = ["s:security/mac_pimd/mac_pimd.c"],
+)

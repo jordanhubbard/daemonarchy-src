@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "imgact_binmisc",
+    srcs = ["g:vnode_if.h", "s:kern/imgact_binmisc.c"],
+)

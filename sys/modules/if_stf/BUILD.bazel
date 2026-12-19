@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "if_stf",
+    srcs = ["s:net/if_stf.c"],
+)

@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "macfilter",
+    kmod = "ng_macfilter",
+    srcs = ["s:netgraph/ng_macfilter.c", "g:opt_netgraph.h"],
+)

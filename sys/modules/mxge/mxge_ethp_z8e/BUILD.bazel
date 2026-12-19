@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mxge_ethp_z8e",
+    srcs = ["s:dev/mxge/mxge_ethp_z8e.c"],
+)

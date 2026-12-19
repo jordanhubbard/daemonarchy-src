@@ -1,0 +1,15 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iwn5000",
+    kmod = "iwn5000fw",
+    srcs = ["g:iwn5000fw.c"],
+    firmws = ["iwlwifi-5000-8.83.5.1.fw:iwn5000fw"],
+    firmw_paths = {
+        "iwlwifi-5000-8.83.5.1.fw": "$W/iwlwifi-5000-8.83.5.1.fw",
+    },
+    gen_rules = {
+        "iwlwifi-5000-8.83.5.1.fw": "uudecode -p $S/contrib/dev/iwn/iwlwifi-5000-8.83.5.1.fw.uu > iwlwifi-5000-8.83.5.1.fw",
+    },
+    archs = ["amd64"],
+)

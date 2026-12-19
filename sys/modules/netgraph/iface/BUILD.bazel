@@ -1,0 +1,12 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iface",
+    kmod = "ng_iface",
+    srcs = [
+        "s:netgraph/ng_iface.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_netgraph.h",
+    ],
+)

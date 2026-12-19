@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "etf",
+    kmod = "ng_etf",
+    srcs = ["s:netgraph/ng_etf.c", "g:opt_netgraph.h"],
+)

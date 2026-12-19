@@ -1,0 +1,26 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ipfw",
+    srcs = [
+        "s:netpfil/ipfw/ip_fw2.c",
+        "s:netpfil/ipfw/ip_fw_pfil.c",
+        "s:netpfil/ipfw/ip_fw_bpf.c",
+        "s:netpfil/ipfw/ip_fw_dynamic.c",
+        "s:netpfil/ipfw/ip_fw_log.c",
+        "s:netpfil/ipfw/ip_fw_eaction.c",
+        "s:netpfil/ipfw/ip_fw_sockopt.c",
+        "s:netpfil/ipfw/ip_fw_table.c",
+        "s:netpfil/ipfw/ip_fw_table_algo.c",
+        "s:netpfil/ipfw/ip_fw_iface.c",
+        "s:netpfil/ipfw/ip_fw_table_value.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_ipdivert.h",
+        "g:opt_ipfw.h",
+        "g:opt_kern_tls.h",
+    ],
+    copts_pre = ["-DIPFIREWALL"],
+    incs = ["-I$S/contrib/ck/include"],
+    export_syms_kind = "yes",
+)

@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ipmi_linux",
+    srcs = ["s:dev/ipmi/ipmi_linux.c"],
+    archs = ["amd64"],
+)

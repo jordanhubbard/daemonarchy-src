@@ -1,0 +1,16 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "msdosfs",
+    srcs = [
+        "g:vnode_if.h",
+        "s:fs/msdosfs/msdosfs_conv.c",
+        "s:fs/msdosfs/msdosfs_denode.c",
+        "s:fs/msdosfs/msdosfs_fat.c",
+        "s:fs/msdosfs/msdosfs_lookup.c",
+        "s:fs/msdosfs/msdosfs_vfsops.c",
+        "s:fs/msdosfs/msdosfs_vnops.c",
+    ],
+    export_syms_kind = "list",
+    export_syms = ["msdosfs_iconv"],
+)

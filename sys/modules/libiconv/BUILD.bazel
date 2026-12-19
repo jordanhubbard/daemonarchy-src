@@ -1,0 +1,29 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "libiconv",
+    srcs = [
+        "s:libkern/iconv.c",
+        "s:libkern/iconv_ucs.c",
+        "s:libkern/iconv_xlat.c",
+        "s:libkern/iconv_xlat16.c",
+        "g:iconv_converter_if.c",
+        "g:iconv_converter_if.h",
+    ],
+    export_syms_kind = "list",
+    export_syms = [
+        "iconv_add",
+        "iconv_open",
+        "iconv_close",
+        "iconv_conv",
+        "iconv_conv_case",
+        "iconv_convchr",
+        "iconv_convchr_case",
+        "iconv_convstr",
+        "iconv_convmem",
+        "iconv_vfs_refcount",
+    ],
+    m_files = {
+        "iconv_converter_if": "libkern/iconv_converter_if.m",
+    },
+)

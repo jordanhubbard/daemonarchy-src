@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "tty",
+    kmod = "ng_tty",
+    srcs = ["s:netgraph/ng_tty.c", "g:opt_netgraph.h"],
+)

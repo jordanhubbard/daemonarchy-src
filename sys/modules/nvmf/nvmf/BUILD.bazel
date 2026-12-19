@@ -1,0 +1,21 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "nvmf",
+    srcs = [
+        "s:dev/nvmf/host/nvmf.c",
+        "s:dev/nvmf/host/nvmf_aer.c",
+        "s:dev/nvmf/host/nvmf_cmd.c",
+        "s:dev/nvmf/host/nvmf_ctldev.c",
+        "s:dev/nvmf/host/nvmf_ns.c",
+        "s:dev/nvmf/host/nvmf_qpair.c",
+        "s:dev/nvmf/host/nvmf_sim.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_cam.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+)

@@ -1,0 +1,27 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "iflib",
+    srcs = [
+        "s:net/iflib.c",
+        "s:net/mp_ring.c",
+        "g:ifdi_if.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:pci_iov_if.h",
+        "g:ifdi_if.h",
+        "g:opt_acpi.h",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_sched.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ifdi_if": "net/ifdi_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+        "pci_iov_if": "dev/pci/pci_iov_if.m",
+    },
+)

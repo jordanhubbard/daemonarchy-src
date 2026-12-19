@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mac_seeotheruids",
+    srcs = ["g:vnode_if.h", "s:security/mac_seeotheruids/mac_seeotheruids.c"],
+)

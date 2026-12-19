@@ -1,0 +1,11 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "if_bridge",
+    srcs = [
+        "s:net/if_bridge.c",
+        "g:opt_inet.h",
+        "g:opt_inet6.h",
+        "g:opt_carp.h",
+    ],
+)

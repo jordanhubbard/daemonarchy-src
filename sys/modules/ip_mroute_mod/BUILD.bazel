@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ip_mroute_mod",
+    kmod = "ip_mroute",
+    srcs = ["s:netinet/ip_mroute.c", "g:opt_inet.h", "g:opt_mrouting.h"],
+)

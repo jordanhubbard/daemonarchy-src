@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "smbus",
+    srcs = [
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:smbus_if.h",
+        "g:smbus_if.c",
+        "s:dev/smbus/smbconf.c",
+        "s:dev/smbus/smbus.c",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "smbus_if": "dev/smbus/smbus_if.m",
+    },
+)

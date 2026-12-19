@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "lpt",
+    srcs = [
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:ppbus_if.h",
+        "g:opt_lpt.h",
+        "s:dev/ppbus/lpt.c",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "ppbus_if": "dev/ppbus/ppbus_if.m",
+    },
+)

@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mac_biba",
+    srcs = ["g:vnode_if.h", "s:security/mac_biba/mac_biba.c"],
+)
