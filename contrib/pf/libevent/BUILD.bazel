@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# The libevent 1.x sources lib/libevent1 builds from here through .PATH, and the headers consumers compile against
+# (CFLAGS+=-I contrib/pf/libevent in lib/libevent1 and usr.sbin/ypldap).
+exports_files(glob(["*.c"]))
+
+filegroup(
+    name = "private_hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "headers",
+    hdrs = glob(["*.h"]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)

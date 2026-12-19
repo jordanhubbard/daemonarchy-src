@@ -1,0 +1,51 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libevent1/Makefile: LIB=event1, PRIVATELIB (so the shared object is libprivateevent1.so.1), SHLIB_MAJOR=1,
+# SRCS=buffer.c evbuffer.c event.c kqueue.c log.c poll.c select.c signal.c (.PATH contrib/pf/libevent), INCS=event.h,
+# CFLAGS+=-I. -DHAVE_CLOCK_GETTIME -DHAVE_FCNTL_H -DHAVE_POLL -DHAVE_SELECT -DHAVE_SETFD -DHAVE_STDARG_H -DHAVE_SYS_IOCTL_H
+# -DHAVE_SYS_TIME_H -DHAVE_UNISTD_H -DHAVE_VASPRINTF -DHAVE_WORKING_KQUEUE -DVERSION="1.3b", WARNS?=2, no LIBADD, no
+# Symbol.map. Targets :privateevent1, :privateevent1_headers, :libprivateevent1.so.1; :event1 and :event1_headers are aliases.
+freebsd_lib(
+    name = "privateevent1",
+    shlib_major = 1,
+    srcs = [
+        "//contrib/pf/libevent:buffer.c",
+        "//contrib/pf/libevent:evbuffer.c",
+        "//contrib/pf/libevent:event.c",
+        "//contrib/pf/libevent:kqueue.c",
+        "//contrib/pf/libevent:log.c",
+        "//contrib/pf/libevent:poll.c",
+        "//contrib/pf/libevent:select.c",
+        "//contrib/pf/libevent:signal.c",
+        "//contrib/pf/libevent:private_hdrs",
+    ],
+    copts = [
+        "-Icontrib/pf/libevent",
+        "-DHAVE_CLOCK_GETTIME",
+        "-DHAVE_FCNTL_H",
+        "-DHAVE_POLL",
+        "-DHAVE_SELECT",
+        "-DHAVE_SETFD",
+        "-DHAVE_STDARG_H",
+        "-DHAVE_SYS_IOCTL_H",
+        "-DHAVE_SYS_TIME_H",
+        "-DHAVE_UNISTD_H",
+        "-DHAVE_VASPRINTF",
+        "-DHAVE_WORKING_KQUEUE",
+        "-DVERSION=\\\"1.3b\\\"",
+    ],
+    includes = [],
+    deps = ["//contrib/pf/libevent:headers"],
+)
+
+alias(
+    name = "event1",
+    actual = ":privateevent1",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "event1_headers",
+    actual = ":privateevent1_headers",
+    visibility = ["//visibility:public"],
+)
