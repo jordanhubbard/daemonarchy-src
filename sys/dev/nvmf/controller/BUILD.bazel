@@ -1,0 +1,2 @@
+# nvmft_subr.c and nvmft_subr.h are on .PATH and -I of lib/libnvmf.
+exports_files(["nvmft_subr.c", "nvmft_subr.h"])

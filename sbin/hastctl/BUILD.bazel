@@ -1,0 +1,84 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/hastctl/Makefile: .PATH sbin/hastd (only hastctl.c is local), SRCS=activemap.c ebuf.c hast_checksum.c
+# hast_compression.c hast_proto.c hastctl.c lzf.c metadata.c nv.c parse.y pjdlog.c proto.c proto_common.c
+# proto_uds.c token.l subr.c y.tab.h, CFLAGS+=-I../hastd -DHAVE_CAPSICUM -DINET -DINET6 -DYY_NO_UNPUT
+# -DYY_NO_INPUT, LIBADD=md util z (shared by path as shipped), YFLAGS+=-v.
+_LIBS = [
+    "//lib/libmd:libmd.so.7",
+    "//lib/libutil:libutil.so.10",
+    "//lib/libz:libz.so.6",
+]
+
+genrule(
+    name = "parse",
+    srcs = ["//sbin/hastd:parse.y"],
+    outs = [
+        "y.tab.c",
+        "y.tab.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location y.tab.c) $(location //sbin/hastd:parse.y)",
+)
+
+genrule(
+    name = "token",
+    srcs = ["//sbin/hastd:token.l"],
+    outs = ["token.c"],
+    cmd = "/usr/bin/lex -t $(location //sbin/hastd:token.l) > $@",
+)
+
+cc_binary(
+    name = "hastctl",
+    srcs = [
+        "hastctl.c",
+        ":parse",
+        ":token",
+        "//sbin/hastd:activemap.c",
+        "//sbin/hastd:ebuf.c",
+        "//sbin/hastd:hast_checksum.c",
+        "//sbin/hastd:hast_compression.c",
+        "//sbin/hastd:hast_proto.c",
+        "//sbin/hastd:lzf.c",
+        "//sbin/hastd:metadata.c",
+        "//sbin/hastd:nv.c",
+        "//sbin/hastd:pjdlog.c",
+        "//sbin/hastd:proto.c",
+        "//sbin/hastd:proto_common.c",
+        "//sbin/hastd:proto_uds.c",
+        "//sbin/hastd:subr.c",
+        "//sbin/hastd:activemap.h",
+        "//sbin/hastd:ebuf.h",
+        "//sbin/hastd:hast.h",
+        "//sbin/hastd:hast_checksum.h",
+        "//sbin/hastd:hast_compression.h",
+        "//sbin/hastd:hast_proto.h",
+        "//sbin/hastd:lzf.h",
+        "//sbin/hastd:metadata.h",
+        "//sbin/hastd:nv.h",
+        "//sbin/hastd:pjdlog.h",
+        "//sbin/hastd:proto.h",
+        "//sbin/hastd:proto_impl.h",
+        "//sbin/hastd:subr.h",
+        "//sbin/hastd:synch.h",
+    ],
+    copts = [
+        "-Isbin/hastd",
+        "-DHAVE_CAPSICUM",
+        "-DINET",
+        "-DINET6",
+        "-DYY_NO_UNPUT",
+        "-DYY_NO_INPUT",
+        "-Wno-format",
+        "-Wno-cast-align",
+    ],
+    includes = ["."],
+    deps = [
+        "//lib/libmd:md_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libz:z_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

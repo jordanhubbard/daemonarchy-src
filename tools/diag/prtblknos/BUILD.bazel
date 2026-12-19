@@ -1,0 +1,2 @@
+# tools/diag/prtblknos: prtblknos.c is on .PATH of sbin/fsdb.
+exports_files(["prtblknos.c"])

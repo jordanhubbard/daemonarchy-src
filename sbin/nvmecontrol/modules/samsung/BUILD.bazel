@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# sbin/nvmecontrol/modules/samsung/Makefile (with ../Makefile.inc): SHLIB_NAME=samsung.so (no version), SRCS=samsung.c,
+# CFLAGS+=-I${SRCTOP}/sbin/nvmecontrol. Installed in /lib/nvmecontrol and dlopen()ed by nvmecontrol.
+cc_binary(
+    name = "samsung.so",
+    srcs = ["samsung.c"],
+    copts = ["-Isbin/nvmecontrol"],
+    linkopts = ["-Wl,-soname,samsung.so"],
+    linkshared = True,
+    deps = ["//sbin/nvmecontrol:nvmecontrol_headers"],
+    visibility = ["//visibility:public"],
+)

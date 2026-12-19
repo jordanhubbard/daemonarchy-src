@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# sbin/nvmecontrol/modules/wdc/Makefile (with ../Makefile.inc): SHLIB_NAME=wdc.so (no version), SRCS=wdc.c,
+# CFLAGS+=-I${SRCTOP}/sbin/nvmecontrol. Installed in /lib/nvmecontrol and dlopen()ed by nvmecontrol.
+cc_binary(
+    name = "wdc.so",
+    srcs = ["wdc.c"],
+    copts = ["-Isbin/nvmecontrol"],
+    linkopts = ["-Wl,-soname,wdc.so"],
+    linkshared = True,
+    deps = ["//sbin/nvmecontrol:nvmecontrol_headers"],
+    visibility = ["//visibility:public"],
+)

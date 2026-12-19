@@ -5,7 +5,22 @@ load("//build:lib.bzl", "shared_link")
 # (NEEDED libufs.so.8, no RUNPATH); libutil is linked in from source.
 _LIBS = ["//lib/libufs:libufs.so.8"]
 
-exports_files(["utilities.c", "fsck.h"])
+exports_files([
+    "dir.c",
+    "ea.c",
+    "fsck.h",
+    "fsutil.c",
+    "globs.c",
+    "inode.c",
+    "pass1.c",
+    "pass1b.c",
+    "pass2.c",
+    "pass3.c",
+    "pass4.c",
+    "pass5.c",
+    "setup.c",
+    "utilities.c",
+])
 
 cc_binary(
     name = "fsck_ffs",

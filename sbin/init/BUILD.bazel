@@ -1,0 +1,63 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/init/Makefile: PROG=init, SRCS=init.c reroot_seed.embed.s (not RESCUE),
+# CFLAGS.init.c+=-DDEBUGSHELL -DSECURE -DLOGIN_CAP -DCOMPAT_SYSV_INIT, ACFLAGS.reroot_seed.embed.s+=-I${OBJTOP}/sbin/reroot_seed,
+# LIBADD=util crypt, linked shared by path as shipped. The ttys file (CONFS) is not part of the rule.
+#
+# reroot_seed.embed.s does .incbin "reroot_seed", the program built by sbin/reroot_seed, which is
+# NO_SHARED=YES (statically linked) and INTERNALPROG. It is built here statically from the same source, copied
+# to reroot_seed.inc and the .s file is rewritten to include that name (the only edit), found through
+# -Wa,-I on the output directory.
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+    "//lib/libcrypt:libcrypt.so.5",
+]
+
+cc_binary(
+    name = "reroot_seed_static",
+    srcs = ["//sbin/reroot_seed:reroot_seed.c"],
+    linkopts = ["-static", "-Wl,--no-pie"],
+    linkstatic = True,
+)
+
+genrule(
+    name = "reroot_seed_inc",
+    srcs = [":reroot_seed_static"],
+    outs = ["reroot_seed.inc"],
+    cmd = "cp $(location :reroot_seed_static) $@",
+)
+
+genrule(
+    name = "embed_s",
+    srcs = ["reroot_seed.embed.s"],
+    outs = ["reroot_seed_embed.s"],
+    cmd = "sed 's/\"reroot_seed\"/\"reroot_seed.inc\"/' $(location reroot_seed.embed.s) > $@",
+)
+
+cc_library(
+    name = "init_objs",
+    srcs = [
+        "init.c",
+        "pathnames.h",
+        ":embed_s",
+    ],
+    copts = [
+        "-DDEBUGSHELL",
+        "-DSECURE",
+        "-DLOGIN_CAP",
+        "-DCOMPAT_SYSV_INIT",
+        "-Wa,-I$(BINDIR)/sbin/init",
+    ],
+    textual_hdrs = [":reroot_seed_inc"],
+    deps = ["//lib/libutil:util_headers"],
+    alwayslink = True,
+)
+
+cc_binary(
+    name = "init",
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    linkopts = shared_link(_LIBS)[0],
+    deps = [":init_objs"],
+    visibility = ["//visibility:public"],
+)
