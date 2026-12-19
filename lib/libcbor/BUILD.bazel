@@ -1,0 +1,49 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libcbor/Makefile, read by hand: LIB=cbor, PRIVATELIB (libprivatecbor), SHLIB_MAJOR=5 (lib/Makefile.inc default), SRCS
+# the 20 files of contrib/libcbor/src (.PATH), CFLAGS+=-I contrib/libcbor/src -I lib/libcbor (which holds the generated
+# cbor/configuration.h and cbor/cbor_export.h), no LIBADD, no version map, WARNS=2 (warning level only).
+freebsd_lib(
+    name = "cbor",
+    shlib_major = 5,
+    so_stem = "privatecbor",
+    srcs = [
+        "//contrib/libcbor:src/allocators.c",
+        "//contrib/libcbor:src/cbor.c",
+        "//contrib/libcbor:src/cbor/arrays.c",
+        "//contrib/libcbor:src/cbor/bytestrings.c",
+        "//contrib/libcbor:src/cbor/callbacks.c",
+        "//contrib/libcbor:src/cbor/common.c",
+        "//contrib/libcbor:src/cbor/encoding.c",
+        "//contrib/libcbor:src/cbor/floats_ctrls.c",
+        "//contrib/libcbor:src/cbor/ints.c",
+        "//contrib/libcbor:src/cbor/maps.c",
+        "//contrib/libcbor:src/cbor/serialization.c",
+        "//contrib/libcbor:src/cbor/streaming.c",
+        "//contrib/libcbor:src/cbor/strings.c",
+        "//contrib/libcbor:src/cbor/tags.c",
+        "//contrib/libcbor:src/cbor/internal/builder_callbacks.c",
+        "//contrib/libcbor:src/cbor/internal/encoders.c",
+        "//contrib/libcbor:src/cbor/internal/loaders.c",
+        "//contrib/libcbor:src/cbor/internal/memory_utils.c",
+        "//contrib/libcbor:src/cbor/internal/stack.c",
+        "//contrib/libcbor:src/cbor/internal/unicode.c",
+    ],
+    hdrs = [
+        "cbor/cbor_export.h",
+        "cbor/configuration.h",
+    ],
+    textual_hdrs = ["//contrib/libcbor:headers"],
+    copts = ["-Icontrib/libcbor/src"],
+    includes = ["."],
+)
+
+# The generated configuration headers, for lib/libfido2 (-I lib/libcbor).
+filegroup(
+    name = "config_headers",
+    srcs = [
+        "cbor/cbor_export.h",
+        "cbor/configuration.h",
+    ],
+    visibility = ["//visibility:public"],
+)

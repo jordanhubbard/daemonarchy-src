@@ -1,0 +1,9 @@
+# Sources and headers of libcbor that lib/libcbor builds (Daemonarchy 1.7 BAZEL-001). This BUILD.bazel takes precedence over
+# the upstream BUILD file next to it (a cmake genrule that is not used here).
+exports_files(glob(["src/**/*.c"]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["src/**/*.h"]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,32 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+load("//secure:ssh.bzl", "SSH_COPTS")
+
+# secure/libexec/ssh-sk-helper/Makefile, read by hand: SRCS=ssh-sk-helper.c ssh-sk.c sk-usbhid.c ssherr-nolibcrypto.c (no
+# SKSRCS), CFLAGS of secure/ssh.mk (secure/ssh.bzl) plus -I contrib/libfido2/src, LIBADD=ssh crypto z fido2 cbor, linked
+# shared by path as shipped.
+_LIBS = [
+    "//secure/lib/libssh:libprivatessh.so.5",
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//lib/libz:libz.so.6",
+    "//lib/libfido2:libprivatefido2.so.5",
+    "//lib/libcbor:libprivatecbor.so.5",
+]
+
+cc_binary(
+    name = "ssh-sk-helper",
+    srcs = [
+        "//crypto/openssh:ssh-sk-helper.c",
+        "//crypto/openssh:ssh-sk.c",
+        "//crypto/openssh:sk-usbhid.c",
+        "//crypto/openssh:ssherr-nolibcrypto.c",
+    ],
+    copts = SSH_COPTS + ["-Icontrib/libfido2/src"],
+    deps = [
+        "//crypto/openssh:openssh_hdrs",
+        "//lib/libfido2:fido2_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
