@@ -60,7 +60,7 @@ The kernel includes any header under `sys/`, and `sys/` contains dozens of sub-p
 `sys/` except BUILD files, `.bzl` files and `sys/modules`.  Bazel refetches the repository when anything under
 `sys/` changes (`watch_tree`); when the digest changes every kernel action reruns.  Consequences:
 
-* correct, but coarse: a one-line change in one driver recompiles all 2,200 objects (about 90 s on 24 CPUs), where
+* correct, but coarse: a one-line change in one driver recompiles all 2,200 objects (about 2.5 minutes on 24 CPUs), where
   make's `.depend` files would recompile one.  Finer granularity (a depfile per object, or per-directory stamps)
   is the next step.
 * local execution only: no remote cache or sandbox for these actions.
@@ -83,3 +83,14 @@ The kernel includes any header under `sys/`, and `sys/` contains dozens of sub-p
   both.
 * Not byte identical (they would not be between two make builds in different directories either): the `.text`
   of the two differ in 2% of the bytes, the addresses of the strings that moved.
+
+## Comparison with the installed GENERIC kernel (aarch64, clang/lld 21.1.8, `--fix-cortex-a53-843419` as MACHINE_CPU defaults)
+
+The installed kernel there was built from an older source (before "arm64: repeat broadcast TLBIs where the errata
+workaround needs it", 2026-12-16), so the comparison is looser than on amd64.
+
+* `size`: data and bss identical (1,669,547 and 3,690,496 bytes); text 14,463,458 against 14,512,782 before the
+  `--fix-cortex-a53-843419` flag was added and within 0.01% of the installed kernel after.
+* `nm`: 67,147 symbols against 67,145.  Differences: one Cortex-A53 erratum veneer, and `pmap_s1_invalidate_all_user`,
+  which is a separate function with the newer pmap.c.
+* `.rodata` -50 KB (shorter `__FILE__` paths), `.dynstr`/`.symtab`/`.strtab` a few bytes.
