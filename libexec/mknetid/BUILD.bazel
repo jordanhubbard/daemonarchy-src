@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# libexec/mknetid/Makefile: SRCS=mknetid.c hash.c parse_group.c, no LIBADD.
+cc_binary(
+    name = "mknetid",
+    srcs = [
+        "hash.c",
+        "hash.h",
+        "mknetid.c",
+        "parse_group.c",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = [
+        "mknetid.8",
+        "netid.5",
+    ],
+    visibility = ["//visibility:public"],
+)

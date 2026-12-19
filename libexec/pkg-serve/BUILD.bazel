@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# libexec/pkg-serve/Makefile: PROG=pkg-serve, SRCS defaults to pkg-serve.c, no LIBADD.
+cc_binary(
+    name = "pkg-serve",
+    srcs = ["pkg-serve.c"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["pkg-serve.8"],
+    visibility = ["//visibility:public"],
+)

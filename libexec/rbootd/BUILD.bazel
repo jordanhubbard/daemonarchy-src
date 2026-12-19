@@ -1,0 +1,25 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# libexec/rbootd/Makefile: SRCS=bpf.c conf.c parseconf.c rbootd.c rmpproto.c utils.c, no LIBADD.
+cc_binary(
+    name = "rbootd",
+    srcs = [
+        "bpf.c",
+        "conf.c",
+        "defs.h",
+        "parseconf.c",
+        "pathnames.h",
+        "rbootd.c",
+        "rmp.h",
+        "rmp_var.h",
+        "rmpproto.c",
+        "utils.c",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["rbootd.8"],
+    visibility = ["//visibility:public"],
+)

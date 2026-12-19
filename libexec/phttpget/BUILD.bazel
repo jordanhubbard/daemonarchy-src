@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# libexec/phttpget/Makefile: PROG=phttpget, SRCS defaults to phttpget.c, no LIBADD.
+cc_binary(
+    name = "phttpget",
+    srcs = ["phttpget.c"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["phttpget.8"],
+    visibility = ["//visibility:public"],
+)

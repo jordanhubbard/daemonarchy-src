@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# libexec/comsat/Makefile: PROG=comsat, SRCS defaults to comsat.c, no LIBADD.
+cc_binary(
+    name = "comsat",
+    srcs = ["comsat.c"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["comsat.8"],
+    visibility = ["//visibility:public"],
+)

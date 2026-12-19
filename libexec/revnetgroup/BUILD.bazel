@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# libexec/revnetgroup/Makefile: SRCS=revnetgroup.c hash.c parse_netgroup.c, no LIBADD.
+cc_binary(
+    name = "revnetgroup",
+    srcs = [
+        "hash.c",
+        "hash.h",
+        "parse_netgroup.c",
+        "revnetgroup.c",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["revnetgroup.8"],
+    visibility = ["//visibility:public"],
+)
