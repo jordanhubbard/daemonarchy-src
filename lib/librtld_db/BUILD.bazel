@@ -1,0 +1,20 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/librtld_db/Makefile: LIB=rtld_db, SHLIB_MAJOR=2, SRCS=rtld_db.c, INCS=rtld_db.h, CFLAGS+=-I. -I lib/libproc (for _libproc.h and
+# libproc.h), LIBADD+=elf procstat (shared, by path as shipped). No Symbol.map.
+freebsd_lib(
+    name = "rtld_db",
+    shlib_major = 2,
+    srcs = ["rtld_db.c"],
+    hdrs = ["rtld_db.h"],
+    copts = ["-Ilib/libproc"],
+    deps = [
+        "//lib/libelf:elf_headers",
+        "//lib/libprocstat:procstat_headers",
+        "//lib/libproc:proc_private_headers",
+    ],
+    shared_deps = [
+        "//lib/libelf:libelf.so.2",
+        "//lib/libprocstat:libprocstat.so.1",
+    ],
+)

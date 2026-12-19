@@ -1,0 +1,175 @@
+load(":pam.bzl", "pam_module")
+
+# lib/libpam/modules/Makefile and modules.inc list the modules; each leaf Makefile (LIB=pam_<x>, SRCS, LIBADD) was read by hand. The modules
+# are one package: the sources are labels of files in the subdirectories, which carry no BUILD file. MK_KERBEROS, MK_RADIUS_SUPPORT and MK_OPENSSH
+# are on by default, so pam_krb5, pam_ksu, pam_radius and pam_ssh are built. MK_NIS is off in this tree's src.opts.mk (see pam_unix).
+package(default_visibility = ["//visibility:public"])
+
+[pam_module(
+    name = m,
+    srcs = [m + "/" + m + ".c"],
+) for m in [
+    "pam_chroot",
+    "pam_deny",
+    "pam_echo",
+    "pam_exec",
+    "pam_ftpusers",
+    "pam_group",
+    "pam_guest",
+    "pam_lastlog",
+    "pam_permit",
+    "pam_rhosts",
+    "pam_rootok",
+    "pam_securetty",
+    "pam_self",
+    "pam_xdg",
+]]
+
+# pam_nologin: LIBADD+=util.
+pam_module(
+    name = "pam_nologin",
+    srcs = ["pam_nologin/pam_nologin.c"],
+    shared_deps = ["//lib/libutil:libutil.so.10"],
+    deps = ["//lib/libutil:util_headers"],
+)
+
+# pam_login_access: SRCS=pam_login_access.c login_access.c (pam_login_access.h is next to them).
+pam_module(
+    name = "pam_login_access",
+    srcs = [
+        "pam_login_access/login_access.c",
+        "pam_login_access/pam_login_access.c",
+    ],
+    textual_hdrs = ["pam_login_access/pam_login_access.h"],
+)
+
+# pam_passwdqc: SRCDIR=contrib/pam_modules/pam_passwdqc on .PATH, WARNS?=2, CFLAGS+=-I${SRCDIR}, LIBADD+=crypt.
+pam_module(
+    name = "pam_passwdqc",
+    srcs = [
+        "//contrib/pam_modules:pam_passwdqc/pam_passwdqc.c",
+        "//contrib/pam_modules:pam_passwdqc/passwdqc_check.c",
+        "//contrib/pam_modules:pam_passwdqc/passwdqc_random.c",
+        "//contrib/pam_modules:pam_passwdqc/wordset_4k.c",
+    ],
+    textual_hdrs = ["//contrib/pam_modules:headers"],
+    copts = ["-Icontrib/pam_modules/pam_passwdqc"],
+    shared_deps = ["//lib/libcrypt:libcrypt.so.5"],
+    deps = ["//lib/libcrypt:crypt_headers"],
+)
+
+# pam_radius: LIBADD+=radius.
+pam_module(
+    name = "pam_radius",
+    srcs = ["pam_radius/pam_radius.c"],
+    shared_deps = ["//lib/libradius:libradius.so.4"],
+    deps = ["//lib/libradius:radius_headers"],
+)
+
+# pam_ssh: SSHDIR=crypto/openssh, CFLAGS+=-I${SSHDIR} -include ssh_namespace.h, LIBADD=ssh (libprivatessh).
+pam_module(
+    name = "pam_ssh",
+    srcs = ["pam_ssh/pam_ssh.c"],
+    copts = [
+        "-Icrypto/openssh",
+        "-include",
+        "ssh_namespace.h",
+    ],
+    shared_deps = ["//secure/lib/libssh:libprivatessh.so.5"],
+    deps = ["//crypto/openssh:openssh_hdrs"],
+)
+
+# pam_tacplus: LIBADD+=tacplus.
+pam_module(
+    name = "pam_tacplus",
+    srcs = ["pam_tacplus/pam_tacplus.c"],
+    shared_deps = ["//lib/libtacplus:libtacplus.so.5"],
+    deps = ["//lib/libtacplus:tacplus_headers"],
+)
+
+# pam_unix: LIBADD+=util crypt, and with MK_NIS not "no" (the option has no entry in src.opts.mk, so it is not "no") CFLAGS+=-DYP, LIBADD+=ypclnt.
+pam_module(
+    name = "pam_unix",
+    srcs = ["pam_unix/pam_unix.c"],
+    copts = ["-DYP"],
+    shared_deps = [
+        "//lib/libutil:libutil.so.10",
+        "//lib/libcrypt:libcrypt.so.5",
+        "//lib/libypclnt:libypclnt.so.4",
+    ],
+    deps = [
+        "//lib/libutil:util_headers",
+        "//lib/libcrypt:crypt_headers",
+        "//lib/libypclnt:ypclnt_headers",
+    ],
+)
+
+# pam_krb5 (MK_MITKRB5 is on): sources of contrib/pam-krb5 resolved along .PATH module portable pam-util docs and the root; LIBADD=com_err krb5;
+# CFLAGS -I contrib/pam-krb5 -I lib/libpam/modules/pam_krb5 (config.h) -I <obj>/krb5/util/profile (the generated profile.h) -fno-strict-aliasing
+# -DHAVE_CONFIG_H; WARNS?=3. pam-util_options.c and module_options.c are copies of pam-util/options.c and module/options.c made so
+# that the object files differ; here the two files are compiled where they are (an object per directory).
+pam_module(
+    name = "pam_krb5",
+    srcs = [
+        "//contrib/pam-krb5:module/account.c",
+        "//contrib/pam-krb5:module/alt-auth.c",
+        "//contrib/pam-krb5:pam-util/args.c",
+        "//contrib/pam-krb5:module/auth.c",
+        "//contrib/pam-krb5:module/cache.c",
+        "//contrib/pam-krb5:module/context.c",
+        "//contrib/pam-krb5:portable/dummy.c",
+        "//contrib/pam-krb5:module/fast.c",
+        "//contrib/pam-krb5:portable/krb5-extra.c",
+        "//contrib/pam-krb5:pam-util/logging.c",
+        "//contrib/pam-krb5:pam-util/options.c",
+        "//contrib/pam-krb5:module/options.c",
+        "//contrib/pam-krb5:portable/pam_syslog.c",
+        "//contrib/pam-krb5:portable/pam_vsyslog.c",
+        "//contrib/pam-krb5:module/password.c",
+        "//contrib/pam-krb5:module/prompting.c",
+        "//contrib/pam-krb5:module/public.c",
+        "//contrib/pam-krb5:module/setcred.c",
+        "//contrib/pam-krb5:module/support.c",
+        "//contrib/pam-krb5:pam-util/vector.c",
+        "pam_krb5/config.h",
+    ],
+    textual_hdrs = ["//contrib/pam-krb5:headers", "//crypto/krb5:headers", "//krb5/include:static_headers"],
+    copts = [
+        "-Icontrib/pam-krb5",
+        "-Ilib/libpam/modules/pam_krb5",
+        "-Icrypto/krb5/src/include",
+        "-Ikrb5/include",
+        "-fno-strict-aliasing",
+        "-DHAVE_CONFIG_H",
+    ],
+    shared_deps = [
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/lib/krb5:libkrb5.so.122",
+    ],
+    deps = [
+        "//krb5/include:headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/profile:krb5profile_headers",
+    ],
+)
+
+# pam_ksu: LIBADD+=krb5; MK_MITKRB5 on: WARNS=2, CFLAGS+= -I crypto/krb5/src/include -I krb5/include -I <obj>/krb5/util/profile
+# -include crypto/krb5/src/include/k5-int.h -DMK_MITKRB5=yes.
+pam_module(
+    name = "pam_ksu",
+    srcs = ["pam_ksu/pam_ksu.c"],
+    textual_hdrs = ["//crypto/krb5:headers", "//krb5/include:static_headers"],
+    copts = [
+        "-Icrypto/krb5/src/include",
+        "-Ikrb5/include",
+        "-include",
+        "crypto/krb5/src/include/k5-int.h",
+        "-DMK_MITKRB5=yes",
+    ],
+    shared_deps = ["//krb5/lib/krb5:libkrb5.so.122"],
+    deps = [
+        "//krb5/include:headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/profile:krb5profile_headers",
+    ],
+)

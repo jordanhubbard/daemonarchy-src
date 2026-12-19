@@ -8,6 +8,9 @@ load("//build:lib.bzl", "shared_link")
 # LIBADD=rpcsvc crypt util, linked shared by path as shipped. RPCGEN=RPCGEN_CPP=cpp rpcgen -I -C, with the Makefile's
 # options per file (yppasswd_svc.c and yppasswd_private_svc.c through sed on _rpcsvcstate). The yppwupdate script is
 # install-time.
+# lib/libypclnt/Makefile generates its yppasswd_private code from this file too.
+exports_files(["yppasswd_private.x"])
+
 _LIBS = [
     "//lib/librpcsvc:librpcsvc.so.5",
     "//lib/libcrypt:libcrypt.so.5",

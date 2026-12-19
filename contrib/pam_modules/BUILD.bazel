@@ -1,0 +1,8 @@
+# contrib/pam_modules: the sources lib/libpam/modules/pam_passwdqc builds from.
+exports_files(glob(["pam_passwdqc/*.c"]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["pam_passwdqc/*.h"]),
+    visibility = ["//visibility:public"],
+)

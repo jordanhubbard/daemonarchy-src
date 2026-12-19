@@ -3,7 +3,7 @@ load("//cddl:zfs.bzl", "zfs_lib")
 # cddl/lib/libzfs/Makefile, read by hand: LIB=zfs, SHLIB_MAJOR=4, LIBADD=avl bsdxml crypto geom m md nvpair pthread rt umem util z zfs_core zutil.
 # SRCS = USER_C KERNEL_C ARCH_C found along .PATH (module/icp zcommon zfs, lib/libzfs, lib/libzfs/os/freebsd, include, module/zstd);
 # ARCH_C and its toolchain defines per CPU as the Makefile does. btree.c and range_tree.c carry -fvisibility=hidden
-# (CFLAGS.<file>.c), so they are one group. librt has no Bazel target: it is linked as the system -lrt.
+# (CFLAGS.<file>.c), so they are one group. librt is linked by path (//lib/librt:librt.so.1).
 zfs_lib(
     name = "zfs",
     shlib_major = 4,
@@ -111,6 +111,6 @@ zfs_lib(
         "//lib/libz:libz.so.6",
         "//cddl/lib/libzfs_core:libzfs_core.so.2",
         "//cddl/lib/libzutil:libzutil.so.2",
+        "//lib/librt:librt.so.1",
     ],
-    extra_linkopts = ["-lrt"],
 )

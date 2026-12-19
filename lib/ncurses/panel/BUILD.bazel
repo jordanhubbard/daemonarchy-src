@@ -1,0 +1,53 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/ncurses/panel/Makefile, read by hand: LIB=panelw, SHLIB_MAJOR=6, SRCDIR=contrib/ncurses/panel on .PATH, SRCS (and ncurses_def.h, which
+# lib/ncurses/tinfo generates the same way and this library takes from there), CFLAGS from ../config.mk (-D_XOPEN_SOURCE_EXTENDED -I. -I tinfo
+# -I ncurses -I contrib/ncurses/include -I contrib/ncurses/ncurses -I <tinfo obj dir> -Wall -DNDEBUG -DHAVE_CONFIG_H) plus -I contrib/ncurses/panel,
+# LIBADD+=ncursesw (shared, by path as shipped; the installed libraries also list libtinfow.so.9, which libncursesw needs). INCS=panel.h. The man pages and the libform/libmenu/libpanel symlinks are install-time.
+freebsd_lib(
+    name = "panelw",
+    shlib_major = 6,
+    srcs = [
+        "//contrib/ncurses:panel/p_above.c",
+        "//contrib/ncurses:panel/p_below.c",
+        "//contrib/ncurses:panel/p_bottom.c",
+        "//contrib/ncurses:panel/p_delete.c",
+        "//contrib/ncurses:panel/p_hidden.c",
+        "//contrib/ncurses:panel/p_hide.c",
+        "//contrib/ncurses:panel/p_move.c",
+        "//contrib/ncurses:panel/p_new.c",
+        "//contrib/ncurses:panel/p_replace.c",
+        "//contrib/ncurses:panel/p_show.c",
+        "//contrib/ncurses:panel/p_top.c",
+        "//contrib/ncurses:panel/p_update.c",
+        "//contrib/ncurses:panel/p_user.c",
+        "//contrib/ncurses:panel/p_win.c",
+        "//contrib/ncurses:panel/panel.c",
+        "//lib/ncurses/tinfo:gen_hdrs",
+    ],
+    hdrs = [
+        "//contrib/ncurses:panel/panel.h",
+    ],
+    copts = [
+        "-D_XOPEN_SOURCE_EXTENDED",
+        "-Ilib/ncurses/tinfo",
+        "-Ilib/ncurses/ncurses",
+        "-Icontrib/ncurses/include",
+        "-Icontrib/ncurses/ncurses",
+        "-I$(BINDIR)/lib/ncurses/tinfo",
+        "-Wall",
+        "-DNDEBUG",
+        "-DHAVE_CONFIG_H",
+        "-Icontrib/ncurses/panel",
+    ],
+    includes = ["../../../contrib/ncurses/panel"],
+    deps = [
+        "//contrib/ncurses:headers",
+        "//lib/ncurses/ncurses:ncursesw_headers",
+        "//lib/ncurses/tinfo:tinfow_headers",
+    ],
+    shared_deps = [
+        "//lib/ncurses/ncurses:libncursesw.so.9",
+        "//lib/ncurses/tinfo:libtinfow.so.9",
+    ],
+)

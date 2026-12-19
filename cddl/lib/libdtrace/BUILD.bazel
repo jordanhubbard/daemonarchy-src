@@ -5,7 +5,7 @@ load("//cddl:zfs.bzl", "CTF_HDRS", "zfs_lib", "zfs_prog")
 # CFLAGS as listed there (the CPU branches become selects: amd64 adds dis_tables.c, instr_size.c and -DDIS_MEM, aarch64 instr_size.c).
 # Generated as the Makefile's rules do: dt_grammar.c/.h from dt_grammar.y with yacc -d -o, dt_lex.c from dt_lex.l with lex -o,
 # dt_errtags.c from dt_errtags.h through mkerrtags.sh, dt_names.c from sys/dtrace.h through mknames.sh. YFLAGS/LFLAGS add nothing else.
-# libproc and librtld_db have no Bazel target yet: they are linked as the system -lproc and -lrtld_db. The .d files the Makefile installs
+# libproc and librtld_db are linked by path (//lib/libproc:libproc.so.5, //lib/librtld_db:librtld_db.so.2). The .d files the Makefile installs
 # (DSRCS, priv.d) and DTRACE_ASAN are not built here.
 
 exports_files(["libproc_compat.h"])
@@ -145,7 +145,8 @@ zfs_lib(
         "//lib/libelf:libelf.so.2",
         "//lib/libxo/libxo:libxo.so.0",
         "//lib/libthr:libthr.so.3",
+        "//lib/libproc:libproc.so.5",
+        "//lib/librtld_db:librtld_db.so.2",
     ],
-    extra_linkopts = ["-lproc", "-lrtld_db"],
     hdrs = CTF_HDRS + ["//sys/cddl/dev:hdrs"],
 )
