@@ -1,10 +1,13 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
 load("//build:lib.bzl", "shared_link")
 
-# usr.sbin/pkg/Makefile, read by hand: PROG=pkg, SRCS=pkg.c rsa.c dns_utils.c config.c ecc.c hash.c, CFLAGS -I contrib/libucl/include
-# -I contrib/libder/libder -I crypto/libecc/include, LIBADD=archive der fetch jail pkgecc ucl crypto ssl util md (der and pkgecc are INTERNALLIB
-# archives, linked in; the rest shared by path as shipped: NEEDED libarchive libfetch libjail libprivateucl libcrypto libssl libutil libmd).
-# The CONFS (FreeBSD.conf.<branch>, installed to /etc/pkg) and the tests subdirectory are not built here.
+# usr.sbin/pkg/Makefile: PROG=pkg (the pkg bootstrap), SRCS=pkg.c rsa.c dns_utils.c config.c ecc.c hash.c, MAN=pkg.7,
+# CFLAGS+=-I contrib/libucl/include -I contrib/libder/libder -I crypto/libecc/include,
+# LIBADD=archive der fetch jail pkgecc ucl crypto ssl util md: the shared libraries by path (ucl is libprivateucl.so.1), der and pkgecc
+# the static native archives. CONFS=FreeBSD.conf.${PKGCONFBRANCH} (latest: the tree's BRANCH is CURRENT) is installed as /etc/pkg/FreeBSD.conf
+# and is exported here. The tests/ subdirectory is not built.
+exports_files(["FreeBSD.conf.latest"], visibility = ["//visibility:public"])
+
 _LIBS = [
     "//lib/libarchive:libarchive.so.7",
     "//lib/libfetch:libfetch.so.6",
@@ -20,24 +23,23 @@ cc_binary(
     name = "pkg",
     srcs = [
         "config.c",
+        "config.h",
         "dns_utils.c",
+        "dns_utils.h",
         "ecc.c",
         "hash.c",
+        "hash.h",
         "pkg.c",
+        "pkg.h",
         "rsa.c",
-    ] + glob(["*.h"]),
-    copts = [
-        "-Iusr.sbin/pkg",
-        "-Icontrib/libucl/include",
-        "-Icontrib/libder/libder",
-        "-Icrypto/libecc/include",
+        "//crypto/libecc:headers",
     ],
+    copts = ["-Icrypto/libecc/include"],
     deps = [
         "//lib/libarchive:archive_headers",
         "//lib/libder:der",
         "//lib/libfetch:fetch_headers",
         "//lib/libjail:jail_headers",
-        "//lib/libmd:md_headers",
         "//lib/libucl:ucl_headers",
         "//lib/libutil:util_headers",
         "//secure/lib/libpkgecc:pkgecc",
