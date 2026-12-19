@@ -5,12 +5,14 @@
 # manifest says. Prints, to stdout, a layout list: path, type, mode, size or link target, and the SHA-256 of regular files,
 # sorted by path, so layouts of two hosts can be compared with diff. The Nix store is the host's; on FreeBSD it is
 # /nix/store and the build runs as root without build users (`sudo`, build-users-group empty, no sandbox).
+# Without root: SUDO= (empty) and a store the user owns, NIX_STORE_DIR=$HOME/nix/store NIX_STATE_DIR=$HOME/nix/var
+# NIX_LOG_DIR=$HOME/nix/log NIX_CONF_DIR=$HOME/nix/etc, with `sandbox = false` and `build-users-group =` in
+# $NIX_CONF_DIR/nix.conf; the nix, nix-build ... binaries are unpacked from the pkg.FreeBSD.org nix package and its
+# shared libraries into $HOME and run with LD_LIBRARY_PATH (nothing is installed system-wide; this is how it ran on
+# aarch64, where sudo needs a password).
 set -e
 W=$1; D=$2
 NIXOPTS="--option sandbox false --option build-users-group ''"
-# NIX_CACHE=1: substitute from the shared build cache of this host's ABI (build/cache/nix-pull; the development cache is
-# unsigned, see build/cache/README.md) instead of rebuilding what a builder with the same ABI already pushed.
-if [ -n "$NIX_CACHE" ]; then NIXOPTS="$NIXOPTS $("$(dirname "$0")/../build/cache/nix-pull" -o)"; fi
 SUDO=${SUDO-sudo -n}
 mkdir -p "$D"
 # NO_NIX=1 (a host without Nix): take the staged files and install.list straight from the Bazel output, which is what the
@@ -18,7 +20,7 @@ mkdir -p "$D"
 if [ -n "$NO_NIX" ]; then
   outs=$(for d in $(dirname "$W")/*/install.list; do dirname "$d"; done)
 else
-  outs=$($SUDO sh -c "nix-build --no-out-link $NIXOPTS -E 'builtins.attrValues (import $W {})'")
+  outs=$($SUDO sh -c "nix-build --no-out-link --option sandbox false --option build-users-group '' -E 'builtins.attrValues (import $W {})'")
 fi
 for o in $outs; do
   if [ -n "$NO_NIX" ]; then m=$o/install.list; F=$o/files; else m=$o/nix-support/install-manifest; F=$o; fi
