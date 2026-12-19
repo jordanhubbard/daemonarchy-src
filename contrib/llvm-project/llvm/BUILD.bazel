@@ -1,0 +1,19 @@
+# Sources and headers of LLVM/Clang/LLD/LLDB under contrib/llvm-project used by lib/clang and usr.bin/clang (BAZEL-001).
+# This package holds only the LLVM part (llvm/); the rest of the project is built from its own packages.
+exports_files(
+    glob(
+        ["lib/**/*.cpp", "lib/**/*.c", "utils/TableGen/**/*.cpp", "tools/**/*.cpp"],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+)
+
+# Every non-source file a compile may read: public headers, tablegen definitions and the private headers beside the sources.
+filegroup(
+    name = "headers",
+    srcs = glob(
+        ["include/**", "lib/**/*.h", "lib/**/*.def", "lib/**/*.inc", "lib/**/*.td", "utils/TableGen/**/*.h", "utils/TableGen/**/*.inc", "utils/TableGen/**/*.def"],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+)
