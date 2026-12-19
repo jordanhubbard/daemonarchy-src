@@ -41,6 +41,18 @@ selects.config_setting_group(
 
 # --//sysroot:hermetic_link links programs against :libs (--sysroot) instead of the host's /usr/lib and /lib. link_sysroot is
 # False only while :libs itself is built (libs.bzl).
+# --//sysroot:native_cc makes the toolchain run the clang and lld built from this tree (toolchain/native.bzl) instead of the
+# host compiler; the tools themselves are built with it off.
+bool_flag(
+    name = "native_cc",
+    build_setting_default = False,
+)
+
+config_setting(
+    name = "native_on",
+    flag_values = {":native_cc": "True"},
+)
+
 bool_flag(
     name = "hermetic_link",
     build_setting_default = True,
