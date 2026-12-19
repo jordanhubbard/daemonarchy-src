@@ -117,7 +117,6 @@ shared_object(
     linkopts = ["-Wl,-Bsymbolic", "$(location //lib/libcompiler_rt:libcompiler_rt_a)"],
 )
 
-
 # libsys.a: every object of :sys in one archive (lib/libsys/Makefile builds the static library from the same SRCS).
 static_archive(
     name = "libsys_a",

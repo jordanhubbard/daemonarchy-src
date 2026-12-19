@@ -12,7 +12,7 @@ component, which the writer then settles by reading the Makefile (see nix/README
 import os, re, sys
 
 tree, which = sys.argv[1], sys.argv[2]
-AREAS = ["bin", "sbin", "usr.bin", "usr.sbin", "lib", "libexec", "secure", "cddl", "kerberos5", "krb5", "stand", "share"]
+AREAS = ["bin", "sbin", "usr.bin", "usr.sbin", "lib", "libexec", "secure", "cddl", "kerberos5", "krb5", "stand", "share", "tests", "contrib"]
 AREA_BIN = {"bin": "bin", "sbin": "sbin", "usr.bin": "usr/bin", "usr.sbin": "usr/sbin", "libexec": "usr/libexec",
             "secure": "usr/bin", "cddl": "usr/bin", "kerberos5": "usr/bin", "krb5": "usr/bin", "stand": "usr/bin", "share": "usr/share"}
 
@@ -93,6 +93,18 @@ def generated(pkg, name):
         if re.search(r'outs\s*=\s*\[[^\]]*"%s"' % re.escape(name), body):
             return "//visibility:public" in body
     return False
+
+_MANIDX = {}
+def man_index():
+    """basename -> [paths] of every man page source in the vendored trees (used when the Makefile's .PATH is not resolvable)."""
+    if not _MANIDX:
+        for top in ("contrib", "crypto", "sys/contrib", "cddl", "lib", "usr.bin", "usr.sbin", "libexec", "secure", "kerberos5", "krb5"):
+            for r, ds, fs in os.walk(os.path.join(tree, top)):
+                ds[:] = [d for d in ds if d not in ("tests", "test", ".git")]
+                for n in fs:
+                    if re.search(r"\.[1-9][a-z]*$", n): _MANIDX.setdefault(n, []).append(os.path.relpath(os.path.join(r, n), tree))
+        _MANIDX[""] = []
+    return _MANIDX
 
 def label(path):
     path = os.path.normpath(path)
@@ -225,6 +237,21 @@ def component(pkg, mems):
     mkp = os.path.join(tree, pkg, "Makefile")
     c = {"dir": pkg, "files": {}, "renames": {}, "man": [], "mlinks": [], "links": [], "symlinks": []}
     review = []
+    bp = os.path.join(tree, pkg, "BUILD.bazel")
+    if os.path.exists(bp):
+        bt = open(bp, errors="replace").read()
+        if re.search(r'^tests_tree\(\s*name\s*=\s*"tree"', bt, re.M):
+            # a tests directory modelled as one directory artifact (build/ltest.bzl); /usr/tests/<path without its "tests" parts>
+            c["tests_tree"] = f"//{pkg}:tree"
+            c["tests_dir"] = "usr/tests/" + "/".join(x for x in pkg.split("/") if x != "tests")
+            c["review"] = []
+            return c
+        m = re.search(r'^atf_tests\((.*?)^\)', bt, re.S | re.M)
+        td = re.search(r'testsdir\s*=\s*"([^"]+)"', m.group(1)) if m else None
+        if td:  # tests directory: bsd.test.mk installs every test, helper, Kyuafile and data file in testsdir
+            c["tests"] = [f"//{pkg}:install", f"//{pkg}:data", td.group(1).strip("/")]
+            c["review"] = []
+            return c
     if not os.path.exists(mkp):
         c["review"] = ["no Makefile"]; return c
     v, cond, ppath = parse(mkp, pkg)
@@ -284,7 +311,15 @@ def component(pkg, mems):
                 c["man"].append(label(os.path.join(d, p))); break
         else:
             if generated(pkg, p): c["man"].append(f"//{pkg}:{p}")
-            else: review.append("man page %s not found (generated?)" % p)
+            else:
+                idx = man_index(); cand = idx.get(p, [])
+                if len(cand) == 1:
+                    c["man"].append(label(cand[0]))
+                else:
+                    var = idx.get(p + "pcap", []) if p.endswith(".3") else []
+                    if len(var) == 1:
+                        c["man"].append(label(var[0])); c["renames"][os.path.basename(var[0])] = p
+                    else: review.append("man page %s not found (generated?)" % p)
     ml = [sub(expand(x, v, dflt)) for x in v.get("MLINKS", [])]
     if len(ml) % 2: review.append("odd MLINKS")
     else:
@@ -369,6 +404,10 @@ def emit(comps, area):
             out.append("        \"files\": {\n")
             for k in sorted(c["files"]): out.append("            %s: %s,\n" % (q(k), q(c["files"][k])))
             out.append("        },\n")
+        if c.get("tests_tree"):
+            out.append("        \"tests_tree\": %s,\n        \"tests_dir\": %s,\n" % (q(c["tests_tree"]), q(c["tests_dir"])))
+        if c.get("tests"):
+            out.append("        \"tests\": [%s],\n" % ", ".join(q(x) for x in c["tests"]))
         for key in ("renames",):
             if c[key]:
                 out.append("        \"renames\": {%s},\n" % ", ".join("%s: %s" % (q(a), q(b)) for a, b in sorted(c[key].items())))
@@ -399,8 +438,8 @@ import json
 allex = {}
 for a in areas:
     comps = [component(p, m) for p, m in run(a) if not only or p in only.split(",")]
-    empty = [c["dir"] for c in comps if not (c["files"] or c["man"])]
-    comps = [c for c in comps if (c["files"] or c["man"]) and c["dir"] not in os.environ.get("EXCLUDE", "").split(",")]
+    empty = [c["dir"] for c in comps if not (c["files"] or c["man"] or c.get("tests") or c.get("tests_tree"))]
+    comps = [c for c in comps if (c["files"] or c["man"] or c.get("tests") or c.get("tests_tree")) and c["dir"] not in os.environ.get("EXCLUDE", "").split(",")]
     if outdir: open(os.path.join(outdir, "empty.txt"), "a").write("".join(e + "\n" for e in empty))
     for k, vv in exports(comps).items(): allex.setdefault(k, set()).update(vv)
     if outdir:

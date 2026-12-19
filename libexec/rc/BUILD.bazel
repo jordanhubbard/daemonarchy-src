@@ -594,3 +594,19 @@ filegroup(
     ),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "netstart",
+    "network.subr",
+    "pccard_ether",
+    "rc",
+    "rc.bsdextended",
+    "rc.conf",
+    "rc.firewall",
+    "rc.initdiskless",
+    "rc.resume",
+    "rc.shutdown",
+    "rc.subr",
+    "rc.suspend",
+])

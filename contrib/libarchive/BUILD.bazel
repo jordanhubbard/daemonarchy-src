@@ -36,6 +36,8 @@ filegroup(
     ]),
     visibility = ["//visibility:public"],
 )
+# The uuencoded data files lib/libarchive/tests installs beside libarchive_test.
+exports_files(glob(["libarchive/test/*.uu", "libarchive/test/README"]))
 
 # nix: source files installed by the Makefile (nix/gen-components.py)
 exports_files([
@@ -79,7 +81,5 @@ exports_files([
     "libarchive/libarchive_changes.3",
     "libarchive/libarchive_internals.3",
     "tar/bsdtar.1",
+    "unzip/bsdunzip.1",
 ])
-
-# The uuencoded data files lib/libarchive/tests installs beside libarchive_test.
-exports_files(glob(["libarchive/test/*.uu", "libarchive/test/README"]))

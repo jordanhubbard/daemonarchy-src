@@ -18,8 +18,10 @@ for pkg, files in sorted(ex.items()):
     p = os.path.join(tree, pkg, "BUILD.bazel") if pkg else os.path.join(tree, "BUILD.bazel")
     t = open(p).read()
     i = t.find(MARK)
-    if i >= 0:
-        t = t[:i].rstrip("\n") + "\n"
+    if i >= 0:  # drop only the block itself: later lines of the file are someone else's
+        j = t.find("])\n", i)
+        t = (t[:i].rstrip("\n") + "\n" + t[j + 3:].lstrip("\n")).rstrip("\n") + "\n"
+        t = t.replace("\n\n\n", "\n\n")
     have = set(re.findall(r'"([^"]+)"', "".join(re.findall(r"exports_files\(\[[^\]]*\]", t))))
     names = [f for f in sorted(files) if f not in have]
     if not names:

@@ -119,6 +119,10 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "sbin/devd/tests",
+        "tests": ["//sbin/devd/tests:install", "//sbin/devd/tests:data", "usr/tests/sbin/devd"],
+    },
+    {
         "dir": "sbin/devfs",
         "files": {
             "//sbin/devfs:devfs": "sbin:555",
@@ -790,6 +794,10 @@ COMPONENTS = [
         "man": [
             "//sbin/ping:ping.8",
         ],
+    },
+    {
+        "dir": "sbin/ping/tests",
+        "tests": ["//sbin/ping/tests:install", "//sbin/ping/tests:data", "usr/tests/sbin/ping"],
     },
     {
         "dir": "sbin/quotacheck",

@@ -331,6 +331,31 @@ filegroup(
     srcs = glob(["amd64/*.h", "aarch64/*.h"]),
     visibility = ["//visibility:public"],
 )
+# Headers the libc tests (lib/libc/tests) compile against: -I lib/libc/db/btree, -I lib/libc/db/hash, -I lib/libc/regex.
+filegroup(
+    name = "db_headers",
+    srcs = glob(["db/btree/*.h", "db/hash/*.h", "db/mpool/*.h", "db/include/*.h"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "regex_headers",
+    srcs = glob(["regex/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+# Sources that rescue/librescue builds (rescue/librescue/Makefile: .PATH lib/libc/gen, net, stdlib).
+exports_files(
+    [
+        "gen/exec.c",
+        "gen/getusershell.c",
+        "gen/popen.c",
+        "gen/sysctl.c",
+        "net/rcmdsh.c",
+        "stdlib/system.c",
+    ],
+    visibility = ["//visibility:public"],
+)
 
 # nix: source files installed by the Makefile (nix/gen-components.py)
 exports_files([
@@ -776,29 +801,3 @@ exports_files([
     "uuid/uuid.3",
     "xdr/xdr.3",
 ])
-
-# Headers the libc tests (lib/libc/tests) compile against: -I lib/libc/db/btree, -I lib/libc/db/hash, -I lib/libc/regex.
-filegroup(
-    name = "db_headers",
-    srcs = glob(["db/btree/*.h", "db/hash/*.h", "db/mpool/*.h", "db/include/*.h"], allow_empty = True),
-    visibility = ["//visibility:public"],
-)
-
-filegroup(
-    name = "regex_headers",
-    srcs = glob(["regex/*.h"]),
-    visibility = ["//visibility:public"],
-)
-
-# Sources that rescue/librescue builds (rescue/librescue/Makefile: .PATH lib/libc/gen, net, stdlib).
-exports_files(
-    [
-        "gen/exec.c",
-        "gen/getusershell.c",
-        "gen/popen.c",
-        "gen/sysctl.c",
-        "net/rcmdsh.c",
-        "stdlib/system.c",
-    ],
-    visibility = ["//visibility:public"],
-)

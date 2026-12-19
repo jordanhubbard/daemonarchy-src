@@ -45,6 +45,8 @@ freebsd_lib_ex(
 )
 
 static_archive(name = "libprivatedevdctl_a", out = "libprivatedevdctl.a", deps = [":devdctl"], visibility = ["//visibility:public"])
+# lib/libdevdctl/tests compiles these sources into libdevdctl_unittest (.PATH of the parent directory); the headers are exported above.
+exports_files(["event.cc", "event_factory.cc", "exception.cc", "guid.cc"], visibility = ["//visibility:public"])
 
 # nix: source files installed by the Makefile (nix/gen-components.py)
 exports_files([
@@ -54,6 +56,3 @@ exports_files([
     "exception.h",
     "guid.h",
 ])
-
-# lib/libdevdctl/tests compiles these sources into libdevdctl_unittest (.PATH of the parent directory); the headers are exported above.
-exports_files(["event.cc", "event_factory.cc", "exception.cc", "guid.cc"], visibility = ["//visibility:public"])

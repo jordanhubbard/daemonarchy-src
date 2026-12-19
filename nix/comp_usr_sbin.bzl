@@ -606,58 +606,131 @@ COMPONENTS = [
     # review: INCS token ${MOD}_snmp.h
     {
         "dir": "usr.sbin/bsnmpd/modules/snmp_bridge",
+        "files": {
+            "//usr.sbin/bsnmpd/modules/snmp_bridge:snmp_bridge.so.6": "usr/lib:444",
+        },
         "man": [
             "//usr.sbin/bsnmpd/modules/snmp_bridge:snmp_bridge.3",
+        ],
+        "symlinks": [
+            "usr/lib/snmp_bridge.so:snmp_bridge.so.6",
         ],
     },
     {
         "dir": "usr.sbin/bsnmpd/modules/snmp_hast",
+        "files": {
+            "//usr.sbin/bsnmpd/modules/snmp_hast:snmp_hast.so.6": "usr/lib:444",
+        },
         "man": [
             "//usr.sbin/bsnmpd/modules/snmp_hast:snmp_hast.3",
+        ],
+        "symlinks": [
+            "usr/lib/snmp_hast.so:snmp_hast.so.6",
         ],
     },
     {
         "dir": "usr.sbin/bsnmpd/modules/snmp_hostres",
+        "files": {
+            "//usr.sbin/bsnmpd/modules/snmp_hostres:snmp_hostres.so.6": "usr/lib:444",
+        },
         "man": [
             "//usr.sbin/bsnmpd/modules/snmp_hostres:snmp_hostres.3",
+        ],
+        "symlinks": [
+            "usr/lib/snmp_hostres.so:snmp_hostres.so.6",
         ],
     },
     {
         "dir": "usr.sbin/bsnmpd/modules/snmp_lm75",
+        "files": {
+            "//usr.sbin/bsnmpd/modules/snmp_lm75:snmp_lm75.so.6": "usr/lib:444",
+        },
         "man": [
             "//usr.sbin/bsnmpd/modules/snmp_lm75:snmp_lm75.3",
+        ],
+        "symlinks": [
+            "usr/lib/snmp_lm75.so:snmp_lm75.so.6",
         ],
     },
     # review: INCS token snmp_${MOD}.h
     {
         "dir": "usr.sbin/bsnmpd/modules/snmp_mibII",
+        "files": {
+            "//usr.sbin/bsnmpd/modules/snmp_mibII:snmp_mibII.so.6": "usr/lib:444",
+        },
         "man": [
             "//contrib/bsnmp:snmp_mibII/snmp_mibII.3",
+        ],
+        "symlinks": [
+            "usr/lib/snmp_mibII.so:snmp_mibII.so.6",
         ],
     },
     # review: INCS token snmp_${MOD}.h
     {
         "dir": "usr.sbin/bsnmpd/modules/snmp_netgraph",
+        "files": {
+            "//usr.sbin/bsnmpd/modules/snmp_netgraph:snmp_netgraph.so.6": "usr/lib:444",
+        },
         "man": [
             "//usr.sbin/bsnmpd/modules/snmp_netgraph:snmp_netgraph.3",
+        ],
+        "symlinks": [
+            "usr/lib/snmp_netgraph.so:snmp_netgraph.so.6",
+        ],
+    },
+    {
+        "dir": "usr.sbin/bsnmpd/modules/snmp_pf",
+        "files": {
+            "//usr.sbin/bsnmpd/modules/snmp_pf:snmp_pf.so.6": "usr/lib:444",
+        },
+        "symlinks": [
+            "usr/lib/snmp_pf.so:snmp_pf.so.6",
         ],
     },
     {
         "dir": "usr.sbin/bsnmpd/modules/snmp_target",
+        "files": {
+            "//usr.sbin/bsnmpd/modules/snmp_target:snmp_target.so.6": "usr/lib:444",
+        },
         "man": [
             "//contrib/bsnmp:snmp_target/snmp_target.3",
+        ],
+        "symlinks": [
+            "usr/lib/snmp_target.so:snmp_target.so.6",
         ],
     },
     {
         "dir": "usr.sbin/bsnmpd/modules/snmp_usm",
+        "files": {
+            "//usr.sbin/bsnmpd/modules/snmp_usm:snmp_usm.so.6": "usr/lib:444",
+        },
         "man": [
             "//contrib/bsnmp:snmp_usm/snmp_usm.3",
+        ],
+        "symlinks": [
+            "usr/lib/snmp_usm.so:snmp_usm.so.6",
         ],
     },
     {
         "dir": "usr.sbin/bsnmpd/modules/snmp_vacm",
+        "files": {
+            "//usr.sbin/bsnmpd/modules/snmp_vacm:snmp_vacm.so.6": "usr/lib:444",
+        },
         "man": [
             "//contrib/bsnmp:snmp_vacm/snmp_vacm.3",
+        ],
+        "symlinks": [
+            "usr/lib/snmp_vacm.so:snmp_vacm.so.6",
+        ],
+    },
+    # review: MAN token snmp_${MOD}.3
+    {
+        "dir": "usr.sbin/bsnmpd/modules/snmp_wlan",
+        "files": {
+            "//usr.sbin/bsnmpd/modules/snmp_wlan:snmp_wlan.so.6": "usr/lib:444",
+        },
+        "symlinks": [
+            "usr/lib/snmp_wlan.so:snmp_wlan.so.6",
         ],
     },
     {
@@ -1596,6 +1669,15 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "usr.sbin/mount_smbfs",
+        "files": {
+            "//usr.sbin/mount_smbfs:mount_smbfs": "usr/sbin:555",
+        },
+        "man": [
+            "//contrib/smbfs:mount_smbfs/mount_smbfs.8",
+        ],
+    },
+    {
         "dir": "usr.sbin/mountd",
         "files": {
             "//usr.sbin/mountd:mountd": "usr/sbin:555",
@@ -2028,6 +2110,10 @@ COMPONENTS = [
             "//usr.sbin/pw:pw.conf.5",
             "//usr.sbin/pw:pw.8",
         ],
+    },
+    {
+        "dir": "usr.sbin/pw/tests",
+        "tests": ["//usr.sbin/pw/tests:install", "//usr.sbin/pw/tests:data", "usr/tests/usr.sbin/pw"],
     },
     {
         "dir": "usr.sbin/pwd_mkdb",

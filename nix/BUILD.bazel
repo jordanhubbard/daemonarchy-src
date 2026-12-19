@@ -10,6 +10,9 @@ load("//nix:comp_kerberos5.bzl", COMP_KERBEROS5 = "COMPONENTS")
 load("//nix:comp_krb5.bzl", COMP_KRB5 = "COMPONENTS")
 load("//nix:comp_stand.bzl", COMP_STAND = "COMPONENTS")
 load("//nix:comp_share.bzl", COMP_SHARE = "COMPONENTS")
+load("//nix:comp_tests.bzl", COMP_TESTS = "COMPONENTS")
+load("//nix:comp_contrib.bzl", COMP_CONTRIB = "COMPONENTS")
+load("//nix:comp_hand.bzl", COMP_HAND = "COMPONENTS")
 load("//nix:components.bzl", "nix_components")
 load("//nix:install.bzl", "nix_world_index")
 
@@ -34,7 +37,10 @@ _NAMES = nix_components(
     COMP_KERBEROS5 +
     COMP_KRB5 +
     COMP_STAND +
-    COMP_SHARE,
+    COMP_SHARE +
+    COMP_TESTS +
+    COMP_CONTRIB +
+    COMP_HAND,
 )
 
 nix_world_index(

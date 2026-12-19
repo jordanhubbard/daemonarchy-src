@@ -31,11 +31,10 @@ freebsd_lib(
     ],
     shared_deps = ["//lib/libmd:libmd.so.7"],
 )
+# lib/libcrypt/tests compile with -I lib/libcrypt.
+exports_files(["crypt.h"], visibility = ["//visibility:public"])
 
 # nix: source files installed by the Makefile (nix/gen-components.py)
 exports_files([
     "crypt.3",
 ])
-
-# lib/libcrypt/tests compile with -I lib/libcrypt.
-exports_files(["crypt.h"], visibility = ["//visibility:public"])

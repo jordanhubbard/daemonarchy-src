@@ -11,3 +11,9 @@ exports_files(
     ]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "mount_smbfs/mount_smbfs.8",
+    "smbutil/smbutil.1",
+])

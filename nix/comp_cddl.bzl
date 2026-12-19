@@ -147,39 +147,41 @@ COMPONENTS = [
             "usr/lib/pam_zfs_key.so:../../lib/pam_zfs_key.so.6",
         ],
     },
-    # review: man page zfs.8 not found (generated?)
-    # review: man page zfs-allow.8 not found (generated?)
-    # review: man page zfs-bookmark.8 not found (generated?)
-    # review: man page zfs-clone.8 not found (generated?)
-    # review: man page zfs-create.8 not found (generated?)
-    # review: man page zfs-destroy.8 not found (generated?)
-    # review: man page zfs-diff.8 not found (generated?)
-    # review: man page zfs-hold.8 not found (generated?)
-    # review: man page zfs-jail.8 not found (generated?)
-    # review: man page zfs-list.8 not found (generated?)
-    # review: man page zfs-load-key.8 not found (generated?)
-    # review: man page zfs-mount.8 not found (generated?)
-    # review: man page zfs-program.8 not found (generated?)
-    # review: man page zfs-project.8 not found (generated?)
-    # review: man page zfs-promote.8 not found (generated?)
-    # review: man page zfs-receive.8 not found (generated?)
-    # review: man page zfs-rename.8 not found (generated?)
-    # review: man page zfs-rewrite.8 not found (generated?)
-    # review: man page zfs-rollback.8 not found (generated?)
-    # review: man page zfs-send.8 not found (generated?)
-    # review: man page zfs-set.8 not found (generated?)
-    # review: man page zfs-share.8 not found (generated?)
-    # review: man page zfs-snapshot.8 not found (generated?)
-    # review: man page zfs-upgrade.8 not found (generated?)
-    # review: man page zfs-userspace.8 not found (generated?)
-    # review: man page zfs-wait.8 not found (generated?)
-    # review: man page zfsconcepts.7 not found (generated?)
-    # review: man page zfsprops.7 not found (generated?)
     {
         "dir": "cddl/sbin/zfs",
         "files": {
             "//cddl/sbin/zfs:zfs": "sbin:555",
         },
+        "man": [
+            "//sys/contrib/openzfs:man/man8/zfs.8",
+            "//sys/contrib/openzfs:man/man8/zfs-allow.8",
+            "//sys/contrib/openzfs:man/man8/zfs-bookmark.8",
+            "//sys/contrib/openzfs:man/man8/zfs-clone.8",
+            "//sys/contrib/openzfs:man/man8/zfs-create.8",
+            "//sys/contrib/openzfs:man/man8/zfs-destroy.8",
+            "//sys/contrib/openzfs:man/man8/zfs-diff.8",
+            "//sys/contrib/openzfs:man/man8/zfs-hold.8",
+            "//sys/contrib/openzfs:man/man8/zfs-jail.8",
+            "//sys/contrib/openzfs:man/man8/zfs-list.8",
+            "//sys/contrib/openzfs:man/man8/zfs-load-key.8",
+            "//sys/contrib/openzfs:man/man8/zfs-mount.8",
+            "//sys/contrib/openzfs:man/man8/zfs-program.8",
+            "//sys/contrib/openzfs:man/man8/zfs-project.8",
+            "//sys/contrib/openzfs:man/man8/zfs-promote.8",
+            "//sys/contrib/openzfs:man/man8/zfs-receive.8",
+            "//sys/contrib/openzfs:man/man8/zfs-rename.8",
+            "//sys/contrib/openzfs:man/man8/zfs-rewrite.8",
+            "//sys/contrib/openzfs:man/man8/zfs-rollback.8",
+            "//sys/contrib/openzfs:man/man8/zfs-send.8",
+            "//sys/contrib/openzfs:man/man8/zfs-set.8",
+            "//sys/contrib/openzfs:man/man8/zfs-share.8",
+            "//sys/contrib/openzfs:man/man8/zfs-snapshot.8",
+            "//sys/contrib/openzfs:man/man8/zfs-upgrade.8",
+            "//sys/contrib/openzfs:man/man8/zfs-userspace.8",
+            "//sys/contrib/openzfs:man/man8/zfs-wait.8",
+            "//sys/contrib/openzfs:man/man7/zfsconcepts.7",
+            "//sys/contrib/openzfs:man/man7/zfsprops.7",
+        ],
         "mlinks": [
             "zfs-allow.8 zfs-unallow.8",
             "zfs-hold.8 zfs-release.8",
@@ -195,49 +197,51 @@ COMPONENTS = [
             "zfs-userspace.8 zfs-projectspace.8",
         ],
     },
-    # review: man page spl.4 not found (generated?)
-    # review: man page vdevprops.7 not found (generated?)
-    # review: man page zfs.4 not found (generated?)
-    # review: man page zpool.8 not found (generated?)
-    # review: man page zpool-add.8 not found (generated?)
-    # review: man page zpool-attach.8 not found (generated?)
-    # review: man page zpool-checkpoint.8 not found (generated?)
-    # review: man page zpool-clear.8 not found (generated?)
-    # review: man page zpool-create.8 not found (generated?)
-    # review: man page zpool-destroy.8 not found (generated?)
-    # review: man page zpool-detach.8 not found (generated?)
-    # review: man page zpool-ddtprune.8 not found (generated?)
-    # review: man page zpool-events.8 not found (generated?)
-    # review: man page zpool-export.8 not found (generated?)
-    # review: man page zpool-features.7 not found (generated?)
-    # review: man page zpool-get.8 not found (generated?)
-    # review: man page zpool-history.8 not found (generated?)
-    # review: man page zpool-import.8 not found (generated?)
-    # review: man page zpool-initialize.8 not found (generated?)
-    # review: man page zpool-iostat.8 not found (generated?)
-    # review: man page zpool-labelclear.8 not found (generated?)
-    # review: man page zpool-list.8 not found (generated?)
-    # review: man page zpool-offline.8 not found (generated?)
-    # review: man page zpool-prefetch.8 not found (generated?)
-    # review: man page zpool-reguid.8 not found (generated?)
-    # review: man page zpool-remove.8 not found (generated?)
-    # review: man page zpool-reopen.8 not found (generated?)
-    # review: man page zpool-replace.8 not found (generated?)
-    # review: man page zpool-resilver.8 not found (generated?)
-    # review: man page zpool-scrub.8 not found (generated?)
-    # review: man page zpool-split.8 not found (generated?)
-    # review: man page zpool-status.8 not found (generated?)
-    # review: man page zpool-sync.8 not found (generated?)
-    # review: man page zpool-trim.8 not found (generated?)
-    # review: man page zpool-upgrade.8 not found (generated?)
-    # review: man page zpool-wait.8 not found (generated?)
-    # review: man page zpoolconcepts.7 not found (generated?)
-    # review: man page zpoolprops.7 not found (generated?)
     {
         "dir": "cddl/sbin/zpool",
         "files": {
             "//cddl/sbin/zpool:zpool": "sbin:555",
         },
+        "man": [
+            "//sys/contrib/openzfs:man/man4/spl.4",
+            "//sys/contrib/openzfs:man/man7/vdevprops.7",
+            "//sys/contrib/openzfs:man/man4/zfs.4",
+            "//sys/contrib/openzfs:man/man8/zpool.8",
+            "//sys/contrib/openzfs:man/man8/zpool-add.8",
+            "//sys/contrib/openzfs:man/man8/zpool-attach.8",
+            "//sys/contrib/openzfs:man/man8/zpool-checkpoint.8",
+            "//sys/contrib/openzfs:man/man8/zpool-clear.8",
+            "//sys/contrib/openzfs:man/man8/zpool-create.8",
+            "//sys/contrib/openzfs:man/man8/zpool-destroy.8",
+            "//sys/contrib/openzfs:man/man8/zpool-detach.8",
+            "//sys/contrib/openzfs:man/man8/zpool-ddtprune.8",
+            "//sys/contrib/openzfs:man/man8/zpool-events.8",
+            "//sys/contrib/openzfs:man/man8/zpool-export.8",
+            "//sys/contrib/openzfs:man/man7/zpool-features.7",
+            "//sys/contrib/openzfs:man/man8/zpool-get.8",
+            "//sys/contrib/openzfs:man/man8/zpool-history.8",
+            "//sys/contrib/openzfs:man/man8/zpool-import.8",
+            "//sys/contrib/openzfs:man/man8/zpool-initialize.8",
+            "//sys/contrib/openzfs:man/man8/zpool-iostat.8",
+            "//sys/contrib/openzfs:man/man8/zpool-labelclear.8",
+            "//sys/contrib/openzfs:man/man8/zpool-list.8",
+            "//sys/contrib/openzfs:man/man8/zpool-offline.8",
+            "//sys/contrib/openzfs:man/man8/zpool-prefetch.8",
+            "//sys/contrib/openzfs:man/man8/zpool-reguid.8",
+            "//sys/contrib/openzfs:man/man8/zpool-remove.8",
+            "//sys/contrib/openzfs:man/man8/zpool-reopen.8",
+            "//sys/contrib/openzfs:man/man8/zpool-replace.8",
+            "//sys/contrib/openzfs:man/man8/zpool-resilver.8",
+            "//sys/contrib/openzfs:man/man8/zpool-scrub.8",
+            "//sys/contrib/openzfs:man/man8/zpool-split.8",
+            "//sys/contrib/openzfs:man/man8/zpool-status.8",
+            "//sys/contrib/openzfs:man/man8/zpool-sync.8",
+            "//sys/contrib/openzfs:man/man8/zpool-trim.8",
+            "//sys/contrib/openzfs:man/man8/zpool-upgrade.8",
+            "//sys/contrib/openzfs:man/man8/zpool-wait.8",
+            "//sys/contrib/openzfs:man/man7/zpoolconcepts.7",
+            "//sys/contrib/openzfs:man/man7/zpoolprops.7",
+        ],
         "mlinks": [
             "zpool-offline.8 zpool-online.8",
             "zpool-get.8 zpool-set.8",
@@ -270,21 +274,25 @@ COMPONENTS = [
             "//cddl/usr.bin/ctfmerge:ctfmerge.1",
         ],
     },
-    # review: man page zinject.8 not found (generated?)
     # review: INCS zinject.h not found (generated?)
     {
         "dir": "cddl/usr.bin/zinject",
         "files": {
             "//cddl/usr.bin/zinject:zinject": "usr/bin:555",
         },
+        "man": [
+            "//sys/contrib/openzfs:man/man8/zinject.8",
+        ],
     },
-    # review: man page zstream.8 not found (generated?)
     # review: INCS zstream.h not found (generated?)
     {
         "dir": "cddl/usr.bin/zstream",
         "files": {
             "//cddl/usr.bin/zstream:zstream": "usr/bin:555",
         },
+        "man": [
+            "//sys/contrib/openzfs:man/man8/zstream.8",
+        ],
         "mlinks": [
             "zstream.8 zstreamdump.8",
         ],
@@ -292,19 +300,23 @@ COMPONENTS = [
             "usr/bin/zstreamdump:zstream",
         ],
     },
-    # review: man page ztest.1 not found (generated?)
     {
         "dir": "cddl/usr.bin/ztest",
         "files": {
             "//cddl/usr.bin/ztest:ztest": "usr/bin:555",
         },
+        "man": [
+            "//sys/contrib/openzfs:man/man1/ztest.1",
+        ],
     },
-    # review: man page zpool_influxdb.8 not found (generated?)
     {
         "dir": "cddl/usr.libexec/zpool_influxdb",
         "files": {
             "//cddl/usr.libexec/zpool_influxdb:zpool_influxdb": "usr/libexec/zfs:555",
         },
+        "man": [
+            "//sys/contrib/openzfs:man/man8/zpool_influxdb.8",
+        ],
     },
     {
         "dir": "cddl/usr.sbin/dtrace",
@@ -333,19 +345,32 @@ COMPONENTS = [
             "//cddl/usr.sbin/plockstat:plockstat.1",
         ],
     },
-    # review: man page zdb.8 not found (generated?)
     # review: INCS zdb.h not found (generated?)
     {
         "dir": "cddl/usr.sbin/zdb",
         "files": {
             "//cddl/usr.sbin/zdb:zdb": "usr/sbin:555",
         },
+        "man": [
+            "//sys/contrib/openzfs:man/man8/zdb.8",
+        ],
     },
-    # review: man page zhack.1 not found (generated?)
+    {
+        "dir": "cddl/usr.sbin/zfsd",
+        "files": {
+            "//cddl/usr.sbin/zfsd:zfsd": "usr/sbin:555",
+        },
+        "man": [
+            "//cddl/usr.sbin/zfsd:zfsd.8",
+        ],
+    },
     {
         "dir": "cddl/usr.sbin/zhack",
         "files": {
             "//cddl/usr.sbin/zhack:zhack": "usr/sbin:555",
         },
+        "man": [
+            "//sys/contrib/openzfs:man/man1/zhack.1",
+        ],
     },
 ]
