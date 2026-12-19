@@ -121,3 +121,11 @@ cc_binary(
     additional_linker_inputs = shared_link(_LIBS)[1],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "dot.profile",
+    "dot.shrc",
+    "profile",
+    "sh.1",
+])

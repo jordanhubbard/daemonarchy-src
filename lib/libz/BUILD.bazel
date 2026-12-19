@@ -52,3 +52,8 @@ freebsd_lib(
 )
 
 exports_files(["zl.bzl", "Versions.def"], visibility = ["//visibility:public"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "zopen.3",
+])

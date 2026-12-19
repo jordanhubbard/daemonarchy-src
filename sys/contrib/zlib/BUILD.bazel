@@ -11,3 +11,10 @@ filegroup(
     visibility = ["//visibility:public"],
 )
 # --- end stand/ ---
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "zconf.h",
+    "zlib.3",
+    "zlib.h",
+])
