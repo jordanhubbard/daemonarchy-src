@@ -1,0 +1,34 @@
+load("//cddl:zfs.bzl", "zfs_prog")
+
+# cddl/usr.libexec/zpool_influxdb/Makefile, read by hand: PROG=zpool_influxdb (BINDIR /usr/libexec/zfs), SRCS default zpool_influxdb.c from openzfs
+# cmd/zpool_influxdb, CSTD=c99, LIBADD=nvpair spl zfs pthread.
+
+zfs_prog(
+    name = "zpool_influxdb",
+    srcs = [
+        "//sys/contrib/openzfs:cmd/zpool_influxdb/zpool_influxdb.c",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-std=iso9899:1999",
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+        "-DSYSCONFDIR=\\\"/etc\\\"",
+        "-DPKGDATADIR=\\\"/usr/share/zfs\\\"",
+    ],
+    shared_deps = [
+        "//cddl/lib/libnvpair:libnvpair.so.2",
+        "//cddl/lib/libspl:libspl.so.2",
+        "//cddl/lib/libzfs:libzfs.so.4",
+        "//lib/libthr:libthr.so.3",
+    ],
+)

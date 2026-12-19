@@ -1,0 +1,23 @@
+load("//cddl:zfs.bzl", "zfs_prog")
+
+# sbin/zfsbootcfg/Makefile, read by hand: PROG=zfsbootcfg (zfsbootcfg.c), no CFLAGS (libzfsbootenv.h comes from the installed headers
+# in a make build; here from the OpenZFS include tree), LIBADD=zfsbootenv, linked shared.
+zfs_prog(
+    name = "zfsbootcfg",
+    srcs = ["zfsbootcfg.c"],
+    copts = [
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libzpool/include",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+    ],
+    shared_deps = [
+        "//cddl/lib/libzfsbootenv:libzfsbootenv.so.1",
+    ],
+)

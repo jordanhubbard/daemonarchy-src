@@ -1,0 +1,43 @@
+load("//cddl:zfs.bzl", "zfs_prog")
+
+# sbin/bectl/Makefile, read by hand: PROG=bectl, SRCS=bectl.c bectl_jail.c bectl_list.c (bectl.h), CFLAGS as listed there (plus -I lib/libbe for
+# <be.h>, which the world include directory supplies in a make build), LIBADD=be jail nvpair spl util zfsbootenv pthread, all linked shared.
+zfs_prog(
+    name = "bectl",
+    srcs = [
+        "bectl.c",
+        "bectl_jail.c",
+        "bectl_list.c",
+        "bectl.h",
+    ] + ["//lib/libbe:be.h"],
+    copts = [
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys",
+        "-Icddl/compat/opensolaris/include",
+        "-Isys/contrib/openzfs/module/icp/include",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+        "-Ilib/libbe",
+    ],
+    shared_deps = [
+        "//lib/libbe:libbe.so.1",
+        "//lib/libjail:libjail.so.1",
+        "//cddl/lib/libnvpair:libnvpair.so.2",
+        "//cddl/lib/libspl:libspl.so.2",
+        "//lib/libutil:libutil.so.10",
+        "//cddl/lib/libzfsbootenv:libzfsbootenv.so.1",
+        "//lib/libthr:libthr.so.3",
+    ],
+    deps = [
+        "//lib/libjail:jail_headers",
+        "//lib/libutil:util_headers",
+    ],
+)

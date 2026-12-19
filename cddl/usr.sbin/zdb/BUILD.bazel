@@ -1,0 +1,47 @@
+load("//cddl:zfs.bzl", "zfs_prog")
+
+# cddl/usr.sbin/zdb/Makefile, read by hand: PROG=zdb, SRCS=zdb.c zdb_il.c (+ zdb.h) from openzfs cmd/zdb, CSTD=c99, CFLAGS include -g -DDEBUG=1
+# -DZFS_DEBUG=1, LIBADD=nvpair umem zdb zfs_core zfs spl avl zutil zpool crypto pthread, all linked shared.
+
+zfs_prog(
+    name = "zdb",
+    srcs = [
+        "//sys/contrib/openzfs:cmd/zdb/zdb.c",
+        "//sys/contrib/openzfs:cmd/zdb/zdb_il.c",
+        "//sys/contrib/openzfs:cmd/zdb/zdb.h",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-std=iso9899:1999",
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd/spl",
+        "-Isys/contrib/openzfs/lib/libzpool/include",
+        "-Isys",
+        "-include",
+        "sys/contrib/openzfs/include/sys/simd_config.h",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-g",
+        "-DDEBUG=1",
+        "-DZFS_DEBUG=1",
+    ],
+    shared_deps = [
+        "//cddl/lib/libnvpair:libnvpair.so.2",
+        "//cddl/lib/libumem:libumem.so.2",
+        "//cddl/lib/libzdb:libzdb.so.2",
+        "//cddl/lib/libzfs_core:libzfs_core.so.2",
+        "//cddl/lib/libzfs:libzfs.so.4",
+        "//cddl/lib/libspl:libspl.so.2",
+        "//cddl/lib/libavl:libavl.so.2",
+        "//cddl/lib/libzutil:libzutil.so.2",
+        "//cddl/lib/libzpool:libzpool.so.2",
+        "//secure/lib/libcrypto:libcrypto.so.35",
+        "//lib/libthr:libthr.so.3",
+    ],
+)

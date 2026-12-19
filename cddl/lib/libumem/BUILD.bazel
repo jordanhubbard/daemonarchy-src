@@ -1,0 +1,15 @@
+load("//cddl:zfs.bzl", "zfs_lib")
+
+# cddl/lib/libumem/Makefile, read by hand: LIB=umem, SHLIB_MAJOR=2, LIBADD empty, SRCS=umem.c from
+# cddl/compat/opensolaris/lib/libumem.
+zfs_lib(
+    name = "umem",
+    shlib_major = 2,
+    srcs = ["//cddl/compat/opensolaris/lib/libumem:umem.c", "//cddl/compat/opensolaris/lib/libumem:umem.h"],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-Icddl/compat/opensolaris/lib/libumem",
+    ],
+)

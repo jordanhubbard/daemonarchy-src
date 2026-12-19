@@ -1,0 +1,51 @@
+load("//cddl:zfs.bzl", "zfs_prog")
+
+# cddl/sbin/zfs/Makefile, read by hand: PROG=zfs, SRCS zfs_iter.c zfs_main.c zfs_project.c (headers beside them), CFLAGS as listed there
+# and cddl/Makefile.inc, LIBADD=jail avl nvpair geom zfs_core spl zutil zfs m crypto (+ LDADD=-pthread, libthr), all linked shared.
+
+zfs_prog(
+    name = "zfs",
+    srcs = [
+        "//sys/contrib/openzfs:cmd/zfs/zfs_iter.c",
+        "//sys/contrib/openzfs:cmd/zfs/zfs_main.c",
+        "//sys/contrib/openzfs:cmd/zfs/zfs_project.c",
+        "//sys/contrib/openzfs:cmd/zfs/zfs_iter.h",
+        "//sys/contrib/openzfs:cmd/zfs/zfs_util.h",
+        "//sys/contrib/openzfs:cmd/zfs/zfs_projectutil.h",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libspl/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys",
+        "-Icddl/compat/opensolaris/include",
+        "-Isys/contrib/openzfs/module/icp/include",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+        "-Isys/modules/zfs",
+    ],
+    shared_deps = [
+        "//lib/libjail:libjail.so.1",
+        "//cddl/lib/libavl:libavl.so.2",
+        "//cddl/lib/libnvpair:libnvpair.so.2",
+        "//lib/libgeom:libgeom.so.5",
+        "//cddl/lib/libzfs_core:libzfs_core.so.2",
+        "//cddl/lib/libspl:libspl.so.2",
+        "//cddl/lib/libzutil:libzutil.so.2",
+        "//cddl/lib/libzfs:libzfs.so.4",
+        "//lib/msun:libm.so.5",
+        "//secure/lib/libcrypto:libcrypto.so.35",
+        "//lib/libthr:libthr.so.3",
+    ],
+    deps = [
+        "//lib/libjail:jail_headers",
+    ],
+)

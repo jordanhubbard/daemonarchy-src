@@ -1,0 +1,34 @@
+load("//cddl:zfs.bzl", "zfs_lib")
+
+# cddl/lib/libnvpair/Makefile, read by hand: LIB=nvpair, SHLIB_MAJOR=2, LIBADD=spl, SRCS user (libnvpair.c libnvpair_json.c
+# nvpair_alloc_system.c) and kernel (nvpair_alloc_fixed.c nvpair.c fnvpair.c) along .PATH module/nvpair lib/libnvpair include.
+zfs_lib(
+    name = "nvpair",
+    shlib_major = 2,
+    srcs = [
+        "//sys/contrib/openzfs:lib/libnvpair/libnvpair.c",
+        "//sys/contrib/openzfs:lib/libnvpair/libnvpair_json.c",
+        "//sys/contrib/openzfs:lib/libnvpair/nvpair_alloc_system.c",
+        "//sys/contrib/openzfs:module/nvpair/nvpair_alloc_fixed.c",
+        "//sys/contrib/openzfs:module/nvpair/nvpair.c",
+        "//sys/contrib/openzfs:module/nvpair/fnvpair.c",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-DIN_BASE",
+        "-DHAVE_RPC_TYPES",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys",
+        "-Icddl/compat/opensolaris/include",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-DHAVE_CONFIG_H",
+        "-DHAVE_XDR_BYTESREC",
+    ],
+    shared_deps = ["//cddl/lib/libspl:libspl.so.2"],
+)
