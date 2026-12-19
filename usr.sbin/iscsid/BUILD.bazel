@@ -1,0 +1,37 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/iscsid/Makefile, read by hand: PROG=iscsid, SRCS=discovery.c iscsid.c login.c, CFLAGS -I. -I sys/cam -I sys/dev/iscsi
+# -I lib/libiscsiutil -DICL_KERNEL_PROXY, LIBADD=iscsiutil util (iscsiutil is the INTERNALLIB archive, linked in, whose LIBADD=md is shared;
+# util is shared too, by path as shipped: NEEDED libmd libutil).
+_LIBS = [
+    "//lib/libmd:libmd.so.7",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "iscsid",
+    srcs = [
+        "discovery.c",
+        "iscsid.c",
+        "iscsid.h",
+        "login.c",
+        "//sys/dev/iscsi:iscsi_ioctl.h",
+        "//sys/dev/iscsi:iscsi_proto.h",
+    ],
+    copts = [
+        "-Iusr.sbin/iscsid",
+        "-Isys/cam",
+        "-Isys/dev/iscsi",
+        "-Ilib/libiscsiutil",
+        "-DICL_KERNEL_PROXY",
+    ],
+    deps = [
+        "//lib/libiscsiutil:iscsiutil",
+        "//lib/libmd:md_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

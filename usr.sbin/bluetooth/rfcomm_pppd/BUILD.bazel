@@ -1,0 +1,25 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/bluetooth/rfcomm_pppd/Makefile, read by hand: PROG=rfcomm_pppd, SRCS=rfcomm_pppd.c rfcomm_sdp.c (rfcomm_sdp.c from
+# usr.bin/bluetooth/rfcomm_sppd on .PATH), LIBADD=bluetooth sdp (shared by path; the installed program lists libutil, which comes from
+# elsewhere in the Makefile chain and is not a LIBADD here).
+_LIBS = [
+    "//lib/libbluetooth:libbluetooth.so.4",
+    "//lib/libsdp:libsdp.so.4",
+]
+
+cc_binary(
+    name = "rfcomm_pppd",
+    srcs = [
+        "rfcomm_pppd.c",
+        "//usr.bin/bluetooth/rfcomm_sppd:rfcomm_sdp.c",
+    ],
+    deps = [
+        "//lib/libbluetooth:bluetooth_headers",
+        "//lib/libsdp:sdp_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

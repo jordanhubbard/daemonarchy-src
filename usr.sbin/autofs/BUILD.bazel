@@ -1,0 +1,44 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/autofs/Makefile, read by hand: PROG=automountd, SRCS=automount.c automountd.c autounmountd.c common.c defined.c log.c popen.c token.l
+# (token.l through lex as bsd.dep.mk does), CFLAGS -I. -I sys/fs/autofs, LIBADD=util (shared by path as shipped). The LINKS automount and
+# autounmountd to automountd are an install step (they all run the one binary), auto_master is installed to /etc, and the autofs
+# subdirectory (the special_* map files) is separate.
+_LIBS = ["//lib/libutil:libutil.so.10"]
+
+genrule(
+    name = "token_c",
+    srcs = ["token.l"],
+    outs = ["token.c"],
+    cmd = "/usr/bin/lex -o $@ $(location token.l)",
+)
+
+cc_binary(
+    name = "automountd",
+    srcs = [
+        "automount.c",
+        "automountd.c",
+        "autounmountd.c",
+        "common.c",
+        "common.h",
+        "defined.c",
+        "log.c",
+        "popen.c",
+        ":token_c",
+        "//sys/fs/autofs:autofs_ioctl.h",
+    ],
+    copts = [
+        "-Iusr.sbin/autofs",
+        "-Isys/fs/autofs",
+    ],
+    deps = ["//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+exports_files(
+    ["auto_master"],
+    visibility = ["//visibility:public"],
+)

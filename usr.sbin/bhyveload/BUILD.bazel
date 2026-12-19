@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/bhyveload/Makefile, read by hand: PROG=bhyveload (bhyveload.c), CFLAGS -I stand/userboot (userboot.h), LIBADD=vmmapi (shared by path as shipped).
+# usr.sbin/Makefile.aarch64 does not list bhyveload (the userboot loader is amd64 only), so it is built for x86_64 only.
+_LIBS = ["//lib/libvmmapi:libvmmapi.so.7"]
+
+cc_binary(
+    name = "bhyveload",
+    srcs = [
+        "bhyveload.c",
+        "//stand:userboot/userboot.h",
+    ],
+    copts = ["-Istand/userboot"],
+    deps = ["//lib/libvmmapi:vmmapi_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+    visibility = ["//visibility:public"],
+)
