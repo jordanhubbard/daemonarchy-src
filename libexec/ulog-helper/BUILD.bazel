@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# libexec/ulog-helper/Makefile: PROG=ulog-helper, SRCS defaults to ulog-helper.c, MAN empty, LIBADD=ulog.
+# BINOWN/BINMODE (root, 4555) are install-time. libulog is shared by path, as shipped.
+_LIBS = ["//lib/libulog:libulog.so.0"]
+
+cc_binary(
+    name = "ulog-helper",
+    srcs = ["ulog-helper.c"],
+    deps = ["//lib/libulog:ulog_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# bin/rmail/Makefile: PROG=rmail, SRCS=rmail.c (.PATH contrib/sendmail/rmail) plus the sm_os.h link, WARNS=2,
+# CFLAGS+=-I${SENDMAIL_DIR}/include -I., LIBADD=sm (internal static library, linked in). SENDMAIL_CFLAGS is empty.
+cc_binary(
+    name = "rmail",
+    srcs = ["//contrib/sendmail/rmail:rmail.c"],
+    deps = ["//lib/libsm:sm"],
+    visibility = ["//visibility:public"],
+)

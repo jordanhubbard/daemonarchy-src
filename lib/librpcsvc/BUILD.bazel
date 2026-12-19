@@ -1,0 +1,47 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/librpcsvc/Makefile: SHLIB_MAJOR=5 (lib/Makefile.inc), .PATH include/rpcsvc. SRCS are the _xdr.c files that
+# rpcgen makes from RPCSRCS (rpcgen -C -c x.x -o x_xdr.c, RPCGEN_CPP=cpp), plus OTHERSRCS (rnusers.c rstat.c
+# rwall.c and, with MK_NIS != no, the default, yp_passwd.c yp_update.c) and SECRPCSRCS (secretkey.c xcrypt.c).
+# CFLAGS+=-DYP -I/usr/include/rpcsvc. No LIBADD, no symbol map.
+_XS = [
+    "klm_prot",
+    "mount",
+    "nfs_prot",
+    "nlm_prot",
+    "rex",
+    "rnusers",
+    "rquota",
+    "rstat",
+    "rwall",
+    "sm_inter",
+    "spray",
+    "yppasswd",
+    "ypxfrd",
+    "ypupdate_prot",
+]
+
+[genrule(
+    name = x + "_xdr_c",
+    srcs = ["//include/rpcsvc:" + x + ".x"],
+    outs = [x + "_xdr.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -C -c $(location //include/rpcsvc:" + x + ".x) -o $@",
+) for x in _XS]
+
+freebsd_lib(
+    name = "rpcsvc",
+    shlib_major = 5,
+    srcs = [x + "_xdr.c" for x in _XS] + [
+        "rnusers.c",
+        "rstat.c",
+        "rwall.c",
+        "secretkey.c",
+        "xcrypt.c",
+        "yp_passwd.c",
+        "yp_update.c",
+    ],
+    copts = [
+        "-DYP",
+        "-I/usr/include/rpcsvc",
+    ],
+)

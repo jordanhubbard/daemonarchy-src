@@ -1,0 +1,62 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# libexec/ypxfr/Makefile: SRCS=yp_dblookup.c yp_dbwrite.c yp_error.c ypxfr_getmap.c ypxfr_main.c ypxfr_misc.c
+# ypxfrd_getmap.c plus GENSRCS=yp.h yp_clnt.c ypxfr_clnt.c; .PATH usr.sbin/ypserv (yp_dblookup.c, yp_error.c win
+# there as ypxfr has no copy), LIBADD=rpcsvc (shared by path), CFLAGS+=-I.
+# RPCGEN=RPCGEN_CPP=cpp rpcgen -I -C: ypxfr_clnt.c is `-DYPPUSH_ONLY -l`, yp_clnt.c `-DYPSERV_ONLY -l` (both from
+# yp.x; yp_clnt.c is in the Makefile's GENSRCS but not compiled, as SRCS lists yp_clnt.c only through GENSRCS
+# so it is generated and compiled), yp.h is `-h`.
+_RPCGEN = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -I -C "
+
+genrule(
+    name = "yp_h",
+    srcs = ["//include/rpcsvc:yp.x"],
+    outs = ["yp.h"],
+    cmd = _RPCGEN + "-h -o $@ $(location //include/rpcsvc:yp.x)",
+)
+
+genrule(
+    name = "yp_clnt_c",
+    srcs = ["//include/rpcsvc:yp.x"],
+    outs = ["yp_clnt.c"],
+    cmd = _RPCGEN + "-DYPSERV_ONLY -l -o $@ $(location //include/rpcsvc:yp.x)",
+)
+
+genrule(
+    name = "ypxfr_clnt_c",
+    srcs = ["//include/rpcsvc:yp.x"],
+    outs = ["ypxfr_clnt.c"],
+    cmd = _RPCGEN + "-DYPPUSH_ONLY -l -o $@ $(location //include/rpcsvc:yp.x)",
+)
+
+_LIBS = ["//lib/librpcsvc:librpcsvc.so.5"]
+
+cc_binary(
+    name = "ypxfr",
+    srcs = [
+        ":yp_clnt_c",
+        ":yp_h",
+        ":ypxfr_clnt_c",
+        "yp_dbwrite.c",
+        "ypxfr_extern.h",
+        "ypxfr_getmap.c",
+        "ypxfr_main.c",
+        "ypxfr_misc.c",
+        "ypxfrd_getmap.c",
+        "//usr.sbin/ypserv:yp_dblookup.c",
+        "//usr.sbin/ypserv:yp_error.c",
+        "//usr.sbin/ypserv:yp_extern.h",
+    ],
+    includes = ["."],
+    deps = ["//lib/librpcsvc:rpcsvc_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["ypxfr.8"],
+    visibility = ["//visibility:public"],
+)

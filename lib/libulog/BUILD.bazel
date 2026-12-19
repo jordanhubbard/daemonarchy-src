@@ -1,0 +1,21 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libulog/Makefile: SHLIB_MAJOR=0, SRCS=ulog.h ulog_login.c ulog_login_pseudo.c utempter.c, LIBADD=md,
+# Symbol.map with libc/Versions.def. libmd is shared by path (NEEDED, no RUNPATH). The libutempter.a/.so
+# SYMLINKS are install-time and not part of the build.
+freebsd_lib(
+    name = "ulog",
+    shlib_major = 0,
+    srcs = [
+        "ulog_login.c",
+        "ulog_login_pseudo.c",
+        "utempter.c",
+    ],
+    hdrs = [
+        "ulog.h",
+        "utempter.h",
+    ],
+    shared_deps = ["//lib/libmd:libmd.so.7"],
+    symbol_map = "Symbol.map",
+    deps = ["//lib/libmd:md_headers"],
+)

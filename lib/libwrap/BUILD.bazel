@@ -1,0 +1,51 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libwrap/Makefile: SHLIB_MAJOR=6, INCS=tcpd.h, .PATH contrib/tcp_wrappers (libvars.c is in this directory and
+# comes first), SRCS as below. CFLAGS: the -D list of the Makefile, with MK_NIS != no (-DUSE_GETDOMAIN is off) and
+# MK_INET6_SUPPORT != no (-DINET6) as defaults give; LIBEXECDIR=/usr/libexec. No LIBADD, no symbol map.
+freebsd_lib(
+    name = "wrap",
+    shlib_major = 6,
+    srcs = [
+        "libvars.c",
+        "//contrib/tcp_wrappers:clean_exit.c",
+        "//contrib/tcp_wrappers:diag.c",
+        "//contrib/tcp_wrappers:eval.c",
+        "//contrib/tcp_wrappers:fix_options.c",
+        "//contrib/tcp_wrappers:fromhost.c",
+        "//contrib/tcp_wrappers:hosts_access.c",
+        "//contrib/tcp_wrappers:hosts_ctl.c",
+        "//contrib/tcp_wrappers:misc.c",
+        "//contrib/tcp_wrappers:myvsyslog.c",
+        "//contrib/tcp_wrappers:options.c",
+        "//contrib/tcp_wrappers:percent_m.c",
+        "//contrib/tcp_wrappers:percent_x.c",
+        "//contrib/tcp_wrappers:refuse.c",
+        "//contrib/tcp_wrappers:rfc931.c",
+        "//contrib/tcp_wrappers:shell_cmd.c",
+        "//contrib/tcp_wrappers:socket.c",
+        "//contrib/tcp_wrappers:tli.c",
+        "//contrib/tcp_wrappers:update.c",
+        "//contrib/tcp_wrappers:workarounds.c",
+        "//contrib/tcp_wrappers:mystdarg.h",
+        "//contrib/tcp_wrappers:patchlevel.h",
+        "//contrib/tcp_wrappers:tcpd.h",
+    ],
+    hdrs = [],
+    copts = [
+        "-DFACILITY=LOG_AUTH",
+        "-DHOSTS_ACCESS",
+        "-DNETGROUP",
+        "-DDAEMON_UMASK=022",
+        "-DREAL_DAEMON_DIR=\\\"/usr/libexec\\\"",
+        "-DPROCESS_OPTIONS",
+        "-DSEVERITY=LOG_INFO",
+        "-DRFC931_TIMEOUT=10",
+        "-DHOSTS_DENY=\\\"/etc/hosts.deny\\\"",
+        "-DHOSTS_ALLOW=\\\"/etc/hosts.allow\\\"",
+        "-DSYS_ERRLIST_DEFINED",
+        "-DALWAYS_HOSTNAME",
+        "-DUSE_STRSEP",
+        "-DINET6",
+    ],
+)

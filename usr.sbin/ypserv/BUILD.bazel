@@ -1,0 +1,6 @@
+# Sources libexec/ypxfr takes from this directory through .PATH (usr.sbin/ypserv/Makefile is not converted here).
+exports_files([
+    "yp_dblookup.c",
+    "yp_error.c",
+    "yp_extern.h",
+])

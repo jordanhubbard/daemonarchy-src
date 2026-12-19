@@ -1,0 +1,29 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# libexec/rpc.rstatd/Makefile: SRCS=rstatd.c rstat_proc.c, LIBADD=rpcsvc devstat (linked shared by path, as shipped).
+_LIBS = [
+    "//lib/librpcsvc:librpcsvc.so.5",
+    "//lib/libdevstat:libdevstat.so.7",
+]
+
+cc_binary(
+    name = "rpc.rstatd",
+    srcs = [
+        "rstat_proc.c",
+        "rstatd.c",
+    ],
+    deps = [
+        "//lib/libdevstat:devstat_headers",
+        "//lib/librpcsvc:rpcsvc_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["rpc.rstatd.8"],
+    visibility = ["//visibility:public"],
+)

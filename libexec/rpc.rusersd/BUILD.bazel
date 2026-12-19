@@ -1,0 +1,24 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# libexec/rpc.rusersd/Makefile: SRCS=rusersd.c rusers_proc.c extern.h, LIBADD=rpcsvc (linked shared by path, as shipped).
+_LIBS = ["//lib/librpcsvc:librpcsvc.so.5"]
+
+cc_binary(
+    name = "rpc.rusersd",
+    srcs = [
+        "extern.h",
+        "rusers_proc.c",
+        "rusersd.c",
+    ],
+    deps = ["//lib/librpcsvc:rpcsvc_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["rpc.rusersd.8"],
+    visibility = ["//visibility:public"],
+)

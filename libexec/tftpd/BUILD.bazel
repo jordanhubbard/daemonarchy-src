@@ -1,0 +1,34 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# libexec/tftpd/Makefile: SRCS=tftp-file.c tftp-io.c tftp-options.c tftp-transfer.c tftp-utils.c tftpd.c; with
+# MK_TCP_WRAPPERS != no (the default) CFLAGS+=-DLIBWRAP and LIBADD=wrap (linked shared by path, as shipped).
+_LIBS = ["//lib/libwrap:libwrap.so.6"]
+
+cc_binary(
+    name = "tftpd",
+    srcs = [
+        "tftp-file.c",
+        "tftp-file.h",
+        "tftp-io.c",
+        "tftp-io.h",
+        "tftp-options.c",
+        "tftp-options.h",
+        "tftp-transfer.c",
+        "tftp-transfer.h",
+        "tftp-utils.c",
+        "tftp-utils.h",
+        "tftpd.c",
+        "//contrib/tcp_wrappers:tcpd.h",
+    ],
+    copts = ["-DLIBWRAP"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["tftpd.8"],
+    visibility = ["//visibility:public"],
+)

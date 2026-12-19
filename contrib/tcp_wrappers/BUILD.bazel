@@ -1,0 +1,5 @@
+# Sources and headers lib/libwrap and libexec/tcpd take from here through .PATH.
+exports_files(glob([
+    "*.c",
+    "*.h",
+]))
