@@ -15,7 +15,7 @@ genrule(
     name = "parse_y",
     srcs = ["parse.y"],
     outs = ["parse.c", "y.tab.h"],
-    cmd = "s=$$PWD; cd $(@D) && /usr/bin/yacc -d -v $$s/$(location parse.y) && cp y.tab.c parse.c",
+    cmd = "s=$$PWD; cd $(@D) && /usr/bin/yacc -d -v $$s/$(location parse.y) && sed -e \"s|$$s/||g\" y.tab.c > parse.c",
 )
 
 genrule(

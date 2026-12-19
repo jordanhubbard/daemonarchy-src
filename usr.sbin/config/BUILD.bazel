@@ -13,7 +13,7 @@ genrule(
         "config.c",
         "y.tab.h",
     ],
-    cmd = "cd $(@D) && /usr/bin/yacc -d $$OLDPWD/$(location config.y) && mv y.tab.c config.c",
+    cmd = "cd $(@D) && /usr/bin/yacc -d $$OLDPWD/$(location config.y) && sed -e \"s|$$OLDPWD/||g\" y.tab.c > config.c.tmp && mv config.c.tmp config.c",
 )
 
 genrule(

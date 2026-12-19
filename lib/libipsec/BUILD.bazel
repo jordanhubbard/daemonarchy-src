@@ -12,7 +12,7 @@ genrule(
         "policy_parse.c",
         "y.tab.h",
     ],
-    cmd = "cd $(@D) && /usr/bin/yacc -d -p __libipsecyy $$OLDPWD/$(location policy_parse.y) && mv y.tab.c policy_parse.c",
+    cmd = "cd $(@D) && /usr/bin/yacc -d -p __libipsecyy $$OLDPWD/$(location policy_parse.y) && sed -e \"s|$$OLDPWD/||g\" y.tab.c > policy_parse.c.tmp && mv policy_parse.c.tmp policy_parse.c",
 )
 
 genrule(

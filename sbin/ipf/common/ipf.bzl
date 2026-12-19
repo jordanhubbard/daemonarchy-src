@@ -14,7 +14,7 @@ def ipf_parser(p, y_src, fix_names = False):
             name = "%s_y_%s" % (p, ext),
             srcs = [y_src],
             outs = ["%s_y.%s" % (p, ext)],
-            cmd = "T=$$(mktemp -d) && (cd $$T && /usr/bin/yacc -d $$OLDPWD/$(location %s)) && sed -e 's/yy/%s_yy/g'%s $$T/%s > $@" % (y_src, p, extra, tab),
+            cmd = "W=$$PWD && T=$$(mktemp -d) && (cd $$T && /usr/bin/yacc -d $$W/$(location %s)) && sed -e 's/yy/%s_yy/g' -e \"s|$$W/||g\"%s $$T/%s > $@" % (y_src, p, extra, tab),
         )
     native.genrule(
         name = "%s_l_c" % p,
