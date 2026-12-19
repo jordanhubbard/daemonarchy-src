@@ -1,0 +1,64 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Sources and headers of ntp 4.2.8, named by label from usr.sbin/ntp. sntp/libopts/*.c are included as text by libopts.c, so they are also
+# in the hdrs library.
+exports_files(
+    glob([
+        "libntp/*.c",
+        "libntp/lib/isc/*.c",
+        "libntp/lib/isc/nls/*.c",
+        "libntp/lib/isc/pthreads/*.c",
+        "libntp/lib/isc/unix/*.c",
+        "libparse/*.c",
+        "ntpd/*.c",
+        "ntpdc/*.c",
+        "ntpq/*.c",
+        "ntpdate/*.c",
+        "sntp/*.c",
+        "sntp/libopts/*.c",
+        "util/ntptime.c",
+        "util/ntp-keygen.c",
+        "util/ntp-keygen-opts.c",
+        "scripts/*",
+    ], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "headers",
+    srcs = glob([
+        "include/**/*.h",
+        "libntp/*.h",
+        "libntp/lib/isc/**/*.h",
+        "libparse/*.h",
+        "ntpd/*.h",
+        "ntpdc/*.h",
+        "ntpq/*.h",
+        "ntpdate/*.h",
+        "sntp/*.h",
+        "sntp/libopts/**/*.h",
+        "sntp/libevent/include/**/*.h",
+        "util/*.h",
+        "libjsmn/*.h",
+    ], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+
+# Everything the sources include: the headers, and the .c files that other sources include as text (libopts.c, interfaceiter.c,
+# ntpq.c, ntp-keygen.c and refclock_gpsdjson.c). Header-only, so that no .c file in it is compiled.
+cc_library(
+    name = "hdrs",
+    hdrs = [":headers"],
+    textual_hdrs = glob(
+        [
+            "sntp/libopts/*.c",
+            "sntp/libopts/compat/*.c",
+            "libntp/lib/isc/*.c",
+            "libntp/lib/isc/unix/*.c",
+            "include/ssl_applink.c",
+            "libjsmn/*.c",
+        ],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+)
