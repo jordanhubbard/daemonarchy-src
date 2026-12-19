@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/mount_nfs/Makefile: SRCS=mount_nfs.c mounttab.c, CFLAGS+=-DNFS -I${UMNTALL} with .PATH
+# usr.sbin/rpc.umntall (mounttab.c is not local), LIBADD=util (shared by path as shipped).
+_LIBS = ["//lib/libutil:libutil.so.10"]
+
+cc_binary(
+    name = "mount_nfs",
+    srcs = [
+        "mount_nfs.c",
+        "//usr.sbin/rpc.umntall:mounttab.c",
+        "//usr.sbin/rpc.umntall:mounttab.h",
+    ],
+    copts = [
+        "-DNFS",
+        "-Iusr.sbin/rpc.umntall",
+    ],
+    deps = ["//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

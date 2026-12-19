@@ -6,3 +6,5 @@ cc_binary(
     srcs = ["rpc.umntall.c", "mounttab.c"] + glob(["*.h"]),
     visibility = ["//visibility:public"],
 )
+
+exports_files(["mounttab.c", "mounttab.h"])

@@ -1,0 +1,53 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libipsec/Makefile: SHLIB_MAJOR=4, SRCS=ipsec_strerror.c policy_parse.y policy_token.l
+# ipsec_dump_policy.c ipsec_get_policylen.c, CFLAGS+=-I. -DIPSEC_DEBUG -DIPSEC -DINET6 (MK_INET6_SUPPORT on),
+# YFLAGS+=-d -p __libipsecyy, LFLAGS+=-P__libipsecyy. There is no Symbol.map. pfkey.c and pfkey_dump.c are
+# not in this library; sbin/setkey compiles them from here (.PATH there).
+exports_files([
+    "ipsec_strerror.c",
+    "ipsec_strerror.h",
+    "libpfkey.h",
+    "pfkey.c",
+    "pfkey_dump.c",
+])
+
+# The suffix rules in bsd.suffixes.mk: yacc ${YFLAGS} gives y.tab.c and y.tab.h; lex -t writes to stdout.
+genrule(
+    name = "policy_parse",
+    srcs = ["policy_parse.y"],
+    outs = [
+        "y.tab.c",
+        "y.tab.h",
+    ],
+    cmd = "/usr/bin/yacc -d -p __libipsecyy -o $(location y.tab.c) $(location policy_parse.y)",
+)
+
+genrule(
+    name = "policy_token",
+    srcs = ["policy_token.l"],
+    outs = ["policy_token.c"],
+    cmd = "/usr/bin/lex -t -P__libipsecyy $(location policy_token.l) > $@",
+)
+
+freebsd_lib(
+    name = "ipsec",
+    shlib_major = 4,
+    srcs = [
+        "ipsec_dump_policy.c",
+        "ipsec_get_policylen.c",
+        "ipsec_strerror.c",
+        ":policy_parse",
+        ":policy_token",
+    ],
+    hdrs = [
+        "ipsec_strerror.h",
+        "libpfkey.h",
+    ],
+    copts = [
+        "-I.",
+        "-DIPSEC_DEBUG",
+        "-DIPSEC",
+        "-DINET6",
+    ],
+)

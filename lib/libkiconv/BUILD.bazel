@@ -1,0 +1,18 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libkiconv/Makefile: SHLIB_MAJOR=4, SRCS=kiconv_sysctl.c xlat16_iconv.c xlat16_sysctl.c quirks.c.
+# MK_ICONV is on, so -DICONV_DLOPEN is not set. The Makefile adds -I${SRCTOP}/sys; the headers needed
+# (sys/iconv.h) come from the system include directory here. No Symbol.map. quirks.c is under #ifdef PIC and
+# bsd.lib.mk compiles the shared object with -DPIC, so it is set here (it is also set for the static archive).
+freebsd_lib(
+    name = "kiconv",
+    shlib_major = 4,
+    copts = ["-DPIC"],
+    srcs = [
+        "kiconv_sysctl.c",
+        "quirks.c",
+        "quirks.h",
+        "xlat16_iconv.c",
+        "xlat16_sysctl.c",
+    ],
+)

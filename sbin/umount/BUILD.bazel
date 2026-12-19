@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# sbin/umount/Makefile: SRCS=umount.c vfslist.c mounttab.c, CFLAGS+=-I${MOUNT} -I${UMNTALL}, .PATH
+# sbin/mount usr.sbin/rpc.umntall (vfslist.c and mounttab.c are not local). No LIBADD.
+cc_binary(
+    name = "umount",
+    srcs = [
+        "umount.c",
+        "//sbin/mount:extern.h",
+        "//sbin/mount:pathnames.h",
+        "//sbin/mount:vfslist.c",
+        "//usr.sbin/rpc.umntall:mounttab.c",
+        "//usr.sbin/rpc.umntall:mounttab.h",
+    ],
+    copts = [
+        "-Isbin/mount",
+        "-Iusr.sbin/rpc.umntall",
+    ],
+    visibility = ["//visibility:public"],
+)

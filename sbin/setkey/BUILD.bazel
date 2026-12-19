@@ -1,0 +1,56 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/setkey/Makefile: SRCS=setkey.c parse.y token.l pfkey.c pfkey_dump.c key_debug.c ipsec_strerror.c,
+# YFLAGS=-d, CFLAGS+=-I. -I${SRCTOP}/lib/libipsec -I${SRCTOP}/sys -DIPSEC_DEBUG -DYY_NO_UNPUT -DINET -DINET6,
+# LIBADD=ipsec (shared by path as shipped). .PATH is lib/libipsec and sys/netipsec; pfkey.c, pfkey_dump.c
+# and ipsec_strerror.c are compiled again here from lib/libipsec as the Makefile does. The scriptdump script
+# (a sed over scriptdump.pl) is not part of the rule.
+_LIBS = ["//lib/libipsec:libipsec.so.4"]
+
+genrule(
+    name = "parse",
+    srcs = ["parse.y"],
+    outs = [
+        "y.tab.c",
+        "y.tab.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location y.tab.c) $(location parse.y)",
+)
+
+genrule(
+    name = "token",
+    srcs = ["token.l"],
+    outs = ["token.c"],
+    cmd = "/usr/bin/lex -t $(location token.l) > $@",
+)
+
+cc_binary(
+    name = "setkey",
+    srcs = [
+        "setkey.c",
+        "vchar.h",
+        ":parse",
+        ":token",
+        "//lib/libipsec:ipsec_strerror.c",
+        "//lib/libipsec:ipsec_strerror.h",
+        "//lib/libipsec:libpfkey.h",
+        "//lib/libipsec:pfkey.c",
+        "//lib/libipsec:pfkey_dump.c",
+        "//sys/netipsec:key_debug.c",
+    ],
+    copts = [
+        "-I.",
+        "-Ilib/libipsec",
+        "-Isys",
+        "-DIPSEC_DEBUG",
+        "-DYY_NO_UNPUT",
+        "-DINET",
+        "-DINET6",
+    ],
+    includes = ["."],
+    deps = ["//lib/libipsec:ipsec_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

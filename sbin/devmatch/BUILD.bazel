@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/devmatch/Makefile: SRCS=devmatch.c (default), LIBADD=devinfo, linked shared by path as shipped.
+_LIBS = ["//lib/libdevinfo:libdevinfo.so.7"]
+
+cc_binary(
+    name = "devmatch",
+    srcs = ["devmatch.c"],
+    deps = ["//lib/libdevinfo:devinfo_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

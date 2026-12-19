@@ -1,0 +1,44 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/ping/Makefile: SRCS=main.c ping.c utils.c ping6.c (MK_INET_SUPPORT and MK_INET6_SUPPORT on),
+# CFLAGS+=-DINET -DINET6 -DKAME_SCOPEID -DWITH_CASPER (MK_CASPER on) -DIPSEC,
+# LIBADD=m md casper cap_dns ipsec, all linked shared by path as shipped. The ping6 link (LINKS) and
+# the setuid mode are install-time and are not part of the rule.
+_LIBS = [
+    "//lib/msun:libm.so.5",
+    "//lib/libmd:libmd.so.7",
+    "//lib/libcasper/libcasper:libcasper.so.1",
+    "//lib/libcasper/services/cap_dns:libcap_dns.so.2",
+    "//lib/libipsec:libipsec.so.4",
+]
+
+cc_binary(
+    name = "ping",
+    srcs = [
+        "main.c",
+        "main.h",
+        "ping.c",
+        "ping.h",
+        "ping6.c",
+        "ping6.h",
+        "utils.c",
+        "utils.h",
+    ],
+    copts = [
+        "-DINET",
+        "-DINET6",
+        "-DKAME_SCOPEID",
+        "-DWITH_CASPER",
+        "-DIPSEC",
+    ],
+    deps = [
+        "//lib/libcasper/libcasper:casper_headers",
+        "//lib/libcasper/services/cap_dns:cap_dns_headers",
+        "//lib/libipsec:ipsec_headers",
+        "//lib/libmd:md_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,52 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/dhclient/Makefile: SRCS as listed, CFLAGS+=-DINET6 (MK_INET6_SUPPORT on) -DWITH_CASPER (MK_CASPER on,
+# not RESCUE), no -DWITHOUT_NETLINK (MK_NETLINK_SUPPORT on), LIBADD=util casper cap_syslog, linked shared by
+# path as shipped. NO_WCAST_ALIGN=yes.
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+    "//lib/libcasper/libcasper:libcasper.so.1",
+    "//lib/libcasper/services/cap_syslog:libcap_syslog.so.1",
+]
+
+cc_binary(
+    name = "dhclient",
+    srcs = [
+        "alloc.c",
+        "bpf.c",
+        "clparse.c",
+        "conflex.c",
+        "convert.c",
+        "dhclient.c",
+        "dhcp.h",
+        "dhcpd.h",
+        "dhctoken.h",
+        "dispatch.c",
+        "errwarn.c",
+        "hash.c",
+        "inet.c",
+        "inet6.c",
+        "options.c",
+        "packet.c",
+        "parse.c",
+        "privsep.c",
+        "privsep.h",
+        "tables.c",
+        "tree.c",
+        "tree.h",
+    ],
+    copts = [
+        "-DINET6",
+        "-DWITH_CASPER",
+        "-Wno-cast-align",
+    ],
+    deps = [
+        "//lib/libcasper/libcasper:casper_headers",
+        "//lib/libcasper/services/cap_syslog:cap_syslog_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,55 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/pfctl/Makefile: SRCS=pfctl.c parse.y pfctl_parser.c pf_print_state.c pfctl_altq.c pfctl_osfp.c
+# pfctl_radix.c pfctl_table.c pfctl_qstats.c pfctl_optimize.c pf_ruleset.c, YFLAGS= (empty, so no -d),
+# CFLAGS+=-DENABLE_ALTQ -I. -I${SRCTOP}/lib/libpfctl -DWITH_INET6 -DWITH_INET, LIBADD=m md pfctl.
+# libpfctl is an INTERNALLIB (static), compiled in from source; as the system binary shows, libm and
+# libmd are shared and so is libnv, which libpfctl needs. The pf.os file (CONFS) is not part of the rule.
+_LIBS = [
+    "//lib/msun:libm.so.5",
+    "//lib/libmd:libmd.so.7",
+    "//lib/libnv:libnv.so.1",
+]
+
+genrule(
+    name = "parse",
+    srcs = ["parse.y"],
+    outs = ["parse.c"],
+    cmd = "/usr/bin/yacc -o $@ $(location parse.y)",
+)
+
+cc_binary(
+    name = "pfctl",
+    srcs = [
+        "pf_print_state.c",
+        "pf_ruleset.c",
+        "pfctl.c",
+        "pfctl.h",
+        "pfctl_altq.c",
+        "pfctl_ioctl.h",
+        "pfctl_optimize.c",
+        "pfctl_osfp.c",
+        "pfctl_parser.c",
+        "pfctl_parser.h",
+        "pfctl_qstats.c",
+        "pfctl_radix.c",
+        "pfctl_table.c",
+        ":parse",
+    ],
+    copts = [
+        "-DENABLE_ALTQ",
+        "-I.",
+        "-DWITH_INET6",
+        "-DWITH_INET",
+    ],
+    includes = ["."],
+    deps = [
+        "//lib/libmd:md_headers",
+        "//lib/libnv:nv_headers",
+        "//lib/libpfctl:pfctl",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/mount_udf/Makefile: SRCS=mount_udf.c (default), LIBADD=kiconv util, linked shared by path as shipped
+# (NO_SHARED?=NO).
+_LIBS = [
+    "//lib/libkiconv:libkiconv.so.4",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "mount_udf",
+    srcs = ["mount_udf.c"],
+    deps = ["//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

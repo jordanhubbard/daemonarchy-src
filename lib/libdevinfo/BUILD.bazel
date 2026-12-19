@@ -1,0 +1,12 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libdevinfo/Makefile: SHLIB_MAJOR=7, SRCS=devinfo.c, INCS=devinfo.h. No Symbol.map, so no version script.
+freebsd_lib(
+    name = "devinfo",
+    shlib_major = 7,
+    srcs = ["devinfo.c"],
+    hdrs = [
+        "devinfo.h",
+        "devinfo_var.h",
+    ],
+)
