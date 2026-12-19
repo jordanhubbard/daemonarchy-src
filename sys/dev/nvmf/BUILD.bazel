@@ -1,0 +1,2 @@
+# lib/libnvmf is built with -I sys/dev/nvmf; nvmf_tcp.h is included by lib/libnvmf/nvmf_tcp.c.
+exports_files(["nvmf_tcp.h"])

@@ -1,0 +1,31 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/ggate/ggatec/Makefile: SRCS=ggatec.c ggate.c (ggate.c from ../shared), CFLAGS+=-DMAX_SEND_SIZE=32768
+# -DLIBGEOM -I../shared, LIBADD=geom util pthread. geom and util are shared by path as shipped; pthread has
+# no Bazel target yet and is linked with -lpthread (libthr.so.3 from the system).
+_LIBS = [
+    "//lib/libgeom:libgeom.so.5",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "ggatec",
+    srcs = [
+        "ggatec.c",
+        "//sbin/ggate/shared:ggate.c",
+        "//sbin/ggate/shared:ggate.h",
+    ],
+    copts = [
+        "-DMAX_SEND_SIZE=32768",
+        "-DLIBGEOM",
+        "-Isbin/ggate/shared",
+    ],
+    deps = [
+        "//lib/libgeom:geom_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0] + ["-lpthread"],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

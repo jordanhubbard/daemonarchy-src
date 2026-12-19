@@ -1,0 +1,58 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/camcontrol/Makefile: SRCS=camcontrol.c attrib.c depop.c epc.c fwdownload.c modeedit.c persist.c progress.c
+# timestamp.c util.c zone.c, then .PATH sbin/nvmecontrol and sys/dev/nvme for identify_ext.c nc_util.c nvme_util.c,
+# with nvres.c nvformat.c nvfeature.c local. CFLAGS+=-I${SRCTOP}/sbin/nvmecontrol -I${SRCTOP}/lib/libnvmf,
+# LIBADD=cam nvmf sbuf util. libnvmf is an INTERNALLIB (static, compiled in); the system binary links libcam, libnv,
+# libsbuf and libutil shared, so those are linked by path here.
+_LIBS = [
+    "//lib/libcam:libcam.so.7",
+    "//lib/libnv:libnv.so.1",
+    "//lib/libsbuf:libsbuf.so.6",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "camcontrol",
+    srcs = [
+        "attrib.c",
+        "camcontrol.c",
+        "camcontrol.h",
+        "depop.c",
+        "epc.c",
+        "fwdownload.c",
+        "modeedit.c",
+        "nvfeature.c",
+        "nvformat.c",
+        "nvres.c",
+        "persist.c",
+        "progress.c",
+        "progress.h",
+        "timestamp.c",
+        "util.c",
+        "zone.c",
+        "//sbin/nvmecontrol:identify_ext.c",
+        "//sbin/nvmecontrol:nc_util.c",
+        "//sbin/nvmecontrol:nvmecontrol.h",
+        "//sbin/nvmecontrol:nvmecontrol_ext.h",
+        "//sbin/nvmecontrol:comnd.h",
+        "//sbin/nvmecontrol:fabrics.h",
+        "//sys/dev/nvme:nvme_util.c",
+        "//sys/dev/nvme:hdrs",
+    ],
+    copts = [
+        "-Isbin/nvmecontrol",
+        "-Ilib/libnvmf",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    deps = [
+        "//lib/libcam:cam_headers",
+        "//lib/libnv:nv_headers",
+        "//lib/libnvmf:nvmf",
+        "//lib/libsbuf:sbuf_headers",
+        "//lib/libutil:util_headers",
+    ],
+    visibility = ["//visibility:public"],
+)

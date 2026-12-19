@@ -1,0 +1,29 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# lib/libnvmf/Makefile: INTERNALLIB (a static archive only, linked into sbin/camcontrol and sbin/nvmecontrol),
+# SRCS=gsb_crc32.c nvmf_controller.c nvmf_host.c nvmf_tcp.c nvmf_transport.c nvmft_subr.c, .PATH
+# sys/dev/nvmf/controller (nvmft_subr.c) and sys/libkern (gsb_crc32.c), CFLAGS+=-I${SRCTOP}/sys/dev/nvmf/controller
+# -I${SRCTOP}/sys/dev/nvmf, CWARNFLAGS.gsb_crc32.c=-Wno-cast-align, LIBADD=nv (the programs link libnv shared).
+cc_library(
+    name = "nvmf",
+    srcs = [
+        "internal.h",
+        "nvmf_controller.c",
+        "nvmf_host.c",
+        "nvmf_tcp.c",
+        "nvmf_transport.c",
+        "//sys/dev/nvmf:nvmf_tcp.h",
+        "//sys/dev/nvmf/controller:nvmft_subr.c",
+        "//sys/dev/nvmf/controller:nvmft_subr.h",
+        "//sys/libkern:gsb_crc32.c",
+    ],
+    hdrs = ["libnvmf.h"],
+    copts = [
+        "-Isys/dev/nvmf/controller",
+        "-Isys/dev/nvmf",
+        "-Wno-cast-align",
+    ],
+    includes = ["."],
+    deps = ["//lib/libnv:nv_headers"],
+    visibility = ["//visibility:public"],
+)

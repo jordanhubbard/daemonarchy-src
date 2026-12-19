@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# sbin/nvmecontrol/modules/intel/Makefile (with ../Makefile.inc): SHLIB_NAME=intel.so (no version), SRCS=intel.c,
+# CFLAGS+=-I${SRCTOP}/sbin/nvmecontrol. Installed in /lib/nvmecontrol and dlopen()ed by nvmecontrol.
+cc_binary(
+    name = "intel.so",
+    srcs = ["intel.c"],
+    copts = ["-Isbin/nvmecontrol"],
+    linkopts = ["-Wl,-soname,intel.so"],
+    linkshared = True,
+    deps = ["//sbin/nvmecontrol:nvmecontrol_headers"],
+    visibility = ["//visibility:public"],
+)

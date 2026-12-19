@@ -1,0 +1,70 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/nvmecontrol/Makefile: SRCS as listed, with nvme_util.c from sys/dev/nvme (.PATH), CFLAGS+=-I${SRCTOP}/lib/libnvmf,
+# LDFLAGS+=-rdynamic (the modules in modules/ are dlopen()ed and call back into the program), LIBADD+=nvmf sbuf util.
+# libnvmf is an INTERNALLIB (static, compiled in); as the system binary shows, libnv, libsbuf and libutil are linked
+# shared by path. identify_ext.c, nc_util.c and the headers are also used by sbin/camcontrol.
+_LIBS = [
+    "//lib/libnv:libnv.so.1",
+    "//lib/libsbuf:libsbuf.so.6",
+    "//lib/libutil:libutil.so.10",
+]
+
+exports_files(
+    [
+        "identify_ext.c",
+        "nc_util.c",
+    ] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "nvmecontrol",
+    srcs = [
+        "comnd.c",
+        "connect.c",
+        "devlist.c",
+        "disconnect.c",
+        "discover.c",
+        "fabrics.c",
+        "firmware.c",
+        "format.c",
+        "identify.c",
+        "identify_ext.c",
+        "logpage.c",
+        "nc_util.c",
+        "ns.c",
+        "nsid.c",
+        "nvmecontrol.c",
+        "passthru.c",
+        "perftest.c",
+        "power.c",
+        "reconnect.c",
+        "reset.c",
+        "resv.c",
+        "sanitize.c",
+        "selftest.c",
+        "telemetry.c",
+        "//sys/dev/nvme:nvme_util.c",
+        "//sys/dev/nvme:hdrs",
+    ] + glob(["*.h"]),
+    copts = ["-Ilib/libnvmf"],
+    linkopts = shared_link(_LIBS)[0] + ["-rdynamic"],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    deps = [
+        "//lib/libnv:nv_headers",
+        "//lib/libnvmf:nvmf",
+        "//lib/libsbuf:sbuf_headers",
+        "//lib/libutil:util_headers",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+# Headers of the program, for the modules that are compiled against them (-I${SRCTOP}/sbin/nvmecontrol).
+cc_library(
+    name = "nvmecontrol_headers",
+    hdrs = glob(["*.h"]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,45 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/fsdb/Makefile: SRCS=fsdb.c fsdbutil.c dir.c ea.c fsutil.c inode.c pass1.c pass1b.c pass2.c pass3.c
+# pass4.c pass5.c setup.c utilities.c ffs_subr.c ffs_tables.c globs.c prtblknos.c, CFLAGS+=-I../fsck_ffs,
+# LIBADD=edit ufs (shared by path as shipped). .PATH is ., sbin/fsck_ffs, sys/ufs/ffs and
+# tools/diag/prtblknos, so only fsdb.c and fsdbutil.c are local; fsutil.c is the one in fsck_ffs.
+_LIBS = [
+    "//lib/libedit:libedit.so.8",
+    "//lib/libufs:libufs.so.8",
+]
+
+cc_binary(
+    name = "fsdb",
+    srcs = [
+        "fsdb.c",
+        "fsdb.h",
+        "fsdbutil.c",
+        "//sbin/fsck_ffs:dir.c",
+        "//sbin/fsck_ffs:ea.c",
+        "//sbin/fsck_ffs:fsck.h",
+        "//sbin/fsck_ffs:fsutil.c",
+        "//sbin/fsck_ffs:globs.c",
+        "//sbin/fsck_ffs:inode.c",
+        "//sbin/fsck_ffs:pass1.c",
+        "//sbin/fsck_ffs:pass1b.c",
+        "//sbin/fsck_ffs:pass2.c",
+        "//sbin/fsck_ffs:pass3.c",
+        "//sbin/fsck_ffs:pass4.c",
+        "//sbin/fsck_ffs:pass5.c",
+        "//sbin/fsck_ffs:setup.c",
+        "//sbin/fsck_ffs:utilities.c",
+        "//sys/ufs/ffs:ffs_subr.c",
+        "//sys/ufs/ffs:ffs_tables.c",
+        "//tools/diag/prtblknos:prtblknos.c",
+    ],
+    copts = ["-Isbin/fsck_ffs"],
+    deps = [
+        "//lib/libedit:edit_headers",
+        "//lib/libufs:ufs_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,102 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/hastd/Makefile: SRCS as listed (parse.y and token.l are generated with yacc -d and lex -t by the
+# suffix rules; YFLAGS+=-v only adds y.output), CFLAGS+=-I. -DHAVE_CAPSICUM -DPROTO_TCP_DEFAULT_PORT=8457
+# -DINET -DINET6, NO_WFORMAT/NO_WCAST_ALIGN/NO_WMISSING_VARIABLE_DECLARATIONS (warning switches only),
+# LIBADD=geom md pthread util z. geom, md, util and z are linked shared by path as shipped; pthread has no
+# Bazel target yet and is linked with -lpthread (libthr.so.3 from the system), as lib/libzstd does.
+# Everything here is also used by sbin/hastctl (.PATH).
+_LIBS = [
+    "//lib/libgeom:libgeom.so.5",
+    "//lib/libmd:libmd.so.7",
+    "//lib/libutil:libutil.so.10",
+    "//lib/libz:libz.so.6",
+]
+
+exports_files(
+    [
+        "activemap.c",
+        "ebuf.c",
+        "hast_checksum.c",
+        "hast_compression.c",
+        "hast_proto.c",
+        "lzf.c",
+        "metadata.c",
+        "nv.c",
+        "parse.y",
+        "pjdlog.c",
+        "proto.c",
+        "proto_common.c",
+        "proto_uds.c",
+        "subr.c",
+        "token.l",
+    ] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "parse",
+    srcs = ["parse.y"],
+    outs = [
+        "y.tab.c",
+        "y.tab.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location y.tab.c) $(location parse.y)",
+)
+
+genrule(
+    name = "token",
+    srcs = ["token.l"],
+    outs = ["token.c"],
+    cmd = "/usr/bin/lex -t $(location token.l) > $@",
+)
+
+cc_binary(
+    name = "hastd",
+    srcs = [
+        "activemap.c",
+        "control.c",
+        "ebuf.c",
+        "event.c",
+        "hast_checksum.c",
+        "hast_compression.c",
+        "hast_proto.c",
+        "hastd.c",
+        "hooks.c",
+        "lzf.c",
+        "metadata.c",
+        "nv.c",
+        "pjdlog.c",
+        "primary.c",
+        "proto.c",
+        "proto_common.c",
+        "proto_socketpair.c",
+        "proto_tcp.c",
+        "proto_uds.c",
+        "rangelock.c",
+        "secondary.c",
+        "subr.c",
+        ":parse",
+        ":token",
+    ] + glob(["*.h"]),
+    copts = [
+        "-I.",
+        "-DHAVE_CAPSICUM",
+        "-DPROTO_TCP_DEFAULT_PORT=8457",
+        "-DINET",
+        "-DINET6",
+        "-Wno-format",
+        "-Wno-cast-align",
+    ],
+    includes = ["."],
+    deps = [
+        "//lib/libgeom:geom_headers",
+        "//lib/libmd:md_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libz:z_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0] + ["-lpthread"],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

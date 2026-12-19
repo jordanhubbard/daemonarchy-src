@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# sbin/nvmecontrol/modules/micron/Makefile (with ../Makefile.inc): SHLIB_NAME=micron.so (no version), SRCS=micron.c,
+# CFLAGS+=-I${SRCTOP}/sbin/nvmecontrol. Installed in /lib/nvmecontrol and dlopen()ed by nvmecontrol.
+cc_binary(
+    name = "micron.so",
+    srcs = ["micron.c"],
+    copts = ["-Isbin/nvmecontrol"],
+    linkopts = ["-Wl,-soname,micron.so"],
+    linkshared = True,
+    deps = ["//sbin/nvmecontrol:nvmecontrol_headers"],
+    visibility = ["//visibility:public"],
+)

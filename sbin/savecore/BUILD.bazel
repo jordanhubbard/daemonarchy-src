@@ -1,0 +1,35 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/savecore/Makefile: SRCS=savecore.c (default), CFLAGS+=-I${SRCTOP}/sys/contrib/zstd/lib and, with
+# MK_CASPER on (not RESCUE), -DWITH_CASPER; LIBADD=xo z zstd casper cap_fileargs cap_syslog, all linked shared
+# by path as shipped (libzstd is a PRIVATELIB: libprivatezstd.so.5). The minfree file (CONFS) is not part of
+# the rule.
+_LIBS = [
+    "//lib/libxo/libxo:libxo.so.0",
+    "//lib/libz:libz.so.6",
+    "//lib/libzstd:libprivatezstd.so.5",
+    "//lib/libcasper/libcasper:libcasper.so.1",
+    "//lib/libcasper/services/cap_fileargs:libcap_fileargs.so.1",
+    "//lib/libcasper/services/cap_syslog:libcap_syslog.so.1",
+]
+
+cc_binary(
+    name = "savecore",
+    srcs = ["savecore.c"],
+    copts = [
+        "-Isys/contrib/zstd/lib",
+        "-DWITH_CASPER",
+    ],
+    deps = [
+        "//lib/libcasper/libcasper:casper_headers",
+        "//lib/libcasper/services/cap_fileargs:cap_fileargs_headers",
+        "//lib/libcasper/services/cap_syslog:cap_syslog_headers",
+        "//lib/libxo/libxo:xo_headers",
+        "//lib/libz:z_headers",
+        "//lib/libzstd:zstd_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

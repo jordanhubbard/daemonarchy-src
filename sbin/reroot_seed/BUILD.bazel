@@ -6,3 +6,5 @@ cc_binary(
     srcs = ["reroot_seed.c"],
     visibility = ["//visibility:public"],
 )
+
+exports_files(["reroot_seed.c"])
