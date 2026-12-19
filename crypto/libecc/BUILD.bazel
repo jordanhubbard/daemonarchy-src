@@ -1,0 +1,8 @@
+# crypto/libecc: the sources and headers secure/lib/libpkgecc builds from.
+exports_files(glob(["src/**/*.c"]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["include/**/*.h", "src/**/*.h"]),
+    visibility = ["//visibility:public"],
+)

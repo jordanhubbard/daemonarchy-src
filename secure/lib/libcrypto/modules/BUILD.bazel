@@ -1,0 +1,89 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//secure/lib/libcrypto:libcrypto.bzl", "COPTS")
+
+# secure/lib/libcrypto/modules/legacy/Makefile with modules/Makefile.inc, read by hand: SHLIB_NAME=legacy.so (soname legacy.so, installed in
+# /usr/lib/ossl-modules), LIBADD=crypto (libcrypto.so.35 by path), VERSION_MAP=Version.map. The flags are libcrypto's (modules/Makefile.inc
+# includes ../Makefile.inc; SHARED_CFLAGS adds -DOPENSSL_PIC). SRCS resolved along .PATH (crypto, crypto/des, md5, rc4, providers and its
+# common, implementations/ciphers, digests and kdfs, ssl, ssl/record/methods, and the CPU's sys/crypto/openssl directory first): the CPU's
+# cpuid and md5 assembly (amd64 also rc4-md5-x86_64.S and rc4-x86_64.S; aarch64 armcap.c and the C rc4_enc.c and rc4_skey.c), des_enc.c on both.
+exports_files(["legacy/Version.map"])
+
+_COMMON = [
+        "//crypto/openssl:providers/legacyprov.c",
+        "//crypto/openssl:providers/prov_running.c",
+        "//crypto/openssl:providers/implementations/ciphers/ciphercommon.c",
+        "//crypto/openssl:providers/implementations/ciphers/ciphercommon_block.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_desx.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_desx_hw.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_des.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_des_hw.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_tdes_common.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_blowfish.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_blowfish_hw.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_cast5.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_cast5_hw.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_rc2.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_rc2_hw.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_rc4.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_rc4_hw.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_rc4_hmac_md5.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_rc4_hmac_md5_hw.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_seed.c",
+        "//crypto/openssl:providers/implementations/ciphers/cipher_seed_hw.c",
+        "//crypto/openssl:crypto/cpuid.c",
+        "//crypto/openssl:crypto/ctype.c",
+        "//crypto/openssl:crypto/des/des_enc.c",
+        "//crypto/openssl:crypto/md5/md5_dgst.c",
+        "//crypto/openssl:providers/implementations/digests/digestcommon.c",
+        "//crypto/openssl:providers/implementations/digests/md4_prov.c",
+        "//crypto/openssl:providers/implementations/digests/wp_prov.c",
+        "//crypto/openssl:providers/implementations/digests/ripemd_prov.c",
+        "//crypto/openssl:providers/implementations/kdfs/pbkdf1.c",
+        "//crypto/openssl:providers/implementations/kdfs/pvkkdf.c",
+        "//crypto/openssl:providers/common/provider_ctx.c",
+        "//crypto/openssl:providers/common/provider_util.c",
+        "//crypto/openssl:ssl/record/methods/tls_pad.c",
+]
+
+_AMD64 = [
+    "//sys/crypto/openssl:amd64/x86_64cpuid.S",
+    "//sys/crypto/openssl:amd64/md5-x86_64.S",
+    "//sys/crypto/openssl:amd64/rc4-md5-x86_64.S",
+    "//sys/crypto/openssl:amd64/rc4-x86_64.S",
+]
+
+_AARCH64 = [
+    "//sys/crypto/openssl:aarch64/arm64cpuid.S",
+    "//crypto/openssl:crypto/armcap.c",
+    "//sys/crypto/openssl:aarch64/md5-aarch64.S",
+    "//crypto/openssl:crypto/rc4/rc4_enc.c",
+    "//crypto/openssl:crypto/rc4/rc4_skey.c",
+]
+
+cc_library(
+    name = "legacy_objs",
+    srcs = _COMMON + select({
+        "//secure/lib/libcrypto:amd64": _AMD64,
+        "//secure/lib/libcrypto:aarch64": _AARCH64,
+    }),
+    textual_hdrs = [
+        "//crypto/openssl:headers",
+        "//sys/crypto/openssl:headers",
+        "//secure/lib/libcrypto:buildinf",
+    ],
+    copts = COPTS + ["-fPIC", "-DOPENSSL_PIC"],
+    alwayslink = True,
+)
+
+cc_binary(
+    name = "legacy.so",
+    linkshared = True,
+    linkopts = [
+        "-Wl,-soname,legacy.so",
+        "-Wl,--version-script=$(location legacy/Version.map)",
+        "-Wl,$(location //secure/lib/libcrypto:libcrypto.so.35)",
+    ],
+    additional_linker_inputs = ["legacy/Version.map", "//secure/lib/libcrypto:libcrypto.so.35"],
+    deps = [":legacy_objs"],
+    visibility = ["//visibility:public"],
+)
