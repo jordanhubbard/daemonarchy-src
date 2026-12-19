@@ -1,0 +1,43 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/elfcopy/Makefile, read by hand: PROG=elfcopy, SRCS=archive.c ascii.c binary.c main.c pe.c sections.c
+# segments.c symbols.c (contrib/elftoolchain/elfcopy, .PATH); LIBADD=archive elftc elf pe: archive and elf are
+# linked shared by path as shipped, elftc and pe are internal static archives. CFLAGS -I libelftc -I libpe -I common
+# -DWITH_PE=1. objcopy and strip are links to it only when MK_LLVM_BINUTILS is off, so not here. The sys/elf_common.h
+# link the Makefile makes is the system header.
+_LIBS = [
+    "//lib/libarchive:libarchive.so.7",
+    "//lib/libelf:libelf.so.2",
+]
+
+cc_binary(
+    name = "elfcopy",
+    srcs = [
+        "//contrib/elftoolchain/elfcopy:archive.c",
+        "//contrib/elftoolchain/elfcopy:ascii.c",
+        "//contrib/elftoolchain/elfcopy:binary.c",
+        "//contrib/elftoolchain/elfcopy:main.c",
+        "//contrib/elftoolchain/elfcopy:pe.c",
+        "//contrib/elftoolchain/elfcopy:sections.c",
+        "//contrib/elftoolchain/elfcopy:segments.c",
+        "//contrib/elftoolchain/elfcopy:symbols.c",
+        "//contrib/elftoolchain/elfcopy:hdrs",
+    ],
+    copts = [
+        "-Icontrib/elftoolchain/elfcopy",
+        "-Icontrib/elftoolchain/libelftc",
+        "-Icontrib/elftoolchain/libpe",
+        "-Icontrib/elftoolchain/common",
+        "-DWITH_PE=1",
+    ],
+    deps = [
+        "//lib/libarchive:archive_headers",
+        "//lib/libelf:elf_headers",
+        "//lib/libelftc:elftc",
+        "//lib/libpe:pe",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

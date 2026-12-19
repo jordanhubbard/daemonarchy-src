@@ -1,0 +1,28 @@
+load("//lib/libarchive:prog.bzl", "archive_prog")
+
+# usr.bin/cpio/Makefile, read by hand: PROG=bsdcpio (cpio is a symlink to it), SRCS=cpio.c cmdline.c
+# (contrib/libarchive/cpio) and lafe_err.c line_reader.c passphrase.c (libarchive_fe), LIBADD=archive (linked shared
+# by path as shipped), CFLAGS from lib/libarchive/Makefile.inc, -DBSDCPIO_VERSION_STRING, -I contrib/libarchive/tar.
+archive_prog(
+    name = "bsdcpio",
+    version_macro = "BSDCPIO_VERSION_STRING",
+    srcs = [
+        "//contrib/libarchive:cpio/cmdline.c",
+        "//contrib/libarchive:cpio/cpio.c",
+        "//contrib/libarchive:cpio/cpio.h",
+        "//contrib/libarchive:cpio/cpio_platform.h",
+        "//contrib/libarchive:libarchive_fe/lafe_err.c",
+        "//contrib/libarchive:libarchive_fe/lafe_err.h",
+        "//contrib/libarchive:libarchive_fe/lafe_platform.h",
+        "//contrib/libarchive:libarchive_fe/line_reader.c",
+        "//contrib/libarchive:libarchive_fe/line_reader.h",
+        "//contrib/libarchive:libarchive_fe/passphrase.c",
+        "//contrib/libarchive:libarchive_fe/passphrase.h",
+        "//contrib/libarchive:libarchive_fe/lafe_explicit_bzero.h",
+        "//contrib/libarchive:libarchive_fe/lafe_fnmatch.h",
+        "//contrib/libarchive:libarchive_fe/lafe_getline.h",
+        "//contrib/libarchive:libarchive_fe/lafe_setmode.h",
+        "//contrib/libarchive:tar/bsdtar_platform.h",
+    ],
+    extra_copts = ["-Icontrib/libarchive/tar"],
+)
