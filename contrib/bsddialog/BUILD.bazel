@@ -1,0 +1,5 @@
+# Sources of libbsddialog, named by label from lib/libbsddialog and usr.sbin/tzsetup.
+exports_files(
+    glob(["lib/*.c", "lib/*.h"]),
+    visibility = ["//visibility:public"],
+)

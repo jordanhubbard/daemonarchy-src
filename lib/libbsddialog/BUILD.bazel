@@ -1,0 +1,36 @@
+load("//lib/libz:zl.bzl", "freebsd_lib_ex")
+
+# lib/libbsddialog/Makefile, read by hand: LIB=bsddialog, PRIVATELIB (libprivatebsddialog.so.0), SHLIB_MAJOR=0, the 11
+# sources of contrib/bsddialog/lib (.PATH, plus lib_util.h); CFLAGS -D_XOPEN_SOURCE_EXTENDED; LIBADD=ncursesw tinfow.
+# There is no Bazel rule for ncurses yet, so ncursesw and tinfow are the build host's, linked with -lncursesw -ltinfow
+# (the shared object gets the same NEEDED as the installed one) and <curses.h> comes from the host's /usr/include.
+freebsd_lib_ex(
+    name = "bsddialog",
+    shlib_major = 0,
+    private = True,
+    srcs = [
+        "//contrib/bsddialog:lib/barbox.c",
+        "//contrib/bsddialog:lib/datebox.c",
+        "//contrib/bsddialog:lib/formbox.c",
+        "//contrib/bsddialog:lib/lib_util.c",
+        "//contrib/bsddialog:lib/libbsddialog.c",
+        "//contrib/bsddialog:lib/menubox.c",
+        "//contrib/bsddialog:lib/messagebox.c",
+        "//contrib/bsddialog:lib/slider.c",
+        "//contrib/bsddialog:lib/textbox.c",
+        "//contrib/bsddialog:lib/theme.c",
+        "//contrib/bsddialog:lib/timebox.c",
+    ],
+    hdrs = [
+        "//contrib/bsddialog:lib/bsddialog.h",
+        "//contrib/bsddialog:lib/bsddialog_progressview.h",
+        "//contrib/bsddialog:lib/bsddialog_theme.h",
+        "//contrib/bsddialog:lib/lib_util.h",
+    ],
+    copts = ["-D_XOPEN_SOURCE_EXTENDED"],
+    extra_linkopts = [
+        "-lncursesw",
+        "-ltinfow",
+    ],
+    includes = ["../../contrib/bsddialog/lib"],
+)

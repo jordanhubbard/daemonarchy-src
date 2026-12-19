@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/tzsetup/Makefile, read by hand: PROG=tzsetup, SRCS defaults to tzsetup.c; CFLAGS -I. -I
+# contrib/bsddialog/lib -DHAVE_BSDDIALOG (not BOOTSTRAPPING); LIBADD=bsddialog (libprivatebsddialog, linked shared
+# by path as shipped).
+_LIBS = ["//lib/libbsddialog:libprivatebsddialog.so.0"]
+
+cc_binary(
+    name = "tzsetup",
+    srcs = [
+        "tzsetup.c",
+    ],
+    copts = [
+        "-Iusr.sbin/tzsetup",
+        "-Icontrib/bsddialog/lib",
+        "-DHAVE_BSDDIALOG",
+    ],
+    deps = ["//lib/libbsddialog:bsddialog_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
