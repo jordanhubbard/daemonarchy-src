@@ -1,0 +1,155 @@
+load("//krb5:mit.bzl", "mit_lib")
+
+# krb5/lib/crypto/Makefile, read by hand: LIB=k5crypto, SHLIB_MAJOR=122, LIBADD=com_err krb5support crypto, LDFLAGS+=-Wl,--no-undefined,
+# VERSION_MAP=version.map, SRCS from krb/, builtin/ (aes, des, md4, enc_provider, hash_provider; camellia is commented out) and openssl/
+# Makefile.inc. The enc_provider Makefile.inc copy rc4.c, aes.c, camellia.c and des3.c to builtin_rc4.c, openssl_aes.c, openssl_camellia.c
+# and openssl_des3.c; the genrules do the same. CFLAGS -I of every crypto subdirectory and -I crypto/openssl/include.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+genrule(
+    name = "builtin_rc4_c",
+    srcs = ["//crypto/krb5:src/lib/crypto/builtin/enc_provider/rc4.c"],
+    outs = ["builtin_rc4.c"],
+    cmd = "cp $< $@",
+)
+
+genrule(
+    name = "openssl_aes_c",
+    srcs = ["//crypto/krb5:src/lib/crypto/openssl/enc_provider/aes.c"],
+    outs = ["openssl_aes.c"],
+    cmd = "cp $< $@",
+)
+
+genrule(
+    name = "openssl_camellia_c",
+    srcs = ["//crypto/krb5:src/lib/crypto/openssl/enc_provider/camellia.c"],
+    outs = ["openssl_camellia.c"],
+    cmd = "cp $< $@",
+)
+
+genrule(
+    name = "openssl_des3_c",
+    srcs = ["//crypto/krb5:src/lib/crypto/openssl/enc_provider/des3.c"],
+    outs = ["openssl_des3.c"],
+    cmd = "cp $< $@",
+)
+
+mit_lib(
+    name = "k5crypto",
+    srcs = [_S + "lib/crypto/krb/" + f for f in [
+        "aead.c",
+        "block_size.c",
+        "cf2.c",
+        "checksum_dk_cmac.c",
+        "checksum_dk_hmac.c",
+        "checksum_etm.c",
+        "checksum_hmac_md5.c",
+        "checksum_length.c",
+        "checksum_unkeyed.c",
+        "cksumtype_to_string.c",
+        "cksumtypes.c",
+        "coll_proof_cksum.c",
+        "crypto_length.c",
+        "decrypt.c",
+        "decrypt_iov.c",
+        "default_state.c",
+        "derive.c",
+        "enc_dk_cmac.c",
+        "enc_dk_hmac.c",
+        "enc_etm.c",
+        "enc_raw.c",
+        "enc_rc4.c",
+        "encrypt.c",
+        "encrypt_iov.c",
+        "encrypt_length.c",
+        "enctype_util.c",
+        "etypes.c",
+        "key.c",
+        "keyblocks.c",
+        "keyed_checksum_types.c",
+        "keyed_cksum.c",
+        "keylengths.c",
+        "make_checksum.c",
+        "make_checksum_iov.c",
+        "make_random_key.c",
+        "mandatory_sumtype.c",
+        "nfold.c",
+        "old_api_glue.c",
+        "prf.c",
+        "prf_aes2.c",
+        "prf_cmac.c",
+        "prf_des.c",
+        "prf_dk.c",
+        "prf_rc4.c",
+        "prng.c",
+        "random_to_key.c",
+        "s2k_pbkdf2.c",
+        "s2k_rc4.c",
+        "state.c",
+        "string_to_cksumtype.c",
+        "string_to_key.c",
+        "valid_cksumtype.c",
+        "verify_checksum.c",
+        "verify_checksum_iov.c",
+    ]] + [_S + "lib/crypto/builtin/aes/" + f for f in [
+        "aescrypt.c",
+        "aeskey.c",
+        "aestab.c",
+    ]] + [_S + "lib/crypto/builtin/des/" + f for f in [
+        "d3_aead.c",
+        "d3_kysched.c",
+        "f_aead.c",
+        "f_cksum.c",
+        "f_parity.c",
+        "f_sched.c",
+        "f_tables.c",
+        "key_sched.c",
+        "weak_key.c",
+        "des_keys.c",
+    ]] + [_S + "lib/crypto/builtin/md4/" + f for f in [
+        "md4.c",
+    ]] + [
+        "builtin_rc4.c",
+    ] + [_S + "lib/crypto/builtin/hash_provider/" + f for f in [
+        "hash_md4.c",
+        "hash_md5.c",
+        "hash_sha1.c",
+        "hash_sha2.c",
+    ]] + [_S + "lib/crypto/openssl/" + f for f in [
+        "cmac.c",
+        "hmac.c",
+        "kdf.c",
+        "pbkdf2.c",
+        "sha256.c",
+    ]] + [
+        "openssl_aes.c",
+        "openssl_camellia.c",
+        "openssl_des3.c",
+    ] + [_S + "lib/crypto/openssl/hash_provider/" + f for f in [
+        "hash_evp.c",
+    ]],
+    copts = [
+        "-Icrypto/krb5/src/lib/crypto",
+        "-Icrypto/krb5/src/lib/crypto/krb",
+        "-Icrypto/krb5/src/lib/crypto/builtin/aes",
+        "-Icrypto/krb5/src/lib/crypto/builtin/camellia",
+        "-Icrypto/krb5/src/lib/crypto/builtin/des",
+        "-Icrypto/krb5/src/lib/crypto/builtin/md4",
+        "-Icrypto/krb5/src/lib/crypto/builtin/md5",
+        "-Icrypto/krb5/src/lib/crypto/builtin/sha1",
+        "-Icrypto/krb5/src/lib/crypto/builtin/sha2",
+    ],
+    shared_deps = [
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+        "//secure/lib/libcrypto:libcrypto.so.35",
+    ],
+    hdr_deps = [
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/support:krb5support_headers",
+    ],
+    version_map = "version.map",
+    openssl = True,
+)

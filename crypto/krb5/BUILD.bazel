@@ -1,0 +1,25 @@
+# Sources of the vendored MIT krb5 that krb5/ builds (Daemonarchy 1.7 BAZEL-001): every file of src/ is exported except the
+# documentation, the translations, the Windows and macOS trees and the upstream test trees. The headers are one filegroup (the
+# include paths the krb5 Makefiles give as -I${KRB5_DIR}/<dir>), a compile input of every krb5 rule.
+_EXCLUDE = [
+    "src/doc/**",
+    "src/po/**",
+    "src/windows/**",
+    "src/**/win/**",
+    "src/**/leash/**",
+    "src/**/installer/**",
+    "src/ccapi/**",
+    "src/tests/**",
+    "src/**/unit-test/**",
+    "src/**/crypto_tests/**",
+    "src/man/**",
+    "BUILD.bazel",
+]
+
+exports_files(glob(["src/**"], exclude = _EXCLUDE))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["src/**/*.h", "src/**/*.hin"], exclude = _EXCLUDE),
+    visibility = ["//visibility:public"],
+)

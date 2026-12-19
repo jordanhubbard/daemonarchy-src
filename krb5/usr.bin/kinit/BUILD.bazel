@@ -1,0 +1,37 @@
+load("//krb5:mit.bzl", "mit_prog")
+
+# krb5/usr.bin/kinit/Makefile, read by hand: PROG, SRCS and LIBADD as the Makefile lists them (the shared libraries are linked by path as shipped:
+# NEEDED, no RUNPATH; the INTERNALLIB archives are linked in). CFLAGS -I src/include -I krb5/include. Man pages are not built.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_prog(
+    name = "kinit",
+    srcs = [_S + "clients/kinit/" + f for f in [
+        "kinit.c",
+        "kinit_kdb.c",
+    ]],
+    shared_deps = [
+        "//krb5/lib/kadm5srv:libkadm5srv_mit.so.122",
+        "//krb5/lib/kdb:libkdb5.so.122",
+        "//krb5/lib/rpc:libgssrpc.so.122",
+        "//krb5/lib/gssapi:libgssapi_krb5.so.122",
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+    ],
+    hdr_deps = [
+        "//krb5/lib/kadm5srv:kadm5srv_mit_headers",
+        "//krb5/lib/kadm5clnt:kadm5clnt_mit_headers",
+        "//krb5/lib/kdb:kdb5_headers",
+        "//krb5/lib/rpc:gssrpc_headers",
+        "//krb5/lib/gssapi:gssapi_krb5_headers",
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/support:krb5support_headers",
+    ],
+    extra_linkopts = ["-lsys"],
+)

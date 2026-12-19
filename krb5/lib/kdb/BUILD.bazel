@@ -1,0 +1,55 @@
+load("//krb5:mit.bzl", "mit_lib", "mit_et")
+
+# krb5/lib/kdb/Makefile, read by hand: LIB=kdb5, SHLIB_MAJOR=122, LIBADD=krb5profile gssrpc krb5 k5crypto com_err krb5support gssapi_krb5,
+# LDFLAGS+=-Wl,--no-undefined, VERSION_MAP=version.map, SRCS plus adb_err.{c,h}, DEFINES=-DKDB5_USE_LIB_KDB_DB2. adb_err.h is reached by the
+# db2 plugin with -I ${KRB5_OBJTOP}/lib/kdb: it is in the header target.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_et("//crypto/krb5:src/lib/kdb/adb_err.et")
+
+mit_lib(
+    name = "kdb5",
+    srcs = [_S + "lib/kdb/" + f for f in [
+        "decrypt_key.c",
+        "encrypt_key.c",
+        "iprop_xdr.c",
+        "kdb5.c",
+        "kdb_convert.c",
+        "kdb_cpw.c",
+        "kdb_default.c",
+        "kdb_log.c",
+        "keytab.c",
+    ]] + [
+        "adb_err.c",
+    ],
+    copts = [
+        "-DKDB5_USE_LIB_KDB_DB2",
+        "-Icrypto/krb5/src/lib/kdb",
+    ],
+    hdrs = [
+        "adb_err.h",
+    ],
+    shared_deps = [
+        "//krb5/lib/rpc:libgssrpc.so.122",
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+        "//krb5/lib/gssapi:libgssapi_krb5.so.122",
+    ],
+    static_deps = [
+        "//krb5/util/profile:krb5profile",
+    ],
+    hdr_deps = [
+        "//krb5/util/profile:krb5profile_headers",
+        "//krb5/lib/rpc:gssrpc_headers",
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/support:krb5support_headers",
+        "//krb5/lib/gssapi:gssapi_krb5_headers",
+    ],
+    version_map = "version.map",
+)

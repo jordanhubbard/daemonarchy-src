@@ -1,0 +1,28 @@
+load("//krb5:mit.bzl", "mit_prog")
+
+# krb5/usr.bin/sim_client/Makefile, read by hand: PROG=sim_client, LIBADD as listed. SRCS=sim_client.c is src/appl/simple/client/sim_client.c, which the Makefile .PATH (src/appl/simple) does not reach; usr.bin/Makefile does not list the directory, so the system build does not make it. -I src/appl/simple is added for simple.h.
+package(default_visibility = ["//visibility:public"])
+
+mit_prog(
+    name = "sim_client",
+    srcs = ["//crypto/krb5:src/appl/simple/client/sim_client.c"],
+    copts = [
+        "-Icrypto/krb5/src/appl/simple",
+    ],
+    shared_deps = [
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+    ],
+    static_deps = [
+        "//krb5/util/profile:krb5profile",
+    ],
+    hdr_deps = [
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/profile:krb5profile_headers",
+        "//krb5/util/support:krb5support_headers",
+    ],
+)

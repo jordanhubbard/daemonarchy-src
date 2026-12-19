@@ -1,0 +1,35 @@
+load("//krb5:mit.bzl", "mit_prog")
+
+# krb5/usr.bin/ksu/Makefile, read by hand: PROG, SRCS and LIBADD as the Makefile lists them (the shared libraries are linked by path as shipped:
+# NEEDED, no RUNPATH; the INTERNALLIB archives are linked in). CFLAGS -I src/include -I krb5/include. ksu is installed not setuid (ENABLE_SUID_K5SU is not defined). Man pages are not built.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_prog(
+    name = "ksu",
+    srcs = [_S + "clients/ksu/" + f for f in [
+        "authorization.c",
+        "ccache.c",
+        "heuristic.c",
+        "krb_auth_su.c",
+        "main.c",
+        "xmalloc.c",
+    ]],
+    copts = [
+        "-DGET_TGT_VIA_PASSWD",
+        "-DPRINC_LOOK_AHEAD",
+    ],
+    shared_deps = [
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+    ],
+    hdr_deps = [
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/support:krb5support_headers",
+    ],
+)

@@ -1,0 +1,23 @@
+load("//krb5:mit.bzl", "mit_lib")
+
+# krb5/plugins/audit/Makefile, read by hand: LIB=kdc_j_encode, plugin (SHLIB_NAME=kdc_j_encode.so.122, installed in ${PLUGINSDIR}/audit), no LIBADD,
+# LDFLAGS+=-Wl,--no-undefined, VERSION_MAP=version.map, SRCS=kdc_j_encode.c. plugins/Makefile does not list it in PLUGINS (kdb preauth k5tls), so
+# the system build does not make it; it is converted from its Makefile all the same.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_lib(
+    name = "kdc_j_encode",
+    srcs = [_S + "plugins/audit/" + f for f in [
+        "kdc_j_encode.c",
+    ]],
+    so = "kdc_j_encode.so.122",
+    copts = [
+        "-Icrypto/krb5/src/plugins/audit",
+    ],
+    shared_deps = [
+        "//krb5/util/support:libkrb5support.so.122",
+    ],
+    version_map = "version.map",
+)

@@ -1,0 +1,66 @@
+load("//krb5:mit.bzl", "mit_et", "mit_ct", "mit_archive")
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# krb5/util/ss/Makefile, read by hand: LIB=krb5ss, INTERNALLIB, SRCS plus ss_err.c/ss_err.h (compile_et) and std_rqs.c (mk_cmds on
+# std_rqs.ct), CFLAGS -I src/util/ss -I src/util/et -I src/util -I krb5/include -I src/include -I ${.OBJDIR:H} -I ${.OBJDIR}
+# -DHAVE_READLINE=1 -I ${INCLUDEDIR}/edit. GEN_SCRIPTS (ct_c.awk ct_c.sed mk_cmds) are not installed; mit_ct makes them in its work
+# directory. The programs that link it also link libedit (kadmin, kadmin.local, ktutil).
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_et("//crypto/krb5:src/util/ss/ss_err.et")
+
+mit_ct("//crypto/krb5:src/util/ss/std_rqs.ct")
+
+# <readline/readline.h> and <readline/history.h> of the installed libedit (-I ${INCLUDEDIR}/edit, since MK_BOOTSTRAPPING is off):
+# the layout of /usr/include/edit/readline/.
+genrule(
+    name = "edit_readline_staged",
+    srcs = ["//contrib/libedit:readline/readline.h", "//lib/libedit:readline_hdrs"],
+    outs = ["staged/edit/readline/readline.h", "staged/edit/readline/history.h", "staged/edit/readline/tilde.h"],
+    cmd = "for f in $(SRCS); do cp $$f $(@D)/staged/edit/readline/$$(basename $$f); done",
+)
+
+cc_library(
+    name = "readline_headers",
+    hdrs = [":edit_readline_staged"],
+    includes = ["staged", "staged/edit"],
+)
+
+mit_archive(
+    name = "krb5ss",
+    srcs = [_S + "util/ss/" + f for f in [
+        "data.c",
+        "error.c",
+        "execute_cmd.c",
+        "help.c",
+        "invocation.c",
+        "list_rqs.c",
+        "listen.c",
+        "pager.c",
+        "parse.c",
+        "prompt.c",
+        "request_tbl.c",
+        "requests.c",
+    ]] + [
+        "std_rqs.c",
+        "ss_err.c",
+    ],
+    copts = [
+        "-Icrypto/krb5/src/util/ss",
+        "-Icrypto/krb5/src/util/et",
+        "-Icrypto/krb5/src/util",
+        "-DHAVE_READLINE=1",
+    ],
+    hdrs = [
+        "ss_err.h",
+    ],
+    includes = [
+        ".",
+        "..",
+    ],
+    hdr_deps = [
+        ":readline_headers",
+    ],
+)

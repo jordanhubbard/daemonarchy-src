@@ -1,0 +1,48 @@
+load("//krb5:mit.bzl", "mit_prog")
+
+# krb5/usr.bin/kadmin/Makefile, read by hand: PROG, SRCS and LIBADD as the Makefile lists them (the shared libraries are linked by path as shipped:
+# NEEDED, no RUNPATH; the INTERNALLIB archives are linked in). CFLAGS -I src/include -I krb5/include. SRCS=keytab.c (src/kadmin/cli) with kadmin_common (kadmin.c and the command tables) linked in. Man pages are not built.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+# SCRIPTS=k5srvutil.sh: installed as k5srvutil (bsd.prog.mk strips the suffix).
+genrule(
+    name = "gen_k5srvutil",
+    srcs = ["//crypto/krb5:src/kadmin/cli/k5srvutil.sh"],
+    outs = ["k5srvutil"],
+    cmd = "cp $< $@ && chmod 0755 $@",
+    executable = True,
+)
+
+mit_prog(
+    name = "kadmin",
+    srcs = [_S + "kadmin/cli/" + f for f in [
+        "keytab.c",
+    ]],
+    shared_deps = [
+        "//krb5/lib/kadm5clnt:libkadm5clnt_mit.so.122",
+        "//krb5/lib/rpc:libgssrpc.so.122",
+        "//krb5/lib/gssapi:libgssapi_krb5.so.122",
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+        "//lib/libedit:libedit.so.8",
+        "//krb5/util/support:libkrb5support.so.122",
+    ],
+    static_deps = [
+        "//krb5/lib/kadmin_common:kadmin_common",
+        "//krb5/util/ss:krb5ss",
+    ],
+    hdr_deps = [
+        "//krb5/lib/kadm5clnt:kadm5clnt_mit_headers",
+        "//krb5/lib/rpc:gssrpc_headers",
+        "//krb5/lib/gssapi:gssapi_krb5_headers",
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/support:krb5support_headers",
+        "//krb5/util/ss:krb5ss_headers",
+    ],
+    extra_linkopts = ["-lsys"],
+)

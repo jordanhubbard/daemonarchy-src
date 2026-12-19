@@ -1,0 +1,18 @@
+load("//krb5:mit.bzl", "mit_archive")
+
+# krb5/lib/apputils/Makefile, read by hand: LIB=apputils, INTERNALLIB, SRCS=net-server.c udppktinfo.c (src/lib/apputils). A static archive
+# linked into kadmind and krb5kdc.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_archive(
+    name = "apputils",
+    srcs = [_S + "lib/apputils/" + f for f in [
+        "net-server.c",
+        "udppktinfo.c",
+    ]],
+    copts = [
+        "-Icrypto/krb5/src/lib/apputils",
+    ],
+)

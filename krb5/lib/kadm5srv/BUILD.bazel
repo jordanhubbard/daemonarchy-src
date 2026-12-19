@@ -1,0 +1,75 @@
+load("//krb5:mit.bzl", "mit_lib", "mit_et")
+
+# krb5/lib/kadm5srv/Makefile, read by hand: LIB=kadm5srv_mit, SHLIB_MAJOR=122, LIBADD=krb5profile gssrpc gssapi_krb5 kdb5 krb5 k5crypto krb5support
+# com_err, LDFLAGS+=-Wl,--no-undefined, VERSION_MAP=version.map, SRCS (src/lib/kadm5, srv/Makefile.inc) plus its own kadm_err.{c,h} and
+# chpass_util_strings.{c,h}; nothing is installed from this directory (<kadm5/...> comes from kadm5clnt).
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_et("//crypto/krb5:src/lib/kadm5/kadm_err.et")
+
+mit_et("//crypto/krb5:src/lib/kadm5/chpass_util_strings.et")
+
+mit_lib(
+    name = "kadm5srv_mit",
+    srcs = [_S + "lib/kadm5/" + f for f in [
+        "alt_prof.c",
+        "chpass_util.c",
+        "logger.c",
+        "kadm_rpc_xdr.c",
+        "misc_free.c",
+        "str_conv.c",
+    ]] + [
+        "kadm_err.c",
+        "chpass_util_strings.c",
+    ] + [_S + "lib/kadm5/srv/" + f for f in [
+        "adb_xdr.c",
+        "kadm5_hook.c",
+        "pwqual.c",
+        "pwqual_dict.c",
+        "pwqual_empty.c",
+        "pwqual_hesiod.c",
+        "pwqual_princ.c",
+        "server_init.c",
+        "server_kdb.c",
+        "server_misc.c",
+        "svr_chpass_util.c",
+        "svr_iters.c",
+        "svr_policy.c",
+        "svr_principal.c",
+    ]],
+    copts = [
+        "-Icrypto/krb5/src/lib",
+        "-Icrypto/krb5/src/lib/kadm5",
+        "-Icrypto/krb5/src/lib/gssapi/krb5",
+        "-Icrypto/krb5/src/lib/gssapi/generic",
+    ],
+    hdrs = [
+        "kadm_err.h",
+        "chpass_util_strings.h",
+    ],
+    shared_deps = [
+        "//krb5/lib/rpc:libgssrpc.so.122",
+        "//krb5/lib/gssapi:libgssapi_krb5.so.122",
+        "//krb5/lib/kdb:libkdb5.so.122",
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+    ],
+    static_deps = [
+        "//krb5/util/profile:krb5profile",
+    ],
+    hdr_deps = [
+        "//krb5/util/profile:krb5profile_headers",
+        "//krb5/lib/rpc:gssrpc_headers",
+        "//krb5/lib/gssapi:gssapi_krb5_headers",
+        "//krb5/lib/kdb:kdb5_headers",
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/support:krb5support_headers",
+        "//krb5/util/et:com_err_headers",
+    ],
+    version_map = "version.map",
+)

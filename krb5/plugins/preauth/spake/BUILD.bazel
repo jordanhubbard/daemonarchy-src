@@ -1,0 +1,43 @@
+load("//krb5:mit.bzl", "mit_lib")
+
+# krb5/plugins/preauth/spake/Makefile, read by hand: LIB=spake, plugin (SHLIB_NAME=spake.so.122, installed in ${PLUGINSDIR}/preauth), LIBADD and
+# VERSION_MAP as the Makefile lists them, SRCS (src/plugins/preauth/spake).
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_lib(
+    name = "spake",
+    srcs = [_S + "plugins/preauth/spake/" + f for f in [
+        "edwards25519.c",
+        "groups.c",
+        "iana.c",
+        "openssl.c",
+        "spake_client.c",
+        "spake_kdc.c",
+        "util.c",
+    ]],
+    so = "spake.so.122",
+    copts = [
+        "-Icrypto/krb5/src/plugins/preauth/spake",
+    ],
+    shared_deps = [
+        "//krb5/lib/krb5:libkrb5.so.122",
+        "//krb5/lib/crypto:libk5crypto.so.122",
+        "//krb5/util/et:libcom_err.so.122",
+        "//krb5/util/support:libkrb5support.so.122",
+        "//secure/lib/libcrypto:libcrypto.so.35",
+    ],
+    static_deps = [
+        "//krb5/util/profile:krb5profile",
+    ],
+    hdr_deps = [
+        "//krb5/util/profile:krb5profile_headers",
+        "//krb5/lib/krb5:krb5_headers",
+        "//krb5/lib/crypto:k5crypto_headers",
+        "//krb5/util/et:com_err_headers",
+        "//krb5/util/support:krb5support_headers",
+    ],
+    version_map = "version.map",
+    openssl = True,
+)

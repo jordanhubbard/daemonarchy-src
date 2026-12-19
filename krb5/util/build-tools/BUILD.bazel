@@ -1,0 +1,12 @@
+
+# krb5/util/build-tools/Makefile, read by hand: SCRIPTS=krb5-config.sh, installed as krb5-config (bsd.prog.mk strips the suffix);
+# the script is the one in this directory, as it is. The .pc files (Makefile.pc) and krb5-config.1 are not built.
+package(default_visibility = ["//visibility:public"])
+
+genrule(
+    name = "gen_krb5_config",
+    srcs = ["krb5-config.sh"],
+    outs = ["krb5-config"],
+    cmd = "cp $< $@ && chmod 0755 $@",
+    executable = True,
+)

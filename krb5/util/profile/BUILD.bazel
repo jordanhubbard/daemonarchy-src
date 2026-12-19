@@ -1,0 +1,42 @@
+load("//krb5:mit.bzl", "mit_et", "mit_archive")
+
+# krb5/util/profile/Makefile, read by hand: LIB=krb5profile, INTERNALLIB (a static archive linked into the shared libraries, so
+# no shared object of its own; mit_archive, so only the objects that are referenced are taken, as from an archive), SRCS plus prof_err.c, prof_err.h and profile.h from Makefile.profile, DEFINES=-DHAS_STDARG -DLIBDIR=\"/usr/lib\",
+# CFLAGS -fPIC (the toolchain's PIC feature) -I src/util/profile -I src/util/et -I krb5/include -I src/include.
+package(default_visibility = ["//visibility:public"])
+
+_S = "//crypto/krb5:src/"
+
+mit_et("//crypto/krb5:src/util/profile/prof_err.et")
+
+# profile.h: `cat profile.hin prof_err.h > profile.h` (Makefile.profile).
+genrule(
+    name = "profile_h",
+    srcs = ["//crypto/krb5:src/util/profile/profile.hin", "prof_err.h"],
+    outs = ["profile.h"],
+    cmd = "cat $(SRCS) > $@",
+)
+
+mit_archive(
+    name = "krb5profile",
+    srcs = [_S + "util/profile/" + f for f in [
+        "prof_file.c",
+        "prof_get.c",
+        "prof_init.c",
+        "prof_parse.c",
+        "prof_set.c",
+        "prof_tree.c",
+    ]] + [
+        "prof_err.c",
+    ],
+    copts = [
+        "-DHAS_STDARG",
+        "-DLIBDIR=\\\"/usr/lib\\\"",
+        "-Icrypto/krb5/src/util/profile",
+        "-Icrypto/krb5/src/util/et",
+    ],
+    hdrs = [
+        "profile.h",
+        "prof_err.h",
+    ],
+)
