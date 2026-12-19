@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# ACPICA sources of sys/contrib/dev/acpica/compiler that usr.sbin/acpi/{acpidb,iasl} build (usr.sbin/acpi/Makefile.inc .PATH).
+exports_files(glob(["*.c", "*.l", "*.y"], allow_empty = True), visibility = ["//visibility:public"])
+
+filegroup(
+    name = "lex_yacc_inputs",
+    srcs = glob(["*.l", "*.y"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+
+# <contrib/dev/acpica/compiler/x.h> from the sys/ include root.
+cc_library(
+    name = "headers",
+    hdrs = glob(["*.h"]),
+    textual_hdrs = glob(["*.l"]),
+    strip_include_prefix = "/sys",
+    visibility = ["//visibility:public"],
+)

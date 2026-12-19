@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# ACPICA sources of sys/contrib/dev/acpica/components/parser that usr.sbin/acpi/{acpidb,iasl} build (usr.sbin/acpi/Makefile.inc .PATH).
+exports_files(glob(["*.c", "*.l", "*.y"], allow_empty = True), visibility = ["//visibility:public"])
+
+filegroup(
+    name = "lex_yacc_inputs",
+    srcs = glob(["*.l", "*.y"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
