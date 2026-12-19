@@ -6,3 +6,6 @@ cc_binary(
     srcs = ["test.c"],
     visibility = ["//visibility:public"],
 )
+
+# Shared with bin/sh (its Makefile has .PATH here).
+exports_files(["test.c"], visibility = ["//visibility:public"])
