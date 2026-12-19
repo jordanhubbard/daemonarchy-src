@@ -15,7 +15,7 @@ filegroup(
 # --- stand/ (Daemonarchy 1.7 BAZEL-001): sources and headers the boot loaders compile ---
 filegroup(
     name = "stand_hdrs",
-    srcs = glob(["teken/*.h", "contrib/libfdt/*.h", "contrib/dev/acpica/include/**/*.h", "cddl/boot/zfs/*.h", "cddl/boot/zfs/*.c", "cddl/contrib/opensolaris/uts/common/**/*.h", "fs/**/*.h", "ufs/ufs/*.h", "net/*.h", "netinet/*.h", "netinet6/*.h", "bsm/*.h", "vm/*.h", "contrib/pcg-c/include/*.h", "compat/linuxkpi/common/include/**/*.h", "dev/ofw/*.h", "dev/ic/*.h", "dev/random/*.h", "dev/pci/*.h", "dev/usb/*.h", "opencrypto/*.h", "dev/vt/hw/vga/*.h"], allow_empty = True) + ["//sys/fs/cd9660:iso.h", "//sys/fs/cd9660:iso_rrip.h"],
+    srcs = glob(["teken/*.h", "contrib/libfdt/*.h", "contrib/dev/acpica/include/**/*.h", "cddl/boot/zfs/*.h", "cddl/boot/zfs/*.c", "cddl/contrib/opensolaris/uts/common/**/*.h", "fs/**/*.h", "ufs/ufs/*.h", "net/*.h", "netinet/*.h", "netinet6/*.h", "bsm/*.h", "vm/*.h", "contrib/pcg-c/include/*.h", "compat/linuxkpi/common/include/**/*.h", "dev/ofw/*.h", "dev/ic/*.h", "dev/random/*.h", "dev/pci/*.h", "dev/usb/*.h", "opencrypto/*.h", "dev/vt/hw/vga/*.h"], allow_empty = True) + ["//sys/fs/cd9660:" + h for h in ["cd9660_mount.h", "cd9660_node.h", "cd9660_rrip.h", "iso.h", "iso_rrip.h"]],
     visibility = ["//visibility:public"],
 )
 exports_files(["opencrypto/xform_aes_xts.c", "teken/teken.c", "teken/sequences", "teken/gensequences", "netinet/tcp_stats.c", "contrib/libfdt/fdt.c", "contrib/libfdt/fdt_ro.c", "contrib/libfdt/fdt_wip.c", "contrib/libfdt/fdt_sw.c", "contrib/libfdt/fdt_rw.c", "contrib/libfdt/fdt_strerror.c", "contrib/libfdt/fdt_empty_tree.c", "contrib/libfdt/fdt_addresses.c", "contrib/libfdt/fdt_overlay.c"], visibility = ["//visibility:public"])
