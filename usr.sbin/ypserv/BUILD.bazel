@@ -67,3 +67,9 @@ exports_files([
     "yp_error.c",
     "yp_extern.h",
 ])
+
+# usr.bin/ypwhich takes these through .PATH usr.sbin/ypserv/common.
+exports_files([
+    "common/yplib_host.c",
+    "common/yplib_host.h",
+])

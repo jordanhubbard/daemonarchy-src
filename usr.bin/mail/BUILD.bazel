@@ -1,0 +1,39 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/mail/Makefile: SRCS=version.c cmd1.c cmd2.c cmd3.c cmdtab.c collect.c edit.c fio.c getname.c head.c v7.local.c lex.c list.c main.c
+# names.c popen.c quit.c send.c strings.c temp.c tty.c util.c vars.c; no LIBADD. LINKS (Mail, mailx) and the FILES/CONFS are install steps.
+
+cc_binary(
+    name = "mail",
+    srcs = [
+        "version.c",
+        "cmd1.c",
+        "cmd2.c",
+        "cmd3.c",
+        "cmdtab.c",
+        "collect.c",
+        "edit.c",
+        "fio.c",
+        "getname.c",
+        "head.c",
+        "v7.local.c",
+        "lex.c",
+        "list.c",
+        "main.c",
+        "names.c",
+        "popen.c",
+        "quit.c",
+        "send.c",
+        "strings.c",
+        "temp.c",
+        "tty.c",
+        "util.c",
+        "vars.c",
+        "def.h",
+        "extern.h",
+        "glob.h",
+        "pathnames.h",
+        "rcv.h",
+    ],
+    visibility = ["//visibility:public"],
+)

@@ -36,3 +36,10 @@ filegroup(
     srcs = ["ps.1"],
     visibility = ["//visibility:public"],
 )
+
+# usr.bin/w takes these through .PATH bin/ps (fmt.c includes ps.h, which includes extern.h, from its own directory).
+exports_files([
+    "extern.h",
+    "fmt.c",
+    "ps.h",
+])

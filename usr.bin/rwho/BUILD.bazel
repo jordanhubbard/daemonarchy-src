@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/rwho/Makefile: PROG=rwho (rwho.c); no LIBADD.
+
+cc_binary(
+    name = "rwho",
+    srcs = ["rwho.c"],
+    visibility = ["//visibility:public"],
+)

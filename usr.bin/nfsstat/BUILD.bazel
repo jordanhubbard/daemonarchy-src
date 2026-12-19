@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/nfsstat/Makefile: PROG=nfsstat (nfsstat.c), CFLAGS -DNFS, LIBADD=devstat xo (shared by path).
+_LIBS = ["//lib/libdevstat:libdevstat.so.7", "//lib/libxo/libxo:libxo.so.0"]
+
+cc_binary(
+    name = "nfsstat",
+    srcs = ["nfsstat.c"],
+    copts = ["-DNFS"],
+    deps = ["//lib/libdevstat:devstat_headers", "//lib/libxo/libxo:xo_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

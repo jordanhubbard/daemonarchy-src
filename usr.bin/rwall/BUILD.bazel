@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/rwall/Makefile: PROG=rwall (rwall.c); no LIBADD.
+
+cc_binary(
+    name = "rwall",
+    srcs = ["rwall.c"],
+    visibility = ["//visibility:public"],
+)

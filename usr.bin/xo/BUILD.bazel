@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/xo/Makefile: .PATH contrib/libxo/xo, PROG=xo (xo.c), CFLAGS -I contrib/libxo/libxo -I lib/libxo/libxo (both come with //lib/libxo/libxo:xo_headers), LIBADD=xo util (shared by path).
+_LIBS = ["//lib/libxo/libxo:libxo.so.0", "//lib/libutil:libutil.so.10"]
+
+cc_binary(
+    name = "xo",
+    srcs = ["//contrib/libxo/xo:xo.c"],
+    deps = ["//lib/libxo/libxo:xo_headers", "//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

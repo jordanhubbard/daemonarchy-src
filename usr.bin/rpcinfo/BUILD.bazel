@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/rpcinfo/Makefile: SRCS=rpcinfo.c, CFLAGS -DPORTMAP; no LIBADD.
+
+cc_binary(
+    name = "rpcinfo",
+    srcs = ["rpcinfo.c"],
+    copts = ["-DPORTMAP"],
+    visibility = ["//visibility:public"],
+)
