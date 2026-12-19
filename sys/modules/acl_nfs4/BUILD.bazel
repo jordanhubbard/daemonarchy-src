@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "acl_nfs4",
+    srcs = ["g:vnode_if.h", "s:kern/subr_acl_nfs4.c"],
+)

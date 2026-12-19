@@ -1,0 +1,6 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "accf_tls",
+    srcs = ["s:netinet/accf_tls.c"],
+)
