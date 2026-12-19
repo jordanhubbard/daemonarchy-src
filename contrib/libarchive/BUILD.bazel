@@ -11,6 +11,8 @@ exports_files(
         "cpio/*.h",
         "cat/*.c",
         "cat/*.h",
+        "unzip/*.c",
+        "unzip/*.h",
     ]),
     visibility = ["//visibility:public"],
 )

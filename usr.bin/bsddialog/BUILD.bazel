@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/bsddialog/Makefile, read by hand: PROG=bsddialog, SRCS=bsddialog.c util_builders.c util_cli.c util_theme.c (contrib/bsddialog/utility,
+# .PATH), CFLAGS+=-I contrib/bsddialog/lib, LIBADD=bsddialog tinfow (libprivatebsddialog and libtinfow, shared by path).
+_LIBS = ["//lib/libbsddialog:libprivatebsddialog.so.0", "//lib/ncurses/tinfo:libtinfow.so.9"]
+
+cc_binary(
+    name = "bsddialog",
+    srcs = [
+        "//contrib/bsddialog:utility/bsddialog.c",
+        "//contrib/bsddialog:utility/util_builders.c",
+        "//contrib/bsddialog:utility/util_cli.c",
+        "//contrib/bsddialog:utility/util_theme.c",
+        "//contrib/bsddialog:utility/util.h",
+    ],
+    copts = ["-Icontrib/bsddialog/lib", "-Icontrib/bsddialog/utility"],
+    deps = ["//lib/libbsddialog:bsddialog_headers", "//lib/ncurses/tinfo:tinfow_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

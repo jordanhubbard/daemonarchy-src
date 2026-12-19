@@ -1,0 +1,6 @@
+# usr.bin/command/Makefile: SCRIPTS=command.sh, MAN= (none). A script has no build step.
+filegroup(
+    name = "command",
+    srcs = ["command.sh"],
+    visibility = ["//visibility:public"],
+)

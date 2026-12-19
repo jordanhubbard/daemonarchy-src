@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/locale/Makefile, read by hand: PROG=locale (locale.c), CFLAGS+=-I lib/libc/locale, LIBADD=sbuf (shared by path).
+_LIBS = ["//lib/libsbuf:libsbuf.so.6"]
+
+cc_binary(
+    name = "locale",
+    srcs = ["locale.c", "//lib/libc:locale_headers"],
+    copts = ["-Ilib/libc/locale"],
+    deps = ["//lib/libsbuf:sbuf_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

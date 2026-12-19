@@ -311,3 +311,15 @@ filegroup(
     srcs = glob(["include/*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# The citrus iconv sources that usr.bin/mkcsmapper_static and usr.bin/mkesdb_static compile in (lib/libc/iconv on .PATH).
+exports_files(
+    [
+        "iconv/citrus_bcs.c",
+        "iconv/citrus_db_factory.c",
+        "iconv/citrus_db_hash.c",
+        "iconv/citrus_lookup_factory.c",
+        "iconv/citrus_pivot_factory.c",
+    ],
+    visibility = ["//visibility:public"],
+)

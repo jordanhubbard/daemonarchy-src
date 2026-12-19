@@ -1,0 +1,48 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/sockstat/Makefile, read by hand: PROG=sockstat, SRCS=main.c sockstat.c, LIBADD=jail xo (shared by path) and, with MK_CASPER != no
+# (//config:casper_on, default on), casper cap_net cap_netdb cap_pwd cap_sysctl and -DWITH_CASPER.
+_LIBS = [
+    "//lib/libjail:libjail.so.1",
+    "//lib/libxo/libxo:libxo.so.0",
+]
+
+_CASPER_LIBS = [
+    "//lib/libcasper/libcasper:libcasper.so.1",
+    "//lib/libcasper/services/cap_net:libcap_net.so.1",
+    "//lib/libcasper/services/cap_netdb:libcap_netdb.so.1",
+    "//lib/libcasper/services/cap_pwd:libcap_pwd.so.1",
+    "//lib/libcasper/services/cap_sysctl:libcap_sysctl.so.2",
+]
+
+cc_binary(
+    name = "sockstat",
+    srcs = ["main.c", "sockstat.c", "sockstat.h"],
+    copts = select({
+        "//config:casper_on": ["-DWITH_CASPER"],
+        "//conditions:default": [],
+    }),
+    deps = [
+        "//lib/libjail:jail_headers",
+        "//lib/libxo/libxo:xo_headers",
+    ] + select({
+        "//config:casper_on": [
+            "//lib/libcasper/libcasper:casper_headers",
+            "//lib/libcasper/services/cap_net:cap_net_headers",
+            "//lib/libcasper/services/cap_netdb:cap_netdb_headers",
+            "//lib/libcasper/services/cap_pwd:cap_pwd_headers",
+            "//lib/libcasper/services/cap_sysctl:cap_sysctl_headers",
+        ],
+        "//conditions:default": [],
+    }),
+    linkopts = select({
+        "//config:casper_on": shared_link(_LIBS + _CASPER_LIBS)[0],
+        "//conditions:default": shared_link(_LIBS)[0],
+    }),
+    additional_linker_inputs = select({
+        "//config:casper_on": _LIBS + _CASPER_LIBS,
+        "//conditions:default": _LIBS,
+    }),
+    visibility = ["//visibility:public"],
+)
