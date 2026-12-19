@@ -1,0 +1,28 @@
+load("//lib/libarchive:prog.bzl", "archive_prog")
+
+# usr.bin/unzip/Makefile, read by hand: PROG=bsdunzip, SRCS=bsdunzip.c (contrib/libarchive/unzip) and cmdline.c plus lafe_err.c lafe_getline.c
+# passphrase.c (libarchive_fe), LIBADD=archive (shared by path), CFLAGS from lib/libarchive/Makefile.inc,
+# -DBSDUNZIP_VERSION_STRING from archive.h, -I contrib/libarchive/unzip. The unzip link is install-time.
+archive_prog(
+    name = "bsdunzip",
+    version_macro = "BSDUNZIP_VERSION_STRING",
+    srcs = [
+        "//contrib/libarchive:unzip/bsdunzip.c",
+        "//contrib/libarchive:unzip/bsdunzip.h",
+        "//contrib/libarchive:unzip/bsdunzip_platform.h",
+        "//contrib/libarchive:unzip/cmdline.c",
+        "//contrib/libarchive:unzip/la_queue.h",
+        "//contrib/libarchive:libarchive_fe/lafe_err.c",
+        "//contrib/libarchive:libarchive_fe/lafe_err.h",
+        "//contrib/libarchive:libarchive_fe/lafe_getline.c",
+        "//contrib/libarchive:libarchive_fe/lafe_getline.h",
+        "//contrib/libarchive:libarchive_fe/passphrase.c",
+        "//contrib/libarchive:libarchive_fe/passphrase.h",
+        "//contrib/libarchive:libarchive_fe/lafe_platform.h",
+        "//contrib/libarchive:libarchive_fe/lafe_explicit_bzero.h",
+        "//contrib/libarchive:libarchive_fe/lafe_fnmatch.h",
+        "//contrib/libarchive:libarchive_fe/lafe_setmode.h",
+        "//contrib/libarchive:libarchive_fe/line_reader.h",
+    ],
+    extra_copts = ["-Icontrib/libarchive/unzip"],
+)

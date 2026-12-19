@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/truss/Makefile, read by hand: PROG=truss, SRCS=main.c setup.c syscall_filter.c syscalls.c, LIBADD=sysdecode (shared by path).
+_LIBS = ["//lib/libsysdecode:libsysdecode.so.5"]
+
+cc_binary(
+    name = "truss",
+    srcs = ["main.c", "setup.c", "syscall_filter.c", "syscalls.c", "extern.h", "syscall.h", "truss.h"],
+    deps = ["//lib/libsysdecode:sysdecode_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

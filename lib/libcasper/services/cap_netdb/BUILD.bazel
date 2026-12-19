@@ -1,0 +1,16 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libcasper/services/cap_netdb/Makefile, read by hand: SHLIB=cap_netdb, SHLIB_MAJOR=1 (MK_CASPER != no, default on), SRCS=cap_netdb.c,
+# LIBADD=nv (shared by path), CFLAGS+=-I. -DWITH_CASPER. Its header is installed under casper/.
+freebsd_lib(
+    name = "cap_netdb",
+    shlib_major = 1,
+    srcs = ["cap_netdb.c"],
+    hdrs = ["cap_netdb.h"],
+    copts = ["-DWITH_CASPER"],
+    deps = [
+        "//lib/libcasper/libcasper:casper_headers",
+        "//lib/libnv:nv_headers",
+    ],
+    shared_deps = ["//lib/libnv:libnv.so.1"],
+)

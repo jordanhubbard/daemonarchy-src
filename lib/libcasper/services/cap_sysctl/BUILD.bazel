@@ -1,0 +1,16 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libcasper/services/cap_sysctl/Makefile, read by hand: SHLIB=cap_sysctl, SHLIB_MAJOR=2 (MK_CASPER != no, default on), SRCS=cap_sysctl.c,
+# LIBADD=nv (shared by path), CFLAGS+=-I. -DWITH_CASPER. Its header is installed under casper/.
+freebsd_lib(
+    name = "cap_sysctl",
+    shlib_major = 2,
+    srcs = ["cap_sysctl.c"],
+    hdrs = ["cap_sysctl.h"],
+    copts = ["-DWITH_CASPER"],
+    deps = [
+        "//lib/libcasper/libcasper:casper_headers",
+        "//lib/libnv:nv_headers",
+    ],
+    shared_deps = ["//lib/libnv:libnv.so.1"],
+)

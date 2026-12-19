@@ -1,0 +1,12 @@
+# usr.bin/lorder/Makefile: SCRIPTS=lorder.sh, MAN=lorder.1. A script has no build step.
+filegroup(
+    name = "lorder",
+    srcs = ["lorder.sh"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["lorder.1"],
+    visibility = ["//visibility:public"],
+)
