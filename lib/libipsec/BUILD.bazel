@@ -40,3 +40,9 @@ freebsd_lib(
         "-DINET6",
     ],
 )
+
+# Sources other packages take from here (sbin/setkey builds pfkey.c, pfkey_dump.c and ipsec_strerror.c itself, as its Makefile does).
+exports_files(
+    ["ipsec_strerror.c", "ipsec_strerror.h", "libpfkey.h", "pfkey.c", "pfkey_dump.c"],
+    visibility = ["//visibility:public"],
+)
