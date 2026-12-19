@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/enigma/Makefile: PROG=enigma (enigma.c), LIBADD=crypt, linked shared by path as shipped. The link
+# crypt -> enigma is install-time.
+_LIBS = ["//lib/libcrypt:libcrypt.so.5"]
+
+cc_binary(
+    name = "enigma",
+    srcs = ["enigma.c"],
+    deps = ["//lib/libcrypt:crypt_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

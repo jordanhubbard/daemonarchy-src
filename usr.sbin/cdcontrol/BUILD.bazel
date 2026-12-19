@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/cdcontrol/Makefile: PROG=cdcontrol (cdcontrol.c), LIBADD=edit, linked shared by path as shipped.
+_LIBS = ["//lib/libedit:libedit.so.8"]
+
+cc_binary(
+    name = "cdcontrol",
+    srcs = ["cdcontrol.c"],
+    deps = ["//lib/libedit:edit_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

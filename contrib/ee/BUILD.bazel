@@ -1,0 +1,9 @@
+# Sources for usr.bin/ee: its Makefile has .PATH of contrib/ee.
+exports_files(
+    [
+        "ee.c",
+        "ee_version.h",
+        "new_curse.h",
+    ],
+    visibility = ["//visibility:public"],
+)

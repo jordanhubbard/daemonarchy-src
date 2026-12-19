@@ -1,3 +1,63 @@
-# The tinfow-linked less program itself is not converted here; defines.h is the FreeBSD configuration header that
-# usr.bin/lessecho includes (-I SRCTOP/usr.bin/less from Makefile.common).
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/less/Makefile and Makefile.common, read by hand: SRCS as below, all on .PATH in contrib/less;
+# CFLAGS+=-I usr.bin/less -I contrib/less; LIBADD=tinfow, linked shared by path as shipped. The scripts
+# (lesspipe.sh, zless.sh, less-osc8-open.sh), the LINKS (more, zless ...) and the manuals are install-time and not
+# built here. defines.h is also used by usr.bin/lessecho.
 exports_files(["defines.h"], visibility = ["//visibility:public"])
+
+_LIBS = ["//lib/ncurses/tinfo:libtinfow.so.9"]
+
+cc_binary(
+    name = "less",
+    srcs = [
+        "//contrib/less:hdrs",
+        "defines.h",
+        "//contrib/less:main.c",
+        "//contrib/less:screen.c",
+        "//contrib/less:brac.c",
+        "//contrib/less:ch.c",
+        "//contrib/less:charset.c",
+        "//contrib/less:cmdbuf.c",
+        "//contrib/less:command.c",
+        "//contrib/less:cvt.c",
+        "//contrib/less:decode.c",
+        "//contrib/less:evar.c",
+        "//contrib/less:edit.c",
+        "//contrib/less:filename.c",
+        "//contrib/less:forwback.c",
+        "//contrib/less:help.c",
+        "//contrib/less:ifile.c",
+        "//contrib/less:input.c",
+        "//contrib/less:jump.c",
+        "//contrib/less:lesskey_parse.c",
+        "//contrib/less:line.c",
+        "//contrib/less:linenum.c",
+        "//contrib/less:lmsg.c",
+        "//contrib/less:lsystem.c",
+        "//contrib/less:mark.c",
+        "//contrib/less:optfunc.c",
+        "//contrib/less:option.c",
+        "//contrib/less:opttbl.c",
+        "//contrib/less:os.c",
+        "//contrib/less:output.c",
+        "//contrib/less:pattern.c",
+        "//contrib/less:position.c",
+        "//contrib/less:prompt.c",
+        "//contrib/less:search.c",
+        "//contrib/less:signal.c",
+        "//contrib/less:tags.c",
+        "//contrib/less:ttyin.c",
+        "//contrib/less:version.c",
+        "//contrib/less:xbuf.c",
+    ],
+    copts = ["-Iusr.bin/less", "-Icontrib/less"],
+    deps = [
+        "//contrib/less:uni",
+        "//lib/ncurses/tinfo:tinfow_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
