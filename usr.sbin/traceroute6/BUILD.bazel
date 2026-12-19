@@ -1,0 +1,33 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/traceroute6/Makefile: PROG=traceroute6, SRCS=as.c traceroute6.c (as.c from usr.sbin/traceroute, TRACEROUTE_DISTDIR,
+# on .PATH), CFLAGS+=-DIPSEC -DHAVE_POLL -I . -I usr.sbin/traceroute, MK_CASPER (default yes): LIBADD+=casper cap_dns and
+# -DWITH_CASPER, LIBADD+=ipsec (NEEDED order casper cap_dns ipsec as shipped). BINMODE=4555 is an install step.
+_LIBS = ["//lib/libipsec:libipsec.so.4"]
+
+cc_binary(
+    name = "traceroute6",
+    srcs = [
+        "traceroute6.c",
+        "//usr.sbin/traceroute:as.c",
+        "//usr.sbin/traceroute:as.h",
+    ],
+    copts = [
+        "-DIPSEC",
+        "-DHAVE_POLL",
+        "-Iusr.sbin/traceroute6",
+        "-Iusr.sbin/traceroute",
+        "-Wno-cast-align",
+    ] + select({
+        "//config:casper_on": ["-DWITH_CASPER"],
+        "//conditions:default": [],
+    }),
+    deps = ["//lib/libipsec:ipsec_headers"],
+    linkopts = select({
+        "//config:casper_on": ["-lcasper", "-lcap_dns"],
+        "//conditions:default": [],
+    }) + shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
