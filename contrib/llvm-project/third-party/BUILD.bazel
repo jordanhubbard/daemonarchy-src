@@ -1,0 +1,6 @@
+# Third-party code vendored with LLVM that its libraries use (BAZEL-001).
+filegroup(
+    name = "siphash_headers",
+    srcs = glob(["siphash/include/**"]),
+    visibility = ["//visibility:public"],
+)

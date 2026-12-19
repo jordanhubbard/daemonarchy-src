@@ -1,3 +1,5 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
 # Sources and headers of LLD under contrib/llvm-project used by lib/clang and usr.bin/clang (BAZEL-001).
 exports_files(
     glob(["COFF/**/*.cpp", "Common/**/*.cpp", "ELF/**/*.cpp", "MachO/**/*.cpp", "tools/**/*.cpp"], allow_empty = True),
@@ -7,6 +9,20 @@ exports_files(
 # Every non-source file a compile may read: public headers, tablegen definitions and the private headers beside the sources.
 filegroup(
     name = "headers",
-    srcs = glob(["include/**", "COFF/**/*.h", "COFF/**/*.td", "Common/**/*.h", "ELF/**/*.h", "ELF/**/*.td", "MachO/**/*.h", "MachO/**/*.td", "tools/**/*.h", "tools/**/*.td"], allow_empty = True),
+    srcs = glob(["include/**", "COFF/**/*.h", "COFF/**/*.def", "COFF/**/*.inc", "COFF/**/*.td", "Common/**/*.h", "Common/**/*.def", "ELF/**/*.h", "ELF/**/*.def", "ELF/**/*.inc", "ELF/**/*.td", "MachO/**/*.h", "MachO/**/*.def", "MachO/**/*.td", "tools/**/*.h", "tools/**/*.td"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+
+
+# The tablegen definitions the generators read.
+filegroup(
+    name = "td_files",
+    srcs = glob(["**/*.td"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "hdrs",
+    textual_hdrs = [":headers"],
     visibility = ["//visibility:public"],
 )

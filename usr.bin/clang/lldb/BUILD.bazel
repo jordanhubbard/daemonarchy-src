@@ -1,0 +1,16 @@
+load("//lib/clang:llvm.bzl", "llvm_prog")
+
+# usr.bin/clang/lldb/Makefile, read by hand (lib/clang/gen_bazel.py style): PROG_CXX=lldb, SRCDIR=lldb/tools/driver, the 1 SRCS below,
+# linked as the non-bootstrap llvm.prog.mk does (private LLVM libraries, libz, libprivatezstd, execinfo, tinfow, pthread, C++ runtime).
+
+llvm_prog(
+    name = "lldb",
+    kind = "lldb",
+    srcs = [
+        "//contrib/llvm-project/lldb:tools/driver/Driver.cpp",
+    ],
+    gen = [("Options.inc", "Options.td")],
+    gen_root = "contrib/llvm-project/lldb/tools/driver",
+    copts = ["-I", "contrib/llvm-project/lldb/include"],
+    visibility = ["//visibility:public"],
+)

@@ -10,3 +10,10 @@ filegroup(
     srcs = glob(["include/**", "lib/**/*.h", "lib/**/*.def", "lib/**/*.inc", "lib/**/*.td", "utils/TableGen/**/*.h", "utils/TableGen/**/*.inc", "tools/**/*.h", "tools/**/*.def", "tools/**/*.inc"], allow_empty = True),
     visibility = ["//visibility:public"],
 )
+
+# The tablegen definitions the generators read.
+filegroup(
+    name = "td_files",
+    srcs = glob(["include/**/*.td", "lib/**/*.td", "tools/**/*.td"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)

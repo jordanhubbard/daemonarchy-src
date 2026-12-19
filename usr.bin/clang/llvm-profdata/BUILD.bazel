@@ -1,0 +1,14 @@
+load("//lib/clang:llvm.bzl", "llvm_prog")
+
+# usr.bin/clang/llvm-profdata/Makefile, read by hand (lib/clang/gen_bazel.py style): PROG_CXX=llvm-profdata, SRCDIR=llvm/tools/llvm-profdata, the 2 SRCS below,
+# linked as the non-bootstrap llvm.prog.mk does (private LLVM libraries, libz, libprivatezstd, execinfo, tinfow, pthread, C++ runtime).
+
+llvm_prog(
+    name = "llvm-profdata",
+    kind = "llvm",
+    srcs = [
+        "llvm-profdata-driver.cpp",
+        "//contrib/llvm-project/llvm:tools/llvm-profdata/llvm-profdata.cpp",
+    ],
+    visibility = ["//visibility:public"],
+)

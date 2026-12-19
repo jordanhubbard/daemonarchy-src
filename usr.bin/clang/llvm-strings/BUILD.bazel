@@ -1,0 +1,15 @@
+load("//lib/clang:llvm.bzl", "llvm_prog")
+
+# usr.bin/clang/llvm-strings/Makefile, read by hand (lib/clang/gen_bazel.py style): PROG_CXX=llvm-strings, SRCDIR=llvm/tools/llvm-strings, the 1 SRCS below,
+# linked as the non-bootstrap llvm.prog.mk does (private LLVM libraries, libz, libprivatezstd, execinfo, tinfow, pthread, C++ runtime).
+
+llvm_prog(
+    name = "llvm-strings",
+    kind = "llvm",
+    srcs = [
+        "//contrib/llvm-project/llvm:tools/llvm-strings/llvm-strings.cpp",
+    ],
+    gen = [("Opts.inc", "Opts.td")],
+    gen_root = "contrib/llvm-project/llvm/tools/llvm-strings",
+    visibility = ["//visibility:public"],
+)
