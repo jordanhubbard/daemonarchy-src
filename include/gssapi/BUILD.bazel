@@ -1,0 +1,16 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# include/gssapi: the FreeBSD <gssapi/gssapi.h> that lib/libgssapi compiles against (include/Makefile installs it).
+exports_files(["gssapi.h"])
+
+filegroup(
+    name = "headers",
+    srcs = ["gssapi.h"],
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "headers_cc",
+    hdrs = ["gssapi.h"],
+    visibility = ["//visibility:public"],
+)

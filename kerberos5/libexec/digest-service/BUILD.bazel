@@ -1,0 +1,67 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# kerberos5/libexec/digest-service/Makefile, read by hand: PROG=digest-service, SRCS=digest-service.c (crypto/heimdal/kdc, .PATH), LIBADD=hdb kdc heimipcs krb5 roken asn1 crypto heimntlm vers, CFLAGS from the
+# Makefile plus kerberos5/Makefile.inc (-DHAVE_CONFIG_H -I kerberos5/include). The shared libraries are linked by path as shipped
+# (NEEDED, no RUNPATH); vers are the static INTERNALLIB archives (LIBADD=vers sl). Man pages are not built.
+
+_LIBS = [
+    "//kerberos5/lib/libhdb:libhdb.so.11",
+    "//kerberos5/lib/libkdc:libkdc.so.11",
+    "//kerberos5/lib/libheimipcs:libprivateheimipcs.so.11",
+    "//kerberos5/lib/libkrb5:libkrb5.so.11",
+    "//kerberos5/lib/libroken:libroken.so.11",
+    "//kerberos5/lib/libasn1:libasn1.so.11",
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//kerberos5/lib/libheimntlm:libheimntlm.so.11",
+]
+
+cc_binary(
+    name = "digest-service",
+    srcs = [
+        "//crypto/heimdal:kdc/digest-service.c",
+        "//crypto/heimdal:h_kdc",
+        "//crypto/heimdal:h_lib_asn1",
+        "//crypto/heimdal:h_lib_krb5",
+        "//crypto/heimdal:h_lib_ipc",
+        "//crypto/heimdal:h_lib_wind",
+        "//crypto/heimdal:h_lib_roken",
+        "//kerberos5/include:headers",
+    ],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-Wno-absolute-value",
+        "-Icrypto/heimdal/kdc",
+        "-Icrypto/heimdal/lib/asn1",
+        "-Icrypto/heimdal/lib/krb5",
+        "-Icrypto/heimdal/lib/ipc",
+        "-Icrypto/heimdal/lib/wind",
+        "-Icrypto/heimdal/lib/roken",
+        "-Icontrib/com_err",
+        "-Icrypto/heimdal/lib",
+        "-Ikerberos5/include",
+        "-Icrypto/heimdal/include",
+        "-Icrypto/openssl/include",
+    ],
+    deps = [
+        "//kerberos5/include:openssl_headers",
+        "//kerberos5/lib/libhdb:hdb_headers",
+        "//kerberos5/lib/libkdc:kdc_headers",
+        "//kerberos5/lib/libheimipcs:heimipcs_headers",
+        "//kerberos5/lib/libkrb5:krb5_headers",
+        "//kerberos5/lib/libroken:roken_headers",
+        "//kerberos5/lib/libasn1:asn1_headers",
+        "//kerberos5/lib/libheimntlm:heimntlm_headers",
+        "//kerberos5/lib/libhx509:hx509_headers",
+        "//kerberos5/lib/libkadm5clnt:kadm5clnt_headers",
+        "//kerberos5/lib/libkafs5:kafs5_headers",
+        "//kerberos5/lib/libkadm5srv:kadm5srv_headers",
+        "//kerberos5/lib/libkadm5clnt:kadm5_staged_headers",
+        "//kerberos5/lib/libvers:vers",
+        "//kerberos5/lib/libwind:wind_headers",
+        "//lib/libcom_err:com_err_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

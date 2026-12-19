@@ -1,0 +1,93 @@
+load("//build:lib.bzl", "freebsd_lib")
+load("//kerberos5:heimdal.bzl", "asn1_gen")
+
+# kerberos5/lib/libgssapi_spnego/Makefile, read by hand: LIB=gssapi_spnego, SHLIB_MAJOR=10, LIBADD=gssapi heimbase asn1 roken,
+# LDFLAGS+= -Wl,-Bsymbolic -Wl,--no-undefined, no VERSION_MAP, SRCS as listed, resolved along make's search order: this
+# directory (freebsd_compat.c), crypto/heimdal/lib/gssapi/spnego, lib/libgssapi, then ../libgssapi_krb5 (gss_oid.c); plus the
+# files asn1_compile writes for spnego.asn1 with spnego.opt (the GEN list, without --one-code-file). CFLAGS: -I lib/gssapi
+# -I lib/gssapi/gssapi -I lib/gssapi/spnego -I lib/asn1 -I lib/libgssapi -I lib/roken -I. .
+asn1_gen(
+    name = "gen_spnego_asn1",
+    asn1 = "spnego.asn1",
+    base = "spnego_asn1",
+    opt_file = "spnego.opt",
+    srcdir = "lib/gssapi/spnego",
+    xs = [
+        "asn1_ContextFlags.x",
+        "asn1_MechType.x",
+        "asn1_MechTypeList.x",
+        "asn1_NegotiationToken.x",
+        "asn1_NegotiationTokenWin.x",
+        "asn1_NegHints.x",
+        "asn1_NegTokenInit.x",
+        "asn1_NegTokenInitWin.x",
+        "asn1_NegTokenResp.x",
+    ],
+    hxs = [
+        "spnego_asn1.hx",
+        "spnego_asn1-priv.hx",
+    ],
+)
+
+freebsd_lib(
+    name = "gssapi_spnego",
+    shlib_major = 10,
+    srcs = [
+        "//crypto/heimdal:lib/gssapi/spnego/accept_sec_context.c",
+        "//crypto/heimdal:lib/gssapi/spnego/compat.c",
+        "//crypto/heimdal:lib/gssapi/spnego/context_stubs.c",
+        "//crypto/heimdal:lib/gssapi/spnego/cred_stubs.c",
+        "//crypto/heimdal:lib/gssapi/spnego/external.c",
+        "//crypto/heimdal:lib/gssapi/spnego/init_sec_context.c",
+        ":freebsd_compat.c",
+        "//kerberos5/lib/libgssapi_krb5:gss_oid.c",
+        "spnego_asn1-priv.h",
+        "//crypto/heimdal:h_lib_gssapi",
+        "//crypto/heimdal:h_include",
+        "//crypto/heimdal:h_lib_gssapi_spnego",
+        "//crypto/heimdal:h_lib_gssapi_gssapi",
+        "//crypto/heimdal:h_lib_asn1",
+        "//crypto/heimdal:h_lib_roken",
+        "//kerberos5/include:headers",
+        "//lib/libgssapi:mech_headers",
+    ] + [
+        "asn1_ContextFlags.c",
+        "asn1_MechType.c",
+        "asn1_MechTypeList.c",
+        "asn1_NegotiationToken.c",
+        "asn1_NegotiationTokenWin.c",
+        "asn1_NegHints.c",
+        "asn1_NegTokenInit.c",
+        "asn1_NegTokenInitWin.c",
+        "asn1_NegTokenResp.c",
+    ],
+    hdrs = ["spnego_asn1.h"],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-Wno-absolute-value",
+        "-Icrypto/heimdal/lib/gssapi",
+        "-Icrypto/heimdal/lib/gssapi/gssapi",
+        "-Icrypto/heimdal/lib/gssapi/spnego",
+        "-Icrypto/heimdal/lib/asn1",
+        "-Ilib/libgssapi",
+        "-Icrypto/heimdal/lib/roken",
+        "-I$(BINDIR)/kerberos5/lib/libgssapi_spnego",
+        "-Ikerberos5/include",
+        "-Icrypto/heimdal/include",
+        "-Icrypto/openssl/include",
+    ],
+    deps = [
+        "//kerberos5/include:openssl_headers",
+        "//kerberos5/lib/libheimbase:heimbase_headers",
+        "//kerberos5/lib/libasn1:asn1_headers",
+        "//kerberos5/lib/libroken:roken_headers",
+    ],
+    shared_deps = [
+        "//lib/libgssapi:libgssapi.so.10",
+        "//kerberos5/lib/libheimbase:libheimbase.so.11",
+        "//kerberos5/lib/libasn1:libasn1.so.11",
+        "//kerberos5/lib/libroken:libroken.so.11",
+    ],
+    extra_linkopts = ["-Wl,-Bsymbolic", "-Wl,--no-undefined"],
+    visibility = ["//visibility:public"],
+)

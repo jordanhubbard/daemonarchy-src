@@ -1,0 +1,14 @@
+# contrib/com_err: the Heimdal com_err library and compile_et sources that lib/libcom_err and usr.bin/compile_et build.
+exports_files(glob([
+    "*.c",
+    "*.h",
+    "*.y",
+    "*.l",
+    "version-script.map",
+]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

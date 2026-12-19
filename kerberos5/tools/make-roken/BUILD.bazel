@@ -1,0 +1,26 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# kerberos5/tools/make-roken/Makefile, read by hand: make-roken.c is `awk -f roken.awk roken.h.in`; the program has no
+# LIBADD; CFLAGS from kerberos5/Makefile.inc (-DHAVE_CONFIG_H -I kerberos5/include).
+genrule(
+    name = "make-roken_c",
+    srcs = [
+        "//crypto/heimdal:lib/roken/roken.awk",
+        "//crypto/heimdal:lib/roken/roken.h.in",
+    ],
+    outs = ["make-roken.c"],
+    cmd = "awk -f $(location //crypto/heimdal:lib/roken/roken.awk) $(location //crypto/heimdal:lib/roken/roken.h.in) > $@",
+)
+
+cc_binary(
+    name = "make-roken",
+    srcs = [
+        "make-roken.c",
+        "//kerberos5/include:headers",
+    ],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-Ikerberos5/include",
+    ],
+    visibility = ["//visibility:public"],
+)

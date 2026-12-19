@@ -1,0 +1,42 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libsqlite3/Makefile, read by hand: LIB=sqlite3, PRIVATELIB (libprivatesqlite3.so.0, SHLIB_MAJOR?=0), LIBADD=pthread
+# (libthr, linked with -lthr as the other libraries here), SRCS=sqlite3.c from contrib/sqlite3, INCS=sqlite3.h sqlite3ext.h,
+# CFLAGS: -I contrib/sqlite3 -DUSE_PREAD=1 -DSTDC_HEADERS=1 and the HAVE_* defines listed, -D_REENTRANT=1 -DSQLITE_THREADSAFE=1
+# (the powerpc64le byte order define does not apply). No symbol map.
+freebsd_lib(
+    name = "sqlite3",
+    so_stem = "privatesqlite3",
+    shlib_major = 0,
+    srcs = ["//contrib/sqlite3:sqlite3.c"],
+    hdrs = [
+        "//contrib/sqlite3:sqlite3.h",
+        "//contrib/sqlite3:sqlite3ext.h",
+    ],
+    copts = [
+        "-Icontrib/sqlite3",
+        "-DUSE_PREAD=1",
+        "-DSTDC_HEADERS=1",
+        "-DHAVE_SYS_TYPES_H=1",
+        "-DHAVE_SYS_STAT_H=1",
+        "-DHAVE_STDLIB_H=1",
+        "-DHAVE_STRING_H=1",
+        "-DHAVE_MEMORY_H=1",
+        "-DHAVE_STRINGS_H=1",
+        "-DHAVE_INTTYPES_H=1",
+        "-DHAVE_STDINT_H=1",
+        "-DHAVE_UNISTD_H=1",
+        "-DHAVE_DLFCN_H=1",
+        "-DHAVE_USLEEP=1",
+        "-DHAVE_LOCALTIME_R=1",
+        "-DHAVE_GMTIME_R=1",
+        "-DHAVE_DECL_STRERROR_R=1",
+        "-DHAVE_STRERROR_R=1",
+        "-DHAVE_POSIX_FALLOCATE=1",
+        "-D_REENTRANT=1",
+        "-DSQLITE_THREADSAFE=1",
+    ],
+    includes = ["../../contrib/sqlite3"],
+    extra_linkopts = ["-lthr"],
+    visibility = ["//visibility:public"],
+)

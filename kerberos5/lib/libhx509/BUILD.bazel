@@ -1,0 +1,218 @@
+load("//build:lib.bzl", "freebsd_lib")
+load("//kerberos5:heimdal.bzl", "asn1_gen", "et_gen")
+
+# kerberos5/lib/libhx509/Makefile, read by hand: LIB=hx509, SHLIB_MAJOR=11, LIBADD=asn1 com_err crypto roken wind,
+# LDFLAGS+= -Wl,--no-undefined, VERSION_MAP=lib/hx509/version-script.map, INCS=hx509-private.h hx509-protos.h hx509.h
+# hx509_err.h ocsp_asn1.h pkcs10_asn1.h crmf_asn1.h, SRCS as listed (crypto/heimdal/lib/hx509, .PATH) plus hx509_err.c from
+# compile_et, sel-gram.c/sel-lex.c from yacc -d and lex, and the files asn1_compile writes for ocsp.asn1 (with ocsp.opt) and
+# pkcs10.asn1 (with pkcs10.opt). crmf.asn1 is generated as the Makefile's GEN does (its header is an INCS file); no source of
+# the library uses its code files. CFLAGS: -I lib/hx509 -I lib/hx509/ref -I lib/asn1 -I lib/wind -I lib/roken -I contrib/com_err
+# -I. -DOPENSSL_API_COMPAT=0x10100000L (and kerberos5/Makefile.inc's -DHAVE_CONFIG_H -I kerberos5/include).
+_H = "//crypto/heimdal:lib/hx509/"
+
+et_gen("lib/hx509/hx509_err.et")
+
+asn1_gen(
+    name = "gen_ocsp_asn1",
+    asn1 = "ocsp.asn1",
+    base = "ocsp_asn1",
+    opt_file = "ocsp.opt",
+    srcdir = "lib/hx509",
+    xs = [
+        "asn1_OCSPBasicOCSPResponse.x",
+        "asn1_OCSPCertID.x",
+        "asn1_OCSPCertStatus.x",
+        "asn1_OCSPInnerRequest.x",
+        "asn1_OCSPKeyHash.x",
+        "asn1_OCSPRequest.x",
+        "asn1_OCSPResponderID.x",
+        "asn1_OCSPResponse.x",
+        "asn1_OCSPResponseBytes.x",
+        "asn1_OCSPResponseData.x",
+        "asn1_OCSPResponseStatus.x",
+        "asn1_OCSPSignature.x",
+        "asn1_OCSPSingleResponse.x",
+        "asn1_OCSPTBSRequest.x",
+        "asn1_OCSPVersion.x",
+        "asn1_id_pkix_ocsp.x",
+        "asn1_id_pkix_ocsp_basic.x",
+        "asn1_id_pkix_ocsp_nonce.x",
+    ],
+    hxs = [
+        "ocsp_asn1.hx",
+        "ocsp_asn1-priv.hx",
+    ],
+)
+
+asn1_gen(
+    name = "gen_pkcs10_asn1",
+    asn1 = "pkcs10.asn1",
+    base = "pkcs10_asn1",
+    opt_file = "pkcs10.opt",
+    srcdir = "lib/hx509",
+    xs = [
+        "asn1_CertificationRequestInfo.x",
+        "asn1_CertificationRequest.x",
+    ],
+    hxs = [
+        "pkcs10_asn1.hx",
+        "pkcs10_asn1-priv.hx",
+    ],
+)
+
+asn1_gen(
+    name = "gen_crmf_asn1",
+    asn1 = "crmf.asn1",
+    base = "crmf_asn1",
+    srcdir = "lib/hx509",
+    xs = [
+        "asn1_CRMFRDNSequence.x",
+        "asn1_CertReqMessages.x",
+        "asn1_CertReqMsg.x",
+        "asn1_CertRequest.x",
+        "asn1_CertTemplate.x",
+        "asn1_Controls.x",
+        "asn1_PBMParameter.x",
+        "asn1_PKMACValue.x",
+        "asn1_POPOPrivKey.x",
+        "asn1_POPOSigningKey.x",
+        "asn1_POPOSigningKeyInput.x",
+        "asn1_ProofOfPossession.x",
+        "asn1_SubsequentMessage.x",
+    ],
+    hxs = [
+        "crmf_asn1.hx",
+        "crmf_asn1-priv.hx",
+    ],
+)
+
+genrule(
+    name = "gen_sel_gram",
+    srcs = [_H + "sel-gram.y"],
+    outs = [
+        "sel-gram.c",
+        "sel-gram.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location sel-gram.c) $<",
+)
+
+genrule(
+    name = "gen_sel_lex",
+    srcs = [
+        _H + "sel-lex.l",
+        "sel-gram.h",
+    ],
+    outs = ["sel-lex.c"],
+    cmd = "/usr/bin/lex -o $@ $(location %ssel-lex.l)" % _H,
+)
+
+freebsd_lib(
+    name = "hx509",
+    shlib_major = 11,
+    srcs = [_H + f for f in [
+        "ca.c",
+        "cert.c",
+        "cms.c",
+        "collector.c",
+        "crypto.c",
+        "doxygen.c",
+        "error.c",
+        "env.c",
+        "file.c",
+        "sel.c",
+        "keyset.c",
+        "ks_dir.c",
+        "ks_file.c",
+        "ks_mem.c",
+        "ks_null.c",
+        "ks_p11.c",
+        "ks_p12.c",
+        "ks_keychain.c",
+        "lock.c",
+        "name.c",
+        "peer.c",
+        "print.c",
+        "softp11.c",
+        "req.c",
+        "revoke.c",
+    ]] + [
+        "hx509_err.c",
+        "sel-gram.c",
+        "sel-lex.c",
+    ] + [
+        "asn1_%s.c" % n
+        for n in [
+        "OCSPBasicOCSPResponse",
+        "OCSPCertID",
+        "OCSPCertStatus",
+        "OCSPInnerRequest",
+        "OCSPKeyHash",
+        "OCSPRequest",
+        "OCSPResponderID",
+        "OCSPResponse",
+        "OCSPResponseBytes",
+        "OCSPResponseData",
+        "OCSPResponseStatus",
+        "OCSPSignature",
+        "OCSPSingleResponse",
+        "OCSPTBSRequest",
+        "OCSPVersion",
+        "id_pkix_ocsp",
+        "id_pkix_ocsp_basic",
+        "id_pkix_ocsp_nonce",
+        "CertificationRequestInfo",
+        "CertificationRequest",
+        ]
+    ] + [
+        "//crypto/heimdal:h_lib_hx509",
+        "//crypto/heimdal:h_lib_asn1",
+        "//crypto/heimdal:h_lib_wind",
+        "//crypto/heimdal:h_lib_roken",
+        "//crypto/heimdal:ref_hx509",
+        "//kerberos5/include:headers",
+        "ocsp_asn1-priv.h",
+        "pkcs10_asn1-priv.h",
+        "sel-gram.h",
+    ],
+    hdrs = [
+        _H + "hx509-private.h",
+        _H + "hx509-protos.h",
+        _H + "hx509.h",
+        "hx509_err.h",
+        "ocsp_asn1.h",
+        "pkcs10_asn1.h",
+        "crmf_asn1.h",
+    ],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-Wno-absolute-value",
+        "-DOPENSSL_API_COMPAT=0x10100000L",
+        "-Icrypto/heimdal/lib/hx509",
+        "-Icrypto/heimdal/lib/hx509/ref",
+        "-Icrypto/heimdal/lib/asn1",
+        "-Icrypto/heimdal/lib/wind",
+        "-Icrypto/heimdal/lib/roken",
+        "-Icontrib/com_err",
+        "-Ikerberos5/include",
+        "-Icrypto/openssl/include",
+        "-I$(BINDIR)/kerberos5/lib/libhx509",
+    ],
+    includes = [".", "../../../crypto/heimdal/lib/hx509"],
+    deps = [
+        "//kerberos5/include:openssl_headers",
+        "//kerberos5/lib/libasn1:asn1_headers",
+        "//kerberos5/lib/libwind:wind_headers",
+        "//kerberos5/lib/libroken:roken_headers",
+        "//lib/libcom_err:com_err_headers",
+    ],
+    extra_linkopts = ["-Wl,--no-undefined"],
+    shared_deps = [
+        "//kerberos5/lib/libasn1:libasn1.so.11",
+        "//lib/libcom_err:libcom_err.so.5",
+        "//secure/lib/libcrypto:libcrypto.so.35",
+        "//kerberos5/lib/libroken:libroken.so.11",
+        "//kerberos5/lib/libwind:libwind.so.11",
+    ],
+    version_map = _H + "version-script.map",
+    visibility = ["//visibility:public"],
+)

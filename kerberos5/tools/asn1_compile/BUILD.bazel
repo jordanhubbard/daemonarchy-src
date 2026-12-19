@@ -1,0 +1,81 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# kerberos5/tools/asn1_compile/Makefile, read by hand: PROG=asn1_compile, SRCS=asn1parse.y gen.c gen_copy.c gen_decode.c
+# gen_encode.c gen_free.c gen_glue.c gen_length.c gen_seq.c gen_template.c hash.c lex.l main.c roken.h symbol.c (the
+# sources are in crypto/heimdal/lib/asn1, .PATH), LIBADD=vers, LDADD=libroken.a, CFLAGS+= -I lib/roken -I lib/asn1 -I.
+# asn1parse.c/.h are yacc -d output and lex.c is lex output (the Makefile's suffix rules), roken.h comes from make-roken.
+# A generator that runs on the build host: it links the static libroken.a (and so, as libroken.a needs crypt(3), the shared
+# libcrypt, as the system libc does for the Makefile's link).
+_A = "//crypto/heimdal:lib/asn1/"
+
+genrule(
+    name = "gen_roken_h",
+    tools = ["//kerberos5/tools/make-roken"],
+    outs = ["roken.h"],
+    cmd = "$(location //kerberos5/tools/make-roken) > $@",
+)
+
+genrule(
+    name = "gen_asn1parse",
+    srcs = [_A + "asn1parse.y"],
+    outs = [
+        "asn1parse.c",
+        "asn1parse.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location asn1parse.c) $<",
+)
+
+genrule(
+    name = "gen_lex",
+    srcs = [
+        _A + "lex.l",
+        "asn1parse.h",
+    ],
+    outs = ["lex.c"],
+    cmd = "/usr/bin/lex -o $@ $(location %slex.l)" % _A,
+)
+
+_CRYPT = ["//lib/libcrypt:libcrypt.so.5"]
+
+cc_binary(
+    name = "asn1_compile",
+    srcs = [
+        "asn1parse.c",
+        "asn1parse.h",
+        "lex.c",
+        "roken.h",
+        "//crypto/heimdal:h_lib_asn1",
+        "//crypto/heimdal:h_lib_roken",
+        "//kerberos5/include:headers",
+    ] + [_A + f for f in [
+        "gen.c",
+        "gen_copy.c",
+        "gen_decode.c",
+        "gen_encode.c",
+        "gen_free.c",
+        "gen_glue.c",
+        "gen_length.c",
+        "gen_seq.c",
+        "gen_template.c",
+        "hash.c",
+        "main.c",
+        "symbol.c",
+    ]],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-Wno-absolute-value",
+        "-Ikerberos5/include",
+        "-Icrypto/heimdal/lib/roken",
+        "-Icrypto/heimdal/lib/asn1",
+        "-I$(BINDIR)/kerberos5/tools/asn1_compile",
+    ],
+    deps = [
+        "//kerberos5/lib/libroken:roken",
+        "//kerberos5/lib/libvers:vers",
+        "//kerberos5/include:openssl_headers",
+    ],
+    linkopts = shared_link(_CRYPT)[0],
+    additional_linker_inputs = shared_link(_CRYPT)[1],
+    visibility = ["//visibility:public"],
+)

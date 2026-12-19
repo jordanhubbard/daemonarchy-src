@@ -1,0 +1,77 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# kerberos5/lib/libkdc/Makefile, read by hand: LIB=kdc, SHLIB_MAJOR=11, LIBADD=roken hdb hx509 krb5 heimntlm asn1 crypto,
+# LDFLAGS+= -Wl,--no-undefined, VERSION_MAP=kdc/version-script.map, INCS=kdc.h kdc-protos.h, KRB5INCS=windc_plugin.h,
+# SRCS as listed (crypto/heimdal/kdc, .PATH), CFLAGS+= -I lib/roken -I lib/krb5 -I lib/hdb -I kdc -I contrib/com_err
+# -DOPENSSL_API_COMPAT=0x10100000L.
+_D = "//crypto/heimdal:kdc/"
+
+freebsd_lib(
+    name = "kdc",
+    shlib_major = 11,
+    srcs = [_D + f for f in [
+        "default_config.c",
+        "set_dbinfo.c",
+        "digest.c",
+        "kerberos5.c",
+        "krb5tgs.c",
+        "pkinit.c",
+        "log.c",
+        "misc.c",
+        "kx509.c",
+        "process.c",
+        "windc.c",
+    ]] + [
+        "//crypto/heimdal:h_kdc",
+        "//crypto/heimdal:h_lib_roken",
+        "//crypto/heimdal:h_lib_krb5",
+        "//crypto/heimdal:h_lib_hdb",
+        "//crypto/heimdal:h_lib_asn1",
+        "//crypto/heimdal:h_lib_hx509",
+        "//crypto/heimdal:h_lib_ntlm",
+        "//crypto/heimdal:h_lib_wind",
+        "//kerberos5/include:headers",
+    ],
+    hdrs = [
+        _D + "kdc.h",
+        _D + "kdc-protos.h",
+        _D + "windc_plugin.h",
+    ],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-Wno-absolute-value",
+        "-DOPENSSL_API_COMPAT=0x10100000L",
+        "-Icrypto/heimdal/lib/roken",
+        "-Icrypto/heimdal/lib/krb5",
+        "-Icrypto/heimdal/lib/hdb",
+        "-Icrypto/heimdal/kdc",
+        "-Icontrib/com_err",
+        "-Ikerberos5/include",
+        "-Icrypto/heimdal/include",
+        "-Icrypto/openssl/include",
+    ],
+    includes = ["../../../crypto/heimdal/kdc"],
+    deps = [
+        "//kerberos5/include:openssl_headers",
+        "//kerberos5/lib/libhdb:hdb_headers",
+        "//kerberos5/lib/libhx509:hx509_headers",
+        "//kerberos5/lib/libkrb5:krb5_headers",
+        "//kerberos5/lib/libheimntlm:heimntlm_headers",
+        "//kerberos5/lib/libasn1:asn1_headers",
+        "//kerberos5/lib/libwind:wind_headers",
+        "//kerberos5/lib/libroken:roken_headers",
+        "//lib/libcom_err:com_err_headers",
+    ],
+    extra_linkopts = ["-Wl,--no-undefined"],
+    shared_deps = [
+        "//kerberos5/lib/libroken:libroken.so.11",
+        "//kerberos5/lib/libhdb:libhdb.so.11",
+        "//kerberos5/lib/libhx509:libhx509.so.11",
+        "//kerberos5/lib/libkrb5:libkrb5.so.11",
+        "//kerberos5/lib/libheimntlm:libheimntlm.so.11",
+        "//kerberos5/lib/libasn1:libasn1.so.11",
+        "//secure/lib/libcrypto:libcrypto.so.35",
+    ],
+    version_map = _D + "version-script.map",
+    visibility = ["//visibility:public"],
+)
