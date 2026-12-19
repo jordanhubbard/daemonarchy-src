@@ -1,0 +1,2 @@
+# Source of ldns-host, built as host(1) by usr.bin/host.
+exports_files(["ldns-host.c"], visibility = ["//visibility:public"])

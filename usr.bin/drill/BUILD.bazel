@@ -1,0 +1,35 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/drill/Makefile, read by hand: PROG=drill, SRCS=drill.c drill_util.c error.c root.c work.c chasetrace.c
+# dnssec.c securetrace.c (contrib/ldns/drill, .PATH); CFLAGS -I contrib/ldns -I contrib/ldns/ldns
+# -DLDNS_TRUST_ANCHOR_FILE="/etc/unbound/root.key"; LIBADD=ldns crypto, linked shared by path as shipped.
+_LIBS = [
+    "//lib/libldns:libprivateldns.so.5",
+    "//secure/lib/libcrypto:libcrypto.so.35",
+]
+
+cc_binary(
+    name = "drill",
+    srcs = [
+        "//contrib/ldns:drill/chasetrace.c",
+        "//contrib/ldns:drill/dnssec.c",
+        "//contrib/ldns:drill/drill.c",
+        "//contrib/ldns:drill/drill.h",
+        "//contrib/ldns:drill/drill_util.c",
+        "//contrib/ldns:drill/drill_util.h",
+        "//contrib/ldns:drill/error.c",
+        "//contrib/ldns:drill/root.c",
+        "//contrib/ldns:drill/securetrace.c",
+        "//contrib/ldns:drill/work.c",
+    ],
+    copts = [
+        "-Icontrib/ldns",
+        "-Icontrib/ldns/ldns",
+        "-DLDNS_TRUST_ANCHOR_FILE=\\\"/etc/unbound/root.key\\\"",
+    ],
+    deps = ["//lib/libldns:ldns_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
