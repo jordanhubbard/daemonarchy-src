@@ -1,12 +1,12 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
 
 # usr.sbin/kbdcontrol/Makefile: SRCS=kbdcontrol.c lex.l, CFLAGS+=-I${.CURDIR} -DCOMPAT_FREEBSD13 (BOOTSTRAPPING
-# is not defined). The .l.c rule in share/mk/sys.mk is `lex -t`, so the generated source is a genrule here.
+# is not defined). bsd.dep.mk runs `lex -o lex.c lex.l` for the .l file, so the generated source is a genrule here.
 genrule(
     name = "lex_c",
     srcs = ["lex.l"],
     outs = ["lex.c"],
-    cmd = "/usr/bin/lex -t $(location lex.l) > $@",
+    cmd = "/usr/bin/lex -o $@ $(location lex.l)",
 )
 
 cc_binary(

@@ -1,0 +1,40 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/bluetooth/sdpd/Makefile: SRCS=audio_sink.c audio_source.c bgd.c dun.c ftrn.c gn.c irmc.c irmc_command.c lan.c
+# log.c main.c nap.c opush.c panu.c profile.c provider.c sar.c scr.c sd.c server.c sp.c srr.c ssar.c ssr.c sur.c uuid.c,
+# CFLAGS+=-I${.CURDIR}, no LIBADD.
+cc_binary(
+    name = "sdpd",
+    srcs = [
+        "audio_sink.c",
+        "audio_source.c",
+        "bgd.c",
+        "dun.c",
+        "ftrn.c",
+        "gn.c",
+        "irmc.c",
+        "irmc_command.c",
+        "lan.c",
+        "log.c",
+        "main.c",
+        "nap.c",
+        "opush.c",
+        "panu.c",
+        "profile.c",
+        "provider.c",
+        "sar.c",
+        "scr.c",
+        "sd.c",
+        "server.c",
+        "sp.c",
+        "srr.c",
+        "ssar.c",
+        "ssr.c",
+        "sur.c",
+        "uuid.c",
+    ] + glob(["*.h"]),
+    copts = [
+        "-Iusr.sbin/bluetooth/sdpd",
+    ],
+    visibility = ["//visibility:public"],
+)

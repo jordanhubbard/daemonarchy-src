@@ -1,0 +1,31 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/bluetooth/hccontrol/Makefile: SRCS=send_recv.c link_policy.c link_control.c le.c host_controller_baseband.c
+# info.c status.c node.c hccontrol.c util.c adv_data.c, LIBADD=bluetooth. Libraries linked shared, by path, as shipped.
+_LIBS = [
+    "//lib/libbluetooth:libbluetooth.so.4",
+]
+
+cc_binary(
+    name = "hccontrol",
+    srcs = [
+        "adv_data.c",
+        "hccontrol.c",
+        "host_controller_baseband.c",
+        "info.c",
+        "le.c",
+        "link_control.c",
+        "link_policy.c",
+        "node.c",
+        "send_recv.c",
+        "status.c",
+        "util.c",
+    ] + glob(["*.h"]),
+    deps = [
+        "//lib/libbluetooth:bluetooth_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

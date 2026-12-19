@@ -1,0 +1,11 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/lpr/chkprintcap/Makefile: PROG=chkprintcap, SRCS=chkprintcap.c skimprintcap.c, LIBADD=lpr (the internal static library in ../common_source), CFLAGS+=-I../common_source;
+# usr.sbin/lpr/Makefile.inc adds -DINET6 (MK_INET6_SUPPORT, on by default). The setgid install modes are install steps.
+cc_binary(
+    name = "chkprintcap",
+    srcs = ["chkprintcap.c", "skimprintcap.c", "skimprintcap.h"],
+    copts = ["-DINET6"],
+    deps = ["//usr.sbin/lpr/common_source:lpr"],
+    visibility = ["//visibility:public"],
+)

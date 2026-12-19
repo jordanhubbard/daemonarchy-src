@@ -1,0 +1,21 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/flowctl/Makefile: PROG=flowctl, SRCS=flowctl.c, LIBADD=netgraph, CFLAGS+=-DINET6 -DINET
+# -Wno-error=unused-but-set-variable (MK_INET6_SUPPORT and MK_INET_SUPPORT are on by default). Library linked
+# shared, by path, as shipped.
+_LIBS = ["//lib/libnetgraph:libnetgraph.so.4"]
+
+cc_binary(
+    name = "flowctl",
+    srcs = ["flowctl.c"],
+    copts = [
+        "-DINET6",
+        "-DINET",
+        "-Wno-error=unused-but-set-variable",
+    ],
+    deps = ["//lib/libnetgraph:netgraph_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
