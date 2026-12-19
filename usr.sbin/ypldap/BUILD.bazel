@@ -1,0 +1,48 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/ypldap/Makefile: PROG=ypldap, SRCS=parse.y ypldap.c log.c ldapclient.c entries.c yp.c aldap.c ber.c ypldap_dns.c,
+# CFLAGS+=-I. -I contrib/pf/libevent -I lib/libopenbsd, LIBADD=openbsd event1 util rpcsvc (openbsd is an INTERNALLIB, linked in
+# from source; event1, util and rpcsvc linked shared by path, as shipped). parse.y goes through `yacc -d -o parse.c` (the
+# default YFLAGS=-d of share/mk/sys.mk, which also makes parse.h).
+genrule(
+    name = "parse_c",
+    srcs = ["parse.y"],
+    outs = [
+        "parse.c",
+        "parse.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location parse.c) $(location parse.y)",
+)
+
+_LIBS = [
+    "//lib/libevent1:libprivateevent1.so.1",
+    "//lib/libutil:libutil.so.10",
+    "//lib/librpcsvc:librpcsvc.so.5",
+]
+
+cc_binary(
+    name = "ypldap",
+    srcs = [
+        "aldap.c",
+        "ber.c",
+        "entries.c",
+        "ldapclient.c",
+        "log.c",
+        "yp.c",
+        "ypldap.c",
+        "ypldap_dns.c",
+        ":parse_c",
+    ] + glob(["*.h"]),
+    copts = [
+        "-Iusr.sbin/ypldap",
+        "-Wno-unused-parameter",
+    ],
+    deps = [
+        "//lib/libevent1:event1_headers",
+        "//lib/libopenbsd:openbsd",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
