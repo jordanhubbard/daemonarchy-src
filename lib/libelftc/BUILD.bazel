@@ -1,0 +1,38 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# lib/libelftc/Makefile, read by hand: LIB=elftc, INTERNALLIB (a static archive only), SRCS=elftc_bfdtarget.c
+# elftc_copyfile.c elftc_demangle.c elftc_reloc_type_str.c elftc_set_timestamps.c elftc_string_table.c
+# elftc_timestamp.c elftc_version.c libelftc_bfdtarget.c libelftc_dem_arm.c libelftc_dem_gnu2.c libelftc_dem_gnu3.c
+# libelftc_hash.c libelftc_vstr.c. elftc_version.c is in this directory, the rest on .PATH in
+# contrib/elftoolchain/libelftc. CFLAGS+=-I contrib/elftoolchain/libelftc -I contrib/elftoolchain/common -I. (the
+# sys/elf_common.h link the Makefile makes is the same file as the system header's source, which is used here).
+cc_library(
+    name = "elftc",
+    srcs = [
+        "elftc_version.c",
+        "//contrib/elftoolchain:libelf_inputs",
+        "//contrib/elftoolchain/libelftc:elftc_bfdtarget.c",
+        "//contrib/elftoolchain/libelftc:elftc_copyfile.c",
+        "//contrib/elftoolchain/libelftc:elftc_demangle.c",
+        "//contrib/elftoolchain/libelftc:elftc_reloc_type_str.c",
+        "//contrib/elftoolchain/libelftc:elftc_set_timestamps.c",
+        "//contrib/elftoolchain/libelftc:elftc_string_table.c",
+        "//contrib/elftoolchain/libelftc:elftc_timestamp.c",
+        "//contrib/elftoolchain/libelftc:libelftc_bfdtarget.c",
+        "//contrib/elftoolchain/libelftc:libelftc_dem_arm.c",
+        "//contrib/elftoolchain/libelftc:libelftc_dem_gnu2.c",
+        "//contrib/elftoolchain/libelftc:libelftc_dem_gnu3.c",
+        "//contrib/elftoolchain/libelftc:libelftc_hash.c",
+        "//contrib/elftoolchain/libelftc:libelftc_vstr.c",
+    ],
+    hdrs = ["//contrib/elftoolchain/libelftc:hdrs"],
+    copts = [
+        "-Icontrib/elftoolchain/libelftc",
+        "-Icontrib/elftoolchain/common",
+    ],
+    includes = [
+        "../../contrib/elftoolchain/common",
+        "../../contrib/elftoolchain/libelftc",
+    ],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/bluetooth/bthost/Makefile, read by hand: PROG=bthost (bthost.c), LIBADD=bluetooth (linked shared by path).
+_LIBS = ["//lib/libbluetooth:libbluetooth.so.4"]
+
+cc_binary(
+    name = "bthost",
+    srcs = ["bthost.c"],
+    deps = ["//lib/libbluetooth:bluetooth_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["bthost.1"],
+    visibility = ["//visibility:public"],
+)

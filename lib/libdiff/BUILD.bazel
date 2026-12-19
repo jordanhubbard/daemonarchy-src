@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# lib/libdiff/Makefile, read by hand: LIB=diff, INTERNALLIB (a static archive only, no shared object), SRCS=
+# diff_atomize_text.c diff_main.c diff_myers.c diff_patience.c diff_output.c diff_output_plain.c diff_output_unidiff.c
+# diff_output_edscript.c, all found on .PATH in contrib/libdiff/lib (none is in lib/libdiff), no LIBADD,
+# CFLAGS+=-I contrib/libdiff/compat/include -I contrib/libdiff/include. usr.bin/diff links it statically.
+cc_library(
+    name = "diff",
+    srcs = [
+        "//contrib/libdiff:compat_hdrs",
+        "//contrib/libdiff:lib/diff_atomize_text.c",
+        "//contrib/libdiff:lib/diff_main.c",
+        "//contrib/libdiff:lib/diff_myers.c",
+        "//contrib/libdiff:lib/diff_output.c",
+        "//contrib/libdiff:lib/diff_output_edscript.c",
+        "//contrib/libdiff:lib/diff_output_plain.c",
+        "//contrib/libdiff:lib/diff_output_unidiff.c",
+        "//contrib/libdiff:lib/diff_patience.c",
+        "//contrib/libdiff:lib_hdrs",
+    ],
+    hdrs = ["//contrib/libdiff:include_hdrs"],
+    copts = [
+        "-Icontrib/libdiff/compat/include",
+        "-Icontrib/libdiff/include",
+    ],
+    includes = ["../../contrib/libdiff/include"],
+    visibility = ["//visibility:public"],
+)

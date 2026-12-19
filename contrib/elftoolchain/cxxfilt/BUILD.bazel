@@ -1,0 +1,8 @@
+# Source and manual of usr.bin/cxxfilt (its Makefile has .PATH of contrib/elftoolchain/cxxfilt).
+exports_files(
+    [
+        "c++filt.1",
+        "cxxfilt.c",
+    ],
+    visibility = ["//visibility:public"],
+)

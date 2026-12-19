@@ -1,0 +1,29 @@
+# libelftc sources for lib/libelftc (its Makefile has .PATH of contrib/elftoolchain/libelftc, -I of it and of
+# contrib/elftoolchain/common). elftc_version.c is not here: lib/libelftc has its own and it comes first on the path.
+exports_files(
+    [
+        "elftc_bfdtarget.c",
+        "elftc_copyfile.c",
+        "elftc_demangle.c",
+        "elftc_reloc_type_str.c",
+        "elftc_set_timestamps.c",
+        "elftc_string_table.c",
+        "elftc_timestamp.c",
+        "libelftc_bfdtarget.c",
+        "libelftc_dem_arm.c",
+        "libelftc_dem_gnu2.c",
+        "libelftc_dem_gnu3.c",
+        "libelftc_hash.c",
+        "libelftc_vstr.c",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hdrs",
+    srcs = [
+        "_libelftc.h",
+        "libelftc.h",
+    ],
+    visibility = ["//visibility:public"],
+)

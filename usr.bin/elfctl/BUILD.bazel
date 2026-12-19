@@ -1,0 +1,31 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/elfctl/Makefile, read by hand: PROG=elfctl (elfctl.c), LIBADD=elftc elf: libelf linked shared by path as
+# shipped, libelftc (internal) from source as a static archive. CFLAGS+=-I contrib/elftoolchain/libelftc and /common.
+_LIBS = ["//lib/libelf:libelf.so.2"]
+
+cc_binary(
+    name = "elfctl",
+    srcs = [
+        "elfctl.c",
+        "//contrib/elftoolchain:libelf_inputs",
+    ],
+    copts = [
+        "-Icontrib/elftoolchain/libelftc",
+        "-Icontrib/elftoolchain/common",
+    ],
+    deps = [
+        "//lib/libelf:elf_headers",
+        "//lib/libelftc:elftc",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["elfctl.1"],
+    visibility = ["//visibility:public"],
+)

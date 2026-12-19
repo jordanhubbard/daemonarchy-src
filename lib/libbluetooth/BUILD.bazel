@@ -1,0 +1,15 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libbluetooth/Makefile, read by hand: LIB=bluetooth, SHLIB_MAJOR=4, SRCS=bluetooth.c dev.c hci.c, INCS=bluetooth.h,
+# no LIBADD, no symbol map, CFLAGS+=-I.CURDIR -I SRCTOP/sys (the netgraph/bluetooth headers come from the system
+# include path here). The hosts and protocols files (CONFS) are not built.
+freebsd_lib(
+    name = "bluetooth",
+    shlib_major = 4,
+    srcs = [
+        "bluetooth.c",
+        "dev.c",
+        "hci.c",
+    ],
+    hdrs = ["bluetooth.h"],
+)
