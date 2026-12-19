@@ -1,0 +1,41 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/delegate/Makefile, read by hand: ATF_TESTS_KSH93 (2); 24 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/delegate with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/delegate",
+    ksh93 = {
+        "zfs_allow_test": "zfs_allow_test.sh",
+        "zfs_unallow_test": "zfs_unallow_test.sh",
+    },
+    files = [
+        "cleanup.ksh",
+        "delegate.cfg",
+        "delegate_common.kshlib",
+        "setup.ksh",
+        "zfs_allow_001_pos.ksh",
+        "zfs_allow_002_pos.ksh",
+        "zfs_allow_003_pos.ksh",
+        "zfs_allow_004_pos.ksh",
+        "zfs_allow_005_pos.ksh",
+        "zfs_allow_006_pos.ksh",
+        "zfs_allow_007_pos.ksh",
+        "zfs_allow_008_pos.ksh",
+        "zfs_allow_009_neg.ksh",
+        "zfs_allow_010_pos.ksh",
+        "zfs_allow_011_neg.ksh",
+        "zfs_allow_012_neg.ksh",
+        "zfs_unallow_001_pos.ksh",
+        "zfs_unallow_002_pos.ksh",
+        "zfs_unallow_003_pos.ksh",
+        "zfs_unallow_004_pos.ksh",
+        "zfs_unallow_005_pos.ksh",
+        "zfs_unallow_006_pos.ksh",
+        "zfs_unallow_007_neg.ksh",
+        "zfs_unallow_008_neg.ksh",
+    ],
+    metadata = {
+        "zfs_allow_test": ["required_user=root", "is_exclusive=true"],
+        "zfs_unallow_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

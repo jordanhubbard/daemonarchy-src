@@ -1,0 +1,31 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.sbin/nmtree/tests/Makefile, read by hand: ATF_TESTS_SH (1); 10 data files (testsFILES) installed in /usr/tests/usr.sbin/nmtree with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.sbin/nmtree",
+    sh = {
+        "nmtree_test": "//contrib/netbsd-tests:usr.sbin/mtree/t_mtree.sh",
+    },
+    gen_data = {
+        "mtree_d_create.out": {
+            "srcs": ["//contrib/netbsd-tests:usr.sbin/mtree/mtree_d_create.out"],
+            "cmd": "sed -e 's/sha256/sha256digest/g' < $< > $@",
+        },
+        "netbsd6_d_create.out": {
+            "srcs": ["//contrib/netbsd-tests:usr.sbin/mtree/netbsd6_d_create.out"],
+            "cmd": "sed -e 's/sha256/sha256digest/g' < $< > $@",
+        },
+    },
+    files = [
+        "//contrib/netbsd-tests:usr.sbin/mtree/d_convert.in",
+        "//contrib/netbsd-tests:usr.sbin/mtree/d_convert_C.out",
+        "//contrib/netbsd-tests:usr.sbin/mtree/d_convert_C_S.out",
+        "//contrib/netbsd-tests:usr.sbin/mtree/d_convert_D.out",
+        "//contrib/netbsd-tests:usr.sbin/mtree/d_convert_D_S.out",
+        "//contrib/netbsd-tests:usr.sbin/mtree/d_merge.in",
+        "//contrib/netbsd-tests:usr.sbin/mtree/d_merge_C_M.out",
+        "//contrib/netbsd-tests:usr.sbin/mtree/d_merge_C_M_S.out",
+        "mtree_d_create.out",
+        "netbsd6_d_create.out",
+    ],
+)

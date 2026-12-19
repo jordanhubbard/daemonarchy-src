@@ -1,0 +1,7 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/bmake/tests/sysmk/Makefile, read by hand: TESTS_SUBDIRS t0 t1 t2; 0 data files (testsFILES) installed in /usr/tests/usr.bin/bmake/sysmk with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/bmake/sysmk",
+    subdirs = ["t0", "t1", "t2"],
+)

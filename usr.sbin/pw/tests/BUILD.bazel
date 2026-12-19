@@ -1,0 +1,61 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.sbin/pw/tests/Makefile, read by hand: PROGS=crypt (LIBADD=crypt, installed in TESTSDIR), ATF_TESTS_C=pw_unit_test (SRCS pw_unit_test.c pw_utils.c
+# strtounum.c from .PATH usr.sbin/pw, LIBADD=util, CFLAGS -I usr.sbin/pw), ATF_TESTS_SH=pw_test pw_etcdir_test pw_lock_test pw_config_test pw_groupadd_test
+# pw_groupdel_test pw_groupmod_test pw_groupshow_test pw_useradd_test pw_userdel_test pw_usermod_test pw_usernext_test pw_usershow_test (each with
+# TEST_METADATA required_user="root"), and the data files group helper_functions.shin master.passwd pw.conf pw-modified.conf.
+atf_tests(
+    testsdir = "/usr/tests/usr.sbin/pw",
+    sh = {
+        "pw_config_test": "pw_config_test.sh",
+        "pw_etcdir_test": "pw_etcdir_test.sh",
+        "pw_groupadd_test": "pw_groupadd_test.sh",
+        "pw_groupdel_test": "pw_groupdel_test.sh",
+        "pw_groupmod_test": "pw_groupmod_test.sh",
+        "pw_groupshow_test": "pw_groupshow_test.sh",
+        "pw_lock_test": "pw_lock_test.sh",
+        "pw_test": "pw_test.sh",
+        "pw_useradd_test": "pw_useradd_test.sh",
+        "pw_userdel_test": "pw_userdel_test.sh",
+        "pw_usermod_test": "pw_usermod_test.sh",
+        "pw_usernext_test": "pw_usernext_test.sh",
+        "pw_usershow_test": "pw_usershow_test.sh",
+    },
+    c = {
+        "pw_unit_test": [
+            "pw_unit_test.c",
+            "//usr.sbin/pw:pw_utils.c",
+            "//usr.sbin/pw:strtounum.c",
+        ],
+    },
+    progs = {"crypt": ["crypt.c"]},
+    files = [
+        "group",
+        "helper_functions.shin",
+        "master.passwd",
+        "pw-modified.conf",
+        "pw.conf",
+    ],
+    metadata = {
+        "pw_config_test": ["required_user=\"root\""],
+        "pw_etcdir_test": ["required_user=\"root\""],
+        "pw_groupadd_test": ["required_user=\"root\""],
+        "pw_groupdel_test": ["required_user=\"root\""],
+        "pw_groupmod_test": ["required_user=\"root\""],
+        "pw_groupshow_test": ["required_user=\"root\""],
+        "pw_lock_test": ["required_user=\"root\""],
+        "pw_test": ["required_user=\"root\""],
+        "pw_useradd_test": ["required_user=\"root\""],
+        "pw_userdel_test": ["required_user=\"root\""],
+        "pw_usermod_test": ["required_user=\"root\""],
+        "pw_usernext_test": ["required_user=\"root\""],
+        "pw_usershow_test": ["required_user=\"root\""],
+    },
+    per = {
+        "crypt": {"shared": ["//lib/libcrypt:libcrypt.so.5"]},
+        "pw_unit_test": {"shared": ["//lib/libutil:libutil.so.10"], "deps": ["//usr.sbin/pw:pw_headers"]},
+    },
+    all_manual = True,
+)
+
+exports_files(["crypt.c"])

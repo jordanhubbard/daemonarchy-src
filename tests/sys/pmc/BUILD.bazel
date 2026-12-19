@@ -1,0 +1,62 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/pmc/Makefile, read by hand: ATF_TESTS_SH (3), ATF_TESTS_C (16), TESTS_SUBDIRS amd / ; 0 data files (testsFILES) installed in /usr/tests/sys/pmc with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/pmc",
+    sh = {
+        "pmc_callchain_ur_test": "pmc_callchain_ur_test.sh",
+        "pmc_cli_test": "pmc_cli_test.sh",
+        "pmcstat_tsc_test": "pmcstat_tsc_test.sh",
+    },
+    c = {
+        "pmc_api_test": ["pmc_api_test.c"],
+        "pmc_credexec_test": ["pmc_credexec_test.c"],
+        "pmc_detach_test": ["pmc_detach_test.c"],
+        "pmc_exec_test": ["pmc_exec_test.c"],
+        "pmc_exterr_test": ["pmc_exterr_test.c"],
+        "pmc_lifecycle_test": ["pmc_lifecycle_test.c"],
+        "pmc_log_test": ["pmc_log_test.c"],
+        "pmc_mapfile_test": ["pmc_mapfile_test.c"],
+        "pmc_perf_test": ["pmc_perf_test.c"],
+        "pmc_pidtrack_test": ["pmc_pidtrack_test.c"],
+        "pmc_rapl_test": ["pmc_rapl_test.c"],
+        "pmc_rdpmc_test": ["pmc_rdpmc_test.c"],
+        "pmc_row_test": ["pmc_row_test.c"],
+        "pmc_ss_test": ["pmc_ss_test.c"],
+        "pmc_unload_test": ["pmc_unload_test.c"],
+        "pmc_wrap_test": ["pmc_wrap_test.c"],
+    },
+    subdirs = {
+        "aarch64": [],
+        "x86_64": ["amd"],
+    },
+    cpu_only = {
+        "pmc_exterr_test": "x86_64",
+        "pmc_mapfile_test": "x86_64",
+        "pmc_perf_test": "x86_64",
+        "pmc_rapl_test": "x86_64",
+        "pmc_rdpmc_test": "x86_64",
+        "pmcstat_tsc_test": "x86_64",
+    },
+    metadata = {
+        "pmc_callchain_ur_test": ["is_exclusive=true"],
+        "pmc_cli_test": ["is_exclusive=true"],
+        "pmc_exterr_test": ["required_user=root"],
+        "pmc_perf_test": ["is_exclusive=true"],
+        "pmc_pidtrack_test": ["is_exclusive=true"],
+        "pmc_rapl_test": ["is_exclusive=true"],
+        "pmc_rdpmc_test": ["is_exclusive=true"],
+        "pmc_ss_test": ["is_exclusive=true"],
+        "pmc_unload_test": ["is_exclusive=true"],
+        "pmcstat_tsc_test": ["required_kmods=hwpmc"],
+    },
+    per = {
+        "pmc_detach_test": {"shared": ["//lib/libthr:libthr.so.3"]},
+        "pmc_exterr_test": {"deps": ["//tests:test_headers"]},
+        "pmc_unload_test": {"shared": ["//lib/libmemstat:libmemstat.so.3"]},
+    },
+    defaults = {
+        "shared": ["//lib/libpmc:libpmc.so.5"],
+    },
+    all_manual = True,
+)

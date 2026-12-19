@@ -1,0 +1,33 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# sbin/ping/tests/Makefile, read by hand: ATF_TESTS_SH (1), ATF_TESTS_C (1), ATF_TESTS_PYTEST (1); 5 data files (testsFILES) installed in /usr/tests/sbin/ping with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sbin/ping",
+    sh = {
+        "ping_test": "ping_test.sh",
+    },
+    pytest = {
+        "test_ping.py": "test_ping.py",
+    },
+    c = {
+        "in_cksum_test": [
+            "in_cksum_test.c",
+            "//sbin/ping:utils.c",
+            "//sbin/ping:main.h",
+            "//sbin/ping:ping.h",
+            "//sbin/ping:ping6.h",
+            "//sbin/ping:utils.h",
+        ],
+    },
+    files = [
+        "ping_c1_s56_t1.out",
+        "ping_6_c1_s8_t1.out",
+        "ping_c1_s56_t1_S127.out",
+        "ping_c1_s8_t1_S1.out",
+        "injection.py",
+    ],
+    metadata = {
+        "ping_test": ["is_exclusive=true"],
+    },
+    all_manual = True,
+)

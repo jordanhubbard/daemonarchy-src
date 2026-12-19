@@ -1,0 +1,9 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/units/tests/Makefile, read by hand: TAP_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/usr.bin/units with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/units",
+    tap_sh = {
+        "basics_test": "basics_test.sh",
+    },
+)

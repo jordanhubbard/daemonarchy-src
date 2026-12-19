@@ -1,0 +1,23 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/cli_root/zfs_unshare/Makefile, read by hand: ATF_TESTS_KSH93 (1); 8 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/cli_root/zfs_unshare with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/cli_root/zfs_unshare",
+    ksh93 = {
+        "zfs_unshare_test": "zfs_unshare_test.sh",
+    },
+    files = [
+        "zfs_unshare_003_pos.ksh",
+        "setup.ksh",
+        "zfs_unshare_002_pos.ksh",
+        "zfs_unshare.cfg",
+        "cleanup.ksh",
+        "zfs_unshare_005_neg.ksh",
+        "zfs_unshare_001_pos.ksh",
+        "zfs_unshare_004_neg.ksh",
+    ],
+    metadata = {
+        "zfs_unshare_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

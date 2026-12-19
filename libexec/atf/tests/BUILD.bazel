@@ -1,0 +1,11 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# libexec/atf/tests/Makefile, read by hand: no test programs; 1 data files (testsFILES) installed in /usr/tests/libexec/atf with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/libexec/atf",
+    files = ["//tests:Kyuafile"],
+    defaults = {
+        "copts": ["-DHAVE_CONFIG_H", "-DHAVE_CONFIG_H"],
+    },
+    kyuafile = False,
+)

@@ -1,0 +1,21 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/netmap/Makefile, read by hand: PLAIN_TESTS_C (1); 0 data files (testsFILES) installed in /usr/tests/sys/netmap with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/netmap",
+    plain_c = {
+        "ctrl-api-test": ["ctrl-api-test.c"],
+    },
+    metadata = {
+        "ctrl-api-test": [
+            "required_user=root",
+            "is_exclusive=true",
+            "required_kmods=if_tap netmap",
+        ],
+    },
+    defaults = {
+        "deps": ["//tests:test_headers"],
+        "shared": ["//lib/libthr:libthr.so.3", "//lib/libnetmap:libnetmap.so.5"],
+    },
+    all_manual = True,
+)

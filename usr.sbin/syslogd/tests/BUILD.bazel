@@ -1,0 +1,20 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.sbin/syslogd/tests/Makefile, read by hand: ATF_TESTS_SH (4); 2 data files (testsFILES) installed in /usr/tests/usr.sbin/syslogd with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.sbin/syslogd",
+    sh = {
+        "syslogd_basic_format_test": "syslogd_basic_format_test.sh",
+        "syslogd_forwarded_format_test": "syslogd_forwarded_format_test.sh",
+        "syslogd_relayed_format_test": "syslogd_relayed_format_test.sh",
+        "syslogd_test": "syslogd_test.sh",
+    },
+    files = ["syslogd_format_test_common.sh", "syslogd_test_common.sh"],
+    metadata = {
+        "syslogd_basic_format_test": ["execenv=jail", "execenv_jail_params=vnet=new"],
+        "syslogd_forwarded_format_test": ["execenv=jail", "execenv_jail_params=vnet=new"],
+        "syslogd_relayed_format_test": ["execenv=jail", "execenv_jail_params=vnet=new"],
+        "syslogd_test": ["execenv=jail", "execenv_jail_params=vnet=new"],
+    },
+    all_manual = True,
+)

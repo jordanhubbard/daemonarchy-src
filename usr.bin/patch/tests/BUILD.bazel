@@ -1,0 +1,15 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/patch/tests/Makefile, read by hand: ATF_TESTS_SH (1); 4 data files (testsFILES) installed in /usr/tests/usr.bin/patch with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/patch",
+    sh = {
+        "unified_patch_test": "unified_patch_test.sh",
+    },
+    files = [
+        "PR74127-cline.diff",
+        "PR74127-good.diff",
+        "PR74127-repro.diff",
+        "PR74127.in",
+    ],
+)

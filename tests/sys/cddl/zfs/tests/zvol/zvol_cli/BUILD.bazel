@@ -1,0 +1,21 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/zvol/zvol_cli/Makefile, read by hand: ATF_TESTS_KSH93 (1); 6 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/zvol/zvol_cli with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/zvol/zvol_cli",
+    ksh93 = {
+        "zvol_cli_test": "zvol_cli_test.sh",
+    },
+    files = [
+        "setup.ksh",
+        "zvol_cli_003_neg.ksh",
+        "zvol_cli_002_pos.ksh",
+        "zvol_cli.cfg",
+        "cleanup.ksh",
+        "zvol_cli_001_pos.ksh",
+    ],
+    metadata = {
+        "zvol_cli_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

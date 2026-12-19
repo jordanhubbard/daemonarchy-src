@@ -1,0 +1,22 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/threadsappend/Makefile, read by hand: ATF_TESTS_KSH93 (1); 4 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/threadsappend with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/threadsappend",
+    ksh93 = {
+        "threadsappend_test": "threadsappend_test.sh",
+    },
+    files = [
+        "cleanup.ksh",
+        "threadsappend_001_pos.ksh",
+        "threadsappend.cfg",
+        "setup.ksh",
+    ],
+    metadata = {
+        "threadsappend_test": ["required_user=root", "is_exclusive=true"],
+    },
+    defaults = {
+        "shared": ["//lib/libthr:libthr.so.3"],
+    },
+    all_manual = True,
+)

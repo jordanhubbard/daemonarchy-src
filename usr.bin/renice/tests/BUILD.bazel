@@ -1,0 +1,13 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/renice/tests/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/usr.bin/renice with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/renice",
+    sh = {
+        "renice_test": "renice_test.sh",
+    },
+    metadata = {
+        "renice_test": ["is_exclusive=true"],
+    },
+    manual = ["renice_test"],
+)

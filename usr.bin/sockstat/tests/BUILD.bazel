@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/sockstat/tests/Makefile, read by hand: ATF_TESTS_C=sockstat_test, SRCS.sockstat_test=sockstat_test.c sockstat.c (sockstat.c from .PATH
+# usr.bin/sockstat, with ../sockstat.h), LIBADD=xo (shared, by path). The test includes sockstat.c without WITH_CASPER.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/sockstat",
+    c = {
+        "sockstat_test": [
+            "sockstat_test.c",
+            "//usr.bin/sockstat:sockstat.c",
+            "//usr.bin/sockstat:sockstat.h",
+        ],
+    },
+    defaults = {
+        "shared": ["//lib/libxo/libxo:libxo.so.0"],
+        "deps": ["//lib/libxo/libxo:xo_headers"],
+    },
+    all_manual = True,
+)

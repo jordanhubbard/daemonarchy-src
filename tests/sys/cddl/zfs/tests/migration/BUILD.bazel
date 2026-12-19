@@ -1,0 +1,31 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/migration/Makefile, read by hand: ATF_TESTS_KSH93 (1); 16 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/migration with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/migration",
+    ksh93 = {
+        "migration_test": "migration_test.sh",
+    },
+    files = [
+        "migration_011_pos.ksh",
+        "migration_008_pos.ksh",
+        "migration_004_pos.ksh",
+        "migration.cfg",
+        "setup.ksh",
+        "cleanup.ksh",
+        "migration_005_pos.ksh",
+        "migration_001_pos.ksh",
+        "migration_009_pos.ksh",
+        "migration_010_pos.ksh",
+        "migration_007_pos.ksh",
+        "migration_003_pos.ksh",
+        "migration_012_pos.ksh",
+        "migration.kshlib",
+        "migration_006_pos.ksh",
+        "migration_002_pos.ksh",
+    ],
+    metadata = {
+        "migration_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

@@ -1,0 +1,8 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/etc/Makefile, read by hand: no test programs; 1 data files (testsFILES) installed in /usr/tests/etc with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/etc",
+    files = ["//tests:Kyuafile"],
+    kyuafile = False,
+)

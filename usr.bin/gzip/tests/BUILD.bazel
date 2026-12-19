@@ -1,0 +1,11 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/gzip/tests/Makefile, read by hand: ATF_TESTS_SH (2); 1 data files (testsFILES) installed in /usr/tests/usr.bin/gzip with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/gzip",
+    sh = {
+        "gzip_test": "//contrib/netbsd-tests:usr.bin/gzip/t_gzip.sh",
+        "zdiff_test": "zdiff_test.sh",
+    },
+    files = ["foo.diff"],
+)

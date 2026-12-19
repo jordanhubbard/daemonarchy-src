@@ -1,0 +1,40 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/netipsec/tunnel/Makefile, read by hand: ATF_TESTS_SH (14); 1 data files (testsFILES) installed in /usr/tests/sys/netipsec/tunnel with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/netipsec/tunnel",
+    sh = {
+        "aes_cbc_128_hmac_sha1": "aes_cbc_128_hmac_sha1.sh",
+        "aes_cbc_256_hmac_sha2_256": "aes_cbc_256_hmac_sha2_256.sh",
+        "aes_gcm_128": "aes_gcm_128.sh",
+        "aes_gcm_256": "aes_gcm_256.sh",
+        "aesni_aes_cbc_128_hmac_sha1": "aesni_aes_cbc_128_hmac_sha1.sh",
+        "aesni_aes_cbc_256_hmac_sha2_256": "aesni_aes_cbc_256_hmac_sha2_256.sh",
+        "aesni_aes_gcm_128": "aesni_aes_gcm_128.sh",
+        "aesni_aes_gcm_256": "aesni_aes_gcm_256.sh",
+        "bundle": "bundle.sh",
+        "chacha20_poly1305": "chacha20_poly1305.sh",
+        "empty": "empty.sh",
+        "esp_iv": "esp_iv.sh",
+        "flowlabel": "flowlabel.sh",
+        "sa_flowid": "sa_flowid.sh",
+    },
+    files = ["utils.subr"],
+    metadata = {
+        "aes_cbc_128_hmac_sha1": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "aes_cbc_256_hmac_sha2_256": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "aes_gcm_128": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "aes_gcm_256": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "aesni_aes_cbc_128_hmac_sha1": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "aesni_aes_cbc_256_hmac_sha2_256": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "aesni_aes_gcm_128": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "aesni_aes_gcm_256": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "bundle": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "chacha20_poly1305": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "empty": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "esp_iv": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "flowlabel": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "sa_flowid": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+    },
+    all_manual = True,
+)

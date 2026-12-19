@@ -1,0 +1,7 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/bmake/tests/suffixes/Makefile, read by hand: TESTS_SUBDIRS basic src_wild1 src_wild2; 0 data files (testsFILES) installed in /usr/tests/usr.bin/bmake/suffixes with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/bmake/suffixes",
+    subdirs = ["basic", "src_wild1", "src_wild2"],
+)

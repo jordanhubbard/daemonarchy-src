@@ -1,0 +1,33 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/slog/Makefile, read by hand: ATF_TESTS_KSH93 (1); 18 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/slog with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/slog",
+    ksh93 = {
+        "slog_test": "slog_test.sh",
+    },
+    files = [
+        "slog_012_neg.ksh",
+        "slog_013_pos.ksh",
+        "slog_002_pos.ksh",
+        "slog_006_pos.ksh",
+        "slog.kshlib",
+        "slog_003_pos.ksh",
+        "slog_007_pos.ksh",
+        "cleanup.ksh",
+        "slog.cfg",
+        "slog_001_pos.ksh",
+        "slog_005_pos.ksh",
+        "slog_008_neg.ksh",
+        "slog_011_neg.ksh",
+        "setup.ksh",
+        "slog_014_pos.ksh",
+        "slog_010_neg.ksh",
+        "slog_004_pos.ksh",
+        "slog_009_neg.ksh",
+    ],
+    metadata = {
+        "slog_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

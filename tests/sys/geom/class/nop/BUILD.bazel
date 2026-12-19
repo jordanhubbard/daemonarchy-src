@@ -1,0 +1,13 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/geom/class/nop/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/sys/geom/class/nop with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/geom/class/nop",
+    sh = {
+        "nop_test": "nop_test.sh",
+    },
+    metadata = {
+        "nop_test": ["is_exclusive=true"],
+    },
+    all_manual = True,
+)

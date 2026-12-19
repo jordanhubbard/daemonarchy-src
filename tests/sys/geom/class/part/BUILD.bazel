@@ -1,0 +1,10 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/geom/class/part/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/sys/geom/class/part with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/geom/class/part",
+    sh = {
+        "misc": "misc.sh",
+    },
+    all_manual = True,
+)

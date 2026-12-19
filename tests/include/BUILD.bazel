@@ -1,0 +1,16 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/include/Makefile, read by hand: ATF_TESTS_C (7); 0 data files (testsFILES) installed in /usr/tests/include with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/include",
+    c = {
+        "byteswap_endian_test": ["byteswap_endian_test.c"],
+        "byteswap_test": ["byteswap_test.c"],
+        "endian_sys_endian_test": ["endian_sys_endian_test.c"],
+        "endian_test": ["endian_test.c"],
+        "stdckdint_test": ["stdckdint_test.c"],
+        "sys_endian_endian_test": ["sys_endian_endian_test.c"],
+        "sys_endian_test": ["sys_endian_test.c"],
+    },
+    textual = ["byteswap_test.c", "sys_endian_test.c"],
+)

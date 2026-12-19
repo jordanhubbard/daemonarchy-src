@@ -1,0 +1,27 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/txg_integrity/Makefile, read by hand: ATF_TESTS_KSH93 (1), PROGS (2); 5 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/txg_integrity with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/txg_integrity",
+    ksh93 = {
+        "txg_integrity_test": "txg_integrity_test.sh",
+    },
+    progs = {
+        "fsync_integrity": ["fsync_integrity.c"],
+        "txg_integrity": ["txg_integrity.c"],
+    },
+    files = [
+        "setup.ksh",
+        "txg_integrity_001_pos.ksh",
+        "fsync_integrity_001_pos.ksh",
+        "cleanup.ksh",
+        "txg_integrity.cfg",
+    ],
+    metadata = {
+        "txg_integrity_test": ["required_user=root", "is_exclusive=true"],
+    },
+    defaults = {
+        "shared": ["//lib/libthr:libthr.so.3"],
+    },
+    all_manual = True,
+)

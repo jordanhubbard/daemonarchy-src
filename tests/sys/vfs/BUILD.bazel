@@ -1,0 +1,21 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/vfs/Makefile, read by hand: ATF_TESTS_SH (1), TAP_TESTS_SH (1), ATF_TESTS_C (2); 0 data files (testsFILES) installed in /usr/tests/sys/vfs with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/vfs",
+    sh = {
+        "abi_root_symlink": "abi_root_symlink.sh",
+    },
+    tap_sh = {
+        "trailing_slash": "trailing_slash.sh",
+    },
+    c = {
+        "lookup_cap_dotdot": ["lookup_cap_dotdot.c"],
+        "nmount_check_fsid": ["nmount_check_fsid.c"],
+    },
+    per = {
+        "lookup_cap_dotdot": {"deps": ["//tests:test_headers"]},
+        "nmount_check_fsid": {"shared": ["//lib/libutil:libutil.so.10"], "deps": ["//tests:test_headers"]},
+    },
+    all_manual = True,
+)

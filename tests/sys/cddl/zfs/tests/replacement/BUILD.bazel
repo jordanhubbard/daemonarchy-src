@@ -1,0 +1,20 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/replacement/Makefile, read by hand: ATF_TESTS_KSH93 (1); 5 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/replacement with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/replacement",
+    ksh93 = {
+        "replacement_test": "replacement_test.sh",
+    },
+    files = [
+        "replacement_002_pos.ksh",
+        "replacement_003_pos.ksh",
+        "replacement_001_pos.ksh",
+        "cleanup.ksh",
+        "replacement.kshlib",
+    ],
+    metadata = {
+        "replacement_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

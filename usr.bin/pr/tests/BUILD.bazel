@@ -1,0 +1,18 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/pr/tests/Makefile, read by hand: ATF_TESTS_SH (2); 6 data files (testsFILES) installed in /usr/tests/usr.bin/pr with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/pr",
+    sh = {
+        "basic": "//contrib/netbsd-tests:usr.bin/pr/t_basic.sh",
+        "basic2_test": "basic2_test.sh",
+    },
+    files = [
+        "across.out",
+        "//contrib/netbsd-tests:usr.bin/pr/d_basic.in",
+        "//contrib/netbsd-tests:usr.bin/pr/d_basic.out",
+        "merge.out",
+        "other.in",
+        "threecol.out",
+    ],
+)

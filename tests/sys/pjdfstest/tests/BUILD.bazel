@@ -1,0 +1,32 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/pjdfstest/tests/Makefile, read by hand: TESTS_SUBDIRS chflags chmod chown ftruncate granular link mkdir mkfifo mknod open rename rmdir symlink truncate unlink utimensat; 2 data files (testsFILES) installed in /usr/tests/sys/pjdfstest with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/pjdfstest",
+    gen_data = {
+        "misc.sh": {
+            "srcs": ["//contrib/pjdfstest:tests/misc.sh"],
+            "cmd": "sed -e '\\,maindir=,s,maindir=.*,maindir=`dirname $$0`/../,' < $< > $@",
+        },
+    },
+    files = ["conf", "misc.sh"],
+    subdirs = [
+        "chflags",
+        "chmod",
+        "chown",
+        "ftruncate",
+        "granular",
+        "link",
+        "mkdir",
+        "mkfifo",
+        "mknod",
+        "open",
+        "rename",
+        "rmdir",
+        "symlink",
+        "truncate",
+        "unlink",
+        "utimensat",
+    ],
+    all_manual = True,
+)

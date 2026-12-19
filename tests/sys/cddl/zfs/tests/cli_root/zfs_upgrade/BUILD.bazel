@@ -1,0 +1,26 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/cli_root/zfs_upgrade/Makefile, read by hand: ATF_TESTS_KSH93 (1); 11 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/cli_root/zfs_upgrade with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/cli_root/zfs_upgrade",
+    ksh93 = {
+        "zfs_upgrade_test": "zfs_upgrade_test.sh",
+    },
+    files = [
+        "zfs_upgrade.cfg",
+        "cleanup.ksh",
+        "zfs_upgrade_004_pos.ksh",
+        "zfs_upgrade_001_pos.ksh",
+        "zfs_upgrade_005_pos.ksh",
+        "setup.ksh",
+        "zfs_upgrade.kshlib",
+        "zfs_upgrade_006_neg.ksh",
+        "zfs_upgrade_003_pos.ksh",
+        "zfs_upgrade_007_neg.ksh",
+        "zfs_upgrade_002_pos.ksh",
+    ],
+    metadata = {
+        "zfs_upgrade_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

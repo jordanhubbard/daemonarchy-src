@@ -1,0 +1,23 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/scrub_mirror/Makefile, read by hand: ATF_TESTS_KSH93 (1); 8 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/scrub_mirror with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/scrub_mirror",
+    ksh93 = {
+        "scrub_mirror_test": "scrub_mirror_test.sh",
+    },
+    files = [
+        "scrub_mirror_004_pos.ksh",
+        "setup.ksh",
+        "scrub_mirror_001_pos.ksh",
+        "scrub_mirror_003_pos.ksh",
+        "cleanup.ksh",
+        "default.cfg",
+        "scrub_mirror_002_pos.ksh",
+        "scrub_mirror_common.kshlib",
+    ],
+    metadata = {
+        "scrub_mirror_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

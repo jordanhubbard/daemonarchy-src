@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# share/examples/tests/tests/plain/Makefile, read by hand: PLAIN_TESTS_SH (1), PLAIN_TESTS_C (1); 2 data files (testsFILES) installed in /usr/tests/share/examples/tests/plain with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/share/examples/tests/plain",
+    plain_sh = {
+        "cp_test": "cp_test.sh",
+    },
+    gen_data = {
+        "file1": {
+            "cmd": "echo \"File 1\" > $@",
+        },
+    },
+    plain_c = {
+        "printf_test": ["printf_test.c"],
+    },
+    files = ["Kyuafile", "file1"],
+    kyuafile = False,
+)

@@ -1,0 +1,45 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# bin/pkill/tests/Makefile, read by hand: TAP_TESTS_SH (29), PROGS (1); 0 data files (testsFILES) installed in /usr/tests/bin/pkill with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/bin/pkill",
+    tap_sh = {
+        "pgrep-_f_test": "pgrep-_f_test.sh",
+        "pgrep-_g_test": "pgrep-_g_test.sh",
+        "pgrep-_lf_test": "pgrep-_lf_test.sh",
+        "pgrep-_p_test": "pgrep-_p_test.sh",
+        "pgrep-_s_test": "pgrep-_s_test.sh",
+        "pgrep-_u_test": "pgrep-_u_test.sh",
+        "pgrep-f_test": "pgrep-f_test.sh",
+        "pgrep-g_test": "pgrep-g_test.sh",
+        "pgrep-i_test": "pgrep-i_test.sh",
+        "pgrep-j_test": "pgrep-j_test.sh",
+        "pgrep-l_test": "pgrep-l_test.sh",
+        "pgrep-n_test": "pgrep-n_test.sh",
+        "pgrep-o_test": "pgrep-o_test.sh",
+        "pgrep-q_test": "pgrep-q_test.sh",
+        "pgrep-s_test": "pgrep-s_test.sh",
+        "pgrep-t_test": "pgrep-t_test.sh",
+        "pgrep-v_test": "pgrep-v_test.sh",
+        "pgrep-x_test": "pgrep-x_test.sh",
+        "pkill-_f_test": "pkill-_f_test.sh",
+        "pkill-_g_test": "pkill-_g_test.sh",
+        "pkill-_lf_test": "pkill-_lf_test.sh",
+        "pkill-_p_test": "pkill-_p_test.sh",
+        "pkill-_u_test": "pkill-_u_test.sh",
+        "pkill-g_test": "pkill-g_test.sh",
+        "pkill-i_test": "pkill-i_test.sh",
+        "pkill-j_test": "pkill-j_test.sh",
+        "pkill-s_test": "pkill-s_test.sh",
+        "pkill-t_test": "pkill-t_test.sh",
+        "pkill-x_test": "pkill-x_test.sh",
+    },
+    progs = {
+        "spin_helper": ["spin_helper.c"],
+    },
+    metadata = {
+        "pgrep-j_test": ["required_user=root", "required_programs=jail jls"],
+        "pkill-j_test": ["required_user=root", "required_programs=jail jls"],
+    },
+    manual = ["pgrep-j_test", "pkill-j_test"],
+)

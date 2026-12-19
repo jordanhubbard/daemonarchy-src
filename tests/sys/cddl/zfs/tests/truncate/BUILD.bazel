@@ -1,0 +1,20 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/truncate/Makefile, read by hand: ATF_TESTS_KSH93 (1); 5 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/truncate with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/truncate",
+    ksh93 = {
+        "truncate_test": "truncate_test.sh",
+    },
+    files = [
+        "truncate_001_pos.ksh",
+        "setup.ksh",
+        "cleanup.ksh",
+        "truncate_002_pos.ksh",
+        "truncate.cfg",
+    ],
+    metadata = {
+        "truncate_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

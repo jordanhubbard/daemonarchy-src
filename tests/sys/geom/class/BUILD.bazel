@@ -1,0 +1,25 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/geom/class/Makefile, read by hand: TESTS_SUBDIRS concat eli gate label mirror multipath nop part raid3 shsec stripe union uzip virstor zoned; 2 data files (testsFILES) installed in /usr/tests/sys/geom/class with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/geom/class",
+    files = ["geom_subr.sh", "zoned_subr.sh"],
+    subdirs = [
+        "concat",
+        "eli",
+        "gate",
+        "label",
+        "mirror",
+        "multipath",
+        "nop",
+        "part",
+        "raid3",
+        "shsec",
+        "stripe",
+        "union",
+        "uzip",
+        "virstor",
+        "zoned",
+    ],
+    all_manual = True,
+)

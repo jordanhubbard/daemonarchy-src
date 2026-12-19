@@ -1,0 +1,26 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/Makefile, read by hand: the top of the /usr/tests tree. TESTSDIR=${TESTSBASE}, FILES README __init__.py conftest.py, KYUAFILE=yes (the static
+# Kyuafile, which includes every subdirectory that has a Kyuafile), SUBDIR etc examples include sys atf_python and, with MK_CDDL, oclo. The afterinstall
+# symlink /usr/tests/local -> ../local/tests is an install step and is not modelled. Each subdirectory has its own BUILD.bazel with :install.
+atf_tests(
+    testsdir = "/usr/tests",
+    files = [
+        "Kyuafile",
+        "README",
+        "__init__.py",
+        "conftest.py",
+    ],
+    kyuafile = False,
+)
+
+# <freebsd_test_suite/macros.h>, which the test programs compile with -I ${SRCTOP}/tests.
+cc_library(
+    name = "test_headers",
+    hdrs = ["freebsd_test_suite/macros.h"],
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)
+
+exports_files(["Kyuafile"])

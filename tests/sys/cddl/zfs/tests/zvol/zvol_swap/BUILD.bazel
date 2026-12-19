@@ -1,0 +1,24 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/zvol/zvol_swap/Makefile, read by hand: ATF_TESTS_KSH93 (1); 9 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/zvol/zvol_swap with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/zvol/zvol_swap",
+    ksh93 = {
+        "zvol_swap_test": "zvol_swap_test.sh",
+    },
+    files = [
+        "zvol_swap_004_pos.ksh",
+        "setup.ksh",
+        "zvol_swap_005_pos.ksh",
+        "zvol_swap_001_pos.ksh",
+        "zvol_swap.cfg",
+        "zvol_swap_003_pos.ksh",
+        "cleanup.ksh",
+        "zvol_swap_006_pos.ksh",
+        "zvol_swap_002_pos.ksh",
+    ],
+    metadata = {
+        "zvol_swap_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

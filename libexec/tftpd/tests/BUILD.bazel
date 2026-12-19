@@ -1,0 +1,15 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# libexec/tftpd/tests/Makefile, read by hand: ATF_TESTS_C (1); 0 data files (testsFILES) installed in /usr/tests/libexec/tftpd with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/libexec/tftpd",
+    c = {
+        "functional": ["functional.c"],
+    },
+    metadata = {
+        "functional": ["timeout=15"],
+    },
+    defaults = {
+        "shared": ["//lib/libutil:libutil.so.10"],
+    },
+)

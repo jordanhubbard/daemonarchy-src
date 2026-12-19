@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/inuse/Makefile, read by hand: ATF_TESTS_KSH93 (1); 4 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/inuse with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/inuse",
+    ksh93 = {
+        "inuse_test": "inuse_test.sh",
+    },
+    files = [
+        "inuse.cfg",
+        "inuse_005_pos.ksh",
+        "inuse_010_neg.ksh",
+        "setup.ksh",
+    ],
+    metadata = {
+        "inuse_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

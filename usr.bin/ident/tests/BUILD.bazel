@@ -1,0 +1,10 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/ident/tests/Makefile, read by hand: ATF_TESTS_SH (1); 3 data files (testsFILES) installed in /usr/tests/usr.bin/ident with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/ident",
+    sh = {
+        "ident_test": "ident_test.sh",
+    },
+    files = ["test.in", "test.out", "testnoid"],
+)

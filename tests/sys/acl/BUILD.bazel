@@ -1,0 +1,54 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/acl/Makefile, read by hand: TAP_TESTS_SH (5), ATF_TESTS_C (1); 5 data files (testsFILES) installed in /usr/tests/sys/acl with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/acl",
+    tap_sh = {
+        "00": "00.sh",
+        "01": "01.sh",
+        "02": "02.sh",
+        "03": "03.sh",
+        "04": "04.sh",
+    },
+    scripts = {
+        "run": "run",
+    },
+    c = {
+        "acl-api-test": ["acl-api-test.c"],
+    },
+    files = [
+        "tools-crossfs.test",
+        "tools-nfs4.test",
+        "tools-nfs4-psarc.test",
+        "tools-nfs4-trivial.test",
+        "tools-posix.test",
+    ],
+    metadata = {
+        "00": [
+            "required_user=root",
+            "is_exclusive=true",
+            "required_programs=perl getfacl setfacl",
+        ],
+        "01": [
+            "required_user=root",
+            "is_exclusive=true",
+            "required_programs=perl zpool getfacl setfacl",
+        ],
+        "02": [
+            "required_user=root",
+            "is_exclusive=true",
+            "required_programs=perl getfacl setfacl",
+        ],
+        "03": [
+            "required_user=root",
+            "is_exclusive=true",
+            "required_programs=perl zpool getfacl setfacl",
+        ],
+        "04": [
+            "required_user=root",
+            "is_exclusive=true",
+            "required_programs=perl zpool getfacl setfacl",
+        ],
+    },
+    all_manual = True,
+)

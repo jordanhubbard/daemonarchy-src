@@ -1,0 +1,7 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/bmake/tests/archives/Makefile, read by hand: TESTS_SUBDIRS fmt_44bsd fmt_44bsd_mod fmt_oldbsd; 0 data files (testsFILES) installed in /usr/tests/usr.bin/bmake/archives with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/bmake/archives",
+    subdirs = ["fmt_44bsd", "fmt_44bsd_mod", "fmt_oldbsd"],
+)

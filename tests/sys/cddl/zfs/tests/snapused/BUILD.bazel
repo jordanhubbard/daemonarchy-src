@@ -1,0 +1,24 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/snapused/Makefile, read by hand: ATF_TESTS_KSH93 (1); 9 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/snapused with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/snapused",
+    ksh93 = {
+        "snapused_test": "snapused_test.sh",
+    },
+    files = [
+        "cleanup.ksh",
+        "snapused_005_pos.ksh",
+        "snapused_001_pos.ksh",
+        "setup.ksh",
+        "snapused_004_pos.ksh",
+        "snapused.kshlib",
+        "snapused.cfg",
+        "snapused_002_pos.ksh",
+        "snapused_003_pos.ksh",
+    ],
+    metadata = {
+        "snapused_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

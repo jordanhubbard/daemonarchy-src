@@ -1,0 +1,49 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/sed/tests/Makefile, read by hand: ATF_TESTS_SH (2), TAP_TESTS_SH (3); 26 data files (testsFILES) installed in /usr/tests/usr.bin/sed with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/sed",
+    sh = {
+        "sed2_test": "sed2_test.sh",
+        "sed_test": "//contrib/netbsd-tests:usr.bin/sed/t_sed.sh",
+    },
+    tap_sh = {
+        "inplace_race_test": "inplace_race_test.sh",
+        "legacy_test": "legacy_test.sh",
+        "multi_test": "multi_test.sh",
+    },
+    sed = {
+        "sed_test": "-e 's,atf_expect_fail \"PR bin/28126\",,g'",
+    },
+    files = [
+        "//contrib/netbsd-tests:usr.bin/sed/d_c2048.in",
+        "hanoi.sed",
+        "math.sed",
+        "regress.G.out",
+        "regress.P.out",
+        "regress.b2a.out",
+        "regress.bcb.out",
+        "regress.c0.out",
+        "regress.c1.out",
+        "regress.c2.out",
+        "regress.c3.out",
+        "regress.hanoi.out",
+        "regress.icase1.out",
+        "regress.icase2.out",
+        "regress.icase3.out",
+        "regress.icase4.out",
+        "regress.in",
+        "regress.math.out",
+        "regress.not.out",
+        "regress.psl.out",
+        "regress.s3.out",
+        "regress.s4.out",
+        "regress.s5.out",
+        "regress.sg.out",
+        "regress.sh",
+        "regress.y.out",
+    ],
+    metadata = {
+        "multi_test": ["required_files=/usr/share/dict/words"],
+    },
+)

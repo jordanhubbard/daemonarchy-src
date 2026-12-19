@@ -1,0 +1,34 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/netgraph/Makefile, read by hand: ATF_TESTS_SH (1), TAP_TESTS_SH (1), ATF_TESTS_C (6); 0 data files (testsFILES) installed in /usr/tests/sys/netgraph with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/netgraph",
+    sh = {
+        "eiface_test": "eiface_test.sh",
+    },
+    tap_sh = {
+        "ng_macfilter_test": "ng_macfilter_test.sh",
+    },
+    c = {
+        "basic": ["basic.c", "util.c"],
+        "bridge": ["bridge.c", "util.c"],
+        "hub": ["hub.c", "util.c"],
+        "ksocket": ["ksocket.c"],
+        "socket": ["socket.c"],
+        "vlan_rotate": ["vlan_rotate.c", "util.c"],
+    },
+    metadata = {
+        "basic": ["is_exclusive=true", "required_user=root"],
+        "bridge": ["is_exclusive=true", "required_user=root"],
+        "eiface_test": ["is_exclusive=true", "required_user=root"],
+        "hub": ["is_exclusive=true", "required_user=root"],
+        "ksocket": ["is_exclusive=true", "required_user=root"],
+        "ng_macfilter_test": ["is_exclusive=true", "required_user=root", "required_programs=perl"],
+        "socket": ["is_exclusive=true", "required_user=root"],
+        "vlan_rotate": ["is_exclusive=true", "required_user=root"],
+    },
+    defaults = {
+        "shared": ["//lib/libnetgraph:libnetgraph.so.4"],
+    },
+    all_manual = True,
+)

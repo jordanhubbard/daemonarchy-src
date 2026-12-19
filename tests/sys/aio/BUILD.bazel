@@ -1,0 +1,28 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/aio/Makefile, read by hand: ATF_TESTS_C (2), PLAIN_TESTS_C (2); 0 data files (testsFILES) installed in /usr/tests/sys/aio with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/aio",
+    c = {
+        "aio_test": ["aio_test.c"],
+        "lio_test": ["lio_test.c"],
+    },
+    plain_c = {
+        "aio_kqueue_test": ["aio_kqueue_test.c"],
+        "lio_kqueue_test": ["lio_kqueue_test.c"],
+    },
+    metadata = {
+        "aio_kqueue_test": ["required_kmods=aio"],
+        "aio_test": ["required_kmods=aio", "timeout=30"],
+        "lio_kqueue_test": ["required_kmods=aio"],
+        "lio_test": ["required_kmods=aio", "timeout=10", "is_exclusive=true"],
+    },
+    per = {
+        "aio_test": {"shared": ["//lib/libutil:libutil.so.10", "//lib/librt:librt.so.1"]},
+        "lio_test": {"shared": ["//lib/librt:librt.so.1"]},
+    },
+    defaults = {
+        "deps": ["//tests:test_headers"],
+    },
+    all_manual = True,
+)

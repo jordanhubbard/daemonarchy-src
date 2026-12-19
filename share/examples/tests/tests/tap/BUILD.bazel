@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# share/examples/tests/tests/tap/Makefile, read by hand: TAP_TESTS_SH (1), TAP_TESTS_C (1); 2 data files (testsFILES) installed in /usr/tests/share/examples/tests/tap with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/share/examples/tests/tap",
+    tap_sh = {
+        "cp_test": "cp_test.sh",
+    },
+    gen_data = {
+        "file1": {
+            "cmd": "echo \"File 1\" > $@",
+        },
+    },
+    tap_c = {
+        "printf_test": ["printf_test.c"],
+    },
+    files = ["Kyuafile", "file1"],
+    kyuafile = False,
+)

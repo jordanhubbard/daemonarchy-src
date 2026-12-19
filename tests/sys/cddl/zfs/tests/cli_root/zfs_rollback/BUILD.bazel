@@ -1,0 +1,23 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/cli_root/zfs_rollback/Makefile, read by hand: ATF_TESTS_KSH93 (1); 8 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/cli_root/zfs_rollback with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/cli_root/zfs_rollback",
+    ksh93 = {
+        "zfs_rollback_test": "zfs_rollback_test.sh",
+    },
+    files = [
+        "zfs_rollback_003_neg.ksh",
+        "zfs_rollback_002_pos.ksh",
+        "zfs_rollback_common.kshlib",
+        "cleanup.ksh",
+        "zfs_rollback_004_neg.ksh",
+        "zfs_rollback_001_pos.ksh",
+        "setup.ksh",
+        "zfs_rollback.cfg",
+    ],
+    metadata = {
+        "zfs_rollback_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

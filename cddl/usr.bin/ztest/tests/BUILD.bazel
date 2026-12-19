@@ -1,0 +1,10 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# cddl/usr.bin/ztest/tests/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/cddl/usr.bin/ztest with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/cddl/usr.bin/ztest",
+    sh = {
+        "ztest": "ztest.sh",
+    },
+    all_manual = True,
+)

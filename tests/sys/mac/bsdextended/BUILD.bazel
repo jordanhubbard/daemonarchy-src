@@ -1,0 +1,20 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/mac/bsdextended/Makefile, read by hand: ATF_TESTS_SH (1), TAP_TESTS_C (1); 0 data files (testsFILES) installed in /usr/tests/sys/mac/bsdextended with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/mac/bsdextended",
+    sh = {
+        "matches_test": "matches_test.sh",
+    },
+    tap_c = {
+        "ugidfw_test": ["ugidfw_test.c"],
+    },
+    metadata = {
+        "matches_test": ["required_kmods=mac_bsdextended", "is_exclusive=true"],
+        "ugidfw_test": ["required_kmods=mac_bsdextended", "required_user=root"],
+    },
+    per = {
+        "ugidfw_test": {"shared": ["//lib/libugidfw:libugidfw.so.5"]},
+    },
+    all_manual = True,
+)

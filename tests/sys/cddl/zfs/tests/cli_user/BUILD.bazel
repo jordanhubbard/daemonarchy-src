@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/cli_user/Makefile, read by hand: TESTS_SUBDIRS zpool_iostat zpool_list zfs_list misc; 4 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/cli_user with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/cli_user",
+    files = [
+        "setup.ksh",
+        "cleanup.ksh",
+        "cli.cfg",
+        "cli_user.kshlib",
+    ],
+    subdirs = [
+        "zpool_iostat",
+        "zpool_list",
+        "zfs_list",
+        "misc",
+    ],
+    all_manual = True,
+)

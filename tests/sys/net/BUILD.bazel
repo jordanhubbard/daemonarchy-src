@@ -1,0 +1,51 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/net/Makefile, read by hand: ATF_TESTS_SH (11), ATF_TESTS_C (1), PROGS (2), TESTS_SUBDIRS bpf if_ovpn wg routing; 3 data files (testsFILES) installed in /usr/tests/sys/net with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/net",
+    sh = {
+        "if_bridge_test": "if_bridge_test.sh",
+        "if_clone_test": "if_clone_test.sh",
+        "if_epair_test": "if_epair_test.sh",
+        "if_geneve": "if_geneve.sh",
+        "if_gif": "if_gif.sh",
+        "if_gre": "if_gre.sh",
+        "if_lagg_test": "if_lagg_test.sh",
+        "if_stf": "if_stf.sh",
+        "if_tun_test": "if_tun_test.sh",
+        "if_vlan": "if_vlan.sh",
+        "if_wg": "if_wg.sh",
+    },
+    c = {
+        "if_epair": ["if_epair.c"],
+    },
+    progs = {
+        "randsleep": ["randsleep.c"],
+        "transient_tuntap": ["transient_tuntap.c"],
+    },
+    files = ["dhclient_pcp.conf", "pcp.py", "stp.py"],
+    subdirs = [
+        "bpf",
+        "if_ovpn",
+        "wg",
+        "routing",
+    ],
+    metadata = {
+        "if_bridge_test": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "if_clone_test": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "if_epair": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "if_epair_test": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "if_geneve": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "if_gif": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "if_gre": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "if_lagg_test": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "if_stf": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "if_tun_test": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "if_vlan": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "if_wg": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+    },
+    defaults = {
+        "deps": ["//tests:test_headers"],
+    },
+    all_manual = True,
+)

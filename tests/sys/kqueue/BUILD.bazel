@@ -1,0 +1,22 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/kqueue/Makefile, read by hand: ATF_TESTS_C (6), TESTS_SUBDIRS libkqueue; 0 data files (testsFILES) installed in /usr/tests/sys/kqueue with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/kqueue",
+    c = {
+        "kqueue_fork": ["kqueue_fork.c"],
+        "kqueue_peek_signal": ["kqueue_peek_signal.c"],
+        "proc1_test": ["//contrib/netbsd-tests:kernel/kqueue/t_proc1.c"],
+        "proc3_test": ["//contrib/netbsd-tests:kernel/kqueue/t_proc3.c"],
+        "sig_test": ["//contrib/netbsd-tests:kernel/kqueue/t_sig.c"],
+        "vnode_test": ["//contrib/netbsd-tests:kernel/kqueue/t_vnode.c"],
+    },
+    subdirs = ["libkqueue"],
+    per = {
+        "proc1_test": {"srcs": ["//contrib/netbsd-tests:kernel/kqueue/t_proc1.c", "//contrib/netbsd-tests:headers"], "copts": ["-Icontrib/netbsd-tests", "-Ilib/libnetbsd"], "deps": ["//lib/libnetbsd:netbsd"]},
+        "proc3_test": {"srcs": ["//contrib/netbsd-tests:kernel/kqueue/t_proc3.c", "//contrib/netbsd-tests:headers"], "copts": ["-Icontrib/netbsd-tests", "-Ilib/libnetbsd"], "deps": ["//lib/libnetbsd:netbsd"]},
+        "sig_test": {"srcs": ["//contrib/netbsd-tests:kernel/kqueue/t_sig.c", "//contrib/netbsd-tests:headers"], "copts": ["-Icontrib/netbsd-tests", "-Ilib/libnetbsd"], "deps": ["//lib/libnetbsd:netbsd"]},
+        "vnode_test": {"srcs": ["//contrib/netbsd-tests:kernel/kqueue/t_vnode.c", "//contrib/netbsd-tests:headers"], "copts": ["-Icontrib/netbsd-tests", "-Ilib/libnetbsd"], "deps": ["//lib/libnetbsd:netbsd"]},
+    },
+    all_manual = True,
+)

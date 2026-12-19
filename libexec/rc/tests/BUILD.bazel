@@ -1,0 +1,11 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# libexec/rc/tests/Makefile, read by hand: ATF_TESTS_SH (3); 0 data files (testsFILES) installed in /usr/tests/libexec/rc with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/libexec/rc",
+    sh = {
+        "rc_subr_test": "rc_subr_test.sh",
+        "safe_eval_test": "safe_eval_test.sh",
+        "svcj_test": "svcj_test.sh",
+    },
+)

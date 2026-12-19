@@ -1,0 +1,12 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# sbin/fsck_msdosfs/tests/Makefile, read by hand: ATF_TESTS_SH (3); 0 data files (testsFILES) installed in /usr/tests/sbin/fsck_msdosfs with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sbin/fsck_msdosfs",
+    sh = {
+        "fsck_msdosfs_boot_test": "fsck_msdosfs_boot_test.sh",
+        "fsck_msdosfs_large_test": "fsck_msdosfs_large_test.sh",
+        "fsck_msdosfs_test": "fsck_msdosfs_test.sh",
+    },
+    all_manual = True,
+)

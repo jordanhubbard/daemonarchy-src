@@ -1,0 +1,17 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/soelim/tests/Makefile, read by hand: ATF_TESTS_SH (1); 6 data files (testsFILES) installed in /usr/tests/usr.bin/soelim with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/soelim",
+    sh = {
+        "soelim_test": "soelim_test.sh",
+    },
+    files = [
+        "nonexisting.in",
+        "basic.in",
+        "basic",
+        "basic.out",
+        "basic-with-space.in",
+        "basic-with-space.out",
+    ],
+)

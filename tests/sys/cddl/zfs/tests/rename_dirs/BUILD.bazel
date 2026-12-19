@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/rename_dirs/Makefile, read by hand: ATF_TESTS_KSH93 (1); 4 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/rename_dirs with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/rename_dirs",
+    ksh93 = {
+        "rename_dirs_test": "rename_dirs_test.sh",
+    },
+    files = [
+        "cleanup.ksh",
+        "rename_dirs_001_pos.ksh",
+        "setup.ksh",
+        "rename_dirs.cfg",
+    ],
+    metadata = {
+        "rename_dirs_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

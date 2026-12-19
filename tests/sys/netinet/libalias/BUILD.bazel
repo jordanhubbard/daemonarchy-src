@@ -1,0 +1,24 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/netinet/libalias/Makefile, read by hand: ATF_TESTS_C (3), PLAIN_TESTS_C (1), PROGS (1); 0 data files (testsFILES) installed in /usr/tests/sys/netinet/libalias with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/netinet/libalias",
+    c = {
+        "1_instance": ["1_instance.c", "util.c"],
+        "2_natout": ["2_natout.c", "util.c"],
+        "3_natin": ["3_natin.c", "util.c"],
+    },
+    plain_c = {
+        "smedia": ["smedia.c"],
+    },
+    progs = {
+        "perf": ["perf.c", "util.c"],
+    },
+    per = {
+        "smedia": {"shared": ["//lib/libsbuf:libsbuf.so.6"]},
+    },
+    defaults = {
+        "shared": ["//lib/libalias/libalias:libalias.so.7"],
+    },
+    all_manual = True,
+)

@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/nestedfs/Makefile, read by hand: ATF_TESTS_KSH93 (1); 4 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/nestedfs with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/nestedfs",
+    ksh93 = {
+        "nestedfs_test": "nestedfs_test.sh",
+    },
+    files = [
+        "nestedfs.cfg",
+        "setup.ksh",
+        "nestedfs_001_pos.ksh",
+        "cleanup.ksh",
+    ],
+    metadata = {
+        "nestedfs_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

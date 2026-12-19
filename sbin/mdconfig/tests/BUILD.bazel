@@ -1,0 +1,13 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# sbin/mdconfig/tests/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/sbin/mdconfig with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sbin/mdconfig",
+    sh = {
+        "mdconfig_test": "mdconfig_test.sh",
+    },
+    metadata = {
+        "mdconfig_test": ["required_user=root"],
+    },
+    all_manual = True,
+)

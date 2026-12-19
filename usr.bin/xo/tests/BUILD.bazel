@@ -1,0 +1,33 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/xo/tests/Makefile, read by hand: ATF_TESTS_SH (1); 16 data files (testsFILES) installed in /usr/tests/usr.bin/xo with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/xo",
+    sh = {
+        "functional_test": "functional_test.sh",
+    },
+    scripts = {
+        "xo_01": "//contrib/libxo/tests:xo/xo_01.sh",
+    },
+    files = [
+        "//contrib/libxo/tests:xo/saved/xo_01.H.err",
+        "//contrib/libxo/tests:xo/saved/xo_01.H.out",
+        "//contrib/libxo/tests:xo/saved/xo_01.HIPx.err",
+        "//contrib/libxo/tests:xo/saved/xo_01.HIPx.out",
+        "//contrib/libxo/tests:xo/saved/xo_01.HP.err",
+        "//contrib/libxo/tests:xo/saved/xo_01.HP.out",
+        "//contrib/libxo/tests:xo/saved/xo_01.J.err",
+        "//contrib/libxo/tests:xo/saved/xo_01.J.out",
+        "//contrib/libxo/tests:xo/saved/xo_01.JP.err",
+        "//contrib/libxo/tests:xo/saved/xo_01.JP.out",
+        "//contrib/libxo/tests:xo/saved/xo_01.T.err",
+        "//contrib/libxo/tests:xo/saved/xo_01.T.out",
+        "//contrib/libxo/tests:xo/saved/xo_01.X.err",
+        "//contrib/libxo/tests:xo/saved/xo_01.X.out",
+        "//contrib/libxo/tests:xo/saved/xo_01.XP.err",
+        "//contrib/libxo/tests:xo/saved/xo_01.XP.out",
+    ],
+    defaults = {
+        "shared": ["//lib/libxo/libxo:libxo.so.0"],
+    },
+)

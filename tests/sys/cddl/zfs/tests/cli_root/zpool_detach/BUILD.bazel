@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/cli_root/zpool_detach/Makefile, read by hand: ATF_TESTS_KSH93 (1); 4 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/cli_root/zpool_detach with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/cli_root/zpool_detach",
+    ksh93 = {
+        "zpool_detach_test": "zpool_detach_test.sh",
+    },
+    files = [
+        "zpool_detach.cfg",
+        "zpool_detach_001_neg.ksh",
+        "cleanup.ksh",
+        "setup.ksh",
+    ],
+    metadata = {
+        "zpool_detach_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

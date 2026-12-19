@@ -1,0 +1,27 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/cli_root/zfs_receive/Makefile, read by hand: ATF_TESTS_KSH93 (1); 12 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/cli_root/zfs_receive with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/cli_root/zfs_receive",
+    ksh93 = {
+        "zfs_receive_test": "zfs_receive_test.sh",
+    },
+    files = [
+        "zfs_receive_004_neg.ksh",
+        "zfs_receive_001_pos.ksh",
+        "zfs_receive_009_neg.ksh",
+        "zfs_receive_005_neg.ksh",
+        "zfs_receive_008_pos.ksh",
+        "zfs_receive.cfg",
+        "zfs_receive_007_neg.ksh",
+        "zfs_receive_002_pos.ksh",
+        "zfs_receive_006_pos.ksh",
+        "setup.ksh",
+        "cleanup.ksh",
+        "zfs_receive_003_pos.ksh",
+    ],
+    metadata = {
+        "zfs_receive_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

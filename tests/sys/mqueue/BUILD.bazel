@@ -1,0 +1,21 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/mqueue/Makefile, read by hand: ATF_TESTS_SH (1), PROGS (5); 0 data files (testsFILES) installed in /usr/tests/sys/mqueue with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/mqueue",
+    sh = {
+        "mqueue_test": "mqueue_test.sh",
+    },
+    progs = {
+        "mqtest1": ["mqtest1.c"],
+        "mqtest2": ["mqtest2.c"],
+        "mqtest3": ["mqtest3.c"],
+        "mqtest4": ["mqtest4.c"],
+        "mqtest5": ["mqtest5.c"],
+    },
+    defaults = {
+        "deps": ["//tests:test_headers"],
+        "shared": ["//lib/librt:librt.so.1"],
+    },
+    all_manual = True,
+)

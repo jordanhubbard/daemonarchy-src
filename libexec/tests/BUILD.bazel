@@ -1,0 +1,8 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# libexec/tests/Makefile, read by hand: no test programs; 1 data files (testsFILES) installed in /usr/tests/libexec with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/libexec",
+    files = ["//tests:Kyuafile"],
+    kyuafile = False,
+)

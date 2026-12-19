@@ -1,0 +1,23 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/redundancy/Makefile, read by hand: ATF_TESTS_KSH93 (1); 8 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/redundancy with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/redundancy",
+    ksh93 = {
+        "redundancy_test": "redundancy_test.sh",
+    },
+    files = [
+        "redundancy.cfg",
+        "redundancy_003_pos.ksh",
+        "redundancy_002_pos.ksh",
+        "setup.ksh",
+        "redundancy.kshlib",
+        "cleanup.ksh",
+        "redundancy_001_pos.ksh",
+        "redundancy_004_neg.ksh",
+    ],
+    metadata = {
+        "redundancy_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

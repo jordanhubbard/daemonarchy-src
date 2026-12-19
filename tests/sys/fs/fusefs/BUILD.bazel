@@ -1,0 +1,29 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/fs/fusefs/Makefile, read by hand: ATF_TESTS_SH (2); 0 data files (testsFILES) installed in /usr/tests/sys/fs/fusefs with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/fs/fusefs",
+    sh = {
+        "ctl": "ctl.sh",
+        "ext2-misc": "ext2-misc.sh",
+    },
+    metadata = {
+        "ctl": [
+            "timeout=20",
+            "required_kmods=fusefs",
+            "required_kmods=ctl fusefs",
+            "is_exclusive=true",
+            "required_user=root",
+        ],
+        "ext2-misc": ["timeout=20", "required_kmods=fusefs"],
+    },
+    defaults = {
+        "shared": [
+            "//lib/libthr:libthr.so.3",
+            "//lib/googletest/gmock:libprivategmock.so.0",
+            "//lib/googletest/gtest:libprivategtest.so.0",
+            "//lib/libutil:libutil.so.10",
+        ],
+    },
+    all_manual = True,
+)

@@ -1,0 +1,7 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/compat32/aarch64/Makefile, read by hand: no test programs; 0 data files (testsFILES) installed in /usr/tests/tests/sys/compat32 with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/tests/sys/compat32",
+    all_manual = True,
+)

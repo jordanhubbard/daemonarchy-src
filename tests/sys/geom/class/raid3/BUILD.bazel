@@ -1,0 +1,36 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/geom/class/raid3/Makefile, read by hand: TAP_TESTS_SH (12); 1 data files (testsFILES) installed in /usr/tests/sys/geom/class/raid3 with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/geom/class/raid3",
+    tap_sh = {
+        "10_test": "10_test.sh",
+        "11_test": "11_test.sh",
+        "12_test": "12_test.sh",
+        "1_test": "1_test.sh",
+        "2_test": "2_test.sh",
+        "3_test": "3_test.sh",
+        "4_test": "4_test.sh",
+        "5_test": "5_test.sh",
+        "6_test": "6_test.sh",
+        "7_test": "7_test.sh",
+        "8_test": "8_test.sh",
+        "9_test": "9_test.sh",
+    },
+    files = ["conf.sh"],
+    metadata = {
+        "10_test": ["required_user=root"],
+        "11_test": ["required_user=root"],
+        "12_test": ["required_user=root"],
+        "1_test": ["required_user=root"],
+        "2_test": ["required_user=root"],
+        "3_test": ["required_user=root"],
+        "4_test": ["required_user=root"],
+        "5_test": ["required_user=root"],
+        "6_test": ["required_user=root"],
+        "7_test": ["required_user=root"],
+        "8_test": ["required_user=root"],
+        "9_test": ["required_user=root"],
+    },
+    all_manual = True,
+)

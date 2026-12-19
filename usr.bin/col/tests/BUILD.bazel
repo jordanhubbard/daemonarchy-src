@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/col/tests/Makefile, read by hand: ATF_TESTS_SH (1); 8 data files (testsFILES) installed in /usr/tests/usr.bin/col with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/col",
+    sh = {
+        "col_test": "col_test.sh",
+    },
+    files = [
+        "hlf.in",
+        "hlf2.in",
+        "nl.in",
+        "nl2.in",
+        "nl3.in",
+        "rlf.in",
+        "rlf2.in",
+        "rlf3.in",
+    ],
+)

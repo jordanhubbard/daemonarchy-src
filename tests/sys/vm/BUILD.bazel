@@ -1,0 +1,20 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/vm/Makefile, read by hand: ATF_TESTS_SH (1), ATF_TESTS_C (4), PROGS (1), TESTS_SUBDIRS stack; 0 data files (testsFILES) installed in /usr/tests/sys/vm with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/vm",
+    sh = {
+        "mmap_map_32bit_test": "mmap_map_32bit_test.sh",
+    },
+    c = {
+        "mlock_test": ["mlock_test.c"],
+        "mmap_test": ["mmap_test.c"],
+        "page_fault_signal": ["page_fault_signal.c"],
+        "shared_shadow_inval_test": ["shared_shadow_inval_test.c"],
+    },
+    progs = {
+        "mmap_map_32bit_helper": ["mmap_map_32bit_helper.c"],
+    },
+    subdirs = ["stack"],
+    all_manual = True,
+)

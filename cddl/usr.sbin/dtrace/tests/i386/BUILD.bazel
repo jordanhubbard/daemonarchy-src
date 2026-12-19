@@ -1,0 +1,15 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# cddl/usr.sbin/dtrace/tests/i386/Makefile, read by hand: TESTS_SUBDIRS arrays funcs pid ustack; 1 data files (testsFILES) installed in /usr/tests/cddl/usr.sbin/dtrace/i386 with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/cddl/usr.sbin/dtrace/i386",
+    files = ["//tests:Kyuafile"],
+    subdirs = [
+        "arrays",
+        "funcs",
+        "pid",
+        "ustack",
+    ],
+    all_manual = True,
+    kyuafile = False,
+)

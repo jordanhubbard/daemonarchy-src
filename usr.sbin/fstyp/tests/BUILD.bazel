@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.sbin/fstyp/tests/Makefile, read by hand: ATF_TESTS_SH (1); 8 data files (testsFILES) installed in /usr/tests/usr.sbin/fstyp with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.sbin/fstyp",
+    sh = {
+        "fstyp_test": "fstyp_test.sh",
+    },
+    files = [
+        "befs.img.bz2",
+        "dfr-01-xfat.img.bz2",
+        "ext2.img.bz2",
+        "ext3.img.bz2",
+        "ext4.img.bz2",
+        "ext4_with_label.img.bz2",
+        "ntfs.img.bz2",
+        "ntfs_with_label.img.bz2",
+    ],
+)

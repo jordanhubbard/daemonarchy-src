@@ -1,0 +1,73 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/netinet/Makefile, read by hand: ATF_TESTS_SH (10), ATF_TESTS_C (13), PROGS (5), ATF_TESTS_PYTEST (5), TESTS_SUBDIRS libalias; 1 data files (testsFILES) installed in /usr/tests/sys/netinet with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/netinet",
+    sh = {
+        "arp": "arp.sh",
+        "carp": "carp.sh",
+        "divert": "divert.sh",
+        "fibs": "fibs.sh",
+        "fibs_test": "fibs_test.sh",
+        "forward": "forward.sh",
+        "lpm": "lpm.sh",
+        "multicast": "multicast.sh",
+        "output": "output.sh",
+        "redirect": "redirect.sh",
+    },
+    pytest = {
+        "carp.py": "carp.py",
+        "fib_bind.py": "fib_bind.py",
+        "igmp.py": "igmp.py",
+        "ip_mroute.py": "ip_mroute.py",
+        "tcp_hpts_test.py": "tcp_hpts_test.py",
+    },
+    c = {
+        "broadcast": ["broadcast.c"],
+        "fibs_multibind_test": ["fibs_multibind_test.c"],
+        "ip6_v4mapped_test": ["ip6_v4mapped_test.c"],
+        "ip_reass_test": ["ip_reass_test.c"],
+        "raw": ["raw.c"],
+        "so_reuseport_lb_test": ["so_reuseport_lb_test.c"],
+        "socket_afinet": ["socket_afinet.c"],
+        "tcp_connect_port_test": ["tcp_connect_port_test.c"],
+        "tcp_md5_getsockopt": ["tcp_md5_getsockopt.c"],
+        "tcp_oob": ["tcp_oob.c"],
+        "tcp_socket": ["tcp_socket.c"],
+        "udp_bindings": ["udp_bindings.c"],
+        "udp_io": ["udp_io.c"],
+    },
+    progs = {
+        "ip6_mrouted": ["ip6_mrouted.c"],
+        "multicast-receive": ["multicast-receive.c"],
+        "multicast-send": ["multicast-send.c"],
+        "tcp_user_cookie": ["tcp_user_cookie.c"],
+        "udp_dontroute": ["udp_dontroute.c"],
+    },
+    files = ["redirect.py"],
+    subdirs = ["libalias"],
+    metadata = {
+        "arp": ["is_exclusive=true"],
+        "carp": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "divert": [
+            "required_programs=python",
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets",
+        ],
+        "fibs_test": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "forward": [
+            "required_programs=python",
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets",
+        ],
+        "multicast": ["execenv=jail", "execenv_jail_params=vnet"],
+        "output": ["required_programs=python"],
+        "raw": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "redirect": ["required_programs=python"],
+    },
+    per = {
+        "so_reuseport_lb_test": {"shared": ["//lib/libthr:libthr.so.3"]},
+        "udp_bindings": {"shared": ["//lib/libthr:libthr.so.3"]},
+    },
+    all_manual = True,
+)

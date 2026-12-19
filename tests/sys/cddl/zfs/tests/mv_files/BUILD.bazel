@@ -1,0 +1,21 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/mv_files/Makefile, read by hand: ATF_TESTS_KSH93 (1); 6 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/mv_files with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/mv_files",
+    ksh93 = {
+        "mv_files_test": "mv_files_test.sh",
+    },
+    files = [
+        "cleanup.ksh",
+        "mv_files_common.kshlib",
+        "mv_files_002_pos.ksh",
+        "setup.ksh",
+        "mv_files_001_pos.ksh",
+        "mv_files.cfg",
+    ],
+    metadata = {
+        "mv_files_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

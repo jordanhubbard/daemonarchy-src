@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/interop/Makefile, read by hand: ATF_TESTS_KSH93 (1); 4 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/interop with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/interop",
+    ksh93 = {
+        "interop_test": "interop_test.sh",
+    },
+    files = [
+        "cleanup.ksh",
+        "interop_001_pos.ksh",
+        "setup.ksh",
+        "interop.cfg",
+    ],
+    metadata = {
+        "interop_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

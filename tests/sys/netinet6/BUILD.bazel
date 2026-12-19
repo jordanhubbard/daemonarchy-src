@@ -1,0 +1,52 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/netinet6/Makefile, read by hand: ATF_TESTS_SH (12), ATF_TESTS_C (2), ATF_TESTS_PYTEST (1), TESTS_SUBDIRS frag6; 5 data files (testsFILES) installed in /usr/tests/sys/netinet6 with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/netinet6",
+    sh = {
+        "addr6": "addr6.sh",
+        "divert": "divert.sh",
+        "exthdr": "exthdr.sh",
+        "fibs6": "fibs6.sh",
+        "forward6": "forward6.sh",
+        "lpm6": "lpm6.sh",
+        "mld": "mld.sh",
+        "ndp": "ndp.sh",
+        "output6": "output6.sh",
+        "proxy_ndp": "proxy_ndp.sh",
+        "redirect": "redirect.sh",
+        "scapyi386": "scapyi386.sh",
+    },
+    pytest = {
+        "test_ip6_output.py": "test_ip6_output.py",
+    },
+    c = {
+        "in6_control": ["in6_control.c"],
+        "udp6": ["udp6.c"],
+    },
+    files = [
+        "exthdr.py",
+        "mld.py",
+        "scapyi386.py",
+        "ra.py",
+        "redirect.py",
+    ],
+    subdirs = ["frag6"],
+    metadata = {
+        "addr6": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "divert": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "exthdr": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "forward6": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "in6_control": ["execenv=jail", "execenv_jail_params=vnet"],
+        "ndp": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "output6": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets",
+            "required_programs=python",
+        ],
+        "proxy_ndp": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "redirect": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+        "scapyi386": ["execenv=jail", "execenv_jail_params=vnet allow.raw_sockets"],
+    },
+    all_manual = True,
+)

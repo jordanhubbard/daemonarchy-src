@@ -1,0 +1,39 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/cli_root/zpool_create/Makefile, read by hand: ATF_TESTS_KSH93 (1); 24 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/cli_root/zpool_create with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/cli_root/zpool_create",
+    ksh93 = {
+        "zpool_create_test": "zpool_create_test.sh",
+    },
+    files = [
+        "zpool_create_003_pos.ksh",
+        "zpool_create_020_pos.ksh",
+        "zpool_create_017_neg.ksh",
+        "zpool_create_012_neg.ksh",
+        "zpool_create_006_pos.ksh",
+        "zpool_create_002_pos.ksh",
+        "zpool_create_021_pos.ksh",
+        "zpool_create_007_neg.ksh",
+        "setup.ksh",
+        "cleanup.ksh",
+        "zpool_create_010_neg.ksh",
+        "zpool_create_019_pos.ksh",
+        "zpool_create_008_pos.ksh",
+        "zpool_create_004_pos.ksh",
+        "zpool_create_009_neg.ksh",
+        "zpool_create_022_pos.ksh",
+        "zpool_create.cfg",
+        "zpool_create_005_pos.ksh",
+        "zpool_create_001_pos.ksh",
+        "zpool_create_023_neg.ksh",
+        "zpool_create.kshlib",
+        "zpool_create_015_neg.ksh",
+        "zpool_create_011_neg.ksh",
+        "zpool_create_018_pos.ksh",
+    ],
+    metadata = {
+        "zpool_create_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

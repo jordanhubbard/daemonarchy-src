@@ -1,0 +1,11 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/posixshm/Makefile, read by hand: ATF_TESTS_C (2); 0 data files (testsFILES) installed in /usr/tests/sys/posixshm with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/posixshm",
+    c = {
+        "memfd_test": ["memfd_test.c"],
+        "posixshm_test": ["posixshm_test.c"],
+    },
+    all_manual = True,
+)

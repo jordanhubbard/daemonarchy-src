@@ -1,0 +1,31 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/pjdfstest/tests/utimensat/Makefile, read by hand: TAP_TESTS_SH (10); 0 data files (testsFILES) installed in /usr/tests/sys/pjdfstest/utimensat with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/pjdfstest/utimensat",
+    tap_sh = {
+        "00": "//contrib/pjdfstest:tests/utimensat/00.t",
+        "01": "//contrib/pjdfstest:tests/utimensat/01.t",
+        "02": "//contrib/pjdfstest:tests/utimensat/02.t",
+        "03": "//contrib/pjdfstest:tests/utimensat/03.t",
+        "04": "//contrib/pjdfstest:tests/utimensat/04.t",
+        "05": "//contrib/pjdfstest:tests/utimensat/05.t",
+        "06": "//contrib/pjdfstest:tests/utimensat/06.t",
+        "07": "//contrib/pjdfstest:tests/utimensat/07.t",
+        "08": "//contrib/pjdfstest:tests/utimensat/08.t",
+        "09": "//contrib/pjdfstest:tests/utimensat/09.t",
+    },
+    metadata = {
+        "00": ["required_user=root"],
+        "01": ["required_user=root"],
+        "02": ["required_user=root"],
+        "03": ["required_user=root"],
+        "04": ["required_user=root"],
+        "05": ["required_user=root"],
+        "06": ["required_user=root"],
+        "07": ["required_user=root"],
+        "08": ["required_user=root"],
+        "09": ["required_user=root"],
+    },
+    all_manual = True,
+)

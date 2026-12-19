@@ -1,0 +1,14 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/zvol/Makefile, read by hand: TESTS_SUBDIRS zvol_ENOSPC zvol_swap zvol_misc zvol_cli; 2 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/zvol with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/zvol",
+    files = ["zvol.cfg", "zvol_common.kshlib"],
+    subdirs = [
+        "zvol_ENOSPC",
+        "zvol_swap",
+        "zvol_misc",
+        "zvol_cli",
+    ],
+    all_manual = True,
+)

@@ -1,0 +1,10 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# cddl/usr.sbin/dtrace/tests/amd64/Makefile, read by hand: TESTS_SUBDIRS arrays; 1 data files (testsFILES) installed in /usr/tests/cddl/usr.sbin/dtrace/amd64 with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/cddl/usr.sbin/dtrace/amd64",
+    files = ["//tests:Kyuafile"],
+    subdirs = ["arrays"],
+    all_manual = True,
+    kyuafile = False,
+)

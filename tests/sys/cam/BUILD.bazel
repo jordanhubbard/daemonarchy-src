@@ -1,0 +1,8 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cam/Makefile, read by hand: TESTS_SUBDIRS ctl; 0 data files (testsFILES) installed in /usr/tests/sys/cam with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cam",
+    subdirs = ["ctl"],
+    all_manual = True,
+)

@@ -1,0 +1,11 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/vmm/Makefile, read by hand: ATF_TESTS_SH (1); 1 data files (testsFILES) installed in /usr/tests/sys/vmm with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/vmm",
+    sh = {
+        "vmm_cred_jail": "vmm_cred_jail.sh",
+    },
+    files = ["utils.subr"],
+    all_manual = True,
+)

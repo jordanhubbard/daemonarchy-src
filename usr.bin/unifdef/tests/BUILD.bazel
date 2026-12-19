@@ -1,0 +1,14 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/unifdef/tests/Makefile, read by hand: ATF_TESTS_SH (2); 2 data files (testsFILES) installed in /usr/tests/usr.bin/unifdef with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/unifdef",
+    sh = {
+        "basic_test": "//contrib/netbsd-tests:usr.bin/unifdef/t_basic.sh",
+        "unifdef_test": "unifdef_test.sh",
+    },
+    files = [
+        "//contrib/netbsd-tests:usr.bin/unifdef/d_basic.in",
+        "//contrib/netbsd-tests:usr.bin/unifdef/d_basic.out",
+    ],
+)

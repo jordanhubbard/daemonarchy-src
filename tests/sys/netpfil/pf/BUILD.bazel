@@ -1,0 +1,387 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/netpfil/pf/Makefile, read by hand: ATF_TESTS_SH (58), ATF_TESTS_PYTEST (12), TESTS_SUBDIRS ioctl; 21 data files (testsFILES) installed in /usr/tests/sys/netpfil/pf with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/netpfil/pf",
+    sh = {
+        "altq": "altq.sh",
+        "anchor": "anchor.sh",
+        "authpf": "authpf.sh",
+        "counters": "counters.sh",
+        "debug": "debug.sh",
+        "divert-to": "divert-to.sh",
+        "dup": "dup.sh",
+        "ether": "ether.sh",
+        "forward": "forward.sh",
+        "fragmentation_compat": "fragmentation_compat.sh",
+        "fragmentation_no_reassembly": "fragmentation_no_reassembly.sh",
+        "fragmentation_pass": "fragmentation_pass.sh",
+        "get_state": "get_state.sh",
+        "icmp": "icmp.sh",
+        "icmp6": "icmp6.sh",
+        "if_enc": "if_enc.sh",
+        "killstate": "killstate.sh",
+        "limiters": "limiters.sh",
+        "limits": "limits.sh",
+        "loginterface": "loginterface.sh",
+        "macro": "macro.sh",
+        "match": "match.sh",
+        "max_pkt_rate": "max_pkt_rate.sh",
+        "max_pkt_size": "max_pkt_size.sh",
+        "max_states": "max_states.sh",
+        "mbuf": "mbuf.sh",
+        "modulate": "modulate.sh",
+        "names": "names.sh",
+        "nat": "nat.sh",
+        "nat46": "nat46.sh",
+        "nat64": "nat64.sh",
+        "once": "once.sh",
+        "osfp": "osfp.sh",
+        "pass_block": "pass_block.sh",
+        "pflog": "pflog.sh",
+        "pflow": "pflow.sh",
+        "pfsync": "pfsync.sh",
+        "prio": "prio.sh",
+        "proxy": "proxy.sh",
+        "rdr": "rdr.sh",
+        "ridentifier": "ridentifier.sh",
+        "route_to": "route_to.sh",
+        "rtable": "rtable.sh",
+        "rules_counter": "rules_counter.sh",
+        "scrub_compat": "scrub_compat.sh",
+        "scrub_pass": "scrub_pass.sh",
+        "sctp": "sctp.sh",
+        "set_skip": "set_skip.sh",
+        "set_tos": "set_tos.sh",
+        "snmp": "snmp.sh",
+        "src_track": "src_track.sh",
+        "status": "status.sh",
+        "syncookie": "syncookie.sh",
+        "synproxy": "synproxy.sh",
+        "table": "table.sh",
+        "tcp": "tcp.sh",
+        "tos": "tos.sh",
+        "unmapped_mbuf": "unmapped_mbuf.sh",
+    },
+    pytest = {
+        "frag4.py": "frag4.py",
+        "frag6.py": "frag6.py",
+        "header.py": "header.py",
+        "icmp.py": "icmp.py",
+        "igmp.py": "igmp.py",
+        "mld.py": "mld.py",
+        "nat44.py": "nat44.py",
+        "nat64.py": "nat64.py",
+        "nat66.py": "nat66.py",
+        "return.py": "return.py",
+        "sctp.py": "sctp.py",
+        "tcp.py": "tcp.py",
+    },
+    files = [
+        "bsnmpd.conf",
+        "CVE-2019-5597.py",
+        "CVE-2019-5598.py",
+        "daytime_inetd.conf",
+        "echo_inetd.conf",
+        "fragcommon.py",
+        "frag-overindex.py",
+        "frag-overlimit.py",
+        "frag-overreplace.py",
+        "frag-overhole.py",
+        "frag-adjhole.py",
+        "pfctl_adopt.py",
+        "pfsync_defer.py",
+        "pfsync_upd_c.py",
+        "pft_ether.py",
+        "pft_read_ipfix.py",
+        "rdr-srcport.py",
+        "tftpd_inetd.conf",
+        "tftpd_proxy_inetd.conf",
+        "utils.subr",
+        "utils.py",
+    ],
+    subdirs = ["ioctl"],
+    metadata = {
+        "altq": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "anchor": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "authpf": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "counters": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "debug": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "divert-to": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "dup": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "ether": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "forward": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "frag4.py": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "frag6.py": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "fragmentation_compat": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "fragmentation_no_reassembly": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "fragmentation_pass": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "get_state": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "header.py": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "icmp": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "icmp.py": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "icmp6": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "if_enc": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "igmp.py": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "killstate": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "limiters": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "limits": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "loginterface": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "macro": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "match": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "max_pkt_rate": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "max_pkt_size": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "max_states": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "mbuf": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "mld.py": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "modulate": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "names": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "nat": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "nat44.py": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "nat46": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "nat64": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "nat64.py": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "nat66.py": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "once": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "osfp": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "pass_block": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "pflog": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "pflow": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "pfsync": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "prio": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "proxy": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "rdr": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "return.py": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "ridentifier": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "route_to": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "rtable": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "rules_counter": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "scrub_compat": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "scrub_pass": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "sctp": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "sctp.py": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "set_skip": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "set_tos": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "snmp": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "src_track": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "status": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "syncookie": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "synproxy": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "table": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "tcp": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "tcp.py": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "tos": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+        "unmapped_mbuf": [
+            "execenv=jail",
+            "execenv_jail_params=vnet allow.raw_sockets allow.read_msgbuf",
+        ],
+    },
+    all_manual = True,
+)

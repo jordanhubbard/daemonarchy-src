@@ -1,0 +1,32 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/rsend/Makefile, read by hand: ATF_TESTS_KSH93 (1); 17 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/rsend with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/rsend",
+    ksh93 = {
+        "rsend_test": "rsend_test.sh",
+    },
+    files = [
+        "rsend_003_pos.ksh",
+        "rsend_007_pos.ksh",
+        "rsend_012_pos.ksh",
+        "rsend_013_pos.ksh",
+        "rsend_002_pos.ksh",
+        "rsend_006_pos.ksh",
+        "setup.ksh",
+        "rsend_011_pos.ksh",
+        "rsend.kshlib",
+        "rsend_008_pos.ksh",
+        "rsend_004_pos.ksh",
+        "rsend_001_pos.ksh",
+        "rsend_005_pos.ksh",
+        "cleanup.ksh",
+        "rsend_009_pos.ksh",
+        "rsend.cfg",
+        "rsend_010_pos.ksh",
+    ],
+    metadata = {
+        "rsend_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

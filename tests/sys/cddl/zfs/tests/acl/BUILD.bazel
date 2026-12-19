@@ -1,0 +1,14 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/acl/Makefile, read by hand: TESTS_SUBDIRS cifs trivial nontrivial; 4 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/acl with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/acl",
+    files = [
+        "acl.cfg",
+        "acl_common.kshlib",
+        "cleanup.ksh",
+        "setup.ksh",
+    ],
+    subdirs = ["cifs", "trivial", "nontrivial"],
+    all_manual = True,
+)

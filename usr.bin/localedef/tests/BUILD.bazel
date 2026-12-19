@@ -1,0 +1,13 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/localedef/tests/Makefile, read by hand: ATF_TESTS_SH (1), PROGS (1); 2 data files (testsFILES) installed in /usr/tests/usr.bin/localedef with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/localedef",
+    sh = {
+        "localedef_test": "localedef_test.sh",
+    },
+    progs = {
+        "gb18030_helper": ["gb18030_helper.c"],
+    },
+    files = ["gb18030.charmap", "gb18030.src"],
+)

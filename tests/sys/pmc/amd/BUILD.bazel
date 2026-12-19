@@ -1,0 +1,41 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/pmc/amd/Makefile, read by hand: ATF_TESTS_SH (2), ATF_TESTS_C (11); 0 data files (testsFILES) installed in /usr/tests/sys/pmc/amd with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/pmc/amd",
+    sh = {
+        "pmc_frontend_test": "pmc_frontend_test.sh",
+        "pmcstat_ibs_test": "pmcstat_ibs_test.sh",
+    },
+    c = {
+        "ibs_core_test": ["ibs_core_test.c"],
+        "pmc_ibs_fetch_op_test": ["pmc_ibs_fetch_op_test.c"],
+        "pmc_ibs_test": ["pmc_ibs_test.c"],
+        "pmc_rowalloc_test": ["pmc_rowalloc_test.c"],
+        "pmc_start_msr_test": ["pmc_start_msr_test.c"],
+        "pmu_detect_test": ["pmu_detect_test.c"],
+        "pmu_event_neg_test": ["pmu_event_neg_test.c"],
+        "pmu_event_test": ["pmu_event_test.c"],
+        "pmu_mux_test": ["pmu_mux_test.c"],
+        "pmu_perfmonv2_test": ["pmu_perfmonv2_test.c"],
+        "rapl_domains_test": ["rapl_domains_test.c"],
+    },
+    cpu = "x86_64",
+    metadata = {
+        "ibs_core_test": ["is_exclusive=true"],
+        "pmc_ibs_fetch_op_test": ["is_exclusive=true"],
+        "pmc_ibs_test": ["is_exclusive=true"],
+        "pmc_rowalloc_test": ["is_exclusive=true"],
+        "pmc_start_msr_test": ["is_exclusive=true"],
+        "pmcstat_ibs_test": ["is_exclusive=true"],
+        "pmu_event_neg_test": ["is_exclusive=true"],
+        "pmu_event_test": ["is_exclusive=true"],
+        "pmu_mux_test": ["is_exclusive=true"],
+        "pmu_perfmonv2_test": ["is_exclusive=true"],
+        "rapl_domains_test": ["is_exclusive=true"],
+    },
+    defaults = {
+        "shared": ["//lib/libpmc:libpmc.so.5"],
+    },
+    all_manual = True,
+)

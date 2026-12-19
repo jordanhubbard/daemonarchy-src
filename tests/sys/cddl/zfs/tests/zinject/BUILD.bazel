@@ -1,0 +1,23 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/zinject/Makefile, read by hand: ATF_TESTS_KSH93 (1); 8 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/zinject with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/zinject",
+    ksh93 = {
+        "zinject_test": "zinject_test.sh",
+    },
+    files = [
+        "zinject.cfg",
+        "cleanup.ksh",
+        "zinject_004_pos.ksh",
+        "setup.ksh",
+        "zinject_001_pos.ksh",
+        "zinject.kshlib",
+        "zinject_003_pos.ksh",
+        "zinject_002_pos.ksh",
+    ],
+    metadata = {
+        "zinject_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

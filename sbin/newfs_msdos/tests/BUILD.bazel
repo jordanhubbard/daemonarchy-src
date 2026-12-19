@@ -1,0 +1,13 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# sbin/newfs_msdos/tests/Makefile, read by hand: ATF_TESTS_SH (1); 0 data files (testsFILES) installed in /usr/tests/sbin/newfs_msdos with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sbin/newfs_msdos",
+    sh = {
+        "create": "//contrib/netbsd-tests:sbin/newfs_msdos/t_create.sh",
+    },
+    sed = {
+        "create": "-e 's/fsck_msdos/fsck_msdosfs/'",
+    },
+    all_manual = True,
+)

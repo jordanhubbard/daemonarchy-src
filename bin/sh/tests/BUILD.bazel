@@ -1,0 +1,18 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# bin/sh/tests/Makefile, read by hand: TESTS_SUBDIRS builtins errors execution expansion invocation parameters parser set-e; 0 data files (testsFILES) installed in /usr/tests/bin/sh with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/bin/sh",
+    subdirs = [
+        "builtins",
+        "errors",
+        "execution",
+        "expansion",
+        "invocation",
+        "parameters",
+        "parser",
+        "set-e",
+    ],
+)
+
+exports_files(["functional_test.sh"])

@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/cut/tests/Makefile, read by hand: ATF_TESTS_SH (2); 7 data files (testsFILES) installed in /usr/tests/usr.bin/cut with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/cut",
+    sh = {
+        "cut2_test": "cut2_test.sh",
+        "cut_test": "//contrib/netbsd-tests:usr.bin/cut/t_cut.sh",
+    },
+    files = [
+        "//contrib/netbsd-tests:usr.bin/cut/d_basic.out",
+        "//contrib/netbsd-tests:usr.bin/cut/d_cut.in",
+        "//contrib/netbsd-tests:usr.bin/cut/d_dflag.out",
+        "//contrib/netbsd-tests:usr.bin/cut/d_dsflag.out",
+        "//contrib/netbsd-tests:usr.bin/cut/d_latin1.in",
+        "//contrib/netbsd-tests:usr.bin/cut/d_sflag.out",
+        "//contrib/netbsd-tests:usr.bin/cut/d_utf8.in",
+    ],
+)

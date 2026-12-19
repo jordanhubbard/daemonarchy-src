@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/grow_replicas/Makefile, read by hand: ATF_TESTS_KSH93 (1); 4 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/grow_replicas with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/grow_replicas",
+    ksh93 = {
+        "grow_replicas_test": "grow_replicas_test.sh",
+    },
+    files = [
+        "setup.ksh",
+        "cleanup.ksh",
+        "grow_replicas.cfg",
+        "grow_replicas_001_pos.ksh",
+    ],
+    metadata = {
+        "grow_replicas_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

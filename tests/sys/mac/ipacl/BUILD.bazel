@@ -1,0 +1,14 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/mac/ipacl/Makefile, read by hand: ATF_TESTS_SH (1); 1 data files (testsFILES) installed in /usr/tests/sys/mac/ipacl with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/mac/ipacl",
+    sh = {
+        "ipacl_test": "ipacl_test.sh",
+    },
+    files = ["utils.subr"],
+    metadata = {
+        "ipacl_test": ["required_kmods=mac_ipacl", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

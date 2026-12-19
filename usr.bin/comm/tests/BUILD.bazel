@@ -1,0 +1,21 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/comm/tests/Makefile, read by hand: TAP_TESTS_SH (1); 10 data files (testsFILES) installed in /usr/tests/usr.bin/comm with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/comm",
+    tap_sh = {
+        "legacy_test": "legacy_test.sh",
+    },
+    files = [
+        "regress.00.out",
+        "regress.00a.in",
+        "regress.00b.in",
+        "regress.01.out",
+        "regress.01a.in",
+        "regress.01b.in",
+        "regress.02.out",
+        "regress.02a.in",
+        "regress.02b.in",
+        "regress.sh",
+    ],
+)

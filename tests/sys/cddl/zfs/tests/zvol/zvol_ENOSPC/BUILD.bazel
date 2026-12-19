@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/tests/zvol/zvol_ENOSPC/Makefile, read by hand: ATF_TESTS_KSH93 (1); 4 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/tests/zvol/zvol_ENOSPC with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/tests/zvol/zvol_ENOSPC",
+    ksh93 = {
+        "zvol_ENOSPC_test": "zvol_ENOSPC_test.sh",
+    },
+    files = [
+        "zvol_ENOSPC_001_pos.ksh",
+        "setup.ksh",
+        "zvol_ENOSPC.cfg",
+        "cleanup.ksh",
+    ],
+    metadata = {
+        "zvol_ENOSPC_test": ["required_user=root", "is_exclusive=true"],
+    },
+    all_manual = True,
+)

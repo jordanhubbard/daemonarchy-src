@@ -1,0 +1,14 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# sbin/savecore/tests/Makefile, read by hand: ATF_TESTS_SH (2); 0 data files (testsFILES) installed in /usr/tests/sbin/savecore with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sbin/savecore",
+    sh = {
+        "livedump_test": "livedump_test.sh",
+        "log_test": "log_test.sh",
+    },
+    metadata = {
+        "livedump_test": ["is_exclusive=true"],
+    },
+    all_manual = True,
+)

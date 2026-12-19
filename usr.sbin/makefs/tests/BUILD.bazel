@@ -1,0 +1,28 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.sbin/makefs/tests/Makefile, read by hand: ATF_TESTS_SH (5); 0 data files (testsFILES) installed in /usr/tests/usr.sbin/makefs with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.sbin/makefs",
+    sh = {
+        "makefs_cd9660_tests": "makefs_cd9660_tests.sh",
+        "makefs_ffs_tests": "makefs_ffs_tests.sh",
+        "makefs_msdos_geometry_test": "makefs_msdos_geometry_test.sh",
+        "makefs_msdos_tests": "makefs_msdos_tests.sh",
+        "makefs_zfs_tests": "makefs_zfs_tests.sh",
+    },
+    metadata = {
+        "makefs_cd9660_tests": [
+            "required_files=/sbin/mount_cd9660",
+            "required_kmods=cd9660",
+            "required_user=root",
+        ],
+        "makefs_ffs_tests": ["required_user=root"],
+        "makefs_msdos_tests": [
+            "required_files=/sbin/mount_msdosfs",
+            "required_kmods=msdosfs",
+            "required_user=root",
+        ],
+        "makefs_zfs_tests": ["required_user=root"],
+    },
+    all_manual = True,
+)

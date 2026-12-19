@@ -1,0 +1,20 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/bmake/tests/Makefile, read by hand: TESTS_SUBDIRS archives basic execution shell suffixes syntax sysmk variables; 2 data files (testsFILES) installed in /usr/tests/usr.bin/bmake with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/bmake",
+    files = ["common.sh", "test-new.mk"],
+    subdirs = [
+        "archives",
+        "basic",
+        "execution",
+        "shell",
+        "suffixes",
+        "syntax",
+        "sysmk",
+        "variables",
+    ],
+    defaults = {
+        "copts": ["-DNO_PWD_OVERRIDE"],
+    },
+)

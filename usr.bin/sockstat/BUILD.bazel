@@ -46,3 +46,6 @@ cc_binary(
     }),
     visibility = ["//visibility:public"],
 )
+
+# ag-t2 sockstat
+exports_files(["sockstat.c", "sockstat.h"])

@@ -1,0 +1,18 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/common/Makefile, read by hand: PROGS (1); 4 data files (testsFILES) installed in /usr/tests/sys/common with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/common",
+    progs = {
+        "sendfile_helper": ["sendfile_helper.c"],
+    },
+    files = [
+        "vnet.subr",
+        "divert.py",
+        "sender.py",
+        "net_receiver.py",
+    ],
+    per = {
+        "sendfile_helper": {"shared": ["//lib/libthr:libthr.so.3"]},
+    },
+)
