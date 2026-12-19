@@ -63,3 +63,6 @@ filegroup(
 
 # usr.sbin/yp_mkdb builds yp_dbwrite.c from here (its Makefile .PATH libexec/ypxfr, -I libexec/ypxfr).
 exports_files(["yp_dbwrite.c", "ypxfr_extern.h"])
+
+# usr.sbin/yppush also builds these (its Makefile .PATH libexec/ypxfr).
+exports_files(["ypxfr_getmap.c", "ypxfr_misc.c"])

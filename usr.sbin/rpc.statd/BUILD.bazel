@@ -1,0 +1,40 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/rpc.statd/Makefile: SRCS=file.c sm_inter_svc.c sm_inter.h statd.c procs.c, LIBADD=rpcsvc (shared by path); CFLAGS -I${.OBJDIR}. sm_inter_svc.c is `RPCGEN_CPP=cpp rpcgen -L -C -m sm_inter.x` and sm_inter.h is `-L -C -h`, both from include/rpcsvc/sm_inter.x; the test target is a developer program and is not built.
+_LIBS = [
+    "//lib/librpcsvc:librpcsvc.so.5",
+]
+
+genrule(
+    name = "sm_inter_svc_c",
+    srcs = ["//include/rpcsvc:sm_inter.x"],
+    outs = ["sm_inter_svc.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -L -C -m $(location //include/rpcsvc:sm_inter.x) -o $@",
+)
+
+genrule(
+    name = "sm_inter_h",
+    srcs = ["//include/rpcsvc:sm_inter.x"],
+    outs = ["sm_inter.h"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -L -C -h $(location //include/rpcsvc:sm_inter.x) -o $@",
+)
+
+cc_binary(
+    name = "rpc.statd",
+    srcs = [
+        "file.c",
+        "procs.c",
+        "statd.c",
+        "statd.h",
+        ":sm_inter_svc_c",
+        ":sm_inter_h",
+    ],
+    includes = ["."],
+    deps = [
+        "//lib/librpcsvc:rpcsvc_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

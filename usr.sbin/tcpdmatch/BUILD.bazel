@@ -1,0 +1,34 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/tcpdmatch/Makefile: SRCS=tcpdmatch.c fakelog.c inetcf.c scaffold.c from contrib/tcp_wrappers (.PATH), LIBADD=wrap (shared by path); CFLAGS -DREAL_DAEMON_DIR="/usr/libexec" -DSEVERITY=LOG_INFO -DRFC931_TIMEOUT=10, and -DINET6 with MK_INET6_SUPPORT (on).
+_LIBS = [
+    "//lib/libwrap:libwrap.so.6",
+]
+
+cc_binary(
+    name = "tcpdmatch",
+    srcs = [
+        "//contrib/tcp_wrappers:tcpdmatch.c",
+        "//contrib/tcp_wrappers:fakelog.c",
+        "//contrib/tcp_wrappers:inetcf.c",
+        "//contrib/tcp_wrappers:scaffold.c",
+        "//contrib/tcp_wrappers:inetcf.h",
+        "//contrib/tcp_wrappers:scaffold.h",
+        "//contrib/tcp_wrappers:mystdarg.h",
+        "//contrib/tcp_wrappers:patchlevel.h",
+        "//contrib/tcp_wrappers:tcpd.h",
+    ],
+    copts = [
+        "-DREAL_DAEMON_DIR=\\\"/usr/libexec\\\"",
+        "-DSEVERITY=LOG_INFO",
+        "-DRFC931_TIMEOUT=10",
+        "-DINET6",
+    ],
+    deps = [
+        "//lib/libwrap:wrap_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

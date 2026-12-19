@@ -1,5 +1,68 @@
-# Sources libexec/ypxfr takes from this directory through .PATH (usr.sbin/ypserv/Makefile is not converted here).
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/ypserv/Makefile: SRCS=yp_svc.c yp_server.c yp_dblookup.c yp_dnslookup.c ypxfr_clnt.c yp.h yp_main.c yp_error.c
+# yp_access.c yp_svc_udp.c yplib_host.c, .PATH include/rpcsvc and common (yplib_host.c); CFLAGS -DDB_CACHE -I.;
+# with MK_TCP_WRAPPERS (on) -DTCP_WRAPPER and LIBADD=wrap (shared by path). RPCGEN=RPCGEN_CPP=cpp rpcgen -I -C:
+# yp_svc.c is `-DYPSERV_ONLY -m yp.x | sed s/"static int _rpcsvcstate"/"int _rpcsvcstate"/g`, ypxfr_clnt.c is
+# `-DYPPUSH_ONLY -l`, yp.h is `-h`, all from include/rpcsvc/yp.x. The Makefile.yp/ypinit.sh install items are not
+# part of the program. Files that libexec/ypxfr and other packages take from here through .PATH are exported below.
+_LIBS = ["//lib/libwrap:libwrap.so.6"]
+
+_RPCGEN = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -I -C "
+
+genrule(
+    name = "yp_svc_c",
+    srcs = ["//include/rpcsvc:yp.x"],
+    outs = ["yp_svc.c"],
+    cmd = _RPCGEN + "-DYPSERV_ONLY -m $(location //include/rpcsvc:yp.x) | sed 's/static int _rpcsvcstate/int _rpcsvcstate/g' > $@",
+)
+
+genrule(
+    name = "ypxfr_clnt_c",
+    srcs = ["//include/rpcsvc:yp.x"],
+    outs = ["ypxfr_clnt.c"],
+    cmd = _RPCGEN + "-DYPPUSH_ONLY -l -o $@ $(location //include/rpcsvc:yp.x)",
+)
+
+genrule(
+    name = "yp_h",
+    srcs = ["//include/rpcsvc:yp.x"],
+    outs = ["yp.h"],
+    cmd = _RPCGEN + "-h -o $@ $(location //include/rpcsvc:yp.x)",
+)
+
+cc_binary(
+    name = "ypserv",
+    srcs = [
+        "common/yplib_host.c",
+        "common/yplib_host.h",
+        "yp_access.c",
+        "yp_dblookup.c",
+        "yp_dnslookup.c",
+        "yp_error.c",
+        "yp_extern.h",
+        "yp_main.c",
+        "yp_server.c",
+        "yp_svc_udp.c",
+        ":yp_h",
+        ":yp_svc_c",
+        ":ypxfr_clnt_c",
+    ],
+    copts = [
+        "-DDB_CACHE",
+        "-DTCP_WRAPPER",
+    ],
+    includes = ["."],
+    deps = ["//lib/libwrap:wrap_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+# Sources other packages take from here through .PATH.
 exports_files([
+    "yp_access.c",
     "yp_dblookup.c",
     "yp_error.c",
     "yp_extern.h",
