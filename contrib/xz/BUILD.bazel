@@ -1,0 +1,14 @@
+# Sources and headers of xz, named by label from lib/liblzma and the xz programs.
+exports_files(
+    glob(["src/**"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "liblzma_hdrs",
+    srcs = glob([
+        "src/liblzma/**/*.h",
+        "src/common/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,11 @@
+# Sources and headers of the zstd library, named by label from lib/libzstd.
+exports_files(
+    glob(["lib/**/*.c"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "lib_hdrs",
+    srcs = glob(["lib/**/*.h"]),
+    visibility = ["//visibility:public"],
+)

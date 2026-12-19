@@ -1,0 +1,54 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libz/Makefile, read by hand: LIB=z, SHLIB_MAJOR=6; SRCS are the 15 zlib files on .PATH
+# sys/contrib/zlib plus zopen.c (lib/libz); CFLAGS -D_LARGEFILE64_SOURCE=1 -DHAVE_HIDDEN, -DUNALIGNED_OK on
+# amd64; Symbol.map with the library's Versions.def. No LIBADD. The zlib.pc file is not built here.
+freebsd_lib(
+    name = "z",
+    shlib_major = 6,
+    srcs = [
+        "//sys/contrib/zlib:adler32.c",
+        "//sys/contrib/zlib:compress.c",
+        "//sys/contrib/zlib:crc32.c",
+        "//sys/contrib/zlib:deflate.c",
+        "//sys/contrib/zlib:gzclose.c",
+        "//sys/contrib/zlib:gzlib.c",
+        "//sys/contrib/zlib:gzread.c",
+        "//sys/contrib/zlib:gzwrite.c",
+        "//sys/contrib/zlib:infback.c",
+        "//sys/contrib/zlib:inffast.c",
+        "//sys/contrib/zlib:inflate.c",
+        "//sys/contrib/zlib:inftrees.c",
+        "//sys/contrib/zlib:trees.c",
+        "//sys/contrib/zlib:uncompr.c",
+        "//sys/contrib/zlib:zutil.c",
+        "zopen.c",
+    ],
+    hdrs = [
+        "//sys/contrib/zlib:crc32.h",
+        "//sys/contrib/zlib:deflate.h",
+        "//sys/contrib/zlib:gzguts.h",
+        "//sys/contrib/zlib:inffast.h",
+        "//sys/contrib/zlib:inffixed.h",
+        "//sys/contrib/zlib:inflate.h",
+        "//sys/contrib/zlib:inftrees.h",
+        "//sys/contrib/zlib:trees.h",
+        "//sys/contrib/zlib:zconf.h",
+        "//sys/contrib/zlib:zlib.h",
+        "//sys/contrib/zlib:zutil.h",
+    ],
+    copts = [
+        "-D_LARGEFILE64_SOURCE=1",
+        "-DHAVE_HIDDEN",
+        "-I.",
+        "-Isys/contrib/zlib",
+    ] + select({
+        "@platforms//cpu:x86_64": ["-DUNALIGNED_OK"],
+        "//conditions:default": [],
+    }),
+    includes = ["../../sys/contrib/zlib"],
+    symbol_map = "Symbol.map",
+    version_def = "Versions.def",
+)
+
+exports_files(["zl.bzl", "Versions.def"], visibility = ["//visibility:public"])
