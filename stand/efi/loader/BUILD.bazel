@@ -35,6 +35,14 @@ genrule(
     }),
 )
 
+# NEWVERSWHAT of loader_ia32 is "EFI loader" amd64-ia32.
+genrule(
+    name = "vers32",
+    srcs = ["//stand:common/newvers.sh", "version"],
+    outs = ["ia32/vers.c"],
+    cmd = "D=$$PWD; cd $(@D) && /bin/sh $$D/$(location //stand:common/newvers.sh) -r $$D/$(location version) 'EFI loader' amd64-ia32",
+)
+
 # vtfontcvt -f compressed-source -o 8x16.c contrib/terminus/ter-u16b.bdf
 genrule(
     name = "font",
@@ -102,6 +110,10 @@ _ARCH_AMD64 = [(f, []) for f in [
     "arch/amd64/multiboot2.c", "arch/amd64/exc.S",
     "//stand:i386/libi386/nullconsole.c", "//stand:i386/libi386/comconsole.c", "//stand:i386/libi386/spinconsole.c",
 ]]
+_ARCH_I386 = [(f, []) for f in [
+    "arch/i386/amd64_tramp.S", "arch/i386/start.S", "arch/i386/setup.c", "arch/i386/elf64_freebsd.c",
+    "//stand:i386/libi386/nullconsole.c", "//stand:i386/libi386/comconsole.c", "//stand:i386/libi386/spinconsole.c",
+]]
 _ARCH_ARM64 = [(f, []) for f in ["arch/arm64/exec.c", "arch/arm64/start.S", "//stand:arm64/libarm64/cache.c"]]
 
 # stand/loader.mk SRCS before the interpreter
@@ -134,6 +146,12 @@ _PRE = {
     "arm64": loader_objs(_HEAD + _ARCH_ARM64 + _LOADER_MK + _ELF["arm64"] + _DISK, "r"),
 }
 _POST = loader_objs(_ZFS_CMD, "z")
+
+# loader_ia32 (DO32=1): the same list with the i386 arch objects, built -m32, linked with the 32 bit EFI libraries.
+_HEAD32 = [(":ia32/vers.c" if s == ":vers.c" else s, c) for s, c in _HEAD]
+_PRE32 = loader_objs(_HEAD32 + _ARCH_I386 + _LOADER_MK + _ELF["amd64"] + _DISK, "a", mode = "32efi")
+_POST32 = loader_objs(_ZFS_CMD, "z", mode = "32efi")
+_INTERP32 = loader_objs([(_INTERP["lua"][0], _INTERP["lua"][1])], "i", hdrs = _INTERP["lua"][2], mode = "32efi")
 _INTERP_OBJ = {k: loader_objs([(v[0], v[1])], "i", hdrs = v[2]) for k, v in _INTERP.items()}
 
 # stand/efi/fdt/Makefile (LIB=efi_fdt), aarch64 only.
@@ -207,4 +225,34 @@ genrule(
     srcs = [":loader_lua.efi"],
     outs = ["loader.efi"],
     cmd = "cp $< $@",
+)
+
+# ---- loader_ia32.efi (32 bit UEFI loader on amd64; efi/loader_ia32/Makefile, DO32=1, LOADER=loader_ia32, lua) -------------
+
+# i386.ldscript, LDFLAGS -Wl,-T,-Bsymbolic,-znotext -pie (no -znocombreloc, that is amd64's arch Makefile.inc); the link is
+# a 32 bit one because make puts CFLAGS (-m32) on the link line.
+cc_binary(
+    name = "loader_ia32.sym",
+    deps = _PRE32 + _INTERP32 + _POST32 + ["//stand:liblua32efi", "//stand/efi/libefi:libefi32efi", "//stand:libsa32efi"],
+    additional_linker_inputs = ["arch/i386/i386.ldscript"],
+    features = ["-freebsd_link_flags", "-freebsd_exe_link_flags"],
+    linkopts = [
+        "-m32",
+        "-nostdlib",
+        "-Wl,-T,$(execpath arch/i386/i386.ldscript)",
+        "-Wl,-Bsymbolic,-znotext",
+        "-pie",
+    ],
+    target_compatible_with = ["@platforms//cpu:x86_64"],
+)
+
+genrule(
+    name = "loader_ia32_efi",
+    srcs = [":loader_ia32.sym"],
+    outs = ["loader_ia32.efi"],
+    cmd = "if /usr/bin/nm $< | /usr/bin/grep -q ' U '; then echo 'Undefined symbols in $<'; exit 1; fi; " +
+          "SOURCE_DATE_EPOCH=1704067200 /usr/bin/elfcopy -j .peheader -j .text -j .sdata -j .data -j .dynamic -j .dynsym " +
+          "-j .rel.dyn -j .rela.dyn -j .reloc -j .eh_frame -j set_Xcommand_set -j set_Xlua_compile_set " +
+          "--output-target=efi-app-ia32 $< $@",
+    target_compatible_with = ["@platforms//cpu:x86_64"],
 )

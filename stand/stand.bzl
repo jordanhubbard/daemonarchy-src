@@ -50,7 +50,7 @@ stage_include = rule(
 
 # What every stand/ object is compiled with, from stand/defs.mk and nothing else; the Makefiles add their own on top.
 # Order follows make: -nostdinc, then CFLAGS_EARLY, then the include paths, then the CPU flags.
-def common_copts(early = []):
+def common_copts(early = [], inc = "stand/inc"):
     return [
         "-w",
         "-std=gnu17",
@@ -61,7 +61,7 @@ def common_copts(early = []):
     ] + early + [
         "-fno-stack-protector",
         "-fno-pie",
-        "-I$(BINDIR)/stand/inc",
+        "-I$(BINDIR)/" + inc,
         "-Istand/libsa",
         "-D_STANDALONE",
         "-Isys",
@@ -92,37 +92,64 @@ AARCH64_COPTS = [
     "-fPIC",
 ]
 
+# DO32=1 on amd64 (stand/defs.mk): -m32 -march=i386, no -fPIC and no -mno-red-zone. "32efi" adds what stand/efi/Makefile.inc
+# adds for the 32 bit EFI libraries (-fshort-wchar -mno-red-zone -malign-double).
+I386_COPTS = [
+    "-Oz",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-m32",
+    "-march=i386",
+    "-mno-mmx",
+    "-mno-sse",
+    "-mno-avx",
+    "-mno-avx2",
+    "-msoft-float",
+]
+
+I386_EFI_COPTS = I386_COPTS + ["-fshort-wchar", "-mno-red-zone", "-malign-double"]
+
 # stand/efi/Makefile.inc (-fshort-wchar; -mno-red-zone and -fPIC are already in the CPU flags above).
 EFI_COPTS = ["-fshort-wchar"]
 
-def stand_grp(name, srcs, copts = [], early = [], hdrs = [], deps = [], alwayslink = False, **kwargs):
+def stand_grp(name, srcs, copts = [], early = [], hdrs = [], deps = [], alwayslink = False, mode = "", **kwargs):
     """One group of objects compiled with the flags of stand/defs.mk plus copts (a Makefile's own, or CFLAGS.<file>)."""
+    if mode == "":
+        cpu = select({
+            "//stand:amd64": AMD64_COPTS,
+            "//stand:aarch64": AARCH64_COPTS,
+        })
+        hdr = "//stand:hdrs"
+        inc = "stand/inc"
+    else:
+        # mode is "32" (stand/libsa32, liblua32, ficl32, the BIOS code) or "32efi" (libsa32efi, libefi32, liblua32efi, ...).
+        cpu = I386_COPTS if mode == "32" else I386_EFI_COPTS
+        hdr = "//stand:hdrs32"
+        inc = "stand/inc32"
+        kwargs["target_compatible_with"] = ["@platforms//cpu:x86_64"]
     cc_library(
         name = name,
         srcs = srcs,
-        textual_hdrs = ["//stand:hdrs"] + hdrs,
-        copts = common_copts(early) + select({
-            "//stand:amd64": AMD64_COPTS,
-            "//stand:aarch64": AARCH64_COPTS,
-        }) + copts,
+        textual_hdrs = [hdr] + hdrs,
+        copts = common_copts(early, inc) + cpu + copts,
         deps = ["//stand/efi/include:efi_include", "//sys/contrib/edk2/Include:edk2_include"] + deps,
         alwayslink = alwayslink,
         visibility = ["//visibility:public"],
         **kwargs
     )
 
-def stand_objs(prefix, entries, flags):
+def stand_objs(prefix, entries, flags, mode = ""):
     """One alwayslink library per (source, extra copts), in order, for programs that make links as a list of objects."""
     out = []
     for src, copts in entries:
         name = prefix + "_" + src.replace("//stand:", "").replace("//stand/efi/loader:", "").replace("/", "_").replace(".", "_")
-        stand_grp(name = name, srcs = [src], copts = flags + copts, alwayslink = True, target_compatible_with = cpu_compat(src))
+        stand_grp(name = name, srcs = [src], copts = flags + copts, alwayslink = True, target_compatible_with = cpu_compat(src), mode = mode)
         out.append(":" + name)
     return out
 
 def cpu_compat(src):
     """Objects that only one CPU builds (arch directories, 32 bit ELF) are incompatible with the other, so //stand/... builds."""
-    if "arch/amd64" in src or "i386/libi386" in src or "elf32" in src:
+    if "arch/amd64" in src or "arch/i386" in src or "i386/libi386" in src or "elf32" in src:
         return ["@platforms//cpu:x86_64"]
     if "arch/arm64" in src or "libarm64" in src:
         return ["@platforms//cpu:aarch64"]

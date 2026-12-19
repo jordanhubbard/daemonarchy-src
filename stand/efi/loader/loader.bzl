@@ -59,7 +59,10 @@ CPU = select({
     ],
 })
 
-def loader_objs(entries, _unused = "", hdrs = []):
+# -I paths of the 32 bit loader (DO32: __arch is i386, EFIINCMD efi/include/i386, FICL_CPUARCH i386).
+CPU32 = ["-Istand/efi/loader/arch/i386", "-Istand/efi/include/i386", "-Istand/ficl/i386"]
+
+def loader_objs(entries, _unused = "", hdrs = [], mode = ""):
     """One alwayslink library per (source, extra copts), named after the source path; returns the labels in order.
 
     The loader's own objects are linked as objects (make lists them in the link line), not as an archive: COMMAND_SET and
@@ -68,8 +71,16 @@ def loader_objs(entries, _unused = "", hdrs = []):
     """
     out = []
     for src, copts in entries:
-        name = "ld_" + src.replace("//stand:", "").replace("//contrib/pnglite:", "contrib_pnglite_").replace("/", "_").replace(".", "_").replace(":", "_")
+        name = ("ld" + mode + "_") + src.replace("//stand:", "").replace("//contrib/pnglite:", "contrib_pnglite_").replace("/", "_").replace(".", "_").replace(":", "_")
         if not native.existing_rule(name):
-            stand_grp(name = name, srcs = [src], copts = FLAGS + CPU + copts, hdrs = hdrs, alwayslink = True, target_compatible_with = cpu_compat(src))
+            stand_grp(
+                name = name,
+                srcs = [src],
+                copts = FLAGS + (CPU if mode == "" else CPU32) + copts,
+                hdrs = hdrs,
+                alwayslink = True,
+                mode = mode,
+                target_compatible_with = cpu_compat(src),
+            )
         out.append(":" + name)
     return out
