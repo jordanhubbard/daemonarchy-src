@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# bin/pkill/Makefile: PROG=pkill (pkill.c), LIBADD=kvm jail, linked shared by path as shipped.
+# pgrep is pkill under another name (LINKS=${BINDIR}/pkill ${BINDIR}/pgrep; MLINKS=pkill.1 pgrep.1) and
+# the /usr/bin SYMLINKS: they are made at install, so they are not outputs here.
+_LIBS = [
+    "//lib/libkvm:libkvm.so.7",
+    "//lib/libjail:libjail.so.1",
+]
+
+cc_binary(
+    name = "pkill",
+    srcs = ["pkill.c"],
+    deps = [
+        "//lib/libjail:jail_headers",
+        "//lib/libkvm:kvm_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["pkill.1"],
+    visibility = ["//visibility:public"],
+)
