@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/aio/aiop/Makefile, read by hand: PROG=aiop.
+cc_binary(
+    name = "aiop",
+    srcs = ["aiop.c"],
+    visibility = ["//visibility:public"],
+)

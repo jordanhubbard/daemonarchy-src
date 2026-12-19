@@ -16,3 +16,6 @@ filegroup(
 )
 exports_files(["errno.h", "stdarg.h", "stdint.h"], visibility = ["//visibility:public"])
 # --- end stand/ ---
+
+# tools/test/buf_ring includes ../../../sys/sys/buf_ring.h by relative path.
+exports_files(["buf_ring.h"], visibility = ["//visibility:public"])

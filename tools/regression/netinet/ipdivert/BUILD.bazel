@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/ipdivert/Makefile, read by hand: PROG=ipdivert, SRCS=ipdivert.c.
+cc_binary(
+    name = "ipdivert",
+    srcs = ["ipdivert.c"],
+    visibility = ["//visibility:public"],
+)

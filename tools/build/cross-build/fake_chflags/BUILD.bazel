@@ -1,0 +1,9 @@
+# tools/build/cross-build/fake_chflags/Makefile, read by hand: SCRIPTS=chflags. A script has no build step.
+filegroup(
+    name = "chflags_script",
+    srcs = ["chflags"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files(["chflags"])

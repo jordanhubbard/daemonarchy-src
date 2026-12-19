@@ -1,0 +1,18 @@
+# tools/build/cross-build/Makefile, read by hand: SCRIPTS=date.sh hostname.sh. A script has no build step.
+filegroup(
+    name = "date",
+    srcs = ["date.sh"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hostname",
+    srcs = ["hostname.sh"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "date.sh",
+    "hostname.sh",
+])

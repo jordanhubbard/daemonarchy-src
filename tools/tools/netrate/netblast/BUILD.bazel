@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/netrate/netblast/Makefile, read by hand: PROG=netblast.
+cc_binary(
+    name = "netblast",
+    srcs = ["netblast.c"],
+    visibility = ["//visibility:public"],
+)

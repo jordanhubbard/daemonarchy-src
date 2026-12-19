@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/nvmf/nvmfdd/Makefile: PROG=nvmfdd, CFLAGS -I lib/libnvmf, LIBADD=nvmf (static archive).
+_LIBS_nvmfdd = [
+    "//lib/libnv:libnv.so.1",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "nvmfdd",
+    srcs = ["nvmfdd.c"],
+    copts = ["-Ilib/libnvmf"],
+    deps = [
+        "//lib/libnv:nv_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libnvmf:nvmf",
+    ],
+    linkopts = ["-lpthread"] + shared_link(_LIBS_nvmfdd)[0],
+    additional_linker_inputs = shared_link(_LIBS_nvmfdd)[1],
+    visibility = ["//visibility:public"],
+)

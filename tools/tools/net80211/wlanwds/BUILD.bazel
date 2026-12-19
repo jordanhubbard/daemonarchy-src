@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/net80211/wlanwds/Makefile, read by hand: PROG=wlanwds, LIBADD=util.
+_LIBS_wlanwds = ["//lib/libutil:libutil.so.10"]
+
+cc_binary(
+    name = "wlanwds",
+    srcs = ["wlanwds.c"],
+    deps = ["//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS_wlanwds)[0],
+    additional_linker_inputs = shared_link(_LIBS_wlanwds)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/netrate/tcpreceive/Makefile, read by hand: PROG=tcpreceive.
+cc_binary(
+    name = "tcpreceive",
+    srcs = ["tcpreceive.c"],
+    visibility = ["//visibility:public"],
+)

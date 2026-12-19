@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/poll/Makefile, read by hand: three single-source programs (pipepoll, pipeselect, sockpoll), CFLAGS -Wall.
+cc_binary(
+    name = "pipepoll",
+    srcs = ["pipepoll.c"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "pipeselect",
+    srcs = ["pipeselect.c"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "sockpoll",
+    srcs = ["sockpoll.c"],
+    visibility = ["//visibility:public"],
+)

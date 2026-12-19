@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/test/netfibs/Makefile, read by hand: PROG=reflect.
+cc_binary(
+    name = "reflect",
+    srcs = ["reflect.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/test/gpioevents/Makefile, read by hand: PROG=gpioevents, SRCS=gpioevents.c, LIBADD=gpio.
+_LIBS_gpioevents = ["//lib/libgpio:libgpio.so.0"]
+
+cc_binary(
+    name = "gpioevents",
+    srcs = ["gpioevents.c"],
+    deps = ["//lib/libgpio:gpio_headers"],
+    linkopts = shared_link(_LIBS_gpioevents)[0],
+    additional_linker_inputs = shared_link(_LIBS_gpioevents)[1],
+    visibility = ["//visibility:public"],
+)

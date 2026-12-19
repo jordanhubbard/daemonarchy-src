@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/cfi/Makefile, read by hand: PROG=cfi.
+cc_binary(
+    name = "cfi",
+    srcs = ["cfi.c"],
+    visibility = ["//visibility:public"],
+)

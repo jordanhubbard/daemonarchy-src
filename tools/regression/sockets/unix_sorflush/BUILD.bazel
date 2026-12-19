@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/unix_sorflush/Makefile, read by hand: PROG=unix_sorflush.
+cc_binary(
+    name = "unix_sorflush",
+    srcs = ["unix_sorflush.c"],
+    visibility = ["//visibility:public"],
+)

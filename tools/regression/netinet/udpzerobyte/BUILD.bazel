@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/udpzerobyte/Makefile, read by hand: PROG=udpzerobyte.
+cc_binary(
+    name = "udpzerobyte",
+    srcs = ["udpzerobyte.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/qrndtest/Makefile, read by hand: PROG=qrndtest, SRCS=r.c.
+cc_binary(
+    name = "qrndtest",
+    srcs = ["r.c"],
+    visibility = ["//visibility:public"],
+)

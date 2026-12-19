@@ -1,0 +1,9 @@
+# tools/tools/genericize/Makefile, read by hand: SCRIPTS=genericize.pl. A script has no build step.
+filegroup(
+    name = "genericize",
+    srcs = ["genericize.pl"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files(["genericize.pl"])

@@ -1,0 +1,6 @@
+# Header-only package: the USB gadget headers tools/tools/usbtest compiles against (CFLAGS+=-I sys/dev/usb/gadget).
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

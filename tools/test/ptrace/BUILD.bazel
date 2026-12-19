@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/test/ptrace/Makefile, read by hand: PROG=scescx.
+cc_binary(
+    name = "scescx",
+    srcs = ["scescx.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/test/buf_ring/Makefile: PROG=buf_ring_test (includes ../../../sys/sys/buf_ring.h by relative path), LDFLAGS -pthread.
+cc_binary(
+    name = "buf_ring_test",
+    srcs = [
+        "buf_ring_test.c",
+        "//sys/sys:buf_ring.h",
+    ],
+    linkopts = ["-pthread"],
+    visibility = ["//visibility:public"],
+)

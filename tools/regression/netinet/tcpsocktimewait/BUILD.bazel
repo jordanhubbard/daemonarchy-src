@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/tcpsocktimewait/Makefile, read by hand: PROG=tcpsocktimewait.
+cc_binary(
+    name = "tcpsocktimewait",
+    srcs = ["tcpsocktimewait.c"],
+    visibility = ["//visibility:public"],
+)

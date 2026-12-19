@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/test/auxinfo/Makefile, read by hand: PROG=auxinfo.
+cc_binary(
+    name = "auxinfo",
+    srcs = ["auxinfo.c"],
+    visibility = ["//visibility:public"],
+)

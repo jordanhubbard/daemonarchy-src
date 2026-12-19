@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/regression/posixsem/Makefile, read by hand: PROG=posixsem, SRCS=posixsem.c test.c, LIBADD=kvm.
+_LIBS_posixsem = ["//lib/libkvm:libkvm.so.7"]
+
+cc_binary(
+    name = "posixsem",
+    srcs = [
+        "posixsem.c",
+        "test.c",
+        "test.h",
+    ],
+    deps = ["//lib/libkvm:kvm_headers"],
+    linkopts = shared_link(_LIBS_posixsem)[0],
+    additional_linker_inputs = shared_link(_LIBS_posixsem)[1],
+    visibility = ["//visibility:public"],
+)

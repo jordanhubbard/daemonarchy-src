@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet6/inet6_rth/Makefile, read by hand: PROG=inet6_rth-segments, SRCS=test_subr.c inet6_rth-segments.c.
+cc_binary(
+    name = "inet6_rth-segments",
+    srcs = [
+        "inet6_rth-segments.c",
+        "test_subr.c",
+        "test_subr.h",
+    ],
+    visibility = ["//visibility:public"],
+)

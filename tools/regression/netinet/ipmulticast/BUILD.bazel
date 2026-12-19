@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/ipmulticast/Makefile, read by hand: PROG=ipmulticast, SRCS=ipmulticast.c.
+cc_binary(
+    name = "ipmulticast",
+    srcs = ["ipmulticast.c"],
+    visibility = ["//visibility:public"],
+)

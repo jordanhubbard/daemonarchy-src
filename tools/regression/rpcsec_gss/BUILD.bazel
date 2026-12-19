@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/regression/rpcsec_gss/Makefile, read by hand: PROG=rpctest, LIBADD=rpcsec_gss.
+_LIBS_rpctest = ["//lib/librpcsec_gss:librpcsec_gss.so.1"]
+
+cc_binary(
+    name = "rpctest",
+    srcs = ["rpctest.c"],
+    deps = ["//lib/librpcsec_gss:rpcsec_gss_headers"],
+    linkopts = shared_link(_LIBS_rpctest)[0],
+    additional_linker_inputs = shared_link(_LIBS_rpctest)[1],
+    visibility = ["//visibility:public"],
+)

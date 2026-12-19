@@ -1,0 +1,7 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/athpow/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): PROG=athpow.
+ath_prog(
+    name = "athpow",
+    srcs = ["athpow.c"],
+)

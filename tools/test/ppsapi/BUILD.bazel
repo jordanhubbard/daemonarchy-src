@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/test/ppsapi/Makefile, read by hand: PROG=ppsapitest.
+cc_binary(
+    name = "ppsapitest",
+    srcs = ["ppsapitest.c"],
+    visibility = ["//visibility:public"],
+)

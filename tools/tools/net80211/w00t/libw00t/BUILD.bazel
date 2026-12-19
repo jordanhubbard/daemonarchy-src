@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# tools/tools/net80211/w00t/libw00t/Makefile: LIB=w00t, INTERNALLIB (a static archive for the sibling programs), SRCS=w00t.c.
+cc_library(
+    name = "w00t",
+    srcs = ["w00t.c"],
+    hdrs = ["w00t.h"],
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)

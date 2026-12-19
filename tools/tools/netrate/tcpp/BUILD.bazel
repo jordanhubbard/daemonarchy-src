@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/netrate/tcpp/Makefile, read by hand: PROG=tcpp, SRCS=tcpp.c tcpp_client.c tcpp_server.c tcpp_util.c.
+cc_binary(
+    name = "tcpp",
+    srcs = [
+        "tcpp.c",
+        "tcpp.h",
+        "tcpp_client.c",
+        "tcpp_server.c",
+        "tcpp_util.c",
+    ],
+    visibility = ["//visibility:public"],
+)

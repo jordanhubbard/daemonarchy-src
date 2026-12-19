@@ -1,0 +1,10 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/ath_prom_read/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): PROG=ath_prom_read; Makefile.inc included after bsd.prog.mk; opt_ah.h is empty (touch), ah_osdep.h generated, CFLAGS -DATH_SUPPORT_ANI -DATH_SUPPORT_TDMA -I sys/net80211.
+ath_prog(
+    name = "ath_prom_read",
+    srcs = ["ath_prom_read.c"],
+    opt_ah = [],
+    osdep = ["typedef void *HAL_SOFTC;", "typedef int HAL_BUS_TAG;", "typedef void *HAL_BUS_HANDLE;", "typedef uint32_t HAL_DMA_ADDR;"],
+    copts = ["-DATH_SUPPORT_ANI", "-DATH_SUPPORT_TDMA", "-Isys/net80211"],
+)

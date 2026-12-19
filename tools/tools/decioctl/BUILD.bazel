@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/decioctl/Makefile, read by hand: PROG=decioctl, SRCS=decioctl.c, LIBADD=sysdecode.
+_LIBS_decioctl = ["//lib/libsysdecode:libsysdecode.so.5"]
+
+cc_binary(
+    name = "decioctl",
+    srcs = ["decioctl.c"],
+    deps = ["//lib/libsysdecode:sysdecode_headers"],
+    linkopts = shared_link(_LIBS_decioctl)[0],
+    additional_linker_inputs = shared_link(_LIBS_decioctl)[1],
+    visibility = ["//visibility:public"],
+)

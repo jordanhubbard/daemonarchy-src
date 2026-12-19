@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/test/iconv/tablegen/Makefile, read by hand: PROG=tablegen.
+cc_binary(
+    name = "tablegen",
+    srcs = ["tablegen.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,11 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/pirtool/Makefile, read by hand: PROG=pirtool, SRCS=pirtool.c.
+cc_binary(
+    name = "pirtool",
+    srcs = [
+        "pirtable.h",
+        "pirtool.c",
+    ],
+    visibility = ["//visibility:public"],
+)

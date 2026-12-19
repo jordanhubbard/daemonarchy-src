@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/rtsocket/Makefile, read by hand: PROG=rtsocket.
+cc_binary(
+    name = "rtsocket",
+    srcs = ["rtsocket.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,23 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# tools/bus_space/C/Makefile with ../Makefile.inc: LIB=bus, SHLIB_MAJOR=0, SRCS=lang.c bus.c busdma.c (the last two from ../), INCS=libbus.h,
+# CFLAGS -I.. (libbus.so.0 and libbus.a; not installed by default).
+freebsd_lib(
+    name = "bus",
+    shlib_major = 0,
+    srcs = [
+        "lang.c",
+        "//tools/bus_space:bus.c",
+        "//tools/bus_space:bus.h",
+        "//tools/bus_space:busdma.c",
+        "//tools/bus_space:busdma.h",
+        "//sys/dev/proto:hdrs",
+    ],
+    hdrs = ["libbus.h"],
+    copts = ["-Itools/bus_space"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "libbus.h",
+])

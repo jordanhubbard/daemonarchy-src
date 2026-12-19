@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/so_setfib/Makefile, read by hand: PROG=so_setfib.
+cc_binary(
+    name = "so_setfib",
+    srcs = ["so_setfib.c"],
+    visibility = ["//visibility:public"],
+)

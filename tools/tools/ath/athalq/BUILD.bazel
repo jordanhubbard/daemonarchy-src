@@ -1,0 +1,8 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/athalq/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): SRCS=main.c ar5210_ds.c ar5211_ds.c ar5212_ds.c ar5416_ds.c tdma.c ar9300_ds.c, CFLAGS -I sys/contrib.
+ath_prog(
+    name = "athalq",
+    srcs = ["main.c", "ar5210_ds.c", "ar5211_ds.c", "ar5212_ds.c", "ar5416_ds.c", "tdma.c", "ar9300_ds.c", "ar5210_ds.h", "ar5211_ds.h", "ar5212_ds.h", "ar5416_ds.h", "ar9300_ds.h", "tdma.h"],
+    copts = ["-Isys/contrib"],
+)

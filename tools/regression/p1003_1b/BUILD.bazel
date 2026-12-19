@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/p1003_1b/Makefile, read by hand: PROG=p1003_1b, SRCS=fifo.c  	main.c  	memlock.c  	prutil.c  	p26.c  	sched.c  	yield.c, CFLAGS -DNO_MEMLOCK.
+cc_binary(
+    name = "p1003_1b",
+    srcs = [
+        "fifo.c",
+        "main.c",
+        "memlock.c",
+        "p26.c",
+        "prutil.c",
+        "prutil.h",
+        "sched.c",
+        "yield.c",
+    ],
+    copts = ["-DNO_MEMLOCK"],
+    visibility = ["//visibility:public"],
+)

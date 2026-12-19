@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/net80211/mlme_assoc/Makefile, read by hand: PROG=mlme_assoc, SRCS=mlme_assoc.c.
+cc_binary(
+    name = "mlme_assoc",
+    srcs = ["mlme_assoc.c"],
+    visibility = ["//visibility:public"],
+)

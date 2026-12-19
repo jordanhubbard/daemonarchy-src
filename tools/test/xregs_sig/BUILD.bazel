@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/test/xregs_sig/Makefile: PROG=xregs_sig, SRCS=xregs_sig.c c2x2c_${MACHINE_CPUARCH}.S (amd64 or aarch64), LIBADD=pthread.
+cc_binary(
+    name = "xregs_sig",
+    srcs = ["xregs_sig.c"] + select({
+        "@platforms//cpu:x86_64": ["c2x2c_amd64.S"],
+        "@platforms//cpu:aarch64": ["c2x2c_aarch64.S"],
+    }),
+    linkopts = ["-lpthread"],
+    visibility = ["//visibility:public"],
+)

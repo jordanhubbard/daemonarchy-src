@@ -1,0 +1,7 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/ath_ee_9287_print/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): SRCS=main.c eeprom.c 9287.c.
+ath_prog(
+    name = "ath_ee_9287_print",
+    srcs = ["main.c", "eeprom.c", "9287.c", "eeprom.h", "9287.h"],
+)

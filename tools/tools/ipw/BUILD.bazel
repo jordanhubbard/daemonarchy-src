@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/ipw/Makefile, read by hand: PROG=ipwstats.
+cc_binary(
+    name = "ipwstats",
+    srcs = ["ipwstats.c"],
+    visibility = ["//visibility:public"],
+)

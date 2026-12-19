@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/mwl/mwldebug/Makefile, read by hand: PROG=mwldebug.
+cc_binary(
+    name = "mwldebug",
+    srcs = ["mwldebug.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,6 @@
+# tools/tools/iwn/iwnstats builds iwn_ioctl.c from here (.PATH) with CFLAGS+=-I sys/dev/iwn.
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

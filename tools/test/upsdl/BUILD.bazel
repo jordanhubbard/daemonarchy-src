@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/test/upsdl/Makefile, read by hand: PROG=upsdl.
+cc_binary(
+    name = "upsdl",
+    srcs = ["upsdl.c"],
+    visibility = ["//visibility:public"],
+)

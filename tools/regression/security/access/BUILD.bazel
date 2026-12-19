@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/security/access/Makefile, read by hand: PROG=testaccess, SRCS=testaccess.c.
+cc_binary(
+    name = "testaccess",
+    srcs = ["testaccess.c"],
+    visibility = ["//visibility:public"],
+)

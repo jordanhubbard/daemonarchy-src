@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/unix_bindconnect/Makefile, read by hand: PROG=unix_bindconnect.
+cc_binary(
+    name = "unix_bindconnect",
+    srcs = ["unix_bindconnect.c"],
+    visibility = ["//visibility:public"],
+)

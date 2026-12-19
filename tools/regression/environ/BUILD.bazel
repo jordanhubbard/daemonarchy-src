@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/environ/Makefile with Makefile.envctl, Makefile.retention and Makefile.timings: three single-source programs.
+cc_binary(
+    name = "envctl",
+    srcs = ["envctl.c"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "retention",
+    srcs = ["retention.c"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "timings",
+    srcs = ["timings.c"],
+    visibility = ["//visibility:public"],
+)

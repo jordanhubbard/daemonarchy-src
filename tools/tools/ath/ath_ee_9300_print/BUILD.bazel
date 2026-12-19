@@ -1,0 +1,8 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/ath_ee_9300_print/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): SRCS=main.c and generated opt_ah.h.
+ath_prog(
+    name = "ath_ee_9300_print",
+    srcs = ["main.c"],
+    opt_ah = ["#define AH_DEBUG 1", "#define AH_DEBUG_COUNTRY 1"],
+)

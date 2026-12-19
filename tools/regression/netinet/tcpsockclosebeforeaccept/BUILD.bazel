@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/tcpsockclosebeforeaccept/Makefile, read by hand: PROG=tcpsockclosebeforeaccept.
+cc_binary(
+    name = "tcpsockclosebeforeaccept",
+    srcs = ["tcpsockclosebeforeaccept.c"],
+    visibility = ["//visibility:public"],
+)

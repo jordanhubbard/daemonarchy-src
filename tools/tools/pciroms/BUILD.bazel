@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/pciroms/Makefile, read by hand: PROG=pciroms.
+cc_binary(
+    name = "pciroms",
+    srcs = ["pciroms.c"],
+    visibility = ["//visibility:public"],
+)

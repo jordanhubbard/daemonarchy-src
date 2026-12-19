@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/tcpfullwindowrst/Makefile, read by hand: PROG=tcpfullwindowrsttest.
+cc_binary(
+    name = "tcpfullwindowrsttest",
+    srcs = ["tcpfullwindowrsttest.c"],
+    visibility = ["//visibility:public"],
+)

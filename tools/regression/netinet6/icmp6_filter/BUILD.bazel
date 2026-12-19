@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet6/icmp6_filter/Makefile, read by hand: PROG=icmp6_filter.
+cc_binary(
+    name = "icmp6_filter",
+    srcs = ["icmp6_filter.c"],
+    visibility = ["//visibility:public"],
+)

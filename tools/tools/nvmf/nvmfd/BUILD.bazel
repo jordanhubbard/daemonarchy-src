@@ -1,0 +1,45 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/nvmf/nvmfd/Makefile: SRCS=nvmfd.c controller.c ctl.c devices.c discovery.c gsb_crc32.c io.c (gsb_crc32.c from sys/libkern),
+# CFLAGS -I lib/libnvmf, LIBADD=nvmf pthread util nv (libnvmf is a static archive).
+_LIBS_nvmfd = [
+    "//lib/libnv:libnv.so.1",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "nvmfd",
+    srcs = [
+        "controller.c",
+        "ctl.c",
+        "devices.c",
+        "discovery.c",
+        "internal.h",
+        "io.c",
+        "nvmfd.c",
+        "//sys/libkern:gsb_crc32.c",
+    ],
+    copts = [
+        "-Ilib/libnvmf",
+        "-Wno-cast-align",
+    ],
+    deps = [
+        "//lib/libnv:nv_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libnvmf:nvmf",
+        "//sys/cam/ctl:ctl_headers",
+    ],
+    linkopts = ["-lpthread"] + shared_link(_LIBS_nvmfd)[0],
+    additional_linker_inputs = shared_link(_LIBS_nvmfd)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["nvmfd.8"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files(["nvmfd.8"])

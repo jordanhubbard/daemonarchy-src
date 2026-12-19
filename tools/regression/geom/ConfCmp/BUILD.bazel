@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/regression/geom/ConfCmp/Makefile, read by hand: PROG=ConfCmp, SRCS=ConfCmp.c subr_sbuf.c (the latter from sys/kern on .PATH),
+# LIBADD=bsdxml. The Makefile also links -static; the shared libbsdxml is linked here as everywhere else.
+_LIBS_ConfCmp = ["//lib/libexpat:libbsdxml.so.4"]
+
+cc_binary(
+    name = "ConfCmp",
+    srcs = [
+        "ConfCmp.c",
+        "//sys/kern:subr_sbuf.c",
+    ],
+    deps = ["//lib/libexpat:bsdxml_headers"],
+    linkopts = shared_link(_LIBS_ConfCmp)[0],
+    additional_linker_inputs = shared_link(_LIBS_ConfCmp)[1],
+    visibility = ["//visibility:public"],
+)

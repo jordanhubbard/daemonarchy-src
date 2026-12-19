@@ -1,0 +1,12 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/athratestats/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): SRCS=main.c and generated opt_ah.h and ah_osdep.h (HAL_DMA_ADDR is uint32_t *), CFLAGS -DATH_SUPPORT_ANI -DATH_SUPPORT_TDMA -g -ggdb, LIBADD=tinfow ncursesw.
+ath_prog(
+    name = "athratestats",
+    srcs = ["main.c"],
+    opt_ah = ["#define AH_DEBUG 1", "#define AH_DEBUG_COUNTRY 1"],
+    osdep = ["typedef void *HAL_SOFTC;", "typedef int HAL_BUS_TAG;", "typedef void *HAL_BUS_HANDLE;", "typedef uint32_t *HAL_DMA_ADDR;"],
+    copts = ["-DATH_SUPPORT_ANI", "-DATH_SUPPORT_TDMA", "-g", "-ggdb"],
+    deps = ["//lib/ncurses/tinfo:tinfow_headers", "//lib/ncurses/ncurses:ncursesw_headers"],
+    shared = ["//lib/ncurses/tinfo:libtinfow.so.9", "//lib/ncurses/ncurses:libncursesw.so.9"],
+)

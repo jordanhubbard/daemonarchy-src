@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/ifinfo/Makefile, read by hand: PROG=ifinfo, SRCS=ifinfo.c rfc1650.c.
+cc_binary(
+    name = "ifinfo",
+    srcs = [
+        "ifinfo.c",
+        "ifinfo.h",
+        "rfc1650.c",
+    ],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,11 @@
+# tools/bus_space/Makefile: SUBDIR=C Python. Makefile.inc adds bus.c and busdma.c (with their headers) to each language binding's SRCS
+# through .PATH ${.CURDIR}/..; the C binding in C/ builds them into libbus.
+exports_files(
+    [
+        "bus.c",
+        "bus.h",
+        "busdma.c",
+        "busdma.h",
+    ],
+    visibility = ["//visibility:public"],
+)

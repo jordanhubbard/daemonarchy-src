@@ -1,0 +1,10 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/athani/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): SRCS=main.c ctrl.c (../common on .PATH.c), generated opt_ah.h with AH_SUPPORT_AR5416, CFLAGS -I sys/contrib.
+ath_prog(
+    name = "athani",
+    srcs = ["main.c"],
+    common = ["ctrl.c"],
+    opt_ah = ["#define AH_DEBUG 1", "#define AH_DEBUG_COUNTRY 1", "#define AH_SUPPORT_AR5416 1"],
+    copts = ["-Isys/contrib"],
+)

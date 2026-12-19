@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/nfsmmap/test1/Makefile, read by hand: PROG=test1.
+cc_binary(
+    name = "test1",
+    srcs = ["test1.c"],
+    visibility = ["//visibility:public"],
+)

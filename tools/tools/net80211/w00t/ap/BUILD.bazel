@@ -1,0 +1,24 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/net80211/w00t/ap/Makefile with ../Makefile.inc: PROG=ap, LDADD=-lw00t (the ../libw00t archive), LIBADD=crypto z, CFLAGS -g -I ../libw00t, BINDIR=/usr/local/bin.
+_LIBS_ap = [
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//lib/libz:libz.so.6",
+]
+
+cc_binary(
+    name = "ap",
+    srcs = ["ap.c"],
+    copts = [
+        "-g",
+        "-Itools/tools/net80211/w00t/libw00t",
+    ],
+    deps = [
+        "//lib/libz:z_headers",
+        "//tools/tools/net80211/w00t/libw00t:w00t",
+    ],
+    linkopts = shared_link(_LIBS_ap)[0],
+    additional_linker_inputs = shared_link(_LIBS_ap)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/tls/ttls4/Makefile, read by hand: PROG=ttls4, LIBADD=pthread.
+cc_binary(
+    name = "ttls4",
+    srcs = ["ttls4.c"],
+    linkopts = ["-lpthread"],
+    visibility = ["//visibility:public"],
+)

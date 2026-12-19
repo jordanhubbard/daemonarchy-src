@@ -1,0 +1,6 @@
+# Header-only package: proto_dev.h, which tools/bus_space/bus.c includes by relative path.
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

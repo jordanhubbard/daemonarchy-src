@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/listen_kqueue/Makefile, read by hand: PROG=listen_kqueue.
+cc_binary(
+    name = "listen_kqueue",
+    srcs = ["listen_kqueue.c"],
+    visibility = ["//visibility:public"],
+)

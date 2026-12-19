@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/udp_pingpong/Makefile, read by hand: PROG=udp_pingpong.
+cc_binary(
+    name = "udp_pingpong",
+    srcs = ["udp_pingpong.c"],
+    visibility = ["//visibility:public"],
+)

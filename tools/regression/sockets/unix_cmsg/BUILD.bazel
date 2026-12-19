@@ -1,0 +1,42 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/unix_cmsg/Makefile: PROG=unix_cmsg; t_<type>.c and t_<type>.h are made from
+# t_xxxtime.c.in and t_xxxtime.h.in with the sed expression REXP_<type> for bintime, timeval, timespec_real and timespec_mono.
+_REXP = {
+    "bintime": "s|%%TTYPE%%|bintime|g ; s|%%DTYPE%%|bintime|g ; s|%%SCM_TTYPE%%|SCM_BINTIME|g ; s|%%MAJ_MEMB%%|sec|g ; s|%%MIN_MEMB%%|frac|g",
+    "timeval": "s|%%TTYPE%%|timeval|g ; s|%%DTYPE%%|timeval|g ; s|%%SCM_TTYPE%%|SCM_TIMESTAMP|g ; s|%%MAJ_MEMB%%|tv_sec|g ; s|%%MIN_MEMB%%|tv_usec|g",
+    "timespec_real": "s|%%TTYPE%%|timespec_real|g ; s|%%DTYPE%%|timespec|g ; s|%%SCM_TTYPE%%|SCM_REALTIME|g ; s|%%MAJ_MEMB%%|tv_sec|g ; s|%%MIN_MEMB%%|tv_nsec|g",
+    "timespec_mono": "s|%%TTYPE%%|timespec_mono|g ; s|%%DTYPE%%|timespec|g ; s|%%SCM_TTYPE%%|SCM_MONOTONIC|g ; s|%%MAJ_MEMB%%|tv_sec|g ; s|%%MIN_MEMB%%|tv_nsec|g",
+}
+
+[genrule(
+    name = "gen_t_" + t,
+    srcs = ["t_xxxtime.c.in", "t_xxxtime.h.in"],
+    outs = ["t_%s.c" % t, "t_%s.h" % t],
+    cmd = "sed '%s' < $(location t_xxxtime.c.in) > $(location t_%s.c) && sed '%s' < $(location t_xxxtime.h.in) > $(location t_%s.h)" % (e, t, e, t),
+) for t, e in _REXP.items()]
+
+cc_binary(
+    name = "unix_cmsg",
+    srcs = [
+        "t_cmsg_len.c",
+        "t_cmsg_len.h",
+        "t_cmsgcred.c",
+        "t_cmsgcred.h",
+        "t_cmsgcred_sockcred.c",
+        "t_cmsgcred_sockcred.h",
+        "t_generic.c",
+        "t_generic.h",
+        "t_peercred.c",
+        "t_peercred.h",
+        "t_sockcred.c",
+        "t_sockcred.h",
+        "uc_check_time.c",
+        "uc_check_time.h",
+        "uc_common.c",
+        "uc_common.h",
+        "unix_cmsg.c",
+    ] + ["t_%s.%s" % (t, x) for t in _REXP for x in ("c", "h")],
+    copts = ["-Itools/regression/sockets/unix_cmsg", "-I$(BINDIR)/tools/regression/sockets/unix_cmsg"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/reconnect/Makefile, read by hand: PROG=reconnect.
+cc_binary(
+    name = "reconnect",
+    srcs = ["reconnect.c"],
+    visibility = ["//visibility:public"],
+)

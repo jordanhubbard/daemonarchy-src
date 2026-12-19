@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/wtap/vis_map/Makefile: PROG=vis_map (SRC= is a typo for SRCS, so vis_map.c by default), CFLAGS -I sys/dev/wtap.
+cc_binary(
+    name = "vis_map",
+    srcs = [
+        "vis_map.c",
+        "//sys/dev/wtap:hdrs",
+    ],
+    copts = ["-Isys/dev/wtap"],
+    visibility = ["//visibility:public"],
+)

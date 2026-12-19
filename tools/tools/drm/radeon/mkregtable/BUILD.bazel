@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/drm/radeon/mkregtable/Makefile, read by hand: PROG=mkregtable, SRCS=mkregtable.c.
+cc_binary(
+    name = "mkregtable",
+    srcs = ["mkregtable.c"],
+    visibility = ["//visibility:public"],
+)

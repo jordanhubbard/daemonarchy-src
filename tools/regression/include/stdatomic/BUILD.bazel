@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/include/stdatomic/Makefile, read by hand: PROG=logic.
+cc_binary(
+    name = "logic",
+    srcs = ["logic.c"],
+    visibility = ["//visibility:public"],
+)

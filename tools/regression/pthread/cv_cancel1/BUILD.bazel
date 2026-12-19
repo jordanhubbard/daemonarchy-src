@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/pthread/cv_cancel1/Makefile, read by hand: PROG=cv_cancel1, LIBADD=pthread.
+cc_binary(
+    name = "cv_cancel1",
+    srcs = ["cv_cancel1.c"],
+    linkopts = ["-lpthread"],
+    visibility = ["//visibility:public"],
+)

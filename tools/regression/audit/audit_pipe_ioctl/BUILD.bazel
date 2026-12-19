@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/audit/audit_pipe_ioctl/Makefile, read by hand: PROG=audit_pipe_ioctl.
+cc_binary(
+    name = "audit_pipe_ioctl",
+    srcs = ["audit_pipe_ioctl.c"],
+    visibility = ["//visibility:public"],
+)

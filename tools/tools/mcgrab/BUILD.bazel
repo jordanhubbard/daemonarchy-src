@@ -1,0 +1,17 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//lib/libc++:cxx.bzl", "cxx_link")
+
+# tools/tools/mcgrab/Makefile: PROG_CXX=mcgrab (mcgrab.cc), CFLAGS -I ../mctest (mctest.h).
+_LIBS_mcgrab = []
+
+cc_binary(
+    name = "mcgrab",
+    srcs = [
+        "mcgrab.cc",
+        "//tools/tools/mctest:mctest.h",
+    ],
+    copts = ["-Itools/tools/mctest"],
+    linkopts = cxx_link(extra = _LIBS_mcgrab)[0],
+    additional_linker_inputs = cxx_link(extra = _LIBS_mcgrab)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/sockets/pr_atomic/Makefile, read by hand: PROG=pr_atomic.
+cc_binary(
+    name = "pr_atomic",
+    srcs = ["pr_atomic.c"],
+    visibility = ["//visibility:public"],
+)

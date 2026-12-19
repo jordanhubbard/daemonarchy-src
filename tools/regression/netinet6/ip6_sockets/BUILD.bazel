@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet6/ip6_sockets/Makefile, read by hand: PROG=ip6_sockets.
+cc_binary(
+    name = "ip6_sockets",
+    srcs = ["ip6_sockets.c"],
+    visibility = ["//visibility:public"],
+)

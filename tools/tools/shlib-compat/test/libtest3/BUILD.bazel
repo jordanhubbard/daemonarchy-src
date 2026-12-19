@@ -1,0 +1,12 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# tools/tools/shlib-compat/test/libtest3/Makefile with ../Makefile.inc: LIB=test3, SHLIB_MAJOR=0, SRCS=test.c, Symbol.map versioned with
+# VERSION_DEF=../Versions.def, DEBUG_FLAGS=-g (libtest3.so.0, the input of shlib-compat.py's regress.sh).
+freebsd_lib(
+    name = "test3",
+    shlib_major = 0,
+    srcs = ["test.c"],
+    copts = ["-g"],
+    symbol_map = "Symbol.map",
+    version_def = "//tools/tools/shlib-compat/test:Versions.def",
+)

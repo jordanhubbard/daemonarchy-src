@@ -1,0 +1,12 @@
+# tools/tools/ath/Makefile: SUBDIR of the ath diagnostic programs. The programs share common/ (ctrl.c, dumpregs_*.c and the
+# headers) through .PATH and CFLAGS+=-I ../common; ath.bzl holds the shared Makefile.inc compile flags.
+exports_files(
+    glob(["common/*.c", "common/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "common_hdrs",
+    srcs = glob(["common/*.h"]),
+    visibility = ["//visibility:public"],
+)

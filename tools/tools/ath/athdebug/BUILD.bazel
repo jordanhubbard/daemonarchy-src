@@ -1,0 +1,7 @@
+load("//tools/tools/ath:ath.bzl", "ath_prog")
+
+# tools/tools/ath/athdebug/Makefile with ../Makefile.inc (BINDIR=/usr/local/bin, MAN=): PROG=athdebug.
+ath_prog(
+    name = "athdebug",
+    srcs = ["athdebug.c"],
+)

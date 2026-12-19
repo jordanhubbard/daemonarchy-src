@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tools/tools/net80211/wesside/dics/Makefile, read by hand: PROG=dics, LIBADD=z.
+_LIBS_dics = ["//lib/libz:libz.so.6"]
+
+cc_binary(
+    name = "dics",
+    srcs = ["dics.c"],
+    deps = ["//lib/libz:z_headers"],
+    linkopts = shared_link(_LIBS_dics)[0],
+    additional_linker_inputs = shared_link(_LIBS_dics)[1],
+    visibility = ["//visibility:public"],
+)

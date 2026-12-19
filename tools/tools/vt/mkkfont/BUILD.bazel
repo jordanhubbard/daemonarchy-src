@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/vt/mkkfont/Makefile, read by hand: PROG=mkkfont.
+cc_binary(
+    name = "mkkfont",
+    srcs = ["mkkfont.c"],
+    visibility = ["//visibility:public"],
+)

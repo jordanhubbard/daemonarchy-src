@@ -1,0 +1,9 @@
+# tools/tools/notescheck/Makefile, read by hand: SCRIPTS=notescheck.py. A script has no build step.
+filegroup(
+    name = "notescheck",
+    srcs = ["notescheck.py"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files(["notescheck.py"])

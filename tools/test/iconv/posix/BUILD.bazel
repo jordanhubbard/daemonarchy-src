@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/test/iconv/posix/Makefile, read by hand: PROG=posix.
+cc_binary(
+    name = "posix",
+    srcs = ["posix.c"],
+    visibility = ["//visibility:public"],
+)

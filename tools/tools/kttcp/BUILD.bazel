@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/tools/kttcp/Makefile: PROG=kttcp (userland tool only; the kttcp.ko under sys/ is a KMOD and not built), SRCS=kttcp.c, CFLAGS -I sys.
+cc_binary(
+    name = "kttcp",
+    srcs = [
+        "kttcp.c",
+        "sys/kttcpio.h",
+    ],
+    copts = ["-Itools/tools/kttcp/sys"],
+    visibility = ["//visibility:public"],
+)

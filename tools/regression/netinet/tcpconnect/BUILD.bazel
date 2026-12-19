@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tools/regression/netinet/tcpconnect/Makefile, read by hand: PROG=tcpconnect.
+cc_binary(
+    name = "tcpconnect",
+    srcs = ["tcpconnect.c"],
+    visibility = ["//visibility:public"],
+)
