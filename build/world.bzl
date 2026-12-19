@@ -15,10 +15,16 @@ def _obj_stage_impl(ctx):
     out = ctx.actions.declare_directory(ctx.label.name)
     rows = []
     inputs = []
+    used = {}
     for member in ctx.attr.members:
         for f in member[DefaultInfo].files.to_list():
             inputs.append(f)
-            rows.append("%s\t%s/usr/src/%s/%s/%s" % (f.path, out.path, ctx.attr.machine, member.label.package, f.basename))
+            dst = "%s/usr/src/%s/%s/%s" % (out.path, ctx.attr.machine, member.label.package, f.basename)
+            if dst in used:
+                # Two members of one package produce a file of the same name (test variants): keep both, the later one under its target name.
+                dst = "%s/usr/src/%s/%s/%s.%s" % (out.path, ctx.attr.machine, member.label.package, member.label.name, f.basename)
+            used[dst] = True
+            rows.append("%s\t%s" % (f.path, dst))
     manifest = ctx.actions.declare_file(ctx.label.name + ".manifest")
     ctx.actions.write(manifest, "\n".join(rows) + "\n")
     ctx.actions.run_shell(
