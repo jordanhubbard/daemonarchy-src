@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/bsdinstall/distextract/Makefile: PROG=distextract (BINDIR ${LIBEXECDIR}/bsdinstall), LIBADD=archive bsddialog m.
+_LIBS = [
+    "//lib/libarchive:libarchive.so.7",
+    "//lib/libbsddialog:libprivatebsddialog.so.0",
+    "//lib/msun:libm.so.5",
+]
+
+cc_binary(
+    name = "distextract",
+    srcs = ["distextract.c"],
+    deps = [
+        "//lib/libarchive:archive_headers",
+        "//lib/libbsddialog:bsddialog_headers",
+        "//usr.sbin/bsdinstall/include:opt_osname",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

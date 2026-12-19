@@ -1,0 +1,12 @@
+# usr.sbin/bsdinstall/Makefile: SCRIPTS=bsdinstall (in /usr/sbin) and startbsdinstall (in ${LIBEXECDIR}/bsdinstall), FILES=FreeBSD-base.conf
+# (in ${SHAREDIR}/bsdinstall), made from FreeBSD-base.conf.in by sed. The Makefile reads the branch from release/ with make -V; the branch
+# is CURRENT, so SUBURL=base_latest and KEYSDIR=pkg as shipped.
+exports_files(["bsdinstall", "startbsdinstall"], visibility = ["//visibility:public"])
+
+genrule(
+    name = "FreeBSD-base.conf",
+    srcs = ["FreeBSD-base.conf.in"],
+    outs = ["FreeBSD-base.conf.out"],
+    cmd = "sed 's|%%SUBURL%%|base_latest|;s|%%KEYSDIR%%|pkg|' < $< > $@",
+    visibility = ["//visibility:public"],
+)

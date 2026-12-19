@@ -1,0 +1,36 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/bsdinstall/partedit/Makefile: PROG=partedit (BINDIR ${LIBEXECDIR}/bsdinstall; autopart and scriptedpart are hard links to it,
+# /usr/sbin/sade a symlink), LIBADD=geom util bsddialog, SRCS=diskmenu.c partedit.c gpart_ops.c part_wizard.c scripted.c and
+# partedit_${PARTEDIT_ARCH}.c, which is x86 for amd64 and efi for arm64.
+_LIBS = [
+    "//lib/libgeom:libgeom.so.5",
+    "//lib/libutil:libutil.so.10",
+    "//lib/libbsddialog:libprivatebsddialog.so.0",
+]
+
+cc_binary(
+    name = "partedit",
+    srcs = [
+        "diskmenu.c",
+        "diskmenu.h",
+        "gpart_ops.c",
+        "part_wizard.c",
+        "partedit.c",
+        "partedit.h",
+        "scripted.c",
+    ] + select({
+        "@platforms//cpu:x86_64": ["partedit_x86.c"],
+        "@platforms//cpu:aarch64": ["partedit_efi.c"],
+    }),
+    deps = [
+        "//lib/libgeom:geom_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libbsddialog:bsddialog_headers",
+        "//usr.sbin/bsdinstall/include:opt_osname",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,42 @@
+# usr.sbin/bsdinstall/scripts/Makefile: SCRIPTS installed in ${LIBEXECDIR}/bsdinstall. pkgbase is made from pkgbase.in by sed with
+# %%_ALL_libcompats%% replaced by the compat libraries, 32 as shipped on amd64.
+exports_files(
+    [
+        "adduser",
+        "auto",
+        "bootconfig",
+        "checksum",
+        "config",
+        "docsinstall",
+        "entropy",
+        "fetchmissingdists",
+        "finalconfig",
+        "firmware",
+        "hardening",
+        "hostname",
+        "jail",
+        "keymap",
+        "mirrorselect",
+        "mount",
+        "mount_aux",
+        "netconfig",
+        "netconfig_ipv4",
+        "netconfig_ipv6",
+        "rootpass",
+        "script",
+        "services",
+        "time",
+        "umount",
+        "wlanconfig",
+        "zfsboot",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "pkgbase",
+    srcs = ["pkgbase.in"],
+    outs = ["pkgbase.out"],
+    cmd = "sed 's|%%_ALL_libcompats%%|32|' < $< > $@",
+    visibility = ["//visibility:public"],
+)
