@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/ktrace/Makefile, read by hand: SRCS=ktrace.c subr.c, no LIBADD. kdump shares subr.c and ktrace.h from here.
+cc_binary(
+    name = "ktrace",
+    srcs = ["ktrace.c", "subr.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["ktrace.1"],
+    visibility = ["//visibility:public"],
+)

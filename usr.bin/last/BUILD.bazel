@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/last/Makefile, read by hand: PROG=last, no SRCS (last.c), LIBADD=xo (linked shared by path). NO_WFORMAT only silences a warning.
+cc_binary(
+    name = "last",
+    srcs = ["last.c"],
+    deps = ["//lib/libxo/libxo:xo_headers"],
+    linkopts = shared_link(["//lib/libxo/libxo:libxo.so.0"])[0],
+    additional_linker_inputs = shared_link(["//lib/libxo/libxo:libxo.so.0"])[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["last.1"],
+    visibility = ["//visibility:public"],
+)

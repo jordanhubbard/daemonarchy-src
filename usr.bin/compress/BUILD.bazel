@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/compress/Makefile, read by hand: SRCS=compress.c zopen.c, no LIBADD.
+cc_binary(
+    name = "compress",
+    srcs = ["compress.c", "zopen.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["compress.1", "zopen.3"],
+    visibility = ["//visibility:public"],
+)

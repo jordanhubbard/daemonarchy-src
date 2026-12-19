@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/killall/Makefile, read by hand: PROG=killall, no SRCS (killall.c), LIBADD=jail (linked shared by path, as shipped).
+cc_binary(
+    name = "killall",
+    srcs = ["killall.c"],
+    deps = ["//lib/libjail:jail_headers"],
+    linkopts = shared_link(["//lib/libjail:libjail.so.1"])[0],
+    additional_linker_inputs = shared_link(["//lib/libjail:libjail.so.1"])[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["killall.1"],
+    visibility = ["//visibility:public"],
+)

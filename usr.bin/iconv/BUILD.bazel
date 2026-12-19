@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/iconv/Makefile, read by hand: PROG=iconv, no SRCS (iconv.c), no LIBADD (iconv is in libc).
+cc_binary(
+    name = "iconv",
+    srcs = ["iconv.c"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["iconv.1"],
+    visibility = ["//visibility:public"],
+)

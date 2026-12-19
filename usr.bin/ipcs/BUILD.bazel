@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/ipcs/Makefile, read by hand: SRCS=ipcs.c ipc.c, LIBADD=kvm (linked shared by path, as shipped). ipcrm shares ipc.c and ipc.h from here.
+cc_binary(
+    name = "ipcs",
+    srcs = ["ipcs.c", "ipc.c"] + glob(["*.h"]),
+    deps = ["//lib/libkvm:kvm_headers"],
+    linkopts = shared_link(["//lib/libkvm:libkvm.so.7"])[0],
+    additional_linker_inputs = shared_link(["//lib/libkvm:libkvm.so.7"])[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["ipcs.1"],
+    visibility = ["//visibility:public"],
+)
+
+exports_files(["ipc.c", "ipc.h"], visibility = ["//visibility:public"])

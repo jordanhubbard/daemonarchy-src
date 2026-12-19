@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/ipcrm/Makefile, read by hand: SRCS=ipcrm.c ipc.c, LIBADD=kvm (linked shared by path), CFLAGS+=-I SRCTOP/usr.bin/ipcs
+# and .PATH of usr.bin/ipcs: ipc.c is not in this directory (checked), so it comes from usr.bin/ipcs.
+_LIBS = ["//lib/libkvm:libkvm.so.7"]
+
+cc_binary(
+    name = "ipcrm",
+    srcs = ["ipcrm.c", "//usr.bin/ipcs:ipc.c", "//usr.bin/ipcs:ipc.h"],
+    copts = ["-Iusr.bin/ipcs"],
+    deps = ["//lib/libkvm:kvm_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["ipcrm.1"],
+    visibility = ["//visibility:public"],
+)

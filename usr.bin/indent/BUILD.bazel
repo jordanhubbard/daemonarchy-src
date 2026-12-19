@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/indent/Makefile, read by hand: SRCS=indent.c io.c lexi.c parse.c pr_comment.c args.c, no LIBADD.
+cc_binary(
+    name = "indent",
+    srcs = ["indent.c", "io.c", "lexi.c", "parse.c", "pr_comment.c", "args.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["indent.1"],
+    visibility = ["//visibility:public"],
+)

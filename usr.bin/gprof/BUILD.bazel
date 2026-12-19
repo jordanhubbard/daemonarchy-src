@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/gprof/Makefile, read by hand: SRCS=gprof.c arcs.c dfn.c elf.c lookup.c hertz.c printgprof.c printlist.c kernel.c, no LIBADD.
+cc_binary(
+    name = "gprof",
+    srcs = ["gprof.c", "arcs.c", "dfn.c", "elf.c", "lookup.c", "hertz.c", "printgprof.c", "printlist.c", "kernel.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["gprof.1"],
+    visibility = ["//visibility:public"],
+)

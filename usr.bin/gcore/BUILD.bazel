@@ -1,0 +1,34 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/gcore/Makefile, read by hand: SRCS=elfcore.c gcore.c, plus elf32core.c, which the Makefile adds on aarch64
+# and amd64 (the two CPUs built here); LIBADD=sbuf util (linked shared by path, as shipped). elf32core.c includes
+# elfcore.c as text, so elfcore.c is also a textual header.
+_LIBS = [
+    "//lib/libsbuf:libsbuf.so.6",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_library(
+    name = "gcore_objs",
+    srcs = ["elf32core.c", "elfcore.c", "extern.h", "gcore.c"],
+    textual_hdrs = ["elfcore.c"],
+    deps = [
+        "//lib/libsbuf:sbuf_headers",
+        "//lib/libutil:util_headers",
+    ],
+)
+
+cc_binary(
+    name = "gcore",
+    deps = [":gcore_objs"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["gcore.1"],
+    visibility = ["//visibility:public"],
+)

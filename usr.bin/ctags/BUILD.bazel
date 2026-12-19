@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/ctags/Makefile, read by hand: SRCS=C.c ctags.c fortran.c lisp.c print.c tree.c yacc.c.
+cc_binary(
+    name = "ctags",
+    srcs = ["C.c", "ctags.c", "fortran.c", "lisp.c", "print.c", "tree.c", "yacc.c"] + glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["ctags.1"],
+    visibility = ["//visibility:public"],
+)

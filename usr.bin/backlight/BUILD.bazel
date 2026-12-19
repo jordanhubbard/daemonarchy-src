@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/backlight/Makefile, read by hand: PROG=backlight, no SRCS (backlight.c), no LIBADD.
+cc_binary(
+    name = "backlight",
+    srcs = ["backlight.c"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["backlight.8"],
+    visibility = ["//visibility:public"],
+)

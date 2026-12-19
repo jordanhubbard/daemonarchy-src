@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/c89/Makefile, read by hand: PROG=c89, no SRCS (c89.c), no LIBADD.
+cc_binary(
+    name = "c89",
+    srcs = ["c89.c"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["c89.1"],
+    visibility = ["//visibility:public"],
+)
