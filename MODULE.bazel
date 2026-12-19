@@ -7,3 +7,8 @@ bazel_dep(name = "platforms", version = "1.0.0")
 # The FreeBSD C toolchain for base-system programs; it takes precedence over the auto-detected one.
 register_toolchains("//toolchain:freebsd_c_toolchain_x86_64", "//toolchain:freebsd_c_toolchain_aarch64")
 bazel_dep(name = "bazel_skylib", version = "1.8.1")
+
+# Digest of the kernel sources under sys/ (sys/conf/ksrc.bzl): the one input the kernel compile actions declare.
+ksys_stamp = use_repo_rule("//sys/conf:ksrc.bzl", "ksys_stamp")
+
+ksys_stamp(name = "ksys_stamp")

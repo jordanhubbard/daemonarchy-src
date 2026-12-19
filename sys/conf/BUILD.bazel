@@ -1,2 +1,5 @@
 # newvers.sh is run by bin/freebsd-version (`sh sys/conf/newvers.sh -v`) for TYPE, REVISION and BRANCH.
 exports_files(["newvers.sh"], visibility = ["//visibility:public"])
+
+# Native kernel build (Daemonarchy 1.7 BAZEL-001): see README.bazel.md.
+exports_files(["kgen.sh", "kvers.sh", "kplan.py", "kplan_check.sh", "kplan_amd64.bzl", "kplan_arm64.bzl", "kernel.bzl", "ldscript.amd64", "ldscript.arm64"])
