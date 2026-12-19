@@ -789,3 +789,16 @@ filegroup(
     srcs = glob(["regex/*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# Sources that rescue/librescue builds (rescue/librescue/Makefile: .PATH lib/libc/gen, net, stdlib).
+exports_files(
+    [
+        "gen/exec.c",
+        "gen/getusershell.c",
+        "gen/popen.c",
+        "gen/sysctl.c",
+        "net/rcmdsh.c",
+        "stdlib/system.c",
+    ],
+    visibility = ["//visibility:public"],
+)

@@ -82,3 +82,6 @@ exports_files([
     "trimdomain.3",
     "uucplock.3",
 ])
+
+# rescue/librescue builds login_class.c (rescue/librescue/Makefile: .PATH lib/libutil).
+exports_files(["login_class.c"], visibility = ["//visibility:public"])
