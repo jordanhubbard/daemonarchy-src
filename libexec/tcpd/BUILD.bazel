@@ -1,0 +1,34 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# libexec/tcpd/Makefile: PROG=tcpd, SRCS defaults to tcpd.c (.PATH contrib/tcp_wrappers), LIBADD=wrap (linked shared by
+# path, as shipped). CFLAGS as the Makefile with MK_INET6_SUPPORT != no (-DINET6); LIBEXECDIR=/usr/libexec.
+_LIBS = ["//lib/libwrap:libwrap.so.6"]
+
+cc_binary(
+    name = "tcpd",
+    srcs = [
+        "//contrib/tcp_wrappers:mystdarg.h",
+        "//contrib/tcp_wrappers:patchlevel.h",
+        "//contrib/tcp_wrappers:tcpd.c",
+        "//contrib/tcp_wrappers:tcpd.h",
+    ],
+    copts = [
+        "-DREAL_DAEMON_DIR=\\\"/usr/libexec\\\"",
+        "-DSEVERITY=LOG_INFO",
+        "-DRFC931_TIMEOUT=10",
+        "-DHOSTS_DENY=\\\"/etc/hosts.deny\\\"",
+        "-DHOSTS_ALLOW=\\\"/etc/hosts.allow\\\"",
+        "-DFACILITY=LOG_DAEMON",
+        "-DINET6",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["//contrib/tcp_wrappers:tcpd.8"],
+    visibility = ["//visibility:public"],
+)

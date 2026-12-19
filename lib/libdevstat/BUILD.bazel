@@ -1,0 +1,12 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libdevstat/Makefile: SHLIB_MAJOR=7, SRCS=devstat.c, INCS=devstat.h, LIBADD=kvm, CFLAGS+=-I${.CURDIR}.
+# libkvm is shared by path (NEEDED, no RUNPATH). No symbol map.
+freebsd_lib(
+    name = "devstat",
+    shlib_major = 7,
+    srcs = ["devstat.c"],
+    hdrs = ["devstat.h"],
+    shared_deps = ["//lib/libkvm:libkvm.so.7"],
+    deps = ["//lib/libkvm:kvm_headers"],
+)

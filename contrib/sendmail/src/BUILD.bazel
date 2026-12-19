@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# contrib/sendmail/src headers, for the -I${SENDMAIL_DIR}/src of lib/libsm and libexec/smrsh.
+cc_library(
+    name = "headers",
+    hdrs = glob(["*.h"]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# libexec/smrsh/Makefile: PROG=smrsh, SRCS=smrsh.c (.PATH contrib/sendmail/smrsh) plus the sm_os.h link, WARNS=2,
+# CFLAGS+=-I${SENDMAIL_DIR}/src -I${SENDMAIL_DIR}/include -I., LIBADD=sm (internal static library, linked in).
+cc_binary(
+    name = "smrsh",
+    srcs = ["//contrib/sendmail/smrsh:smrsh.c"],
+    deps = [
+        "//contrib/sendmail/src:headers",
+        "//lib/libsm:sm",
+    ],
+    visibility = ["//visibility:public"],
+)

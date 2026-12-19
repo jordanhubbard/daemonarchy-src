@@ -1,0 +1,14 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libnetgraph/Makefile: SHLIB_MAJOR=4, SRCS=sock.c msg.c debug.c, INCS=netgraph.h, no LIBADD, no symbol map.
+freebsd_lib(
+    name = "netgraph",
+    shlib_major = 4,
+    srcs = [
+        "debug.c",
+        "internal.h",
+        "msg.c",
+        "sock.c",
+    ],
+    hdrs = ["netgraph.h"],
+)

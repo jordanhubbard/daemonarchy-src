@@ -1,0 +1,2 @@
+# The RPC protocol definitions rpcgen turns into XDR code and headers (lib/librpcsvc, libexec/ypxfr).
+exports_files(glob(["*.x"]))

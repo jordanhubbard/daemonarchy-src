@@ -1,0 +1,2 @@
+# Sources the smrsh program takes from here through .PATH.
+exports_files(glob(["*.c"]))

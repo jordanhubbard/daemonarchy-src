@@ -1,0 +1,2 @@
+# Sources the mail.local program takes from here through .PATH.
+exports_files(glob(["*.c"]))

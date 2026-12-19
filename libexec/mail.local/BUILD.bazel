@@ -1,0 +1,10 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# libexec/mail.local/Makefile: PROG=mail.local, SRCS=mail.local.c (.PATH contrib/sendmail/mail.local) plus the
+# sm_os.h link, WARNS=2, CFLAGS+=-I${SENDMAIL_DIR}/include -I., LIBADD=sm (internal static library, linked in).
+cc_binary(
+    name = "mail.local",
+    srcs = ["//contrib/sendmail/mail.local:mail.local.c"],
+    deps = ["//lib/libsm:sm"],
+    visibility = ["//visibility:public"],
+)

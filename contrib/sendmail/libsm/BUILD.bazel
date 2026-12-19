@@ -1,0 +1,5 @@
+# Sources and private headers lib/libsm takes from here through .PATH.
+exports_files(glob([
+    "*.c",
+    "*.h",
+]))

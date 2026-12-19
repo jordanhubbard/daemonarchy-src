@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# contrib/sendmail/include: what the Makefiles of lib/libsm, bin/rmail, libexec/mail.local and libexec/smrsh name
+# with -I${SENDMAIL_DIR}/include.
+cc_library(
+    name = "include",
+    hdrs = glob(["**/*.h"]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)
+
+exports_files(["sm/os/sm_os_freebsd.h"])
