@@ -1771,7 +1771,6 @@ TARGET = [
     "Target/RISCV/GISel/RISCVPreLegalizerCombiner.cpp",
     "Target/RISCV/GISel/RISCVRegisterBankInfo.cpp",
     "Target/RISCV/MCTargetDesc/RISCVAsmBackend.cpp",
-    "Target/RISCV/MCTargetDesc/RISCVBaseInfo.cpp",
     "Target/RISCV/MCTargetDesc/RISCVELFObjectWriter.cpp",
     "Target/RISCV/MCTargetDesc/RISCVELFStreamer.cpp",
     "Target/RISCV/MCTargetDesc/RISCVInstPrinter.cpp",
@@ -1779,7 +1778,6 @@ TARGET = [
     "Target/RISCV/MCTargetDesc/RISCVMCCodeEmitter.cpp",
     "Target/RISCV/MCTargetDesc/RISCVMCExpr.cpp",
     "Target/RISCV/MCTargetDesc/RISCVMCObjectFileInfo.cpp",
-    "Target/RISCV/MCTargetDesc/RISCVMCTargetDesc.cpp",
     "Target/RISCV/MCTargetDesc/RISCVMatInt.cpp",
     "Target/RISCV/MCTargetDesc/RISCVTargetStreamer.cpp",
     "Target/RISCV/RISCVAsmPrinter.cpp",
@@ -1822,7 +1820,6 @@ TARGET = [
     "Target/RISCV/RISCVVectorMaskDAGMutation.cpp",
     "Target/RISCV/RISCVVectorPeephole.cpp",
     "Target/RISCV/RISCVZacasABIFix.cpp",
-    "Target/RISCV/TargetInfo/RISCVTargetInfo.cpp",
     "Target/X86/AsmParser/X86AsmParser.cpp",
     "Target/X86/Disassembler/X86Disassembler.cpp",
     "Target/X86/GISel/X86CallLowering.cpp",
@@ -1838,14 +1835,12 @@ TARGET = [
     "Target/X86/MCTargetDesc/X86IntelInstPrinter.cpp",
     "Target/X86/MCTargetDesc/X86MCAsmInfo.cpp",
     "Target/X86/MCTargetDesc/X86MCCodeEmitter.cpp",
-    "Target/X86/MCTargetDesc/X86MCTargetDesc.cpp",
     "Target/X86/MCTargetDesc/X86MachObjectWriter.cpp",
     "Target/X86/MCTargetDesc/X86MnemonicTables.cpp",
     "Target/X86/MCTargetDesc/X86ShuffleDecode.cpp",
     "Target/X86/MCTargetDesc/X86WinCOFFObjectWriter.cpp",
     "Target/X86/MCTargetDesc/X86WinCOFFStreamer.cpp",
     "Target/X86/MCTargetDesc/X86WinCOFFTargetStreamer.cpp",
-    "Target/X86/TargetInfo/X86TargetInfo.cpp",
     "Target/X86/X86ArgumentStackSlotRebase.cpp",
     "Target/X86/X86AsmPrinter.cpp",
     "Target/X86/X86AvoidStoreForwardingBlocks.cpp",
@@ -1928,6 +1923,23 @@ llvm_lib(
     deps = DEPS,
 )
 
+# The Target/*/* files that libllvmextras (CLANG_EXTRAS, the MCA custom behaviours of RISC-V and X86) refers to by name. The Makefile has one shared object for
+# both, where -fvisibility=hidden still lets them be seen; here the extras are a second shared object, so these stay visible.
+TARGET_EXPORTED = [
+    "Target/RISCV/MCTargetDesc/RISCVBaseInfo.cpp",
+    "Target/RISCV/MCTargetDesc/RISCVMCTargetDesc.cpp",
+    "Target/RISCV/TargetInfo/RISCVTargetInfo.cpp",
+    "Target/X86/MCTargetDesc/X86MCTargetDesc.cpp",
+    "Target/X86/TargetInfo/X86TargetInfo.cpp",
+]
+
+llvm_lib(
+    name = "llvm_target_exported",
+    srcs = ["//contrib/llvm-project/llvm:lib/" + s for s in TARGET_EXPORTED],
+    copts = COPTS,
+    deps = DEPS,
+)
+
 llvm_lib(
     name = "llvm_target",
     srcs = ["//contrib/llvm-project/llvm:lib/" + s for s in TARGET],
@@ -1962,6 +1974,6 @@ cc_binary(
     features = ["-freebsd_link_flags"],
     linkopts = ["-Wl,-z,relro", "-Wl,-soname,libprivatellvm.so.21"] + cxx_link()[0],
     additional_linker_inputs = cxx_link()[1],
-    deps = [":llvm_main", ":llvm_target", ":llvm_siphash", ":llvm_libdriver", ":llvm_dlltooldriver"],
+    deps = [":llvm_main", ":llvm_target", ":llvm_target_exported", ":llvm_siphash", ":llvm_libdriver", ":llvm_dlltooldriver"],
     visibility = ["//visibility:public"],
 )
