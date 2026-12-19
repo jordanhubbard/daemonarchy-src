@@ -1,0 +1,26 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/vmstat/Makefile, read by hand: PROG=vmstat (vmstat.c), LIBADD=devstat kvm memstat xo util (shared by path).
+_LIBS = [
+    "//lib/libdevstat:libdevstat.so.7",
+    "//lib/libkvm:libkvm.so.7",
+    "//lib/libmemstat:libmemstat.so.3",
+    "//lib/libxo/libxo:libxo.so.0",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "vmstat",
+    srcs = ["vmstat.c"],
+    deps = [
+        "//lib/libdevstat:devstat_headers",
+        "//lib/libkvm:kvm_headers",
+        "//lib/libmemstat:memstat_headers",
+        "//lib/libxo/libxo:xo_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

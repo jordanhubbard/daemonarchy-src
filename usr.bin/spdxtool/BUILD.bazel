@@ -1,0 +1,36 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/spdxtool/Makefile, read by hand: PROG=spdxtool, SRCS=main.c core.c software.c serialize.c simplelicensing.c util.c generate.c getopt_long.c (contrib/pkgconf/cli/spdxtool and cli on .PATH),
+# LIBADD=pkgconf (libprivatepkgconf, shared by path), CFLAGS -I lib/libpkgconf -I contrib/pkgconf -I contrib/pkgconf/cli.
+_LIBS = ["//lib/libpkgconf:libprivatepkgconf.so.5"]
+
+cc_binary(
+    name = "spdxtool",
+    srcs = [
+        "//contrib/pkgconf:cli/spdxtool/main.c",
+        "//contrib/pkgconf:cli/spdxtool/core.c",
+        "//contrib/pkgconf:cli/spdxtool/core.h",
+        "//contrib/pkgconf:cli/spdxtool/software.c",
+        "//contrib/pkgconf:cli/spdxtool/software.h",
+        "//contrib/pkgconf:cli/spdxtool/serialize.c",
+        "//contrib/pkgconf:cli/spdxtool/serialize.h",
+        "//contrib/pkgconf:cli/spdxtool/simplelicensing.c",
+        "//contrib/pkgconf:cli/spdxtool/simplelicensing.h",
+        "//contrib/pkgconf:cli/spdxtool/util.c",
+        "//contrib/pkgconf:cli/spdxtool/util.h",
+        "//contrib/pkgconf:cli/spdxtool/generate.c",
+        "//contrib/pkgconf:cli/spdxtool/generate.h",
+        "//contrib/pkgconf:cli/getopt_long.c",
+        "//contrib/pkgconf:cli/getopt_long.h",
+    ],
+    copts = [
+        "-Ilib/libpkgconf",
+        "-Icontrib/pkgconf",
+        "-Icontrib/pkgconf/cli",
+    ],
+    deps = ["//lib/libpkgconf:pkgconf_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

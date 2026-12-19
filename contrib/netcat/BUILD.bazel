@@ -1,0 +1,2 @@
+# The sources usr.bin/nc builds from here through .PATH.
+exports_files(["netcat.c", "atomicio.c", "atomicio.h", "socks.c"])

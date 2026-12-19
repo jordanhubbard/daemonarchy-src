@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/pamtest/Makefile, read by hand: PROG=pamtest, SRCS=pamtest.c (contrib/openpam/bin/pamtest on .PATH, with
+# contrib/openpam/include), LIBADD=pam (shared by path).
+_LIBS = ["//lib/libpam/libpam:libpam.so.6"]
+
+cc_binary(
+    name = "pamtest",
+    srcs = ["//contrib/openpam:bin/pamtest/pamtest.c"],
+    deps = ["//lib/libpam/libpam:pam_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

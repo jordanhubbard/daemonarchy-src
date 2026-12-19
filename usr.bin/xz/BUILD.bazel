@@ -1,0 +1,53 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/xz/Makefile, read by hand: PROG=xz, SRCS= 12 files of contrib/xz/src/xz and 8 tuklib files of contrib/xz/src/common (.PATH),
+# CFLAGS -DHAVE_CONFIG_H -I lib/liblzma -I contrib/xz/src/common, LIBADD=lzma (shared by path). The LINKS (unxz, lzma, unlzma, xzcat,
+# lzcat) are install-time.
+_LIBS = ["//lib/liblzma:liblzma.so.5"]
+
+cc_binary(
+    name = "xz",
+    srcs = [
+        "//contrib/xz:src/xz/args.c",
+        "//contrib/xz:src/xz/args.h",
+        "//contrib/xz:src/xz/coder.c",
+        "//contrib/xz:src/xz/coder.h",
+        "//contrib/xz:src/xz/file_io.c",
+        "//contrib/xz:src/xz/file_io.h",
+        "//contrib/xz:src/xz/hardware.c",
+        "//contrib/xz:src/xz/hardware.h",
+        "//contrib/xz:src/xz/list.c",
+        "//contrib/xz:src/xz/list.h",
+        "//contrib/xz:src/xz/main.c",
+        "//contrib/xz:src/xz/main.h",
+        "//contrib/xz:src/xz/message.c",
+        "//contrib/xz:src/xz/message.h",
+        "//contrib/xz:src/xz/mytime.c",
+        "//contrib/xz:src/xz/mytime.h",
+        "//contrib/xz:src/xz/options.c",
+        "//contrib/xz:src/xz/options.h",
+        "//contrib/xz:src/xz/private.h",
+        "//contrib/xz:src/xz/sandbox.c",
+        "//contrib/xz:src/xz/sandbox.h",
+        "//contrib/xz:src/xz/signals.c",
+        "//contrib/xz:src/xz/signals.h",
+        "//contrib/xz:src/xz/suffix.c",
+        "//contrib/xz:src/xz/suffix.h",
+        "//contrib/xz:src/xz/util.c",
+        "//contrib/xz:src/xz/util.h",
+        "//contrib/xz:src/common/tuklib_open_stdxxx.c",
+        "//contrib/xz:src/common/tuklib_progname.c",
+        "//contrib/xz:src/common/tuklib_exit.c",
+        "//contrib/xz:src/common/tuklib_cpucores.c",
+        "//contrib/xz:src/common/tuklib_mbstr_width.c",
+        "//contrib/xz:src/common/tuklib_mbstr_fw.c",
+        "//contrib/xz:src/common/tuklib_mbstr_nonprint.c",
+        "//contrib/xz:src/common/tuklib_mbstr_wrap.c",
+    ] + ["//contrib/xz:liblzma_hdrs", "//lib/liblzma:config.h"],
+    copts = ["-DHAVE_CONFIG_H", "-Ilib/liblzma", "-Icontrib/xz/src/common"],
+    deps = ["//lib/liblzma:lzma_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

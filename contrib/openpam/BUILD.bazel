@@ -3,6 +3,7 @@ package(default_visibility = ["//visibility:public"])
 # contrib/openpam: the sources and headers lib/libpam/libpam builds from.
 exports_files(glob([
     "lib/libpam/*.c",
+    "bin/pamtest/*.c",
     "include/security/*.h",
 ]))
 

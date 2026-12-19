@@ -1,0 +1,53 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/mkuzip/Makefile, read by hand: PROG=mkuzip, SRCS=mkuzip.c mkuz_blockcache.c mkuz_lzma.c mkuz_zlib.c mkuz_conveyor.c mkuz_blk.c
+# mkuz_fqueue.c mkuz_time.c mkuz_insize.c mkuz_zstd.c, CFLAGS+=-I sys/contrib/zstd/lib, LIBADD=lzma md pthread z zstd (shared by path;
+# pthread is libthr, zstd is libprivatezstd).
+_LIBS = [
+    "//lib/liblzma:liblzma.so.5",
+    "//lib/libmd:libmd.so.7",
+    "//lib/libthr:libthr.so.3",
+    "//lib/libz:libz.so.6",
+    "//lib/libzstd:libprivatezstd.so.5",
+]
+
+cc_binary(
+    name = "mkuzip",
+    srcs = [
+        "mkuzip.c",
+        "mkuz_blockcache.c",
+        "mkuz_lzma.c",
+        "mkuz_zlib.c",
+        "mkuz_conveyor.c",
+        "mkuz_blk.c",
+        "mkuz_fqueue.c",
+        "mkuz_time.c",
+        "mkuz_insize.c",
+        "mkuz_zstd.c",
+        "mkuz_blk.h",
+        "mkuz_blk_chain.h",
+        "mkuz_blockcache.h",
+        "mkuz_cfg.h",
+        "mkuz_cloop.h",
+        "mkuz_conveyor.h",
+        "mkuz_format.h",
+        "mkuz_fqueue.h",
+        "mkuz_insize.h",
+        "mkuz_lzma.h",
+        "mkuz_time.h",
+        "mkuz_zlib.h",
+        "mkuz_zstd.h",
+        "mkuzip.h",
+    ],
+    copts = ["-Isys/contrib/zstd/lib"],
+    deps = [
+        "//lib/liblzma:lzma_headers",
+        "//lib/libmd:md_headers",
+        "//lib/libz:z_headers",
+        "//lib/libzstd:zstd_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

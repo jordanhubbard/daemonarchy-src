@@ -5,6 +5,8 @@ exports_files(
         "cli/*.c",
         "cli/*.h",
         "cli/bomtool/*.c",
+        "cli/spdxtool/*.c",
+        "cli/spdxtool/*.h",
     ]),
     visibility = ["//visibility:public"],
 )

@@ -1,0 +1,24 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/getaddrinfo/Makefile, read by hand: PROG=getaddrinfo, SRCS=getaddrinfo.c tables.h, CFLAGS+=-I lib/libnetbsd -I. ,
+# LIBADD=netbsd util (netbsd is the INTERNALLIB static archive, linked in; util shared by path). tables.h is
+# `LC_ALL=C awk -f tables.awk sys/sys/socket.h`.
+_LIBS = ["//lib/libutil:libutil.so.10"]
+
+genrule(
+    name = "tables_h",
+    srcs = ["tables.awk", "//sys/sys:socket.h"],
+    outs = ["tables.h"],
+    cmd = "LC_ALL=C awk -f $(location tables.awk) $(location //sys/sys:socket.h) > $@",
+)
+
+cc_binary(
+    name = "getaddrinfo",
+    srcs = ["getaddrinfo.c", ":tables_h"],
+    copts = ["-Ilib/libnetbsd", "-Iusr.bin/getaddrinfo", "-I$(BINDIR)/usr.bin/getaddrinfo"],
+    deps = ["//lib/libnetbsd:netbsd", "//lib/libutil:util_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

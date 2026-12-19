@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/ypcat/Makefile: PROG=ypcat (ypcat.c).
+cc_binary(
+    name = "ypcat",
+    srcs = ["ypcat.c"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/su/Makefile, read by hand: PROG=su (su.c), CFLAGS+=-DUSE_BSM_AUDIT (MK_AUDIT), LIBADD=util pam bsm (shared by path). BINMODE=4555 is an install attribute.
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+    "//lib/libpam/libpam:libpam.so.6",
+    "//lib/libbsm:libbsm.so.3",
+]
+
+cc_binary(
+    name = "su",
+    srcs = ["su.c"],
+    copts = ["-DUSE_BSM_AUDIT"],
+    deps = [
+        "//lib/libutil:util_headers",
+        "//lib/libpam/libpam:pam_headers",
+        "//lib/libbsm:bsm_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

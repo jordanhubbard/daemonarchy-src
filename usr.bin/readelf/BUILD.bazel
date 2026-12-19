@@ -1,0 +1,45 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/readelf/Makefile, read by hand: .PATH contrib/elftoolchain/readelf, PROG=readelf, LIBADD=dwarf elftc elf z (elftc is the INTERNALLIB static archive; the others shared by path), with MK_CASPER != no also casper and
+# cap_fileargs and -DWITH_CASPER (//config:casper_on, default on); CFLAGS -I contrib/elftoolchain/libelftc -I contrib/elftoolchain/common.
+# SRCS also lists sys/elf32.h sys/elf64.h sys/elf_common.h, symlinks from sys/sys into the object directory (-I.), made as copies.
+
+_LIBS = ["//lib/libdwarf:libdwarf.so.4", "//lib/libelf:libelf.so.2", "//lib/libz:libz.so.6"]
+
+_CASPER_LIBS = ["//lib/libcasper/libcasper:libcasper.so.1", "//lib/libcasper/services/cap_fileargs:libcap_fileargs.so.1"]
+
+[
+    genrule(
+        name = "sys_" + h,
+        srcs = ["//sys/sys:" + h + ".h"],
+        outs = ["sys/" + h + ".h"],
+        cmd = "cp $< $@",
+    )
+    for h in ["elf32", "elf64", "elf_common"]
+]
+
+cc_binary(
+    name = "readelf",
+    srcs = ["//contrib/elftoolchain/readelf:readelf.c", "//contrib/elftoolchain:libelf_inputs", "sys/elf32.h", "sys/elf64.h", "sys/elf_common.h"],
+    copts = ["-Icontrib/elftoolchain/libelftc", "-Icontrib/elftoolchain/common", "-Iusr.bin/readelf", "-I$(BINDIR)/usr.bin/readelf"] + select({
+        "//config:casper_on": ["-DWITH_CASPER"],
+        "//conditions:default": [],
+    }),
+    deps = ["//lib/libdwarf:dwarf_headers", "//lib/libelf:elf_headers", "//lib/libelftc:elftc", "//lib/libz:z_headers"] + select({
+        "//config:casper_on": [
+            "//lib/libcasper/libcasper:casper_headers",
+            "//lib/libcasper/services/cap_fileargs:cap_fileargs_headers",
+        ],
+        "//conditions:default": [],
+    }),
+    linkopts = select({
+        "//config:casper_on": shared_link(_LIBS + _CASPER_LIBS)[0],
+        "//conditions:default": shared_link(_LIBS)[0],
+    }),
+    additional_linker_inputs = select({
+        "//config:casper_on": _LIBS + _CASPER_LIBS,
+        "//conditions:default": _LIBS,
+    }),
+    visibility = ["//visibility:public"],
+)

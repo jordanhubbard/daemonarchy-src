@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/posixmqcontrol/Makefile: PROG=posixmqcontrol (posixmqcontrol.c), LIBADD=rt (shared by path).
+_LIBS = ["//lib/librt:librt.so.1"]
+
+cc_binary(
+    name = "posixmqcontrol",
+    srcs = ["posixmqcontrol.c"],
+    deps = ["//lib/librt:rt_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

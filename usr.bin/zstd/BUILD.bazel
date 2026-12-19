@@ -1,0 +1,52 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/zstd/Makefile, read by hand: PROG=zstd, SRCS=benchfn.c benchzstd.c datagen.c dibio.c fileio.c fileio_asyncio.c lorem.c timefn.c
+# util.c zstdcli.c zstdcli_trace.c (sys/contrib/zstd/programs on .PATH), CFLAGS -I sys/contrib/zstd/programs -I lib/common -I lib/compress
+# -I lib/dictBuilder -I lib -DXXH_NAMESPACE=ZSTD_ -DZSTD_MULTITHREAD=1, LIBADD=zstd (libprivatezstd, shared by path). The links
+# (unzstd, zstdcat, zstdmt) are install-time.
+_LIBS = ["//lib/libzstd:libprivatezstd.so.5"]
+
+cc_binary(
+    name = "zstd",
+    srcs = [
+        "//sys/contrib/zstd:programs/benchfn.c",
+        "//sys/contrib/zstd:programs/benchzstd.c",
+        "//sys/contrib/zstd:programs/datagen.c",
+        "//sys/contrib/zstd:programs/dibio.c",
+        "//sys/contrib/zstd:programs/fileio.c",
+        "//sys/contrib/zstd:programs/fileio_asyncio.c",
+        "//sys/contrib/zstd:programs/lorem.c",
+        "//sys/contrib/zstd:programs/timefn.c",
+        "//sys/contrib/zstd:programs/util.c",
+        "//sys/contrib/zstd:programs/zstdcli.c",
+        "//sys/contrib/zstd:programs/zstdcli_trace.c",
+        "//sys/contrib/zstd:programs/benchfn.h",
+        "//sys/contrib/zstd:programs/benchzstd.h",
+        "//sys/contrib/zstd:programs/datagen.h",
+        "//sys/contrib/zstd:programs/dibio.h",
+        "//sys/contrib/zstd:programs/fileio.h",
+        "//sys/contrib/zstd:programs/fileio_asyncio.h",
+        "//sys/contrib/zstd:programs/fileio_common.h",
+        "//sys/contrib/zstd:programs/fileio_types.h",
+        "//sys/contrib/zstd:programs/lorem.h",
+        "//sys/contrib/zstd:programs/platform.h",
+        "//sys/contrib/zstd:programs/timefn.h",
+        "//sys/contrib/zstd:programs/util.h",
+        "//sys/contrib/zstd:programs/zstdcli_trace.h",
+        "//sys/contrib/zstd:lib_hdrs",
+    ],
+    copts = [
+        "-Isys/contrib/zstd/programs",
+        "-Isys/contrib/zstd/lib/common",
+        "-Isys/contrib/zstd/lib/compress",
+        "-Isys/contrib/zstd/lib/dictBuilder",
+        "-Isys/contrib/zstd/lib",
+        "-DXXH_NAMESPACE=ZSTD_",
+        "-DZSTD_MULTITHREAD=1",
+    ],
+    deps = ["//lib/libzstd:zstd_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

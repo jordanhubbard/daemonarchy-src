@@ -1,0 +1,77 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/netstat/Makefile, read by hand (amd64 and aarch64 defaults: INET, INET6, PF, OFED, NETGRAPH_SUPPORT, NETLINK_SUPPORT, JAIL):
+# SRCS=if.c inet.c main.c mbuf.c mroute.c netisr.c nl_symbols.c route.c unix.c mroute6.c ipsec.c bpf.c pfkey.c sctp.c common.c nhops.c
+# nhgrp.c nl_defs.h inet6.c netgraph.c route_netlink.c; nl_symbols.c and nl_defs.h are awk over nlist_symbols as in the Makefile;
+# CFLAGS -I. -fno-strict-aliasing -DIPSEC -DSCTP -DINET -DINET6 -DSDP -DPF -DNETGRAPH -DJAIL;
+# LIBADD=kvm memstat xo util netgraph jail (shared by path).
+_LIBS = [
+    "//lib/libkvm:libkvm.so.7",
+    "//lib/libmemstat:libmemstat.so.3",
+    "//lib/libxo/libxo:libxo.so.0",
+    "//lib/libutil:libutil.so.10",
+    "//lib/libnetgraph:libnetgraph.so.4",
+    "//lib/libjail:libjail.so.1",
+]
+
+genrule(
+    name = "nl_symbols_c",
+    srcs = ["nlist_symbols"],
+    outs = ["nl_symbols.c"],
+    cmd = r"""awk '
+	    BEGIN {
+		print "#include <sys/param.h>";
+		print "#include <nlist.h>";
+		print "struct nlist nl[] = {";
+	    }
+	    !/^#/ { printf("\t{ .n_name = \"%s\" },\n", $$2); }
+	    END { print "\t{ .n_name = NULL },\n};" }
+	    ' < $< > $@""",
+)
+
+genrule(
+    name = "nl_defs_h",
+    srcs = ["nlist_symbols"],
+    outs = ["nl_defs.h"],
+    cmd = r"""awk '
+	    BEGIN {
+		print "#include <nlist.h>";
+		print "extern struct nlist nl[];";
+		i = 0;
+	    }
+	    !/^#/ { printf("#define\tN_%s\t%s\n", toupper($$2), i++); }' < $< > $@""",
+)
+
+cc_binary(
+    name = "netstat",
+    srcs = [
+        "bpf.c", "common.c", "common.h", "if.c", "inet.c", "inet6.c", "ipsec.c", "main.c", "mbuf.c", "mroute.c",
+        "mroute6.c", "netgraph.c", "netisr.c", "netstat.h", "nhgrp.c", "nhops.c", "pfkey.c", "route.c",
+        "route_netlink.c", "sctp.c", "unix.c", ":nl_symbols_c", ":nl_defs_h",
+    ],
+    copts = [
+        "-Iusr.bin/netstat",
+        "-I$(BINDIR)/usr.bin/netstat",
+        "-fno-strict-aliasing",
+        "-DIPSEC",
+        "-DSCTP",
+        "-DINET",
+        "-DINET6",
+        "-DSDP",
+        "-DPF",
+        "-DNETGRAPH",
+        "-DJAIL",
+    ],
+    deps = [
+        "//lib/libkvm:kvm_headers",
+        "//lib/libmemstat:memstat_headers",
+        "//lib/libxo/libxo:xo_headers",
+        "//lib/libutil:util_headers",
+        "//lib/libnetgraph:netgraph_headers",
+        "//lib/libjail:jail_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

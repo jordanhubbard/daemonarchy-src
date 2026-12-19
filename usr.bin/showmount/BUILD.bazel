@@ -1,0 +1,8 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/showmount/Makefile: PROG=showmount (showmount.c).
+cc_binary(
+    name = "showmount",
+    srcs = ["showmount.c"],
+    visibility = ["//visibility:public"],
+)

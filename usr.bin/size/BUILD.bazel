@@ -1,0 +1,34 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/size/Makefile, read by hand: .PATH contrib/elftoolchain/size, PROG=size, LIBADD=elftc elf (elftc is the INTERNALLIB static archive; the others shared by path), with MK_CASPER != no also casper and
+# cap_fileargs and -DWITH_CASPER (//config:casper_on, default on); CFLAGS -I contrib/elftoolchain/libelftc -I contrib/elftoolchain/common.
+
+_LIBS = ["//lib/libelf:libelf.so.2"]
+
+_CASPER_LIBS = ["//lib/libcasper/libcasper:libcasper.so.1", "//lib/libcasper/services/cap_fileargs:libcap_fileargs.so.1"]
+
+cc_binary(
+    name = "size",
+    srcs = ["//contrib/elftoolchain/size:size.c", "//contrib/elftoolchain:libelf_inputs"],
+    copts = ["-Icontrib/elftoolchain/libelftc", "-Icontrib/elftoolchain/common"] + select({
+        "//config:casper_on": ["-DWITH_CASPER"],
+        "//conditions:default": [],
+    }),
+    deps = ["//lib/libelf:elf_headers", "//lib/libelftc:elftc"] + select({
+        "//config:casper_on": [
+            "//lib/libcasper/libcasper:casper_headers",
+            "//lib/libcasper/services/cap_fileargs:cap_fileargs_headers",
+        ],
+        "//conditions:default": [],
+    }),
+    linkopts = select({
+        "//config:casper_on": shared_link(_LIBS + _CASPER_LIBS)[0],
+        "//conditions:default": shared_link(_LIBS)[0],
+    }),
+    additional_linker_inputs = select({
+        "//config:casper_on": _LIBS + _CASPER_LIBS,
+        "//conditions:default": _LIBS,
+    }),
+    visibility = ["//visibility:public"],
+)
