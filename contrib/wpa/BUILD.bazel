@@ -1,0 +1,33 @@
+# Sources and headers of wpa_supplicant and hostapd, named by label from usr.sbin/wpa. The test, dbus, binder and hs20 client
+# directories are not part of the FreeBSD build.
+exports_files(
+    glob(
+        [
+            "src/*/*.c",
+            "wpa_supplicant/*.c",
+            "hostapd/*.c",
+            "wpa_supplicant/wpa_supplicant.conf",
+            "hostapd/hostapd.conf",
+            "hostapd/hostapd.eap_user",
+            "hostapd/hostapd.wpa_psk",
+        ],
+        exclude = ["src/*/tests/**"],
+    ),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "headers",
+    srcs = glob(
+        [
+            "src/*.h",
+            "src/*/*.h",
+            "wpa_supplicant/*.h",
+            "wpa_supplicant/binder/*.h",
+            "wpa_supplicant/dbus/*.h",
+            "hostapd/*.h",
+        ],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+)
