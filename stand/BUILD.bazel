@@ -29,6 +29,7 @@ filegroup(
         "libsa/zfs/zfsimpl.c",
         "libsa/ufsread.c",
         "libsa/cd9660read.c",
+        "libsa/gpt.c",
         "common/load_elf.c",
         "common/load_elf_obj.c",
         "common/reloc_elf.c",

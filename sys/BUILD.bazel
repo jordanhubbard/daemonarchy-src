@@ -8,7 +8,7 @@ filegroup(
 # usr.sbin/fstyp's geli.c reaches sys/opencrypto/cryptodev.h through geom/eli/g_eli.h and -I sys.
 filegroup(
     name = "opencrypto_hdrs",
-    srcs = glob(["opencrypto/*.h"]),
+    srcs = glob(["opencrypto/*.h", "dev/vt/hw/vga/*.h"]),
     visibility = ["//visibility:public"],
 )
 

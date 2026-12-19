@@ -1,10 +1,13 @@
 # stand/i386 sector-sized BIOS boot blocks, read by hand from stand/i386/{mbr,pmbr,boot0,boot0sio,cdboot}/Makefile,
 # stand/i386/Makefile.inc and stand/defs.mk (LDFLAGS_BIN). Each image is one assembler source (.S, -DLOCORE is implied by
 # the .S rule of sys.mk) linked at a fixed ORG with stand/i386/boot.ldscript into a raw binary (--oformat,binary).
-# amd64 hosts only (the compiler emits -m32 code). The remaining BIOS programs (btx, boot1/boot2, gptboot,
-# gptzfsboot, isoboot, libi386, the BIOS loaders, pxeboot) are not converted yet.
+# amd64 hosts only (the compiler emits -m32 code). The programs built from several objects (btx, boot1/boot2, gptboot,
+# gptzfsboot, isoboot, libi386, the BIOS loaders, pxeboot) follow below; they use i386.bzl.
 
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//stand:stand.bzl", "stand_grp")
 load(":bios.bzl", "bios")
+load(":i386.bzl", "BTXLIB", "SIO", "TEKEN", "X86", "ZLIB", "bios_loader", "btxld", "elf", "objs")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -23,10 +26,318 @@ bios("boot0sio", "boot0/boot0.S", "0x600", _B0 + ["-DSIO"])
 # cdboot: ORG=0x7c00, includes bootargs.h from common.
 bios("cdboot", "cdboot/cdboot.S", "0x7c00", hdrs = ["common/bootargs.h"])
 
-exports_files(["boot.ldscript"] + glob(["**/*.c", "**/*.S"]))
 
-# Headers under stand/i386 (-I stand/i386/libi386 of the EFI loaders, and the BIOS programs).
+exports_files(["boot.ldscript"] + glob(["**/*.c", "**/*.S", "**/version", "**/help.*"]))
+
+# Headers of everything under stand/i386 (the Makefiles' -I stand/i386, -I stand/i386/common, -I stand/i386/libi386 ...).
 filegroup(
     name = "stand_hdrs",
     srcs = glob(["**/*.h"]),
+)
+
+# ---- BTX (stand/i386/btx/*/Makefile) ------------------------------------------------------------------------------------
+# btx: ORG 0x9000, BTX_FLAGS 0 (BOOT_BTX_NOHANG unset), no serial. btxldr: ORG LOADER_ADDRESS 0x200000.
+bios("btx", "btx/btx/btx.S", "0x9000", ["-DBTX_FLAGS=0x0"], hdrs = ["common/bootargs.h"])
+
+bios("btxldr", "btx/btxldr/btxldr.S", "0x200000", ["-DLOADER_ADDRESS=0x200000"], hdrs = ["common/bootargs.h"])
+
+# btx/lib: crt0.o is btxcsu.o btxsys.o btxv86.o linked with -r; it comes first in every program that links it.
+_CRT0 = objs("crt0", [("btx/lib/btxcsu.S", []), ("btx/lib/btxsys.S", []), ("btx/lib/btxv86.S", [])], ["-Istand/i386/common"])
+
+# ---- libi386 (stand/i386/libi386/Makefile, LIB=i386) --------------------------------------------------------------------
+# teken_state.h: awk -f sys/teken/gensequences sys/teken/sequences (stand/defs.mk).
+genrule(
+    name = "teken_state",
+    srcs = ["//sys:teken/sequences", "//sys:teken/gensequences"],
+    outs = ["teken_state.h"],
+    cmd = "/usr/bin/awk -f $(location //sys:teken/gensequences) $(location //sys:teken/sequences) > $@",
+    target_compatible_with = X86,
+)
+
+_LIBI386_F = [
+    "-DCOMPORT=0x3f8",
+    "-DCOMSPEED=115200",
+    "-Istand/common",
+    "-Istand/i386/common",
+    "-Isys/contrib/dev/acpica/include",
+    "-D__printf__=__freebsd_kprintf__",
+]
+
+_LIBI386_SRCS = [
+    "amd64_tramp.S", "bio.c", "biosacpi.c", "biosdisk.c", "biosmem.c", "biosmemdisk.c", "biospci.c", "biospnp.c",
+    "biossmap.c", "bootinfo.c", "bootinfo32.c", "bootinfo64.c", "comconsole.c", "devicename.c", "elf32_freebsd.c",
+    "elf64_freebsd.c", "i386_copy.c", "i386_module.c", "multiboot.c", "multiboot_tramp.S", "nullconsole.c", "pxe.c",
+    "pxetramp.S", "relocater_tramp.S", "spinconsole.c", "time.c", "textvidc.c", "vbe.c", "vidconsole.c",
+]
+
+# CFLAGS.<file> of the Makefile: bootinfo.c, vbe.c and vidconsole.c include teken and pnglite headers, textvidc.c is TERM_EMU.
+_LIBI386_X = {
+    "bootinfo.c": TEKEN,
+    "vbe.c": TEKEN,
+    "vidconsole.c": TEKEN,
+    "textvidc.c": ["-DTERM_EMU"],
+}
+
+[
+    stand_grp(
+        name = "i386_" + f.replace(".", "_"),
+        srcs = ["libi386/" + f],
+        copts = _LIBI386_F + BTXLIB + (["-DLOCORE"] if f.endswith(".S") else []) + _LIBI386_X.get(f, []),
+        mode = "32",
+    )
+    for f in _LIBI386_SRCS
+]
+
+stand_grp(
+    name = "i386_teken",
+    srcs = ["//sys:teken/teken.c"],
+    hdrs = [":teken_state.h"],
+    copts = _LIBI386_F + BTXLIB + ["-I$(BINDIR)/stand/i386", "-Isys/teken"],
+    mode = "32",
+)
+
+cc_library(
+    name = "libi386",
+    deps = [":i386_" + f.replace(".", "_") for f in _LIBI386_SRCS] + [":i386_teken"],
+)
+
+# ---- boot2 (stand/i386/boot2/Makefile): boot1, boot2 and boot = boot1 + boot2 ---------------------------------------------
+# BOOT_BOOT1_FLAGS 0x80, REL1 0x700, ORG1 0x7c00, ORG2 0x2000, BOOT2_UFS UFS1_AND_UFS2, BOOT2SIZE 7680.
+_B2 = SIO + [
+    "-fomit-frame-pointer",
+    "-mrtd",
+    "-mregparm=3",
+    "-DUFS1_AND_UFS2",
+    "-DFLAGS=0x80",
+    "-Istand/common",
+]
+
+# CFLAGS.clang: -Oz ${CLANG_OPT_SMALL} (CLANG_OPT_SMALL of share/mk/bsd.sys.mk for clang >= 13).
+_B2_LATE = ["-mstack-alignment=8", "-mllvm", "-inline-threshold=3", "-mllvm", "-enable-load-pre=false"]
+
+elf("boot1", objs("b1", [("boot2/boot1.S", [])], _B2, late = _B2_LATE), "0x7c00")
+
+# boot2.h: nm -t d boot1.out | awk '/([0-9])+ T xread/ { x = $1 - ORG1; printf("#define XREADORG %#x\n", REL1 + x) }'
+genrule(
+    name = "boot2_h",
+    srcs = [":boot1.out"],
+    outs = ["gen/boot2.h"],
+    cmd = "/usr/bin/nm -t d $< | /usr/bin/awk '/([0-9])+ T xread/ { x = $$1 - ORG1; printf(\"#define XREADORG %#x\\n\", REL1 + x) }' ORG1=31744 REL1=1792 > $@",
+    target_compatible_with = X86,
+)
+
+elf(
+    "boot2",
+    _CRT0 + objs(
+        "b2",
+        [
+            ("boot2/boot2.c", ["-I$(BINDIR)/stand/i386/gen"]),
+            ("boot2/sio.S", []),
+            ("//contrib/llvm-project/compiler-rt/lib/builtins:ashldi3.c", ["-Wno-missing-prototypes", "-Wno-missing-declarations"]),
+        ],
+        _B2,
+        hdrs = [":gen/boot2.h"],
+        late = _B2_LATE,
+    ),
+    "0x2000",
+    entry = None,
+)
+
+genrule(
+    name = "boot2_ldr",
+    outs = ["boot2.ldr"],
+    cmd = "/bin/dd status=none if=/dev/zero of=$@ bs=512 count=1",
+    target_compatible_with = X86,
+)
+
+genrule(
+    name = "boot2_ld",
+    srcs = [":boot2.ldr", ":boot2_bin", ":btx"],
+    outs = ["boot2.ld"],
+    cmd = "$(location //usr.sbin/btxld) -v -E 0x2000 -f bin -b $(location :btx) -l $(location :boot2.ldr) -o $@ -P 1 $(location :boot2_bin)",
+    tools = ["//usr.sbin/btxld"],
+    target_compatible_with = X86,
+)
+
+# boot2: dd bs=7680 conv=sync, after checking that it fits.
+genrule(
+    name = "boot2_pad",
+    srcs = [":boot2.ld"],
+    outs = ["boot2"],
+    cmd = "s=`/usr/bin/stat -f %z $<`; x=$$((7680 - s)); echo \"$$x bytes available\"; test $$x -ge 0 && /bin/dd status=none if=$< of=$@ bs=7680 conv=sync",
+    target_compatible_with = X86,
+)
+
+genrule(
+    name = "boot1_img",
+    srcs = [":boot1_bin"],
+    outs = ["boot1"],
+    cmd = "cp $< $@",
+    target_compatible_with = X86,
+)
+
+genrule(
+    name = "boot_img",
+    srcs = [":boot1", ":boot2"],
+    outs = ["boot"],
+    cmd = "cat $(location :boot1) $(location :boot2) > $@",
+    target_compatible_with = X86,
+)
+
+# ---- gptboot, isoboot (BOOTPROG, ORG1 0x7c00, ORG2 0) ---------------------------------------------------------------------
+# gptldr.S is the same loader for gptboot, gptzfsboot and isoboot; each program adds its own flags.
+elf("gptldr", objs("gl", [("gptboot/gptldr.S", [])], [], late = []), "0x7c00")
+
+_GPT_F = SIO + [
+    "-DBOOTPROG=\\\"gptboot\\\"",
+    "-DGPT",
+    "-DUFS1_AND_UFS2",
+    "-Istand/common",
+    "-Istand/i386/common",
+    "-Istand/i386/boot2",
+] + ZLIB
+
+elf(
+    "gptboot",
+    _CRT0 + objs(
+        "gb",
+        [(f, []) for f in ["gptboot/gptboot.c", "boot2/sio.S", "common/drv.c", "common/cons.c"]],
+        _GPT_F,
+        late = ["-Oz"],
+    ) + ["//stand:libsa32"],
+    "0x0",
+    entry = None,
+)
+
+btxld("gptboot", ":gptldr_bin", ":gptboot_bin", "-E 0 -f bin")
+
+_ISO_F = SIO + [
+    "-DBOOTPROG=\\\"isoboot\\\"",
+    "-Istand/common",
+    "-Istand/i386/common",
+    "-Istand/i386/boot2",
+]
+
+elf(
+    "isoboot",
+    _CRT0 + objs(
+        "ib",
+        [(f, []) for f in ["isoboot/isoboot.c", "boot2/sio.S", "common/drv.c", "common/cons.c"]],
+        _ISO_F,
+        late = ["-Oz"] + _B2_LATE,
+    ) + ["//stand:libsa32"],
+    "0x0",
+    entry = None,
+)
+
+# ISOBOOTSIZE 30720; the check is part of the rule, as in the Makefile.
+genrule(
+    name = "isoboot_btxld",
+    srcs = [":gptldr_bin", ":isoboot_bin", ":btx"],
+    outs = ["isoboot"],
+    cmd = "$(location //usr.sbin/btxld) -v -E 0 -f bin -b $(location :btx) -l $(location :gptldr_bin) -o $@ $(location :isoboot_bin) && s=`/usr/bin/stat -f %z $@`; x=$$((30720 - s)); echo \"$$x bytes available\"; test $$x -ge 0",
+    tools = ["//usr.sbin/btxld"],
+    target_compatible_with = X86,
+)
+
+# ---- gptzfsboot (stand/i386/gptzfsboot/Makefile) ---------------------------------------------------------------------------
+_ZFSBOOT_F = SIO + [
+    "-DBOOTPROG=\\\"gptzfsboot\\\"",
+    "-DBOOT2",
+    "-DLOADER_GPT_SUPPORT",
+    "-DLOADER_MBR_SUPPORT",
+    "-DLOADER_ZFS_SUPPORT",
+    "-Istand/common",
+    "-Istand/i386/common",
+    "-Istand/i386/libi386",
+    "-Istand/libsa/zfs",
+    "-Isys/crypto/skein",
+    "-Isys/cddl/boot/zfs",
+    "-Isys/contrib/openzfs/include",
+    "-Isys/contrib/openzfs/include/os/freebsd/spl",
+    "-Isys/contrib/openzfs/include/os/freebsd/zfs",
+    "-Isys/cddl/contrib/opensolaris/common/lz4",
+    "-Istand/i386/boot2",
+] + ZLIB
+
+elf(
+    "gptzfsboot",
+    _CRT0 + objs(
+        "gz",
+        [
+            ("gptzfsboot/zfsboot.c", []),
+            ("boot2/sio.S", []),
+            ("common/cons.c", []),
+            ("//stand:common/bcache.c", []),
+            ("//stand:common/devopen.c", []),
+            ("//stand:common/disk.c", []),
+            ("//stand:common/part.c", []),
+            ("//stand:common/zfs_cmd.c", []),
+            ("//stand:common/misc.c", []),
+        ],
+        _ZFSBOOT_F,
+        late = ["-Oz", "-Wno-tentative-definition-incomplete-type"],
+    ) + [":libi386", "//stand:libsa32"],
+    "0x0",
+    entry = None,
+)
+
+btxld("gptzfsboot", ":gptldr_bin", ":gptzfsboot_bin", "-E 0 -f bin")
+
+# ---- the BIOS loaders (stand/i386/loader/Makefile, included by loader_lua, loader_4th and loader_simp) -----------------------
+# Options as the Makefile sets them: LOADER_NET, NFS, TFTP, CD9660, UFS, GZIP, BZIP2, XZ, MD support yes, EXT2FS and MSDOS no,
+# HAVE_ZFS yes, MK_LOADER_BIOS_TEXTONLY yes (src.opts.mk default: no gfx_fb.c or 8x16.c, -DBIOS_TEXT_ONLY for conf.c and
+# gfx_bios.c), HAVE_BCACHE, HAVE_PNP, HAVE_ISABUS, LOADER_ADDRESS 0x200000, LOADERSIZE 505000.
+# stand/loader.mk: sh newvers.sh -r version "bootstrap loader" x86 (the version file is loader/version).
+genrule(
+    name = "loader_vers",
+    srcs = ["//stand:common/newvers.sh", "loader/version"],
+    outs = ["gen/vers.c"],
+    cmd = "D=$$PWD; cd $(@D) && /bin/sh $$D/$(location //stand:common/newvers.sh) -r $$D/$(location loader/version) 'bootstrap loader' x86",
+    target_compatible_with = X86,
+)
+
+[bios_loader(i, _CRT0) for i in ["lua", "4th", "simp"]]
+
+# loader.mk: LINKS ${BINDIR}/${LOADER} -> ${BINDIR}/loader and ${BINDIR}/zfsloader for the default interpreter (lua).
+[
+    genrule(
+        name = n + "_link",
+        srcs = [":loader_lua"],
+        outs = [n],
+        cmd = "cp $< $@",
+        target_compatible_with = X86,
+    )
+    for n in ["loader", "zfsloader"]
+]
+
+# loader_simp installs ${HELP_FILENAME}: cat help.common | awk -f merge_help.awk (help.i386 is looked up in loader_simp/, which
+# has none).
+genrule(
+    name = "loader_help_bios",
+    srcs = ["//stand:common/help.common", "//stand:common/merge_help.awk"],
+    outs = ["loader.help.bios"],
+    cmd = "cat $(execpath //stand:common/help.common) | /usr/bin/awk -f $(execpath //stand:common/merge_help.awk) > $@",
+)
+
+# ---- pxeboot (stand/i386/pxeldr/Makefile): pxeldr + loader (the default interpreter's loader.bin, btxld'ed) -----------------
+elf("pxeldr", objs("px", [("pxeldr/pxeldr.S", [])], ["-Istand/i386/common"]), "0x7c00")
+
+# PXEBOOTSIZE 530000: checked against the loader.bin, then a.out wrapped by btxld, then padded to 2048 bytes.
+genrule(
+    name = "pxeboot_loader",
+    srcs = [":loader_lua.bin", ":btxldr", ":btx"],
+    outs = ["pxeboot.loader"],
+    cmd = "s=`/usr/bin/stat -f %z $(location :loader_lua.bin)`; x=$$((530000 - s)); echo \"$$x bytes available\"; test $$x -ge 0 && " +
+          "$(location //usr.sbin/btxld) -v -f aout -e 0x200000 -o $@ -l $(location :btxldr) -b $(location :btx) $(location :loader_lua.bin)",
+    tools = ["//usr.sbin/btxld"],
+    target_compatible_with = X86,
+)
+
+genrule(
+    name = "pxeboot_img",
+    srcs = [":pxeldr_bin", ":pxeboot.loader"],
+    outs = ["pxeboot"],
+    cmd = "cat $(location :pxeldr_bin) $(location :pxeboot.loader) | /bin/dd status=none of=$@ bs=2048 conv=sync",
+    target_compatible_with = X86,
 )
