@@ -1,12 +1,16 @@
 load("//build:world.bzl", "obj_stage")
-load("//build:world_members.bzl", "WORLD_MEMBERS")
+load("//build:world_members.bzl", "WORLD_MEMBERS", "WORLD_MEMBERS_AARCH64", "WORLD_MEMBERS_AMD64")
 
 # `bazel build //:world` builds every native src program and shared library and lays them out as /usr/obj does.
+# Members that exist for one CPU only are listed separately and staged only on that CPU.
 obj_stage(
     name = "world",
     machine = select({
         "@platforms//cpu:aarch64": "arm64.aarch64",
         "//conditions:default": "amd64.amd64",
     }),
-    members = WORLD_MEMBERS,
+    members = WORLD_MEMBERS + select({
+        "@platforms//cpu:aarch64": WORLD_MEMBERS_AARCH64,
+        "//conditions:default": WORLD_MEMBERS_AMD64,
+    }),
 )
