@@ -1,0 +1,2 @@
+# The ACU drivers usr.bin/tip/tip compiles through .PATH ${.CURDIR}/../libacu.
+exports_files(glob(["*.c"]), visibility = ["//visibility:public"])

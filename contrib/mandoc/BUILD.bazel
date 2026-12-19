@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Sources and headers of mandoc, named by label from usr.bin/mandoc (.PATH ${MANDOCDIR}).
+exports_files(
+    glob(["*.c", "*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+# The headers and the *.in tables the sources include as text.
+cc_library(
+    name = "textual",
+    textual_hdrs = glob(["*.h", "*.in"]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,112 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/gh-bc/Makefile, read by hand: PROG=gh-bc with PROGNAME=bc (the installed name, so the target is named bc; dc is a link), SRCS=args.c bc.c
+# bc_lex.c bc_parse.c data.c dc.c dc_lex.c dc_parse.c file.c history.c lang.c lex.c main.c num.c opt.c parse.c program.c rand.c read.c vector.c vm.c
+# (contrib/bc/src) and the generated bc_help.c dc_help.c lib.c lib2.c, which are `cd contrib/bc && sh gen/strgen.sh gen/<in> <out> ...` with the
+# Makefile's arguments. CFLAGS -I contrib/bc/include, the BC_DEFAULT_*, DC_DEFAULT_*, BC_ENABLE_* and BC_EXCLUDE_EXTRA_MATH defines of the
+# Makefile, -DBC_ENABLE_NLS=1 (MK_NLS_CATALOGS, default on), -DBUILD_TYPE=A, -DMAINEXEC=bc, -DNDEBUG,
+# -DNLSPATH=/usr/share/nls/%L/%N.cat, -DVERSION=7.1.0 (contrib/bc/VERSION.txt), -flto (not riscv64). LIBADD=edit (shared by path). The NLS
+# catalogs, manuals and the dc link are install-time.
+_LIBS = ["//lib/libedit:libedit.so.8"]
+
+genrule(
+    name = "gen_lib_c",
+    srcs = ["//contrib/bc:gen/lib.bc", "//contrib/bc:gen/strgen.sh", "//contrib/bc:scripts/functions.sh"],
+    outs = ["lib.c"],
+    cmd = "o=$$PWD/$@; cd contrib/bc && sh gen/strgen.sh gen/lib.bc $$o 0 bc_lib bc_lib_name \"\" 1",
+)
+
+genrule(
+    name = "gen_lib2_c",
+    srcs = ["//contrib/bc:gen/lib2.bc", "//contrib/bc:gen/strgen.sh", "//contrib/bc:scripts/functions.sh"],
+    outs = ["lib2.c"],
+    cmd = "o=$$PWD/$@; cd contrib/bc && sh gen/strgen.sh gen/lib2.bc $$o 0 bc_lib2 bc_lib2_name \"\" 1",
+)
+
+genrule(
+    name = "gen_bc_help_c",
+    srcs = ["//contrib/bc:gen/bc_help.txt", "//contrib/bc:gen/strgen.sh", "//contrib/bc:scripts/functions.sh"],
+    outs = ["bc_help.c"],
+    cmd = "o=$$PWD/$@; cd contrib/bc && sh gen/strgen.sh gen/bc_help.txt $$o 0 bc_help \"\" 1 0",
+)
+
+genrule(
+    name = "gen_dc_help_c",
+    srcs = ["//contrib/bc:gen/dc_help.txt", "//contrib/bc:gen/strgen.sh", "//contrib/bc:scripts/functions.sh"],
+    outs = ["dc_help.c"],
+    cmd = "o=$$PWD/$@; cd contrib/bc && sh gen/strgen.sh gen/dc_help.txt $$o 0 dc_help \"\" 1 0",
+)
+
+cc_binary(
+    name = "bc",
+    srcs = [
+        "//contrib/bc:src/args.c",
+        "//contrib/bc:src/bc.c",
+        "//contrib/bc:src/bc_lex.c",
+        "//contrib/bc:src/bc_parse.c",
+        "//contrib/bc:src/data.c",
+        "//contrib/bc:src/dc.c",
+        "//contrib/bc:src/dc_lex.c",
+        "//contrib/bc:src/dc_parse.c",
+        "//contrib/bc:src/file.c",
+        "//contrib/bc:src/history.c",
+        "//contrib/bc:src/lang.c",
+        "//contrib/bc:src/lex.c",
+        "//contrib/bc:src/main.c",
+        "//contrib/bc:src/num.c",
+        "//contrib/bc:src/opt.c",
+        "//contrib/bc:src/parse.c",
+        "//contrib/bc:src/program.c",
+        "//contrib/bc:src/rand.c",
+        "//contrib/bc:src/read.c",
+        "//contrib/bc:src/vector.c",
+        "//contrib/bc:src/vm.c",
+        ":gen_bc_help_c",
+        ":gen_dc_help_c",
+        ":gen_lib_c",
+        ":gen_lib2_c",
+    ],
+    copts = [
+        "-Icontrib/bc/include",
+        "-DBC_DEFAULT_BANNER=0",
+        "-DBC_DEFAULT_DIGIT_CLAMP=0",
+        "-DBC_DEFAULT_EXPR_EXIT=1",
+        "-DBC_DEFAULT_PROMPT=0",
+        "-DBC_DEFAULT_SIGINT_RESET=1",
+        "-DBC_DEFAULT_TTY_MODE=1",
+        "-DBC_ENABLED=1",
+        "-DBC_ENABLE_AFL=0",
+        "-DBC_ENABLE_EDITLINE=1",
+        "-DBC_ENABLE_EXTRA_MATH=1",
+        "-DBC_ENABLE_HISTORY=1",
+        "-DBC_ENABLE_LIBRARY=0",
+        "-DBC_ENABLE_MEMCHECK=0",
+        "-DBC_EXCLUDE_EXTRA_MATH=0",
+        "-DDC_DEFAULT_DIGIT_CLAMP=0",
+        "-DDC_DEFAULT_EXPR_EXIT=1",
+        "-DDC_DEFAULT_PROMPT=0",
+        "-DDC_DEFAULT_SIGINT_RESET=1",
+        "-DDC_DEFAULT_TTY_MODE=0",
+        "-DDC_ENABLED=1",
+        "-DBUILD_TYPE=A",
+        "-DMAINEXEC=bc",
+        "-DNDEBUG",
+        "-DNLSPATH=/usr/share/nls/%L/%N.cat",
+        "-DVERSION=7.1.0",
+        "-DBC_ENABLE_NLS=1",
+    ] + select({
+        "@platforms//cpu:riscv64": [],
+        "//conditions:default": ["-flto"],
+    }),
+    deps = [
+        "//contrib/bc:headers",
+        "//lib/libedit:edit_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0] + select({
+        "@platforms//cpu:riscv64": [],
+        "//conditions:default": ["-flto"],
+    }),
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

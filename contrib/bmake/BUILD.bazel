@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Sources and headers of bmake, named by label from usr.bin/bmake (.PATH ${srcdir}, and ${srcdir}/filemon).
+exports_files(
+    glob(["*.c", "filemon/*.c"]),
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "headers",
+    textual_hdrs = glob(["*.h", "filemon/*.h"]),
+    visibility = ["//visibility:public"],
+)

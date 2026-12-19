@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Sources and headers of Gavin Howard's bc and dc, named by label from usr.bin/gh-bc (.PATH src gen manuals), and the inputs of the string
+# generator (gen/strgen.sh and the shell functions it sources).
+exports_files(
+    glob(["src/*.c", "gen/*.bc", "gen/*.txt", "gen/strgen.sh", "scripts/functions.sh"]),
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "headers",
+    textual_hdrs = glob(["include/*.h"]),
+    visibility = ["//visibility:public"],
+)
