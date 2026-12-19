@@ -1,0 +1,16 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libusbhid/Makefile: LIB=usbhid, SHLIB_MAJOR=4, SRCS=descr.c descr_compat.c parse.c usage.c data.c, INCS=usbhid.h,
+# no LIBADD, no Symbol.map.
+freebsd_lib(
+    name = "usbhid",
+    shlib_major = 4,
+    srcs = [
+        "data.c",
+        "descr.c",
+        "descr_compat.c",
+        "parse.c",
+        "usage.c",
+    ],
+    hdrs = glob(["*.h"]),
+)

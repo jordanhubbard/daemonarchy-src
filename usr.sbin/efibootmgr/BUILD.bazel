@@ -1,0 +1,22 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/efibootmgr/Makefile: PROG=efibootmgr, SRCS=efichar.c efibootmgr.c (efichar.c from stand/efi/libefi on .PATH),
+# CFLAGS+=-I stand/efi/include, LIBADD=efivar geom (linked shared by path, as shipped).
+_LIBS = [
+    "//lib/libefivar:libefivar.so.1",
+    "//lib/libgeom:libgeom.so.5",
+]
+
+cc_binary(
+    name = "efibootmgr",
+    srcs = ["efibootmgr.c", "//stand/efi/libefi:efichar.c"],
+    deps = [
+        "//lib/libefivar:efivar_headers",
+        "//lib/libgeom:geom_headers",
+        "//stand/efi/include:efi_include",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

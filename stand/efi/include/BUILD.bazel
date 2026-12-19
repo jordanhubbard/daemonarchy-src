@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# The headers lib/libefivar and usr.sbin/{efibootmgr,efivar} compile against (-I stand/efi/include).
+cc_library(
+    name = "efi_include",
+    hdrs = glob(["**/*.h"]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)

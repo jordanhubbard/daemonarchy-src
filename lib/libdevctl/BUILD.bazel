@@ -1,0 +1,10 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libdevctl/Makefile: LIB=devctl, SRCS=devctl.c, INCS=devctl.h, no LIBADD, no Symbol.map; SHLIB_MAJOR is
+# lib/Makefile.inc's default 5.
+freebsd_lib(
+    name = "devctl",
+    shlib_major = 5,
+    srcs = ["devctl.c"],
+    hdrs = glob(["*.h"]),
+)

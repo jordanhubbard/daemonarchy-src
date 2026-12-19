@@ -1,0 +1,63 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/bluetooth/bthidd/Makefile: PROG=bthidd, SRCS=bthidd.c btuinput.c client.c hid.c kbd.c lexer.l parser.y
+# server.c session.c, CFLAGS+=-I . (the package directory), LIBADD=bluetooth usbhid (linked shared by path, as shipped). The .y.c and .l.c suffix
+# rules of share/mk/sys.mk run `yacc -d -o` (YFLAGS=-d, which also makes parser.h) and `lex -o`; they are genrules here.
+exports_files(["lexer.l", "parser.y"])
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "parser_c",
+    srcs = ["parser.y"],
+    outs = [
+        "parser.c",
+        "parser.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location parser.c) $(location parser.y)",
+)
+
+genrule(
+    name = "lexer_c",
+    srcs = ["lexer.l"],
+    outs = ["lexer.c"],
+    cmd = "/usr/bin/lex -o$@ $(location lexer.l)",
+)
+
+_LIBS = [
+    "//lib/libbluetooth:libbluetooth.so.4",
+    "//lib/libusbhid:libusbhid.so.4",
+]
+
+cc_binary(
+    name = "bthidd",
+    srcs = [
+        "bthidd.c",
+        "btuinput.c",
+        "client.c",
+        "hid.c",
+        "kbd.c",
+        "server.c",
+        "session.c",
+        ":hdrs",
+        ":lexer_c",
+        ":parser_c",
+    ],
+    copts = [
+        "-Iusr.sbin/bluetooth/bthidd",
+        "-I$(BINDIR)/usr.sbin/bluetooth/bthidd",
+        "-Wno-missing-variable-declarations",
+    ],
+    deps = [
+        "//lib/libbluetooth:bluetooth_headers",
+        "//lib/libusbhid:usbhid_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libradius/Makefile: LIB=radius, SHLIB_MAJOR=4, SRCS=radlib.c, INCS=radlib.h radlib_vs.h, CFLAGS -Wall
+# -DOPENSSL_API_COMPAT=0x10100000L; MK_OPENSSL defaults to yes, so -DWITH_SSL and LIBADD=crypto (libcrypto has no native
+# rule: linked with -lcrypto through :crypto, NEEDED libcrypto.so.35 as in the installed library). No Symbol.map.
+freebsd_lib(
+    name = "radius",
+    shlib_major = 4,
+    srcs = ["radlib.c"],
+    hdrs = glob(["*.h"]),
+    copts = [
+        "-Wall",
+        "-DOPENSSL_API_COMPAT=0x10100000L",
+        "-DWITH_SSL",
+    ],
+    deps = [":crypto"],
+)
+
+cc_library(
+    name = "crypto",
+    linkopts = ["-lcrypto"],
+)

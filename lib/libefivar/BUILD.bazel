@@ -1,0 +1,29 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libefivar/Makefile: LIB=efivar, SHLIB_MAJOR=1, SRCS=efivar.c efichar.c efivar-dp-format.c efivar-dp-parse.c
+# efivar-dp-xlate.c efiutil.c uefi-guid.c uefi-dputil.c (efichar.c from stand/efi/libefi on .PATH), INCS=efivar.h
+# efivar-dp.h, CFLAGS -I stand/efi/include -I . -I sys/contrib/edk2/Include -fno-strict-aliasing, no LIBADD, no
+# Symbol.map. uefi-guid.c includes uefi-guid.dat. WARNS?=9 plus -Wno-cast-align -Wno-unused-parameter
+# -Wno-unused-but-set-variable only change warnings.
+freebsd_lib(
+    name = "efivar",
+    shlib_major = 1,
+    srcs = [
+        "efiutil.c",
+        "efivar.c",
+        "efivar-dp-format.c",
+        "efivar-dp-parse.c",
+        "efivar-dp-xlate.c",
+        "uefi-dputil.c",
+        "uefi-guid.c",
+        "//stand/efi/libefi:efichar.c",
+        "uefi-dplib.h",
+    ],
+    hdrs = ["efivar.h", "efivar-dp.h"],
+    textual_hdrs = ["uefi-guid.dat"],
+    copts = ["-fno-strict-aliasing"],
+    deps = [
+        "//stand/efi/include:efi_include",
+        "//sys/contrib/edk2/Include:edk2_include",
+    ],
+)

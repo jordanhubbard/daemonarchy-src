@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# The EDK II headers lib/libefivar compiles against (-I sys/contrib/edk2/Include, EDK2INC in its Makefile).
+cc_library(
+    name = "edk2_include",
+    hdrs = glob(["**/*.h"]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)
