@@ -1,0 +1,28 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libvmmapi/Makefile, read by hand: LIB=vmmapi, SHLIB_MAJOR=7, SRCS=vmmapi.c plus the per-CPU lists of
+# ${MACHINE_CPUARCH}/Makefile.inc (amd64: ppt.c vmmapi_machdep.c vmmapi_freebsd_machdep.c and -DWITH_VMMAPI_SNAPSHOT;
+# aarch64: vmmapi_machdep.c), INCS=vmmapi.h, CFLAGS+=-I., LIBADD=util (linked shared; NEEDED libutil.so.10 as in the installed
+# library), no Symbol.map. riscv, arm and the others are not built by Bazel yet. The vmm headers come from the system's
+# <machine/vmm.h>.
+freebsd_lib(
+    name = "vmmapi",
+    shlib_major = 7,
+    srcs = [
+        "internal.h",
+        "vmmapi.c",
+    ] + select({
+        "@platforms//cpu:x86_64": [
+            "amd64/vmmapi_freebsd_machdep.c",
+            "amd64/vmmapi_machdep.c",
+            "ppt.c",
+        ],
+        "@platforms//cpu:aarch64": ["aarch64/vmmapi_machdep.c"],
+    }),
+    hdrs = ["vmmapi.h"],
+    copts = ["-Ilib/libvmmapi"] + select({
+        "@platforms//cpu:x86_64": ["-DWITH_VMMAPI_SNAPSHOT"],
+        "@platforms//cpu:aarch64": [],
+    }),
+    shared_deps = ["//lib/libutil:libutil.so.10"],
+)
