@@ -1,0 +1,2 @@
+# The Lua modules the tree's lua scripts require (lib/libifconfig/sfp.lua: template).
+exports_files(["template.lua"])
