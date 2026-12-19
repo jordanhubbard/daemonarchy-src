@@ -1,0 +1,2 @@
+# secure/lib/libcrypt: the DES and Blowfish parts of lib/libcrypt (MK_CRYPT, on by default).
+exports_files(glob(["*.c", "*.h"]))

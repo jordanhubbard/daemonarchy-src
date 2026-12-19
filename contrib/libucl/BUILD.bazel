@@ -1,0 +1,18 @@
+package(default_visibility = ["//visibility:public"])
+
+# contrib/libucl: the sources and headers lib/libucl builds from.
+exports_files(glob([
+    "src/*.c",
+    "src/*.h",
+    "include/*.h",
+]))
+
+filegroup(
+    name = "headers",
+    srcs = glob([
+        "src/*.h",
+        "include/*.h",
+        "uthash/*.h",
+        "klib/*.h",
+    ]),
+)

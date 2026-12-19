@@ -1,0 +1,93 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libedit/Makefile: SHLIB_MAJOR=8, LIBADD=tinfow, SRCS from contrib/libedit, INCS=histedit.h filecomplete.h,
+# CFLAGS+= -I. -I${EDITDIR} -I${EDITDIR}/readline. The generated headers are the Makefile's makelist rules.
+# lib/libedit/readline (SUBDIR, header installation only) is not built here.
+
+_EDIT = "//contrib/libedit:"
+
+[
+    genrule(
+        name = "gen_" + h + "_h",
+        srcs = [_EDIT + h + ".c", _EDIT + "makelist"],
+        outs = [h + ".h"],
+        cmd = "sh $(location %smakelist) -h $(location %s%s.c) > $@" % (_EDIT, _EDIT, h),
+    )
+    for h in ["vi", "emacs", "common"]
+]
+
+genrule(
+    name = "gen_fcns_h",
+    srcs = ["vi.h", "emacs.h", "common.h", _EDIT + "makelist"],
+    outs = ["fcns.h"],
+    cmd = "sh $(location %smakelist) -fh $(location vi.h) $(location emacs.h) $(location common.h) > $@" % _EDIT,
+)
+
+genrule(
+    name = "gen_func_h",
+    srcs = ["vi.h", "emacs.h", "common.h", _EDIT + "makelist"],
+    outs = ["func.h"],
+    cmd = "sh $(location %smakelist) -fc $(location vi.h) $(location emacs.h) $(location common.h) > $@" % _EDIT,
+)
+
+genrule(
+    name = "gen_help_h",
+    srcs = [_EDIT + "vi.c", _EDIT + "emacs.c", _EDIT + "common.c", _EDIT + "makelist"],
+    outs = ["help.h"],
+    cmd = "sh $(location %smakelist) -bh $(location %svi.c) $(location %semacs.c) $(location %scommon.c) > $@" % (_EDIT, _EDIT, _EDIT, _EDIT),
+)
+
+freebsd_lib(
+    name = "edit",
+    shlib_major = 8,
+    srcs = [_EDIT + f for f in [
+        "chared.c",
+        "chartype.c",
+        "common.c",
+        "el.c",
+        "eln.c",
+        "emacs.c",
+        "filecomplete.c",
+        "hist.c",
+        "history.c",
+        "historyn.c",
+        "keymacro.c",
+        "literal.c",
+        "map.c",
+        "parse.c",
+        "prompt.c",
+        "read.c",
+        "readline.c",
+        "refresh.c",
+        "search.c",
+        "sig.c",
+        "terminal.c",
+        "tokenizer.c",
+        "tokenizern.c",
+        "tty.c",
+        "vi.c",
+    ]] + [
+        _EDIT + "headers",
+        "common.h",
+        "emacs.h",
+        "fcns.h",
+        "func.h",
+        "help.h",
+        "vi.h",
+    ],
+    hdrs = [
+        _EDIT + "histedit.h",
+        _EDIT + "filecomplete.h",
+    ],
+    # historyn.c and tokenizern.c include history.c and tokenizer.c.
+    textual_hdrs = [_EDIT + "history.c", _EDIT + "tokenizer.c"],
+    copts = [
+        "-Ilib/libedit",
+        "-I$(BINDIR)/lib/libedit",
+        "-Icontrib/libedit",
+        "-Icontrib/libedit/readline",
+    ],
+    includes = [".", "../../contrib/libedit"],
+    deps = ["//lib/ncurses/tinfo:tinfow_headers"],
+    shared_deps = ["//lib/ncurses/tinfo:libtinfow.so.9"],
+)

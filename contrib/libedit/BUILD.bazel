@@ -1,0 +1,19 @@
+package(default_visibility = ["//visibility:public"])
+
+# contrib/libedit: sources, makelist and headers that lib/libedit builds from.
+exports_files(
+    glob([
+        "*.c",
+        "*.h",
+        "readline/*.h",
+    ]) + ["makelist"],
+)
+
+# Headers the library sources include (-I contrib/libedit, -I contrib/libedit/readline), as compile inputs.
+filegroup(
+    name = "headers",
+    srcs = glob([
+        "*.h",
+        "readline/*.h",
+    ]),
+)
