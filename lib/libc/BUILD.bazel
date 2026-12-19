@@ -256,3 +256,26 @@ filegroup(
 
 # exterr_cat_filenames.h is included by usr.bin/kdump (-I lib/libc/gen).
 exports_files(["gen/exterr_cat_filenames.h"], visibility = ["//visibility:public"])
+
+# The regex sources lib/libregex builds from the libc tree (lib/libc/regex/Makefile.inc). regex is not a sub-package: a BUILD file
+# there removes its files from this package's globs and labels. regexec.c includes engine.c as text.
+exports_files(
+    [
+        "regex/regcomp.c",
+        "regex/regerror.c",
+        "regex/regexec.c",
+        "regex/regfree.c",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "regex_private",
+    srcs = [
+        "regex/cname.h",
+        "regex/engine.c",
+        "regex/regex2.h",
+        "regex/utils.h",
+    ],
+    visibility = ["//visibility:public"],
+)
