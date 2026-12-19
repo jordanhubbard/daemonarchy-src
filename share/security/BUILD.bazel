@@ -1,0 +1,6 @@
+# share/security/Makefile: lomac-policy.contexts installed as it is in /usr/share/security.
+filegroup(
+    name = "security",
+    srcs = ["lomac-policy.contexts"],
+    visibility = ["//visibility:public"],
+)

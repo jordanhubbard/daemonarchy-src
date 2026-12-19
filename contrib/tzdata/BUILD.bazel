@@ -1,0 +1,22 @@
+# Time zone data and awk scripts that share/zoneinfo compiles with usr.sbin/zic (share/zoneinfo/Makefile: CONTRIBDIR=contrib/tzdata).
+exports_files(
+    [
+        "africa",
+        "antarctica",
+        "asia",
+        "australasia",
+        "backward",
+        "etcetera",
+        "europe",
+        "factory",
+        "northamerica",
+        "southamerica",
+        "leapseconds",
+        "version",
+        "ziguard.awk",
+        "zishrink.awk",
+        "zone.tab",
+        "zone1970.tab",
+    ],
+    visibility = ["//visibility:public"],
+)

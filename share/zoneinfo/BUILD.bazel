@@ -1,0 +1,55 @@
+# share/zoneinfo/Makefile, target zonefiles (read by hand, no make): zic -D -d builddir -b fat -m 444 <TZFILES>,
+# then ziguard.awk and zishrink.awk make tzdata.zi in builddir, then the sorted file list is written to `zonefiles`.
+# TZFILES: africa antarctica asia australasia etcetera europe factory northamerica southamerica, then backward (the Makefile
+# adds it after the first nine). MK_ZONEINFO_LEAPSECONDS_SUPPORT is a default-off option in src.opts.mk, so there is no -L leapseconds.
+# The result is one tar of builddir (the tree install-zoneinfo copies to /usr/share/zoneinfo): the files sit in
+# subdirectories whose basenames collide (America/Indiana/Indianapolis, America/Indianapolis), which a flat object tree cannot hold.
+# zone.tab and zone1970.tab are installed as they are from contrib/tzdata. File times in the tar are fixed (reproducible).
+_TZFILES = [
+    "africa",
+    "antarctica",
+    "asia",
+    "australasia",
+    "etcetera",
+    "europe",
+    "factory",
+    "northamerica",
+    "southamerica",
+    "backward",
+]
+
+_SUBDIRS = "Africa America/Argentina America/Indiana America/Kentucky America/North_Dakota Antarctica Arctic Asia Atlantic Australia Etc Europe Indian Pacific US Mexico Chile Canada Brazil"
+
+genrule(
+    name = "zoneinfo",
+    srcs = ["//contrib/tzdata:" + f for f in _TZFILES] + [
+        "//contrib/tzdata:version",
+        "//contrib/tzdata:ziguard.awk",
+        "//contrib/tzdata:zishrink.awk",
+    ],
+    outs = [
+        "zoneinfo.tar",
+        "zonefiles",
+    ],
+    cmd = """set -e
+root=$$PWD
+tz=$$root/tzwork
+mkdir -p $$tz/builddir
+(cd $$tz/builddir && mkdir -p %s)
+umask 022
+$(location //usr.sbin/zic:zic) -D -d $$tz/builddir -b fat -m 444 %s
+read -r version <$(location //contrib/tzdata:version)
+(cd $$tz/builddir &&
+ LC_ALL=C /usr/bin/awk -v DATAFORM=main -v PACKRATDATA= -v PACKRATLIST= -f $$root/$(location //contrib/tzdata:ziguard.awk) %s >main.zi &&
+ LC_ALL=C /usr/bin/awk -v dataform=main -v deps=zishrink.awk -v redo=posix_only -v version="$$version" -f $$root/$(location //contrib/tzdata:zishrink.awk) main.zi >tzdata.zi &&
+ mv main.zi ../main.zi.unused)
+(cd $$tz/builddir && find * -type f | LC_ALL=C sort) >$(location zonefiles)
+(cd $$tz/builddir && find . -exec touch -t 197001020000 {} + && /usr/bin/tar -cf $$root/$(location zoneinfo.tar) -T $$root/$(location zonefiles))
+""" % (
+        _SUBDIRS,
+        " ".join(["$(location //contrib/tzdata:%s)" % f for f in _TZFILES]),
+        " ".join(["$$root/$(location //contrib/tzdata:%s)" % f for f in _TZFILES]),
+    ),
+    tools = ["//usr.sbin/zic:zic"],
+    visibility = ["//visibility:public"],
+)

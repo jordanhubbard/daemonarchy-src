@@ -1,0 +1,25 @@
+# share/examples/Makefile: the files of the directories in LDIRS and SE_DIRS (ipfilter, which needs MK_IPFILTER, and directories the Makefile does not list are excluded) installed as they are in /usr/share/examples.
+filegroup(
+    name = "examples",
+    srcs = glob(
+        ["**"],
+        exclude = [
+            "BUILD.bazel",
+            "Makefile",
+            "**/Makefile.depend*",
+            "kld/random_adaptor/**",
+            "BSD_daemon/beastie.svg",
+            "BSD_daemon/beastie2.eps",
+            "drivers/**",
+            "hwpmc/**",
+            "ipfilter/**",
+            "libifconfig/**",
+            "modules/**",
+            "pf/Makefile",
+            "smbfs/**",
+            "tests/**",
+            "witness/**",
+        ],
+    ),
+    visibility = ["//visibility:public"],
+)

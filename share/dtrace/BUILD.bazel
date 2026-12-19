@@ -1,0 +1,21 @@
+# share/dtrace/Makefile: SCRIPTS (installed in /usr/share/dtrace) and DSRCS mbuf.d ipfw.d (installed in /usr/lib/dtrace), as they are.
+filegroup(
+    name = "dtrace",
+    srcs = [
+        "blocking",
+        "disklatency",
+        "disklatencycmd",
+        "hotopen",
+        "nfsattrstats",
+        "nfsclienttime",
+        "siftr",
+        "tcpconn",
+        "tcpdebug",
+        "tcpstate",
+        "tcptrack",
+        "udptrack",
+        "mbuf.d",
+        "ipfw.d",
+    ],
+    visibility = ["//visibility:public"],
+)

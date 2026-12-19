@@ -1,0 +1,17 @@
+load("//share:locale_data.bzl", "locale_grep")
+
+# share/numericdef_unicode/Makefile: LOCALES (read from its LOCALES+= lines) each get `grep -v -E '^(#$$|#[ ])' < L.src > L.out`, installed as
+# /usr/share/locale/L/LC_NUMERIC. The SAME pairs (72) only make symlinks to another locale's file and are not outputs.
+locale_grep(
+    "LC_NUMERIC",
+    [
+        "en_US.UTF-8",
+        "fa_IR.UTF-8",
+        "fr_CH.UTF-8",
+        "fr_FR.UTF-8",
+        "hi_IN.UTF-8",
+        "it_CH.UTF-8",
+        "tr_TR.UTF-8",
+        "uk_UA.UTF-8",
+    ],
+)

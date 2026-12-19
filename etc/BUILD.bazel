@@ -1,0 +1,46 @@
+# etc/ has nothing to generate: its Makefiles install these files as they are (distribution, and the Makefile of each subdirectory).
+# Files with no counterpart in /etc on a built system (the sendmail .mc files are inputs to sendmail's cf build) are only inputs.
+filegroup(
+    name = "top",
+    srcs = [
+        "group",
+        "master.passwd",
+        "shells",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "mail",
+    srcs = glob(
+        ["mail/*"],
+        exclude = ["mail/Makefile*"],
+    ) + ["mail/Makefile"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "mtree",
+    srcs = glob(["mtree/*.dist"]) + ["mtree/README"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "gss",
+    srcs = glob(["gss/mech", "gss/qop", "gss-krb5/mech"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "root",
+    srcs = glob(["root/*"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "sendmail",
+    srcs = glob(
+        ["sendmail/*.mc"],
+    ),
+    visibility = ["//visibility:public"],
+)

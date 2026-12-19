@@ -1,0 +1,2 @@
+# Package for share/locale_data.bzl (the macro that the share/*def directories use).
+exports_files(["locale_data.bzl"])

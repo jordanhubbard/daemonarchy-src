@@ -1,0 +1,12 @@
+# share/dict/Makefile: FILES installed as they are in /usr/share/dict (words is a symlink to web2).
+filegroup(
+    name = "dict",
+    srcs = [
+        "README",
+        "freebsd",
+        "propernames",
+        "web2",
+        "web2a",
+    ],
+    visibility = ["//visibility:public"],
+)
