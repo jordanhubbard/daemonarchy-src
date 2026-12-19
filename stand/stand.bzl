@@ -149,7 +149,7 @@ def stand_objs(prefix, entries, flags, mode = ""):
 
 def cpu_compat(src):
     """Objects that only one CPU builds (arch directories, 32 bit ELF) are incompatible with the other, so //stand/... builds."""
-    if "arch/amd64" in src or "arch/i386" in src or "i386/libi386" in src or "elf32" in src:
+    if "arch/amd64" in src or "arch/i386" in src or "i386:libi386" in src or "elf32" in src:
         return ["@platforms//cpu:x86_64"]
     if "arch/arm64" in src or "libarm64" in src:
         return ["@platforms//cpu:aarch64"]

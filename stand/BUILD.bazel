@@ -87,6 +87,8 @@ _HDRS_COMMON = [
     "//sys/sys:stand_hdrs",
     "//stand/efi/loader:stand_hdrs",
     "//stand/efi/boot1:stand_hdrs",
+    "//stand/i386:stand_hdrs",
+    "//sys/contrib/dev/acpica/include:stand_hdrs",
     "//lib/libc:stand_hdrs",
     "//sys:stand_hdrs",
     "//sys/contrib/zlib:stand_hdrs",
