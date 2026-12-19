@@ -1,0 +1,21 @@
+# Sources and headers of OpenBSM, named by label from lib/libbsm and the audit programs.
+exports_files(
+    glob([
+        "libbsm/*.c",
+        "bin/praudit/*.c",
+        "bsm/*.h",
+        "compat/*.h",
+        "config/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libbsm_hdrs",
+    srcs = glob([
+        "bsm/*.h",
+        "compat/*.h",
+        "config/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,11 @@
+load("//lib/libz:zl.bzl", "freebsd_lib_ex")
+
+# lib/libbsdstat/Makefile, read by hand: LIB=bsdstat, SHLIB_MAJOR=1, PRIVATELIB (libprivatebsdstat.so.1),
+# SRCS=bsdstat.c, no LIBADD, no symbol map.
+freebsd_lib_ex(
+    name = "bsdstat",
+    shlib_major = 1,
+    private = True,
+    srcs = ["bsdstat.c"],
+    hdrs = ["bsdstat.h"],
+)

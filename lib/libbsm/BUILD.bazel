@@ -1,0 +1,35 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libbsm/Makefile, read by hand: LIB=bsm, SHLIB_MAJOR=3, the 15 sources of contrib/openbsm/libbsm (.PATH),
+# no LIBADD, no symbol map; CFLAGS -I contrib/openbsm -I contrib/openbsm/libbsm. The audit headers
+# (<bsm/audit.h> and friends) come from the build host's /usr/include, as in the Makefile.
+freebsd_lib(
+    name = "bsm",
+    shlib_major = 3,
+    srcs = [
+        "//contrib/openbsm:libbsm/bsm_audit.c",
+        "//contrib/openbsm:libbsm/bsm_class.c",
+        "//contrib/openbsm:libbsm/bsm_control.c",
+        "//contrib/openbsm:libbsm/bsm_domain.c",
+        "//contrib/openbsm:libbsm/bsm_errno.c",
+        "//contrib/openbsm:libbsm/bsm_event.c",
+        "//contrib/openbsm:libbsm/bsm_fcntl.c",
+        "//contrib/openbsm:libbsm/bsm_flags.c",
+        "//contrib/openbsm:libbsm/bsm_io.c",
+        "//contrib/openbsm:libbsm/bsm_mask.c",
+        "//contrib/openbsm:libbsm/bsm_notify.c",
+        "//contrib/openbsm:libbsm/bsm_socket_type.c",
+        "//contrib/openbsm:libbsm/bsm_token.c",
+        "//contrib/openbsm:libbsm/bsm_user.c",
+        "//contrib/openbsm:libbsm/bsm_wrappers.c",
+    ],
+    hdrs = ["//contrib/openbsm:libbsm_hdrs"],
+    copts = [
+        "-Icontrib/openbsm",
+        "-Icontrib/openbsm/libbsm",
+    ],
+    includes = [
+        "../../contrib/openbsm",
+        "../../contrib/openbsm/libbsm",
+    ],
+)

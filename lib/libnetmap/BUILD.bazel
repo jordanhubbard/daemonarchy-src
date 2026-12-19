@@ -1,0 +1,17 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libnetmap/Makefile, read by hand: LIB=netmap (soname libnetmap.so.5), SRCS=nmctx.c nmport.c nmctx-pthreads.c
+# nmreq.c, no LIBADD, no symbol map; CFLAGS -I sys/net -I . . <net/netmap_user.h> is the host's /usr/include, as
+# in the Makefile.
+freebsd_lib(
+    name = "netmap",
+    shlib_major = 5,
+    srcs = [
+        "nmctx.c",
+        "nmport.c",
+        "nmctx-pthreads.c",
+        "nmreq.c",
+    ],
+    hdrs = ["libnetmap.h"],
+    copts = ["-Isys/net", "-Ilib/libnetmap"],
+)

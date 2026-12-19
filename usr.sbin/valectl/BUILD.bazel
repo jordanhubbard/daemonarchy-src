@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/valectl/Makefile, read by hand: PROG=valectl, SRCS defaults to valectl.c, LIBADD=netmap (linked shared
+# by path, as shipped).
+_LIBS = ["//lib/libnetmap:libnetmap.so.5"]
+
+cc_binary(
+    name = "valectl",
+    srcs = ["valectl.c"],
+    deps = ["//lib/libnetmap:netmap_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
