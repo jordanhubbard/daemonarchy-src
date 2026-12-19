@@ -279,3 +279,13 @@ filegroup(
     ],
     visibility = ["//visibility:public"],
 )
+
+# Headers of the locale code that usr.bin/localedef compiles with (-I lib/libc/locale, -I lib/libc/stdtime).
+filegroup(
+    name = "locale_headers",
+    srcs = glob([
+        "locale/*.h",
+        "stdtime/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)

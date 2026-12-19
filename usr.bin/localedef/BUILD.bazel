@@ -1,0 +1,40 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.bin/localedef/Makefile: SRCS= charmap.c collate.c ctype.c localedef.c messages.c monetary.c numeric.c parser.y scanner.c time.c
+# wide.c; CFLAGS -I. -I${.CURDIR} -I lib/libc/locale -I lib/libc/stdtime (BOOTSTRAPPING is not defined); parser.y becomes parser.c
+# and parser.h with `yacc -d -o` (YFLAGS=-d), the host yacc as for usr.bin/mkesdb. No LIBADD.
+genrule(
+    name = "parser_c",
+    srcs = ["parser.y"],
+    outs = [
+        "parser.c",
+        "parser.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location parser.c) $<",
+)
+
+cc_binary(
+    name = "localedef",
+    srcs = [
+        "charmap.c",
+        "collate.c",
+        "ctype.c",
+        "localedef.c",
+        "localedef.h",
+        "messages.c",
+        "monetary.c",
+        "numeric.c",
+        "scanner.c",
+        "time.c",
+        "wide.c",
+        ":parser_c",
+        "//lib/libc:locale_headers",
+    ],
+    copts = [
+        "-Iusr.bin/localedef",
+        "-I$(BINDIR)/usr.bin/localedef",
+        "-Ilib/libc/locale",
+        "-Ilib/libc/stdtime",
+    ],
+    visibility = ["//visibility:public"],
+)

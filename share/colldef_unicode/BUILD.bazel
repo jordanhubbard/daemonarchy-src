@@ -1,0 +1,52 @@
+load("//share:locale_data.bzl", "localedef_collate")
+
+# share/colldef_unicode/Makefile: each LOCALES entry is `localedef -l -D -U -i L.src -V 48.2 -f map.<charset of L> L` (the .src.LC_COLLATE suffix
+# rule; -l because both CPUs are little-endian, LOCALEDEF_ENDIAN of bsd.endian.mk), which writes L.LC_COLLATE; each
+# LOCALES_MAPPED pair `from to` writes to.LC_COLLATE from from.src the same way. SAME pairs only make symlinks and are not outputs.
+localedef_collate(
+    "48.2",
+    [
+        "af_ZA.UTF-8",
+        "am_ET.UTF-8",
+        "ar_SA.UTF-8",
+        "be_BY.UTF-8",
+        "ca_AD.UTF-8",
+        "cs_CZ.UTF-8",
+        "da_DK.UTF-8",
+        "el_GR.UTF-8",
+        "en_US.UTF-8",
+        "es_MX.UTF-8",
+        "et_EE.UTF-8",
+        "fa_AF.UTF-8",
+        "fa_IR.UTF-8",
+        "fi_FI.UTF-8",
+        "fr_CA.UTF-8",
+        "he_IL.UTF-8",
+        "hi_IN.UTF-8",
+        "hu_HU.UTF-8",
+        "hy_AM.UTF-8",
+        "is_IS.UTF-8",
+        "ja_JP.UTF-8",
+        "kk_KZ.UTF-8",
+        "ko_KR.UTF-8",
+        "lt_LT.UTF-8",
+        "lv_LV.UTF-8",
+        "nn_NO.UTF-8",
+        "pl_PL.UTF-8",
+        "ro_RO.UTF-8",
+        "ru_RU.UTF-8",
+        "se_NO.UTF-8",
+        "sk_SK.UTF-8",
+        "sl_SI.UTF-8",
+        "sr_RS.UTF-8",
+        "sr_RS.UTF-8@latin",
+        "sv_SE.UTF-8",
+        "tr_TR.UTF-8",
+        "uk_UA.UTF-8",
+        "zh_CN.UTF-8",
+        "zh_TW.UTF-8",
+    ],
+    [
+        ("sr_RS.UTF-8@latin", "hr_HR.UTF-8"),
+    ],
+)
