@@ -1,0 +1,13 @@
+# The NetBSD test sources lib/libc/tests and lib/libthr/tests build from (TESTSRC in lib/libc/tests/Makefile.netbsd-tests and netbsd-tests.test.mk,
+# .PATH): the C and C++ files of lib/libc and lib/libpthread by path, and every header.
+exports_files(glob([
+    "lib/libc/**/*.c",
+    "lib/libc/**/*.cc",
+    "lib/libpthread/**/*.c",
+]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["**/*.h"]),
+    visibility = ["//visibility:public"],
+)

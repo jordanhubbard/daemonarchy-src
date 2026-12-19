@@ -13,6 +13,10 @@ exports_files(
         "cat/*.h",
         "unzip/*.c",
         "unzip/*.h",
+        "libarchive/test/*.c",
+        "libarchive/test/*.h",
+        "test_utils/*.c",
+        "test_utils/*.h",
     ]),
     visibility = ["//visibility:public"],
 )
@@ -20,5 +24,15 @@ exports_files(
 filegroup(
     name = "libarchive_hdrs",
     srcs = glob(["libarchive/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+# The test programs of lib/libarchive/tests: libarchive/test and test_utils (headers).
+filegroup(
+    name = "test_hdrs",
+    srcs = glob([
+        "libarchive/test/*.h",
+        "test_utils/*.h",
+    ]),
     visibility = ["//visibility:public"],
 )

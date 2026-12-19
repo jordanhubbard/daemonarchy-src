@@ -1,0 +1,34 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# lib/libmd/tests/Makefile, read by hand: PROGS=<digest>driver for every digest of MDTESTS_md (md4 md5), MDTESTS_rmd (rmd160), MDTESTS_sha (sha0 sha1
+# sha224 sha256 sha384 sha512 sha512t224 sha512t256) and MDTESTS_skein (skein256 skein512 skein1024); each is built from <family>driver.c
+# (md, rmd, sha, skein: a copy of that file under the digest's name in the Makefile) with CFLAGS_<digest>driver = -DMD=4, -DMD=5, -DRMD=160,
+# -DSHA=0 .. -DSHA=512256 (the "sha" and "t" taken out of the digest name), -DSKEIN=256 ..., LIBADD=md (shared, by path). The .ref files and
+# libmd_test.sh the Makefile writes belong to the ATF_TESTS_SH=libmd_test shell test, which needs atf-sh, and are not built here.
+_LIBS = ["//lib/libmd:libmd.so.7"]
+
+[cc_binary(
+    name = digest + "driver",
+    srcs = [family + "driver.c"],
+    copts = [define],
+    deps = ["//lib/libmd:md_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+) for digest, family, define in [
+    ("md4", "md", "-DMD=4"),
+    ("md5", "md", "-DMD=5"),
+    ("rmd160", "rmd", "-DRMD=160"),
+    ("sha0", "sha", "-DSHA=0"),
+    ("sha1", "sha", "-DSHA=1"),
+    ("sha224", "sha", "-DSHA=224"),
+    ("sha256", "sha", "-DSHA=256"),
+    ("sha384", "sha", "-DSHA=384"),
+    ("sha512", "sha", "-DSHA=512"),
+    ("sha512t224", "sha", "-DSHA=512224"),
+    ("sha512t256", "sha", "-DSHA=512256"),
+    ("skein256", "skein", "-DSKEIN=256"),
+    ("skein512", "skein", "-DSKEIN=512"),
+    ("skein1024", "skein", "-DSKEIN=1024"),
+]]

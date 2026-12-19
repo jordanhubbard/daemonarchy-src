@@ -1,0 +1,2 @@
+# The libxo core test programs lib/libxo/tests builds (LIBXOSRC/tests/core on .PATH.c).
+exports_files(glob(["core/*.c"]))

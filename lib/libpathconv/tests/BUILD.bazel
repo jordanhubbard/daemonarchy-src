@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# lib/libpathconv/tests/Makefile: TAP_TESTS_C=abs2rel rel2abs, LDADD+=../libpathconv.a (the static archive, linked in). The tests include
+# "../pathconv.h". test.pl is the Perl script that was the original checker; it is not built.
+[cc_binary(
+    name = t,
+    srcs = [t + ".c"],
+    deps = ["//lib/libpathconv:pathconv"],
+    visibility = ["//visibility:public"],
+) for t in [
+    "abs2rel",
+    "rel2abs",
+]]

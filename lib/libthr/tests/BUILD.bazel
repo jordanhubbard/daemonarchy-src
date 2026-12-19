@@ -1,0 +1,14 @@
+load("//build:ltest.bzl", "test_so")
+
+# lib/libthr/tests/dlopen/dso/Makefile, read by hand: SHLIB=h_pthread_dlopen, SHLIB_MAJOR=1, SHLIB_NAME=h_pthread_dlopen.so.1 (soname the same),
+# SRCS=h_pthread_dlopen.c from contrib/netbsd-tests/lib/libpthread/dlopen/dso (TESTSRC), LIBADD=pthread (libthr, by path). The ATF_TESTS_C
+# of ../dlopen (dlopen_test, main_pthread_create_test) and of this directory link libatf-c and are not here.
+test_so(
+    name = "h_pthread_dlopen.so.1",
+    soname = "h_pthread_dlopen.so.1",
+    srcs = [
+        "//contrib/netbsd-tests:lib/libpthread/dlopen/dso/h_pthread_dlopen.c",
+        "//contrib/netbsd-tests:headers",
+    ],
+    shared = ["//lib/libthr:libthr.so.3"],
+)

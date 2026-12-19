@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# lib/libnv/tests/Makefile: TAP_TESTS_C=nvlist_add_test nvlist_append_test nvlist_exists_test nvlist_free_test nvlist_get_test
+# nvlist_move_test, LIBADD=nv (shared, by path). The ATF_TESTS_C (nvlist_send_recv_test) and ATF_TESTS_CXX (cnv_tests dnv_tests nv_array_tests
+# nv_tests) need libatf-c and libatf-c++ and are not here.
+_LIBS = ["//lib/libnv:libnv.so.1"]
+
+[cc_binary(
+    name = t,
+    srcs = [t + ".c"],
+    deps = ["//lib/libnv:nv_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+) for t in [
+    "nvlist_add_test",
+    "nvlist_append_test",
+    "nvlist_exists_test",
+    "nvlist_free_test",
+    "nvlist_get_test",
+    "nvlist_move_test",
+]]

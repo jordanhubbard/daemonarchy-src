@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# lib/libmp/tests/Makefile: TAP_TESTS_C=legacy_test, WARNS?=3, LIBADD=mp (shared, by path).
+_LIBS = ["//lib/libmp:libmp.so.7"]
+
+cc_binary(
+    name = "legacy_test",
+    srcs = ["legacy_test.c"],
+    deps = ["//lib/libmp:mp_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

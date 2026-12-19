@@ -1,0 +1,33 @@
+load("//build:ltest.bzl", "test_prog")
+
+# lib/libxo/tests/Makefile, read by hand: PROGS=test_01 .. test_11 (the .c files are contrib/libxo/tests/core, .PATH.c), CFLAGS+=-I contrib/libxo/libxo
+# -I lib/libxo/libxo, LIBADD=xo util (shared, by path). test_12.c is in the tree but is not in PROGS. The saved .out and .err files and
+# functional_test (an ATF shell test, which needs atf-sh) are data and are not built. encoder/ is its own package.
+[test_prog(
+    name = t,
+    srcs = ["//contrib/libxo/tests:core/" + t + ".c"],
+    copts = [
+        "-Icontrib/libxo/libxo",
+        "-Ilib/libxo/libxo",
+    ],
+    shared = [
+        "//lib/libxo/libxo:libxo.so.0",
+        "//lib/libutil:libutil.so.10",
+    ],
+    deps = [
+        "//lib/libxo/libxo:xo_headers",
+        "//lib/libutil:util_headers",
+    ],
+) for t in [
+    "test_01",
+    "test_02",
+    "test_03",
+    "test_04",
+    "test_05",
+    "test_06",
+    "test_07",
+    "test_08",
+    "test_09",
+    "test_10",
+    "test_11",
+]]
