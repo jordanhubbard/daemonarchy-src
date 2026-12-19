@@ -57,7 +57,7 @@ The kernel includes any header under `sys/`, and `sys/` contains dozens of sub-p
 `sys/dev/usb/net`, ...), so its files cannot be listed as labels or a glob.  The compile actions therefore read
 `sys/` straight from the workspace through the execution root (`no-sandbox`, `local`) and declare one input for it:
 `@ksys_stamp//:stamp`, a repository (`sys/conf/ksrc.bzl`, `MODULE.bazel`) that holds the digest of every file under
-`sys/` except BUILD files, `.bzl` files and `sys/modules`.  Bazel refetches the repository when anything under
+`sys/` except BUILD files, `.bzl` and `.md` files and `sys/modules`.  Bazel refetches the repository when anything under
 `sys/` changes (`watch_tree`); when the digest changes every kernel action reruns.  Consequences:
 
 * correct, but coarse: a one-line change in one driver recompiles all 2,200 objects (about 2.5 minutes on 24 CPUs), where

@@ -13,7 +13,7 @@ def _impl(rctx):
     r = rctx.execute([
         "/bin/sh",
         "-c",
-        "cd '%s' && find . -type f ! -name BUILD.bazel ! -name '*.bzl' ! -path './modules/*' | LC_ALL=C sort | xargs /sbin/sha256 -r | /sbin/sha256" % sysdir,
+        "cd '%s' && find . -type f ! -name BUILD.bazel ! -name '*.bzl' ! -name '*.md' ! -path './modules/*' | LC_ALL=C sort | xargs /sbin/sha256 -r | /sbin/sha256" % sysdir,
     ])
     if r.return_code != 0:
         fail("cannot digest sys/: " + r.stderr)
