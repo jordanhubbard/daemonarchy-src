@@ -10,3 +10,8 @@ genrule(
     tools = ["//usr.bin/cap_mkdb:cap_mkdb"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "termcap.5",
+])

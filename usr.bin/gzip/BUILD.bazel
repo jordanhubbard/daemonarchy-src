@@ -39,3 +39,18 @@ cc_binary(
     additional_linker_inputs = shared_link(_LIBS)[1],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "gzexe",
+    "gzexe.1",
+    "gzip.1",
+    "zdiff",
+    "zdiff.1",
+    "zforce",
+    "zforce.1",
+    "zmore",
+    "zmore.1",
+    "znew",
+    "znew.1",
+])

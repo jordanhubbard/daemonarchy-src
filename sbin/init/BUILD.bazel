@@ -61,3 +61,9 @@ cc_binary(
     deps = [":init_objs"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "init.8",
+    "ttys",
+])

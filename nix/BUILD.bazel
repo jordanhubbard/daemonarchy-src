@@ -1,2 +1,19 @@
-exports_files(["defs.bzl", "default.nix.tpl"])
-exports_files(["image.bzl"])
+load("//nix:comp_pilot.bzl", "COMPONENTS")
+load("//nix:components.bzl", "nix_components")
+load("//nix:install.bzl", "nix_world_index")
+
+exports_files([
+    "builder.sh",
+    "defs.bzl",
+    "default.nix.tpl",
+    "image.bzl",
+    "install.nix.tpl",
+])
+
+# One Nix package per component, and world.nix wiring them to each other by the shared objects they need.
+_NAMES = nix_components(COMPONENTS)
+
+nix_world_index(
+    name = "world",
+    pkgs = [":" + n for n in _NAMES],
+)
