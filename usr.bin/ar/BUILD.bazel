@@ -1,0 +1,55 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/ar/Makefile, read by hand: PROG=ar, SRCS=ar.c acplex.l acpyacc.y read.c util.c write.c y.tab.h, LIBADD=archive elf (shared, by path),
+# CFLAGS+=-I. -I<srcdir>, LINKS=ar -> ranlib (an install-time link, not made here). YFLAGS=-d (sys.mk) with y.tab.h in SRCS: `yacc -d acpyacc.y`
+# gives y.tab.c (copied to acpyacc.c) and y.tab.h; `lex acplex.l` gives lex.yy.c (acplex.c). yacc and lex are the build host's, as in the other rules
+# of the tree. This is the elftoolchain ar, which this tree builds; the installed /usr/bin/ar is LLVM's (MK_LLVM_BINUTILS) and so is no reference for
+# an identical output.
+_LIBS = [
+    "//lib/libarchive:libarchive.so.7",
+    "//lib/libelf:libelf.so.2",
+]
+
+genrule(
+    name = "gen_acpyacc",
+    srcs = ["acpyacc.y"],
+    outs = [
+        "acpyacc.c",
+        "y.tab.h",
+    ],
+    cmd = "T=$(@D)/_yacc; mkdir -p $$T && cp $(location acpyacc.y) $$T/ && (cd $$T && yacc -d acpyacc.y) && cp $$T/y.tab.c $(location acpyacc.c) && cp $$T/y.tab.h $(location y.tab.h); rc=$$?; rm -rf $$T; exit $$rc",
+)
+
+genrule(
+    name = "gen_acplex",
+    srcs = ["acplex.l", "y.tab.h"],
+    outs = ["acplex.c"],
+    cmd = "T=$(@D)/_lex; mkdir -p $$T && cp $(location acplex.l) $$T/ && (cd $$T && lex acplex.l) && cp $$T/lex.yy.c $(location acplex.c); rc=$$?; rm -rf $$T; exit $$rc",
+)
+
+cc_binary(
+    name = "ar",
+    srcs = [
+        "ar.c",
+        "acplex.c",
+        "acpyacc.c",
+        "read.c",
+        "util.c",
+        "write.c",
+        "y.tab.h",
+        "ar.h",
+    ],
+    copts = [
+        "-I.",
+        "-Iusr.bin/ar",
+        "-I$(BINDIR)/usr.bin/ar",
+    ],
+    deps = [
+        "//lib/libarchive:archive_headers",
+        "//lib/libelf:elf_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
