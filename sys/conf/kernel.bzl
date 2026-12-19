@@ -15,6 +15,7 @@ and reports the headers it did not include as unused inputs, so a changed header
 include it.  The actions run in the sandbox and are cacheable.
 """
 
+load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cpp_toolchain", "use_cc_toolchain")
 load(":kplan_amd64.bzl", "KPLAN_AMD64")
 load(":kplan_arm64.bzl", "KPLAN_ARM64")
 
@@ -41,6 +42,9 @@ _COMMON = {
     "_all": attr.label(default = "@ksys//:all"),
     "_hdrs": attr.label(default = "@ksys//:hdrs"),
     "_tools": attr.label(default = "@ksys_tools//:fingerprint", allow_single_file = True),
+    # The sysroot and compiler identity (//sysroot:fingerprint) is an input of every kernel action, so a changed toolchain
+    # changes every action key and the cache key.
+    "_sysroot": attr.label(default = "//sysroot:fingerprint"),
 }
 
 def _kernel_gen_impl(ctx):
@@ -53,7 +57,7 @@ def _kernel_gen_impl(ctx):
     ctx.actions.write(mfiles, "\n".join(plan["mfiles"]) + "\n")
     ctx.actions.run_shell(
         outputs = [gen],
-        inputs = depset([rsp, mfiles, ctx.file._tools, ctx.file._kgen], transitive = [ctx.attr._all[DefaultInfo].files]),
+        inputs = depset([rsp, mfiles, ctx.file._tools, ctx.file._kgen] + ctx.files._sysroot, transitive = [ctx.attr._all[DefaultInfo].files]),
         tools = [ctx.executable._config, ctx.executable._rpcgen, ctx.executable._file2c],
         command = "mkdir -p %s && sh %s" % (gen.path, ctx.file._kgen.path),
         env = {
@@ -123,7 +127,9 @@ def _kernel_objs_impl(ctx):
     outs = []
     noctf = {x: True for x in plan["noctf"]}
     entries = list(plan["pre_objs"]) + list(plan["objs"]) + list(plan["post_objs"]) + [plan["vers_obj"]]
-    common_in = depset([ctx.file._tools, hlist, gen], transitive = [hdrs])
+    cc_toolchain = find_cpp_toolchain(ctx)
+    cc = cc_toolchain.compiler_executable
+    common_in = depset([ctx.file._tools, hlist, gen] + ctx.files._sysroot, transitive = [hdrs, cc_toolchain.all_files])
     for (obj, src, kind, fs) in entries:
         if kind == "special":
             continue  # made by kernel_gen (the vdso and firmware wrappers)
@@ -141,13 +147,14 @@ def _kernel_objs_impl(ctx):
         ctf = "" if obj in noctf else ' && VERSION=$(cat "$GEN/ctf.version") "$CTFCONVERT" -L VERSION -g "$OBJ"'
         ctx.actions.run(
             executable = "/bin/sh",
-            arguments = ["-c", 'DEP=$(mktemp) && /usr/bin/cc "$@" -MD -MF "$DEP" -MT "$OBJ"' + ctf + " && " + _UNUSED, "sh", "@" + rsps[fs].path, "-o", o.path, s],
+            arguments = ["-c", 'DEP=$(mktemp) && "$CC" "$@" -MD -MF "$DEP" -MT "$OBJ"' + ctf + " && " + _UNUSED, "sh", "@" + rsps[fs].path, "-o", o.path, s],
             inputs = depset([rsps[fs]] + extra, transitive = [common_in]),
             outputs = [o, unused],
             tools = [ctx.executable._ctfconvert],
             env = {
                 "PATH": _PATH,
                 "CTFCONVERT": ctx.executable._ctfconvert.path,
+                "CC": cc,
                 "OBJ": o.path,
                 "GEN": gen.path,
                 "ALL": hlist.path,
@@ -161,9 +168,9 @@ def _kernel_objs_impl(ctx):
     hack = ctx.actions.declare_file("%s/force-dynamic-hack.pico" % ctx.label.name)
     outs.append(hack)
     ctx.actions.run(
-        executable = "/usr/bin/cc",
+        executable = cc,
         arguments = ["-shared", "@" + base_rsp.path, "-nostdlib", force_c.path, "-o", hack.path],
-        inputs = depset([base_rsp, force_c, gen, ctx.file._tools], transitive = [hdrs]),
+        inputs = depset([base_rsp, force_c, gen, ctx.file._tools] + ctx.files._sysroot, transitive = [hdrs, cc_toolchain.all_files]),
         outputs = [hack],
         env = {"PATH": _PATH},
         mnemonic = "KernelCc",
@@ -173,7 +180,10 @@ def _kernel_objs_impl(ctx):
 
 kernel_objs = rule(
     implementation = _kernel_objs_impl,
+    toolchains = use_cc_toolchain(),
+    fragments = ["cpp"],
     attrs = dict(_COMMON, **{
+        "_cc_toolchain": attr.label(default = Label("@bazel_tools//tools/cpp:current_cc_toolchain")),
         "arch": attr.string(mandatory = True, values = ["amd64", "arm64"]),
         "gen": attr.label(mandatory = True),
         "_ctfconvert": attr.label(default = "//cddl/usr.bin/ctfconvert:ctfconvert", executable = True, cfg = "exec"),
@@ -218,7 +228,7 @@ def _kernel_link_impl(ctx):
     script += " && /usr/bin/objcopy --strip-debug --add-gnu-debuglink={d}/kernel.debug {d}/kernel.full {d}/kernel".format(d = out.path)
     ctx.actions.run_shell(
         outputs = [out],
-        inputs = [rsp, gen, ctx.file._tools, ldscript, dbgscript] + objs.values(),
+        inputs = [rsp, gen, ctx.file._tools, ldscript, dbgscript] + ctx.files._sysroot + objs.values(),
         tools = [ctx.executable._ctfmerge],
         command = "mkdir -p %s && %s" % (out.path, script),
         env = {"PATH": _PATH},
