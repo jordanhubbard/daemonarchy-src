@@ -45,7 +45,6 @@ if [ $UMOUNT = 1 ]; then
   exit 0
 fi
 
-[ -n "$SRV" ] || { echo "mount-cache.sh: no server: use -s, DAEMONARCHY_CACHE_SERVER or /usr/local/etc/daemonarchy-cache.server" >&2; exit 2; }
 
 nfs_mount() { # version
   case $os in
@@ -59,6 +58,7 @@ nfs_mount() { # version
 }
 
 if ! is_mounted; then
+  [ -n "$SRV" ] || { echo "mount-cache.sh: no server: use -s, DAEMONARCHY_CACHE_SERVER or /usr/local/etc/daemonarchy-cache.server" >&2; exit 2; }
   $SUDO mkdir -p "$MP"
   other=3; [ "$VER" = 3 ] && other=4
   if nfs_mount "$VER" 2>/dev/null; then used=$VER

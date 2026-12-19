@@ -8,7 +8,7 @@
 #   -c   print the nix.conf lines (default)
 #   -w FILE   write them to FILE (for example /etc/nix/nix.conf.d/daemonarchy-cache.conf, with `!include` in nix.conf)
 #   -k   check only: the cache directory exists and has paths; exit status 0 if so
-#   -a ABI   use this ABI id instead of running abi-id
+#   -a ABI   use this ABI id instead of running abi-id (run from the workspace, so abi-id finds the sysroot fingerprint)
 #
 # SIGNATURES. The development cache is unsigned, so `require-sigs = false` is set, and ONLY with this one file:// substituter
 # named; it is meant for build workers that trust the shared dataset (all clients write to it as one user). Do not use

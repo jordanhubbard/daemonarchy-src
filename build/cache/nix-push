@@ -30,6 +30,8 @@ while getopts nw:a: o; do
   case $o in n) DRY=1 ;; w) W=$OPTARG ;; a) ABI=$OPTARG ;; *) sed -n '2,24p' "$0"; exit 2 ;; esac
 done
 shift $((OPTIND - 1))
+# With -w BAZEL-BIN/nix/x.nix the workspace is two levels up, where abi-id finds bazel-bin/sysroot/fingerprint.<cpu>.
+if [ -z "$ABI" ] && [ -n "$W" ] && [ -d "$(dirname "$W")/../.." ]; then ABI=$(cd "$(dirname "$W")/../.." && "$HERE/abi-id"); fi
 [ -n "$ABI" ] || ABI=$("$HERE/abi-id")
 [ -d "$C/nix" ] || { echo "nix-push: $C/nix missing (run build/cache/mount-cache.sh)" >&2; exit 1; }
 D=$C/nix/$ABI
