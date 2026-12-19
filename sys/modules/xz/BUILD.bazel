@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "xz",
+    srcs = [
+        "s:contrib/xz-embedded/linux/lib/xz/xz_crc32.c",
+        "s:contrib/xz-embedded/linux/lib/xz/xz_crc64.c",
+        "s:contrib/xz-embedded/linux/lib/xz/xz_dec_bcj.c",
+        "s:contrib/xz-embedded/linux/lib/xz/xz_dec_lzma2.c",
+        "s:contrib/xz-embedded/linux/lib/xz/xz_dec_stream.c",
+        "s:dev/xz/xz_mod.c",
+    ],
+    copts_pre = ["-DXZ_USE_CRC64"],
+    incs = [
+        "-I$S/contrib/xz-embedded/freebsd",
+        "-I$S/contrib/xz-embedded/linux/include/linux",
+    ],
+    export_syms_kind = "yes",
+)
