@@ -1,0 +1,15 @@
+# contrib/sqlite3: the SQLite amalgamation that lib/libsqlite3 builds (and that Heimdal's libhdb includes).
+exports_files([
+    "sqlite3.c",
+    "sqlite3.h",
+    "sqlite3ext.h",
+])
+
+filegroup(
+    name = "headers",
+    srcs = [
+        "sqlite3.h",
+        "sqlite3ext.h",
+    ],
+    visibility = ["//visibility:public"],
+)

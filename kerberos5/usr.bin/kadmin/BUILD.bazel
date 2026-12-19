@@ -1,0 +1,89 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+load("//kerberos5:heimdal.bzl", "slc_gen")
+
+# kerberos5/usr.bin/kadmin/Makefile, read by hand: PROG=kadmin, SRCS=add_enctype.c, ank.c, check.c, cpw.c, del.c, del_enctype.c, dump.c, ext.c, get.c, init.c, kadmin.c, load.c, mod.c, pw_quality.c, random_password.c, rename.c, stash.c, util.c plus kadmin-commands.c/.h from slc (crypto/heimdal/kadmin, .PATH), LIBADD=kadm5clnt kadm5srv hdb krb5 roken asn1 crypto edit vers sl, CFLAGS from the
+# Makefile plus kerberos5/Makefile.inc (-DHAVE_CONFIG_H -I kerberos5/include). The shared libraries are linked by path as shipped
+# (NEEDED, no RUNPATH); vers sl are the static INTERNALLIB archives (LIBADD=vers sl). Man pages are not built.
+
+slc_gen("kadmin/kadmin-commands.in")
+
+_LIBS = [
+    "//kerberos5/lib/libkadm5clnt:libkadm5clnt.so.11",
+    "//kerberos5/lib/libkadm5srv:libkadm5srv.so.11",
+    "//kerberos5/lib/libhdb:libhdb.so.11",
+    "//kerberos5/lib/libkrb5:libkrb5.so.11",
+    "//kerberos5/lib/libroken:libroken.so.11",
+    "//kerberos5/lib/libasn1:libasn1.so.11",
+    "//secure/lib/libcrypto:libcrypto.so.35",
+    "//lib/libedit:libedit.so.8",
+]
+
+cc_binary(
+    name = "kadmin",
+    srcs = [
+        "//crypto/heimdal:kadmin/add_enctype.c",
+        "//crypto/heimdal:kadmin/ank.c",
+        "//crypto/heimdal:kadmin/check.c",
+        "//crypto/heimdal:kadmin/cpw.c",
+        "//crypto/heimdal:kadmin/del.c",
+        "//crypto/heimdal:kadmin/del_enctype.c",
+        "//crypto/heimdal:kadmin/dump.c",
+        "//crypto/heimdal:kadmin/ext.c",
+        "//crypto/heimdal:kadmin/get.c",
+        "//crypto/heimdal:kadmin/init.c",
+        "//crypto/heimdal:kadmin/kadmin.c",
+        "//crypto/heimdal:kadmin/load.c",
+        "//crypto/heimdal:kadmin/mod.c",
+        "//crypto/heimdal:kadmin/pw_quality.c",
+        "//crypto/heimdal:kadmin/random_password.c",
+        "//crypto/heimdal:kadmin/rename.c",
+        "//crypto/heimdal:kadmin/stash.c",
+        "//crypto/heimdal:kadmin/util.c",
+        "kadmin-commands.c",
+        "kadmin-commands.h",
+        "//crypto/heimdal:h_kadmin",
+        "//crypto/heimdal:h_lib_asn1",
+        "//crypto/heimdal:h_lib_krb5",
+        "//crypto/heimdal:h_lib_roken",
+        "//crypto/heimdal:h_lib_sl",
+        "//kerberos5/include:headers",
+    ],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-Wno-absolute-value",
+        "-Icrypto/heimdal/lib/asn1",
+        "-Icrypto/heimdal/lib/krb5",
+        "-Icrypto/heimdal/lib/roken",
+        "-Icrypto/heimdal/lib/sl",
+        "-Icontrib/com_err",
+        "-I$(BINDIR)/kerberos5/usr.bin/kadmin",
+        "-Icrypto/heimdal/lib",
+        "-Ikerberos5/include",
+        "-Icrypto/heimdal/include",
+        "-Icrypto/openssl/include",
+    ],
+    deps = [
+        "//kerberos5/include:openssl_headers",
+        "//kerberos5/lib/libkadm5clnt:kadm5clnt_headers",
+        "//kerberos5/lib/libkadm5srv:kadm5srv_headers",
+        "//kerberos5/lib/libhdb:hdb_headers",
+        "//kerberos5/lib/libkrb5:krb5_headers",
+        "//kerberos5/lib/libroken:roken_headers",
+        "//kerberos5/lib/libasn1:asn1_headers",
+        "//lib/libedit:edit_headers",
+        "//kerberos5/lib/libkdc:kdc_headers",
+        "//kerberos5/lib/libhx509:hx509_headers",
+        "//kerberos5/lib/libheimntlm:heimntlm_headers",
+        "//kerberos5/lib/libkafs5:kafs5_headers",
+        "//kerberos5/lib/libheimipcs:heimipcs_headers",
+        "//kerberos5/lib/libkadm5clnt:kadm5_staged_headers",
+        "//kerberos5/lib/libvers:vers",
+        "//kerberos5/lib/libsl:sl",
+        "//kerberos5/lib/libwind:wind_headers",
+        "//lib/libcom_err:com_err_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

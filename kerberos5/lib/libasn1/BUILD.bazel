@@ -1,0 +1,99 @@
+load("//build:lib.bzl", "freebsd_lib")
+load("//kerberos5:heimdal.bzl", "asn1_gen", "et_gen")
+
+# kerberos5/lib/libasn1/Makefile, read by hand: LIB=asn1, SHLIB_MAJOR=11, LIBADD=com_err roken, LDFLAGS+= -Wl,--no-undefined,
+# VERSION_MAP=./version.map, SRCS as listed (crypto/heimdal/lib/asn1, .PATH) plus asn1_err.c from compile_et and the files
+# asn1_compile writes for krb5, rfc2459, cms, pkinit, pkcs8, pkcs9, pkcs12, digest and kx509 (all with --one-code-file; the
+# .x -> .c and .hx -> .h copies are the suffix rules). The generated *-priv.h headers are not installed (INCS) but included.
+_A = "//crypto/heimdal:lib/asn1/"
+
+et_gen("lib/asn1/asn1_err.et")
+
+_OPT = {"cms": "cms.opt", "krb5": "krb5.opt"}
+
+_RFC2459_OPTS = [
+    "--preserve-binary=TBSCertificate",
+    "--preserve-binary=TBSCRLCertList",
+    "--preserve-binary=Name",
+    "--sequence=GeneralNames",
+    "--sequence=Extensions",
+    "--sequence=CRLDistributionPoints",
+]
+
+_GEN = ["rfc2459", "cms", "krb5", "pkinit", "pkcs8", "pkcs9", "pkcs12", "digest", "kx509"]
+
+[
+    asn1_gen(
+        name = "gen_" + n + "_asn1",
+        asn1 = n + ".asn1",
+        base = n + "_asn1",
+        xs = ["asn1_%s_asn1.x" % n],
+        hxs = ["%s_asn1.hx" % n, "%s_asn1-priv.hx" % n],
+        one_code_file = True,
+        opt_file = _OPT.get(n),
+        opts = _RFC2459_OPTS if n == "rfc2459" else [],
+    )
+    for n in _GEN
+]
+
+_GEN_C = ["asn1_%s_asn1.c" % n for n in _GEN]
+
+_GEN_H = [
+    h
+    for n in _GEN
+    for h in ["%s_asn1.h" % n, "%s_asn1-priv.h" % n]
+]
+
+freebsd_lib(
+    name = "asn1",
+    shlib_major = 11,
+    srcs = [_A + f for f in [
+        "der.c",
+        "der_copy.c",
+        "der_cmp.c",
+        "der_free.c",
+        "der_format.c",
+        "der_get.c",
+        "der_length.c",
+        "der_put.c",
+        "extra.c",
+        "template.c",
+        "timegm.c",
+    ]] + [
+        "asn1_err.c",
+        "//crypto/heimdal:h_lib_asn1",
+        "//crypto/heimdal:h_lib_roken",
+        "//kerberos5/include:headers",
+    ] + _GEN_C + [h for h in _GEN_H if h.endswith("-priv.h")],
+    # INCS: asn1_err.h asn1-common.h heim_asn1.h der.h der-protos.h der-private.h and the <name>_asn1.h of the generated sets.
+    hdrs = [
+        "asn1_err.h",
+        _A + "asn1-common.h",
+        _A + "heim_asn1.h",
+        _A + "der.h",
+        _A + "der-protos.h",
+        _A + "der-private.h",
+    ] + [h for h in _GEN_H if not h.endswith("-priv.h")],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-Wno-absolute-value",
+        "-Icrypto/heimdal/lib/asn1",
+        "-Icrypto/heimdal/lib/roken",
+        "-Icontrib/com_err",
+        "-Ikerberos5/include",
+        "-I$(BINDIR)/kerberos5/lib/libasn1",
+    ],
+    includes = [".", "../../../crypto/heimdal/lib/asn1"],
+    deps = [
+        "//kerberos5/include:openssl_headers",
+        "//kerberos5/lib/libroken:roken_headers",
+        "//lib/libcom_err:com_err_headers",
+    ],
+    extra_linkopts = ["-Wl,--no-undefined"],
+    shared_deps = [
+        "//lib/libcom_err:libcom_err.so.5",
+        "//kerberos5/lib/libroken:libroken.so.11",
+    ],
+    version_map = "version.map",
+    visibility = ["//visibility:public"],
+)

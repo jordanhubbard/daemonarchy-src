@@ -1,0 +1,67 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# kerberos5/tools/slc/Makefile, read by hand: PROG=slc, SRCS=roken.h slc-gram.y slc-lex.l (crypto/heimdal/lib/sl, .PATH),
+# LIBADD=vers, LDADD=libroken.a, CFLAGS+= -I lib/roken -I lib/sl -I lib/vers -I. . slc-gram.c/.h are yacc -d output,
+# slc-lex.c is lex output. A generator for the build host, linked like asn1_compile.
+_S = "//crypto/heimdal:lib/sl/"
+
+genrule(
+    name = "gen_roken_h",
+    tools = ["//kerberos5/tools/make-roken"],
+    outs = ["roken.h"],
+    cmd = "$(location //kerberos5/tools/make-roken) > $@",
+)
+
+genrule(
+    name = "gen_slc_gram",
+    srcs = [_S + "slc-gram.y"],
+    outs = [
+        "slc-gram.c",
+        "slc-gram.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location slc-gram.c) $<",
+)
+
+genrule(
+    name = "gen_slc_lex",
+    srcs = [
+        _S + "slc-lex.l",
+        "slc-gram.h",
+    ],
+    outs = ["slc-lex.c"],
+    cmd = "/usr/bin/lex -o $@ $(location %sslc-lex.l)" % _S,
+)
+
+_CRYPT = ["//lib/libcrypt:libcrypt.so.5"]
+
+cc_binary(
+    name = "slc",
+    srcs = [
+        "slc-gram.c",
+        "slc-gram.h",
+        "slc-lex.c",
+        "roken.h",
+        "//crypto/heimdal:h_lib_sl",
+        "//crypto/heimdal:h_lib_roken",
+        "//crypto/heimdal:h_lib_vers",
+        "//kerberos5/include:headers",
+    ],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-Wno-absolute-value",
+        "-Ikerberos5/include",
+        "-Icrypto/heimdal/lib/roken",
+        "-Icrypto/heimdal/lib/sl",
+        "-Icrypto/heimdal/lib/vers",
+        "-I$(BINDIR)/kerberos5/tools/slc",
+    ],
+    deps = [
+        "//kerberos5/lib/libroken:roken",
+        "//kerberos5/lib/libvers:vers",
+        "//kerberos5/include:openssl_headers",
+    ],
+    linkopts = shared_link(_CRYPT)[0],
+    additional_linker_inputs = shared_link(_CRYPT)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,57 @@
+# Sources of the vendored Heimdal that kerberos5/ builds (Daemonarchy 1.7 BAZEL-001): every file is exported, and the
+# headers of each library directory are one filegroup (h_lib_krb5 for lib/krb5/*.h, ...), the include path the
+# Makefiles give as -I${KRB5DIR}/lib/<dir>. The documentation and the upstream test trees are not exported.
+exports_files(glob(
+    ["**"],
+    exclude = [
+        "doc/**",
+        "tests/**",
+        "BUILD.bazel",
+    ],
+))
+
+[
+    filegroup(
+        name = "h_" + d.replace("/", "_"),
+        srcs = glob([d + "/*.h"], allow_empty = True),
+        visibility = ["//visibility:public"],
+    )
+    for d in [
+        "base",
+        "include",
+        "lib/roken",
+        "lib/asn1",
+        "lib/com_err",
+        "lib/krb5",
+        "lib/hx509",
+        "lib/hdb",
+        "lib/wind",
+        "lib/ntlm",
+        "lib/ipc",
+        "lib/sl",
+        "lib/vers",
+        "lib/kadm5",
+        "lib/kafs",
+        "lib/gssapi",
+        "lib/gssapi/krb5",
+        "lib/gssapi/gssapi",
+        "lib/gssapi/mech",
+        "lib/gssapi/ntlm",
+        "lib/gssapi/spnego",
+        "kdc",
+        "kadmin",
+        "kuser",
+        "kcm",
+        "admin",
+        "kpasswd",
+        "appl/kf",
+        "appl/su",
+        "tools",
+    ]
+]
+
+filegroup(
+    name = "ref_hx509",
+    srcs = glob(["lib/hx509/ref/*.h"]),
+    visibility = ["//visibility:public"],
+)
