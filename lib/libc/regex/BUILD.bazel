@@ -1,0 +1,22 @@
+# The regex sources lib/libregex builds (lib/libc/regex/Makefile.inc: SRCS regcomp.c regerror.c regexec.c regfree.c, on the
+# libc source tree). regexec.c includes engine.c as text. A sub-package, so the lib/libc package is unchanged.
+exports_files(
+    [
+        "regcomp.c",
+        "regerror.c",
+        "regexec.c",
+        "regfree.c",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "private",
+    srcs = [
+        "cname.h",
+        "engine.c",
+        "regex2.h",
+        "utils.h",
+    ],
+    visibility = ["//visibility:public"],
+)
