@@ -1,0 +1,36 @@
+load("//lib/clang:llvm.bzl", "CLANG_COPTS", "llvm_tool")
+
+# usr.bin/clang/clang-tblgen/Makefile, read by hand: PROG_CXX=clang-tblgen, MAN=, SRCDIR=clang/utils/TableGen, the 22 SRCS below;
+# clang.prog.mk's bootstrap case links libclangminimal and libllvmminimal, then execinfo, ncursesw and pthread.
+# CFLAGS.RISCVVEmitter.cpp adds -I clang/include, which CLANG_COPTS already has for every file.
+
+llvm_tool(
+    name = "clang-tblgen",
+    srcs = ["//contrib/llvm-project/clang:utils/TableGen/" + s for s in [
+        "ASTTableGen.cpp",
+        "ClangASTNodesEmitter.cpp",
+        "ClangASTPropertiesEmitter.cpp",
+        "ClangAttrEmitter.cpp",
+        "ClangBuiltinTemplatesEmitter.cpp",
+        "ClangBuiltinsEmitter.cpp",
+        "ClangCommentCommandInfoEmitter.cpp",
+        "ClangCommentHTMLNamedCharacterReferenceEmitter.cpp",
+        "ClangCommentHTMLTagsEmitter.cpp",
+        "ClangDataCollectorsEmitter.cpp",
+        "ClangDiagnosticsEmitter.cpp",
+        "ClangOpcodesEmitter.cpp",
+        "ClangOpenCLBuiltinEmitter.cpp",
+        "ClangOptionDocEmitter.cpp",
+        "ClangSACheckersEmitter.cpp",
+        "ClangSyntaxEmitter.cpp",
+        "ClangTypeNodesEmitter.cpp",
+        "MveEmitter.cpp",
+        "NeonEmitter.cpp",
+        "RISCVVEmitter.cpp",
+        "SveEmitter.cpp",
+        "TableGen.cpp",
+    ]],
+    copts = CLANG_COPTS,
+    deps = ["//lib/clang/libclangminimal:clangminimal", "//lib/clang/libllvmminimal:llvmminimal", "//lib/clang:clang_hdrs"],
+    visibility = ["//visibility:public"],
+)

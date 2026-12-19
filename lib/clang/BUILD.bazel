@@ -18,3 +18,11 @@ cc_library(
     textual_hdrs = [":config_headers", "//contrib/llvm-project/llvm:headers"],
     visibility = ["//visibility:public"],
 )
+
+# Header-only target for the Clang sources: the Clang headers, tablegen definitions and private headers.
+cc_library(
+    name = "clang_hdrs",
+    textual_hdrs = ["//contrib/llvm-project/clang:headers"],
+    deps = [":hdrs"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,12 @@
+# Sources and headers of Clang under contrib/llvm-project used by lib/clang and usr.bin/clang (BAZEL-001).
+exports_files(
+    glob(["lib/**/*.cpp", "lib/**/*.c", "utils/TableGen/**/*.cpp", "tools/**/*.cpp"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+
+# Every non-source file a compile may read: public headers, tablegen definitions and the private headers beside the sources.
+filegroup(
+    name = "headers",
+    srcs = glob(["include/**", "lib/**/*.h", "lib/**/*.def", "lib/**/*.inc", "lib/**/*.td", "utils/TableGen/**/*.h", "utils/TableGen/**/*.inc", "tools/**/*.h", "tools/**/*.def", "tools/**/*.inc"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
