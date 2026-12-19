@@ -1,0 +1,6 @@
+# usr.sbin/nmtree builds these (its Makefile .PATH contrib/mtree).
+filegroup(
+    name = "mtree_srcs",
+    srcs = glob(["*.c", "*.h"]),
+    visibility = ["//visibility:public"],
+)

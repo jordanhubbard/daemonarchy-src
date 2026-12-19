@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/zic/Makefile: SRCS=zic.c, .PATH contrib/tzcode; CFLAGS -I contrib/tzcode -include tzconfig.h; no LIBADD.
+cc_binary(
+    name = "zic",
+    srcs = ["//contrib/tzcode:zic.c", "//contrib/tzcode:tzcode_headers"],
+    copts = ["-Icontrib/tzcode", "-include", "tzconfig.h"],
+    visibility = ["//visibility:public"],
+)

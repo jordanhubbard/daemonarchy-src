@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# lib/libnetbsd/Makefile: INTERNALLIB (static only, never installed), SRCS=efun.c sockaddr_snprintf.c strsuftoll.c
+# util.c util.h, CFLAGS+=-I. Consumers (usr.sbin/nmtree) compile with -I lib/libnetbsd so that its sys/ and
+# netinet/ headers come first, as in the Makefile.
+cc_library(
+    name = "netbsd",
+    srcs = ["efun.c", "sockaddr_snprintf.c", "strsuftoll.c", "util.c"],
+    hdrs = glob(["**/*.h"]),
+    copts = ["-Ilib/libnetbsd"],
+    alwayslink = True,
+    visibility = ["//visibility:public"],
+)

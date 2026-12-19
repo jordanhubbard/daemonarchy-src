@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/rtsold/Makefile: SRCS as listed, LIBADD=util, plus with MK_CASPER != no (default on) -DWITH_CASPER and LIBADD += casper cap_syslog nv. The rtsol link is an install-time MLINKS entry.
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+    "//lib/libcasper/libcasper:libcasper.so.1",
+    "//lib/libcasper/services/cap_syslog:libcap_syslog.so.1",
+    "//lib/libnv:libnv.so.1",
+]
+
+cc_binary(
+    name = "rtsold",
+    srcs = ["cap_llflags.c", "cap_script.c", "cap_sendmsg.c", "dump.c", "if.c", "rtsock.c", "rtsol.c", "rtsold.c"] + glob(["*.h"]),
+    copts = ["-DWITH_CASPER"],
+    deps = ["//lib/libutil:util_headers", "//lib/libcasper/libcasper:casper_headers", "//lib/libcasper/services/cap_syslog:cap_syslog_headers", "//lib/libnv:nv_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,8 @@
+# usr.sbin/zdump and usr.sbin/zic build zdump.c and zic.c from here (their Makefiles .PATH contrib/tzcode, -I contrib/tzcode).
+exports_files(["zdump.c", "zic.c"])
+
+filegroup(
+    name = "tzcode_headers",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,9 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libugidfw/Makefile: SHLIB_MAJOR=5, SRCS=ugidfw.c, INCS=ugidfw.h, no LIBADD and no Symbol.map.
+freebsd_lib(
+    name = "ugidfw",
+    shlib_major = 5,
+    srcs = ["ugidfw.c"],
+    hdrs = glob(["*.h"]),
+)

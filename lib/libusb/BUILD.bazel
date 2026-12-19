@@ -1,0 +1,38 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libusb/Makefile: SHLIB_MAJOR=4, SRCS=libusb20.c libusb20_desc.c libusb20_ugen20.c libusb01.c libusb10.c
+# libusb10_desc.c libusb10_hotplug.c libusb10_io.c, Symbol.map with libc/Versions.def, LIBADD=pthread (libthr, linked
+# with -lthr through the :thr target so that NEEDED libthr.so.3 is as in the system libusb.so.4).
+# LIBUSB_GLOBAL_INCLUDE_FILE is not defined by default.
+freebsd_lib(
+    name = "usb",
+    shlib_major = 4,
+    srcs = [
+        "libusb01.c",
+        "libusb10.c",
+        "libusb10_desc.c",
+        "libusb10_hotplug.c",
+        "libusb10_io.c",
+        "libusb20.c",
+        "libusb20_desc.c",
+        "libusb20_ugen20.c",
+    ],
+    hdrs = glob(["*.h"]),
+    deps = [":thr"],
+    symbol_map = "Symbol.map",
+)
+
+cc_library(
+    name = "thr",
+    linkopts = ["-lthr"],
+)
+
+# The headers alone, for programs that link the shared object by path: unlike :usb_headers this does not carry -lthr,
+# so a program such as usbconfig gets NEEDED libusb.so.4 only, as shipped.
+cc_library(
+    name = "usb_include",
+    hdrs = glob(["*.h"]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)

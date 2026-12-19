@@ -1,0 +1,6 @@
+# usr.sbin/nmtree builds pack_dev.c from here (its Makefile .PATH contrib/mknod, -I contrib/mknod).
+filegroup(
+    name = "mknod_srcs",
+    srcs = ["pack_dev.c", "pack_dev.h"],
+    visibility = ["//visibility:public"],
+)

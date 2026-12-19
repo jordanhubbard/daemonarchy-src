@@ -1,0 +1,11 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libmixer/Makefile: SRCS=mixer.c, INCS=mixer.h, Symbol.map with libc/Versions.def; SHLIB_MAJOR is lib/Makefile.inc's
+# default 5; no LIBADD.
+freebsd_lib(
+    name = "mixer",
+    shlib_major = 5,
+    srcs = ["mixer.c"],
+    hdrs = glob(["*.h"]),
+    symbol_map = "Symbol.map",
+)

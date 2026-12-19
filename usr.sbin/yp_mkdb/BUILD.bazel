@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/yp_mkdb/Makefile: SRCS=yp_mkdb.c yp_dblookup.c yp_dbwrite.c, .PATH libexec/ypxfr usr.sbin/ypserv (yp_dbwrite.c from ypxfr, yp_dblookup.c from ypserv; each exported by its package); CFLAGS -Dyp_error=warnx -I libexec/ypxfr -I usr.sbin/ypserv; no LIBADD.
+cc_binary(
+    name = "yp_mkdb",
+    srcs = ["yp_mkdb.c", "//usr.sbin/ypserv:yp_dblookup.c", "//usr.sbin/ypserv:yp_extern.h", "//libexec/ypxfr:yp_dbwrite.c", "//libexec/ypxfr:ypxfr_extern.h"],
+    copts = ["-Dyp_error=warnx", "-Ilibexec/ypxfr", "-Iusr.sbin/ypserv"],
+    visibility = ["//visibility:public"],
+)
