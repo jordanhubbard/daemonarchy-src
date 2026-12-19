@@ -1,0 +1,12 @@
+package(default_visibility = ["//visibility:public"])
+
+# contrib/lua: the sources and headers lib/liblua builds from.
+exports_files(glob([
+    "src/*.c",
+    "src/*.h",
+]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["src/*.h"]),
+)

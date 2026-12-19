@@ -1,0 +1,33 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+# contrib/ncurses: the sources, scripts and headers that lib/ncurses/* build from.
+exports_files(glob([
+    "include/*",
+    "ncurses/**/*.c",
+    "ncurses/**/*.h",
+    "ncurses/**/*.sh",
+    "ncurses/**/*.awk",
+]))
+
+# What the library sources include (-I include, -I ncurses; some .c files are included as text), for genrules.
+filegroup(
+    name = "header_files",
+    srcs = glob([
+        "include/*.h",
+        "include/*.c",
+        "ncurses/**/*.h",
+        "ncurses/**/*.c",
+    ]),
+)
+
+# The same as compile inputs. The -I flags are given in the library's copts.
+cc_library(
+    name = "headers",
+    hdrs = glob([
+        "include/*.h",
+        "ncurses/**/*.h",
+    ]),
+    textual_hdrs = glob(["ncurses/**/*.c", "include/*.c"]),
+)

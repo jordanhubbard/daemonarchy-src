@@ -1,0 +1,31 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libucl/Makefile: PRIVATELIB (libprivateucl.so.1), SHLIB_MAJOR=1, LIBADD=m, INCS=ucl.h,
+# CFLAGS+= -I include -I src -I uthash -I klib of contrib/libucl.
+freebsd_lib(
+    name = "ucl",
+    shlib_major = 1,
+    so_stem = "privateucl",
+    srcs = [
+        "//contrib/libucl:src/ucl_cbor.c",
+        "//contrib/libucl:src/ucl_emitter_streamline.c",
+        "//contrib/libucl:src/ucl_emitter_utils.c",
+        "//contrib/libucl:src/ucl_emitter.c",
+        "//contrib/libucl:src/ucl_hash.c",
+        "//contrib/libucl:src/ucl_msgpack.c",
+        "//contrib/libucl:src/ucl_parser.c",
+        "//contrib/libucl:src/ucl_schema.c",
+        "//contrib/libucl:src/ucl_sexp.c",
+        "//contrib/libucl:src/ucl_util.c",
+        "//contrib/libucl:headers",
+    ],
+    hdrs = ["//contrib/libucl:include/ucl.h"],
+    copts = [
+        "-Icontrib/libucl/include",
+        "-Icontrib/libucl/src",
+        "-Icontrib/libucl/uthash",
+        "-Icontrib/libucl/klib",
+    ],
+    includes = [".", "../../contrib/libucl/include"],
+    shared_deps = ["//lib/msun:libm.so.5"],
+)

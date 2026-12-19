@@ -1,0 +1,33 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libcrypt/Makefile: SHLIB_MAJOR=5, LIBADD=md, CFLAGS+= -I lib/libmd -I sys/crypto/sha2.
+# With MK_CRYPT (on by default; there is no build flag for it yet) the Makefile adds crypt-des.c, crypt-blowfish.c
+# and blowfish.c from secure/lib/libcrypt, -I${.CURDIR} -DHAS_DES -DHAS_BLOWFISH.
+# The linker scripts libcrypt.ldscript and libcrypt.aldscript are not built.
+freebsd_lib(
+    name = "crypt",
+    shlib_major = 5,
+    srcs = [
+        "crypt.c",
+        "misc.c",
+        "crypt-md5.c",
+        "crypt-nthash.c",
+        "crypt-sha256.c",
+        "crypt-sha512.c",
+        "crypt.h",
+        "//secure/lib/libcrypt:crypt-des.c",
+        "//secure/lib/libcrypt:crypt-blowfish.c",
+        "//secure/lib/libcrypt:blowfish.c",
+        "//secure/lib/libcrypt:blowfish.h",
+    ],
+    copts = [
+        "-Ilib/libcrypt",
+        "-DHAS_DES",
+        "-DHAS_BLOWFISH",
+    ],
+    deps = [
+        "//lib/libmd:md_headers",
+        "//sys/crypto/sha2:sha2_headers",
+    ],
+    shared_deps = ["//lib/libmd:libmd.so.7"],
+)

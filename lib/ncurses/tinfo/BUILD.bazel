@@ -1,0 +1,393 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//build:lib.bzl", "freebsd_lib")
+
+package(default_visibility = ["//visibility:public"])
+
+# lib/ncurses/tinfo/Makefile (LIB=tinfow, SHLIB_MAJOR=9). The ncurses version is contrib/ncurses/dist.mk
+# (6.6, patch 20251230); the autoconf answers (the NCURSES_* values) are the Makefile's own list, written out in
+# the sed commands below. The Makefile's rules for the generated files are the genrules and the two build tools
+# (make_keys, make_hash) of this file. awk, sed, sh and the C preprocessor are the host's, as in the Makefile.
+
+exports_files([
+    "ncurses_cfg.h",
+    "pathnames.h",
+])
+
+_NCURSES = "//contrib/ncurses:"
+
+_CAPS = [_NCURSES + "include/Caps", _NCURSES + "include/Caps-ncurses"]
+
+# Everything the sources include from the contrib tree (-I include, -I ncurses).
+_CONTRIB_HDRS = [_NCURSES + "header_files"]
+
+# CFLAGS of the Makefile and ../config.mk, in order; the last -I is for the generated headers (-I${.OBJDIR}).
+_INC = [
+    "-Ilib/ncurses/tinfo",
+    "-Ilib/ncurses/ncurses",
+    "-Icontrib/ncurses/include",
+    "-Icontrib/ncurses/ncurses",
+    "-I$(BINDIR)/lib/ncurses/tinfo",
+]
+
+_DEFS = [
+    "-DTERMIOS",
+    "-D_XOPEN_SOURCE_EXTENDED",
+    "-DNDEBUG",
+    "-DHAVE_CONFIG_H",
+]
+
+genrule(
+    name = "ncurses_def_h",
+    srcs = [_NCURSES + "include/MKncurses_def.sh", _NCURSES + "include/ncurses_defs"],
+    outs = ["ncurses_def.h"],
+    cmd = "AWK=awk sh $(location %sinclude/MKncurses_def.sh) $(location %sinclude/ncurses_defs) > $@" % (_NCURSES, _NCURSES),
+)
+
+genrule(
+    name = "MKterm_h_awk",
+    srcs = [_NCURSES + "include/MKterm.h.awk.in"],
+    outs = ["MKterm.h.awk"],
+    cmd = "sed <$< >$@ " +
+          """-e "/@BROKEN_LINKER@/s%%0%" \
+        -e "s%@NCURSES_USE_DATABASE@%1%g" \
+        -e "s%@NCURSES_USE_TERMCAP@%1%g" \
+        -e "/@NCURSES_MAJOR@/s%%6%" \
+        -e "/@NCURSES_MINOR@/s%%6%" \
+        -e "/@NCURSES_CONST@/s%%const%" \
+        -e "/@NCURSES_TPARM_VARARGS@/s%%1%" \
+        -e "/@NCURSES_SBOOL@/s%%char%" \
+        -e "/@NCURSES_XNAMES@/s%%1%" \
+        -e "/@NCURSES_EXT_COLORS@/s%%1%" \
+        -e "/@HAVE_TERMIOS_H@/s%%1%" \
+        -e "/@HAVE_TERMIO_H@/s%%0%" \
+        -e "/@HAVE_TCGETATTR@/s%%1%" \
+        -e "s%@cf_cv_enable_reentrant@%0%g" \
+        -e "s%@NCURSES_SP_FUNCS@%1%" \
+        -e "s%@NCURSES_PATCH@%20251230%" """,
+)
+
+genrule(
+    name = "term_h",
+    srcs = [":MKterm.h.awk", _NCURSES + "include/edit_cfg.sh", "ncurses_cfg.h"] + _CAPS,
+    outs = ["term.h"],
+    cmd = "awk -f $(location :MKterm.h.awk) $(location %sinclude/Caps) $(location %sinclude/Caps-ncurses) > $@ && " % (_NCURSES, _NCURSES) +
+          "sh $(location %sinclude/edit_cfg.sh) $(location ncurses_cfg.h) $@" % _NCURSES,
+)
+
+genrule(
+    name = "termcap_h",
+    srcs = [_NCURSES + "include/termcap.h.in"],
+    outs = ["termcap.h"],
+    cmd = "sed <$< >$@ " +
+          """-e "/@NCURSES_MAJOR@/s%%6%" \
+        -e "/@NCURSES_MINOR@/s%%6%" \
+        -e "/@NCURSES_CONST@/s%%const%" \
+        -e "/@NCURSES_OSPEED@/s%%short%" """,
+)
+
+genrule(
+    name = "ncurses_dll_h",
+    srcs = [_NCURSES + "include/ncurses_dll.h.in"],
+    outs = ["ncurses_dll.h"],
+    cmd = "sed <$< >$@ -e 's%@NCURSES_WRAP_PREFIX@%_nc_%g'",
+)
+
+genrule(
+    name = "unctrl_h",
+    srcs = [_NCURSES + "include/unctrl.h.in"],
+    outs = ["unctrl.h"],
+    cmd = "sed <$< >$@ " +
+          """-e "s%@NCURSES_SP_FUNCS@%1%g" \
+        -e "/@NCURSES_MAJOR@/s%%6%" \
+        -e "/@NCURSES_MINOR@/s%%6%" """,
+)
+
+genrule(
+    name = "curses_head",
+    srcs = [_NCURSES + "include/curses.h.in"],
+    outs = ["curses.head"],
+    cmd = "sed <$< >$@ " +
+          """-e "/@BROKEN_LINKER@/s%%0%" \
+        -e "/@HAVE_VSSCANF@/s%%1%" \
+        -e "/@HAVE_STDINT_H@/s%%1%" \
+        -e "/@HAVE_STDNORETURN_H@/s%%0%" \
+        -e "/@NCURSES_CH_T@/s%%cchar_t%" \
+        -e "/@NCURSES_CONST@/s%%const%" \
+        -e "/@NCURSES_EXT_COLORS@/s%%1%" \
+        -e "/@NCURSES_EXT_FUNCS@/s%%1%" \
+        -e "/@NCURSES_INLINE@/s%%inline%" \
+        -e "/@NCURSES_LIBUTF8@/s%%0%" \
+        -e "/@NCURSES_MAJOR@/s%%6%" \
+        -e "/@NCURSES_MBSTATE_T@/s%%0%" \
+        -e "/@NCURSES_MINOR@/s%%6%" \
+        -e "/@NCURSES_MOUSE_VERSION@/s%%2%" \
+        -e "/@NCURSES_XNAMES@/s%%1%" \
+        -e "/@NCURSES_OK_WCHAR_T@/s%%1%" \
+        -e "/@NCURSES_OPAQUE@/s%%0%" \
+        -e "/@NCURSES_OPAQUE_FORM@/s%%0%" \
+        -e "/@NCURSES_OPAQUE_MENU@/s%%0%" \
+        -e "/@NCURSES_OPAQUE_PANEL@/s%%0%" \
+        -e "/@NCURSES_PATCH@/s%%20251230%" \
+        -e "/@NCURSES_RGB_COLORS@/s%%0%" \
+        -e "/@NCURSES_SIZE_T@/s%%short%" \
+        -e "/@NCURSES_TPARM_VARARGS@/s%%1%" \
+        -e "/@NCURSES_WATTR_MACROS@/s%%1%" \
+        -e "/@NCURSES_WCHAR_T@/s%%0%" \
+        -e "/@NCURSES_WINT_T@/s%%0%" \
+        -e "/@NCURSES_WCWIDTH_GRAPHICS@/s%%1%g" \
+        -e "/@NCURSES_INTEROP_FUNCS@/s%%1%g" \
+        -e "/@NCURSES_TPARM_ARG@/s%%intptr_t%g" \
+        -e "/@NCURSES_SP_FUNCS@/s%%1%g" \
+        -e "/@NEED_WCHAR_H@/s%%1%" \
+        -e "/@USE_CXX_BOOL@/s%%defined(__cplusplus)%" \
+        -e "/@USE_STDBOOL_H@/s%%1%" \
+        -e "/@GENERATED_EXT_FUNCS@/s%%generated%g" \
+        -e "s%@NCURSES_CCHARW_MAX@%5%g" \
+        -e "s%@cf_cv_1UL@%1U%g" \
+        -e "s%@USE_BUILTIN_BOOL@%1%g" \
+        -e "s%@cf_cv_enable_lp64@%1%g" \
+        -e "s%@cf_cv_enable_opaque@%NCURSES_OPAQUE%g" \
+        -e "s%@cf_cv_enable_reentrant@%0%g" \
+        -e "s%@cf_cv_enable_sigwinch@%1%g" \
+        -e "s%@cf_cv_type_of_bool@%unsigned char%g" \
+        -e "s%@cf_cv_typeof_chtype@%uint32_t%g" \
+        -e "s%@cf_cv_typeof_mmask_t@%uint32_t%g" \
+        -e "s/ _WCHAR_T/ __wchar_t/g" \
+        -e "s/ _WINT_T/ __wint_t/g" """,
+)
+
+# The Makefile's sed that replaces SRCTOP by /usr/src (reproducible builds) has nothing to replace here.
+genrule(
+    name = "curses_h",
+    srcs = [":curses.head", _NCURSES + "include/MKkey_defs.sh", _NCURSES + "include/curses.wide", _NCURSES + "include/curses.tail"] + _CAPS,
+    outs = ["curses.h"],
+    cmd = "cat $(location :curses.head) > $@ && " +
+          "AWK=awk _POSIX2_VERSION=199209 sh $(location %sinclude/MKkey_defs.sh) $(location %sinclude/Caps) $(location %sinclude/Caps-ncurses) >> $@ && " % (_NCURSES, _NCURSES, _NCURSES) +
+          "cat $(location %sinclude/curses.wide) $(location %sinclude/curses.tail) >> $@" % (_NCURSES, _NCURSES),
+)
+
+genrule(
+    name = "keys_list",
+    srcs = [_NCURSES + "ncurses/tinfo/MKkeys_list.sh"] + _CAPS,
+    outs = ["keys.list"],
+    cmd = "AWK=awk USE_SIGWINCH=1 sh $(location %sncurses/tinfo/MKkeys_list.sh) $(location %sinclude/Caps) $(location %sinclude/Caps-ncurses) | LC_ALL=C sort > $@" % (_NCURSES, _NCURSES, _NCURSES),
+)
+
+genrule(
+    name = "hashsize_h",
+    srcs = [_NCURSES + "include/MKhashsize.sh"] + _CAPS,
+    outs = ["hashsize.h"],
+    cmd = "sh $(location %sinclude/MKhashsize.sh) $(location %sinclude/Caps) $(location %sinclude/Caps-ncurses) > $@" % (_NCURSES, _NCURSES, _NCURSES),
+)
+
+genrule(
+    name = "parametrized_h",
+    srcs = [_NCURSES + "include/MKparametrized.sh"] + _CAPS,
+    outs = ["parametrized.h"],
+    cmd = "AWK=awk sh $(location %sinclude/MKparametrized.sh) $(location %sinclude/Caps) $(location %sinclude/Caps-ncurses) > $@" % (_NCURSES, _NCURSES, _NCURSES),
+)
+
+genrule(
+    name = "names_c",
+    srcs = [_NCURSES + "ncurses/tinfo/MKnames.awk"] + _CAPS,
+    outs = ["names.c"],
+    cmd = "awk -f $(location %sncurses/tinfo/MKnames.awk) bigstrings=1 $(location %sinclude/Caps) > $@" % (_NCURSES, _NCURSES),
+)
+
+genrule(
+    name = "codes_c",
+    srcs = [_NCURSES + "ncurses/tinfo/MKcodes.awk"] + _CAPS,
+    outs = ["codes.c"],
+    cmd = "awk -f $(location %sncurses/tinfo/MKcodes.awk) bigstrings=1 $(location %sinclude/Caps) > $@" % (_NCURSES, _NCURSES),
+)
+
+genrule(
+    name = "lib_keyname_c",
+    srcs = [_NCURSES + "ncurses/base/MKkeyname.awk", ":keys.list"],
+    outs = ["lib_keyname.c"],
+    cmd = "awk -f $(location %sncurses/base/MKkeyname.awk) use_sigwinch=1 bigstrings=1 $(location :keys.list) > $@" % _NCURSES,
+)
+
+genrule(
+    name = "unctrl_c",
+    srcs = [_NCURSES + "ncurses/base/MKunctrl.awk"],
+    outs = ["unctrl.c"],
+    cmd = "echo | awk -f $(location %sncurses/base/MKunctrl.awk) bigstrings=1 > $@" % _NCURSES,
+)
+
+genrule(
+    name = "fallback_c",
+    srcs = [_NCURSES + "ncurses/tinfo/MKfallback.sh"],
+    outs = ["fallback.c"],
+    cmd = "sh $(location %sncurses/tinfo/MKfallback.sh) '' '' '' > $@" % _NCURSES,
+)
+
+genrule(
+    name = "init_keytry_h",
+    srcs = [":keys.list"],
+    outs = ["init_keytry.h"],
+    cmd = "$(location :make_keys) $(location :keys.list) > $@",
+    tools = [":make_keys"],
+)
+
+# MKcaptab.sh and MKuserdefs.sh run ./make_hash.
+genrule(
+    name = "comp_captab_c",
+    srcs = [_NCURSES + "ncurses/tinfo/MKcaptab.sh", _NCURSES + "ncurses/tinfo/MKcaptab.awk"] + _CAPS,
+    outs = ["comp_captab.c"],
+    cmd = "cp $(location :make_hash) ./make_hash && PATH=.:$$PATH sh $(location %sncurses/tinfo/MKcaptab.sh) awk 1 $(location %sncurses/tinfo/MKcaptab.awk) $(location %sinclude/Caps) $(location %sinclude/Caps-ncurses) > $@" % (_NCURSES, _NCURSES, _NCURSES, _NCURSES),
+    tools = [":make_hash"],
+)
+
+genrule(
+    name = "comp_userdefs_c",
+    srcs = [_NCURSES + "ncurses/tinfo/MKuserdefs.sh"] + _CAPS,
+    outs = ["comp_userdefs.c"],
+    cmd = "cp $(location :make_hash) ./make_hash && PATH=.:$$PATH sh $(location %sncurses/tinfo/MKuserdefs.sh) awk 1 $(location %sinclude/Caps) $(location %sinclude/Caps-ncurses) > $@" % (_NCURSES, _NCURSES, _NCURSES),
+    tools = [":make_hash"],
+)
+
+# MKlib_gen.sh preprocesses curses.h with ${CC} -E ${CFLAGS} and keeps the #undef lines.
+genrule(
+    name = "nomacros_h",
+    srcs = [
+        _NCURSES + "ncurses/base/MKlib_gen.sh",
+        ":curses.h",
+        ":term.h",
+        ":unctrl.h",
+        ":ncurses_dll.h",
+        ":ncurses_def.h",
+        "ncurses_cfg.h",
+        "pathnames.h",
+    ] + _CONTRIB_HDRS,
+    outs = ["nomacros.h"],
+    cmd = "LC_ALL=C sh $(location %sncurses/base/MKlib_gen.sh) " % _NCURSES +
+          "\"/usr/bin/cc -E -Ilib/ncurses/tinfo -Ilib/ncurses/ncurses -Icontrib/ncurses/include -Icontrib/ncurses/ncurses " +
+          "-I$$(dirname $(location :curses.h)) -DTERMIOS -D_XOPEN_SOURCE_EXTENDED -DNDEBUG -DHAVE_CONFIG_H\" " +
+          "awk generated < $(location :curses.h) | fgrep undef > $@",
+)
+
+# Generated headers that a library of the same family compiles against (TINFO_OBJDIR in ../config.mk).
+# Generated headers the build tools compile against (the same set without init_keytry.h, which make_keys makes).
+_TOOL_HDRS = [
+    "curses.h",
+    "hashsize.h",
+    "ncurses_cfg.h",
+    "ncurses_def.h",
+    "ncurses_dll.h",
+    "nomacros.h",
+    "parametrized.h",
+    "pathnames.h",
+    "term.h",
+    "termcap.h",
+    "unctrl.h",
+]
+
+# Generated headers that a library of the same family compiles against (TINFO_OBJDIR in ../config.mk).
+filegroup(
+    name = "gen_hdrs",
+    srcs = _TOOL_HDRS + ["init_keytry.h"],
+)
+
+# make_keys.c includes names.c.
+cc_library(
+    name = "names_text",
+    textual_hdrs = ["names.c"],
+)
+
+# make_keys.c and make_hash.c run on the build machine, from the genrules above.
+cc_binary(
+    name = "make_keys",
+    srcs = [
+        _NCURSES + "ncurses/tinfo/make_keys.c",
+    ] + _TOOL_HDRS,
+    deps = [":names_text", _NCURSES + "headers"],
+    copts = _INC + _DEFS,
+)
+
+cc_binary(
+    name = "make_hash",
+    srcs = [
+        _NCURSES + "ncurses/tinfo/make_hash.c",
+    ] + _TOOL_HDRS,
+    deps = [_NCURSES + "headers"],
+    copts = _INC + _DEFS + ["-DMAIN_PROGRAM"],
+)
+
+# SRCS of the Makefile: files of contrib/ncurses/ncurses base/, tinfo/, tty/, trace/, then the generated ones.
+freebsd_lib(
+    name = "tinfow",
+    shlib_major = 9,
+    srcs = [
+        "//contrib/ncurses:ncurses/base/define_key.c",
+        "//contrib/ncurses:ncurses/base/key_defined.c",
+        "//contrib/ncurses:ncurses/base/keybound.c",
+        "//contrib/ncurses:ncurses/base/keyok.c",
+        "//contrib/ncurses:ncurses/base/tries.c",
+        "//contrib/ncurses:ncurses/base/version.c",
+        "//contrib/ncurses:ncurses/tinfo/access.c",
+        "//contrib/ncurses:ncurses/tinfo/add_tries.c",
+        "//contrib/ncurses:ncurses/tinfo/alloc_entry.c",
+        "//contrib/ncurses:ncurses/tinfo/alloc_ttype.c",
+        "//contrib/ncurses:ncurses/tinfo/captoinfo.c",
+        "//contrib/ncurses:ncurses/tinfo/comp_error.c",
+        "//contrib/ncurses:ncurses/tinfo/comp_expand.c",
+        "//contrib/ncurses:ncurses/tinfo/comp_hash.c",
+        "//contrib/ncurses:ncurses/tinfo/comp_parse.c",
+        "//contrib/ncurses:ncurses/tinfo/comp_scan.c",
+        "//contrib/ncurses:ncurses/tinfo/db_iterator.c",
+        "//contrib/ncurses:ncurses/tinfo/doalloc.c",
+        "//contrib/ncurses:ncurses/tinfo/entries.c",
+        "//contrib/ncurses:ncurses/tinfo/free_ttype.c",
+        "//contrib/ncurses:ncurses/tinfo/getenv_num.c",
+        "//contrib/ncurses:ncurses/tinfo/hashed_db.c",
+        "//contrib/ncurses:ncurses/tinfo/home_terminfo.c",
+        "//contrib/ncurses:ncurses/tinfo/init_keytry.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_acs.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_baudrate.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_cur_term.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_data.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_has_cap.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_kernel.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_longname.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_napms.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_options.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_raw.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_setup.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_termcap.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_termname.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_tgoto.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_ti.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_tparm.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_tputs.c",
+        "//contrib/ncurses:ncurses/tinfo/lib_ttyflags.c",
+        "//contrib/ncurses:ncurses/tinfo/name_match.c",
+        "//contrib/ncurses:ncurses/tinfo/obsolete.c",
+        "//contrib/ncurses:ncurses/tinfo/parse_entry.c",
+        "//contrib/ncurses:ncurses/tinfo/read_entry.c",
+        "//contrib/ncurses:ncurses/tinfo/read_termcap.c",
+        "//contrib/ncurses:ncurses/tinfo/strings.c",
+        "//contrib/ncurses:ncurses/tinfo/trim_sgr0.c",
+        "//contrib/ncurses:ncurses/tinfo/write_entry.c",
+        "//contrib/ncurses:ncurses/tty/lib_twait.c",
+        "//contrib/ncurses:ncurses/trace/lib_trace.c",
+        "//contrib/ncurses:ncurses/trace/visbuf.c",
+        "codes.c",
+        "fallback.c",
+        "lib_keyname.c",
+        "names.c",
+        "unctrl.c",
+        "comp_captab.c",
+        "comp_userdefs.c",
+        ":gen_hdrs",
+    ],
+    hdrs = [
+        "curses.h",
+        "ncurses_dll.h",
+        "term.h",
+        "termcap.h",
+        "unctrl.h",
+    ],
+    copts = _INC + _DEFS,
+    deps = [_NCURSES + "headers"],
+)
