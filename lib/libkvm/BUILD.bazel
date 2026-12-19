@@ -16,3 +16,20 @@ freebsd_lib(
     copts = ["-DNO__SCCSID", "-I."],
     shared_deps = ["//lib/libelf:libelf.so.2"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "kvm.3",
+    "kvm.h",
+    "kvm_getcptime.3",
+    "kvm_geterr.3",
+    "kvm_getloadavg.3",
+    "kvm_getpcpu.3",
+    "kvm_getprocs.3",
+    "kvm_getswapinfo.3",
+    "kvm_kerndisp.3",
+    "kvm_native.3",
+    "kvm_nlist.3",
+    "kvm_open.3",
+    "kvm_read.3",
+])

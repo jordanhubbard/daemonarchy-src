@@ -17,3 +17,9 @@ freebsd_lib(
     deps = ["//lib/libkvm:kvm_headers"],
     shared_deps = ["//lib/libkvm:libkvm.so.7"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "libmemstat.3",
+    "memstat.h",
+])

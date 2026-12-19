@@ -12,3 +12,9 @@ freebsd_lib(
     deps = ["//lib/libnv:nv_headers"],
     shared_deps = ["//lib/libnv:libnv.so.1"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "cap_syslog.3",
+    "cap_syslog.h",
+])

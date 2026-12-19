@@ -11,3 +11,8 @@ cc_library(
     textual_hdrs = glob(["libtelnet/*.h", "telnet/*.h", "arpa/*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "telnet/telnet.1",
+])

@@ -24,3 +24,9 @@ filegroup(
     visibility = ["//visibility:public"],
 )
 # --- end stand/ ---
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "bzip2.1",
+    "bzlib.h",
+])

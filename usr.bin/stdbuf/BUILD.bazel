@@ -7,3 +7,8 @@ cc_binary(
     srcs = ["stdbuf.c"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "stdbuf.1",
+])

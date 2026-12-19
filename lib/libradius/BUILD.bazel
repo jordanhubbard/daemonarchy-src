@@ -15,3 +15,10 @@ freebsd_lib(
     ],
     shared_deps = ["//secure/lib/libcrypto:libcrypto.so.35"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "libradius.3",
+    "radlib.h",
+    "radlib_vs.h",
+])

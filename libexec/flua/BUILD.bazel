@@ -148,3 +148,8 @@ cc_binary(
 # --- stand/ (Daemonarchy 1.7 BAZEL-001): sources and headers the boot loaders compile ---
 exports_files(["lfs/lfs.c", "lfs/lfs.h", "libhash/lhash.c", "libhash/lhash.h"], visibility = ["//visibility:public"])
 # --- end stand/ ---
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "flua.1",
+])

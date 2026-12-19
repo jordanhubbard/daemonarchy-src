@@ -5,3 +5,10 @@ exports_files(
     ["nuageinit", "nuage.lua"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "nuage.lua",
+    "nuageinit",
+    "nuageinit.7",
+])

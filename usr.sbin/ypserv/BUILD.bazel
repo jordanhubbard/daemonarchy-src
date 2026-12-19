@@ -73,3 +73,11 @@ exports_files([
     "common/yplib_host.c",
     "common/yplib_host.h",
 ])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "Makefile.yp",
+    "ypinit.8",
+    "ypinit.sh",
+    "ypserv.8",
+])

@@ -44,3 +44,9 @@ freebsd_lib_ex(
         "//lib/libmd:libmd.so.7",
     ],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "fetch.3",
+    "fetch.h",
+])

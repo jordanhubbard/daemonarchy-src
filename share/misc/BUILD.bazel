@@ -22,3 +22,24 @@ filegroup(
     ],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "ascii",
+    "birthtoken",
+    "bsd-family-tree",
+    "committers-doc.dot",
+    "committers-ports.dot",
+    "committers-src.dot",
+    "flowers",
+    "iso3166",
+    "iso639",
+    "latin1",
+    "mdoc.template",
+    "operator",
+    "organization.dot",
+    "pci_vendors",
+    "scsi_modes",
+    "usb_hid_usages",
+    "usb_vendors",
+])

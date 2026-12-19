@@ -10,3 +10,8 @@ filegroup(
 
 # lib/libthr builds rtld_malloc.c from here (.PATH ${SRCTOP}/libexec/rtld-elf).
 exports_files(["rtld_malloc.c"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "rtld.1",
+])

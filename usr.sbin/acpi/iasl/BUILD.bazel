@@ -305,3 +305,8 @@ cc_binary(
         "//sys/contrib/dev/acpica/compiler:headers",
     ],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "iasl.8",
+])

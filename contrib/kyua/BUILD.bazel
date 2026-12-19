@@ -21,3 +21,21 @@ exports_files(glob([
     "CONTRIBUTORS",
     "LICENSE",
 ]))
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "doc/kyua-about.1",
+    "doc/kyua-config.1",
+    "doc/kyua-db-exec.1",
+    "doc/kyua-db-migrate.1",
+    "doc/kyua-debug.1",
+    "doc/kyua-help.1",
+    "doc/kyua-list.1",
+    "doc/kyua-report-html.1",
+    "doc/kyua-report-junit.1",
+    "doc/kyua-report.1",
+    "doc/kyua-test.1",
+    "doc/kyua.1",
+    "doc/kyua.conf.5",
+    "doc/kyuafile.5",
+])

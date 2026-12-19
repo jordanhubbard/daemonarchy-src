@@ -7,3 +7,9 @@ freebsd_lib(
     srcs = ["jail.c", "jail_getid.c"],
     hdrs = ["jail.h"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "jail.3",
+    "jail.h",
+])

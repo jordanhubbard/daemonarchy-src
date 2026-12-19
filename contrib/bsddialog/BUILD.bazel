@@ -3,3 +3,12 @@ exports_files(
     glob(["lib/*.c", "lib/*.h", "utility/*.c", "utility/*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "lib/bsddialog.3",
+    "lib/bsddialog.h",
+    "lib/bsddialog_progressview.h",
+    "lib/bsddialog_theme.h",
+    "utility/bsddialog.1",
+])

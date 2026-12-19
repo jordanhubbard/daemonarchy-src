@@ -52,3 +52,9 @@ cc_binary(
     additional_linker_inputs = cxx_link()[1],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "config.5",
+    "config.8",
+])

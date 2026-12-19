@@ -32,3 +32,8 @@ fs_image(
     name = "echo_image",
     files = {"bin/echo": ":echo", "bin/pwd": "//bin/pwd:pwd"},
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "echo.1",
+])

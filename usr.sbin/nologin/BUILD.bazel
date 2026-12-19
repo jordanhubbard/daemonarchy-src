@@ -8,3 +8,9 @@ cc_binary(
     features = ["-pic"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "nologin.5",
+    "nologin.8",
+])

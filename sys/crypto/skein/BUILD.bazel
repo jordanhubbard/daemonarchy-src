@@ -16,3 +16,11 @@ filegroup(
     visibility = ["//visibility:public"],
 )
 # --- end stand/ ---
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "skein.h",
+    "skein_freebsd.h",
+    "skein_iv.h",
+    "skein_port.h",
+])

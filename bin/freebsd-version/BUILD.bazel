@@ -10,3 +10,8 @@ genrule(
     cmd = "eval $$(sh $(location //sys/conf:newvers.sh) -v) && sed -e \"s/@@TYPE@@/$${TYPE}/g; s/@@REVISION@@/$${REVISION}/g; s/@@BRANCH@@/$${BRANCH}/g\" $(location freebsd-version.sh.in) > $@",
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "freebsd-version.1",
+])

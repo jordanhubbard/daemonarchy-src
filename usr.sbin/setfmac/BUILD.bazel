@@ -6,3 +6,9 @@ cc_binary(
     srcs = ["setfmac.c"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "setfmac.8",
+    "setfsmac.8",
+])

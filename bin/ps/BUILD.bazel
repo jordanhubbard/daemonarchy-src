@@ -43,3 +43,8 @@ exports_files([
     "fmt.c",
     "ps.h",
 ])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "ps.1",
+])

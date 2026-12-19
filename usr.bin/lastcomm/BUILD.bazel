@@ -9,3 +9,8 @@ cc_binary(
 
 # usr.sbin/sa builds readrec.c (and its pathnames.h) from here (its Makefile .PATH).
 exports_files(["readrec.c", "pathnames.h"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "lastcomm.1",
+])

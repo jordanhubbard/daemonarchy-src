@@ -7,3 +7,13 @@ freebsd_lib(
     srcs = ["ugidfw.c"],
     hdrs = glob(["*.h"]),
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "bsde_get_rule.3",
+    "bsde_get_rule_count.3",
+    "bsde_parse_rule.3",
+    "bsde_rule_to_string.3",
+    "libugidfw.3",
+    "ugidfw.h",
+])

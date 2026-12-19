@@ -20,3 +20,8 @@ filegroup(
     srcs = ["ldd.1"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "ldd.1",
+])

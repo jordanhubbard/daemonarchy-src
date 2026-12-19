@@ -19,3 +19,9 @@ filegroup(
 
 # lua_ucl.c of the flua ucl module (libexec/flua/libucl: .PATH contrib/libucl/lua).
 exports_files(["lua/lua_ucl.c"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "doc/libucl.3",
+    "include/ucl.h",
+])

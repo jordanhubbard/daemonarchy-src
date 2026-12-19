@@ -5,3 +5,8 @@ filegroup(
     srcs = ["local-unbound-setup.sh"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "local-unbound-setup.sh",
+])

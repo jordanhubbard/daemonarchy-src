@@ -19,3 +19,14 @@ freebsd_lib(
     hdrs = ["libufs.h"],
     copts = ["-D_LIBUFS", "-I."],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "bread.3",
+    "cgread.3",
+    "getinode.3",
+    "libufs.3",
+    "libufs.h",
+    "sbread.3",
+    "ufs_disk_close.3",
+])

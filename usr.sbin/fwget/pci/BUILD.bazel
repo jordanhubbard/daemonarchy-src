@@ -4,3 +4,14 @@ exports_files(
     ["pci", "pci_network_intel", "pci_network_mediatek", "pci_network_qca", "pci_network_realtek", "pci_video_amd", "pci_video_intel"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "pci",
+    "pci_network_intel",
+    "pci_network_mediatek",
+    "pci_network_qca",
+    "pci_network_realtek",
+    "pci_video_amd",
+    "pci_video_intel",
+])

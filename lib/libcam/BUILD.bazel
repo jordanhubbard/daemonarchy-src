@@ -32,3 +32,11 @@ freebsd_lib(
     deps = ["//lib/libsbuf:sbuf_headers"],
     shared_deps = ["//lib/libsbuf:libsbuf.so.6"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "cam.3",
+    "cam_cdbparse.3",
+    "camlib.h",
+    "scsi_wrap.h",
+])

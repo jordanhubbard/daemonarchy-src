@@ -1,2 +1,7 @@
 # contrib/elftoolchain/addr2line: the source usr.bin/addr2line builds from.
 exports_files(["addr2line.c"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "addr2line.1",
+])

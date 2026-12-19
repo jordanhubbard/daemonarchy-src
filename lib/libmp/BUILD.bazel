@@ -11,3 +11,9 @@ freebsd_lib(
     shared_deps = ["//secure/lib/libcrypto:libcrypto.so.35"],
     symbol_map = "Symbol.map",
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "libmp.3",
+    "mp.h",
+])

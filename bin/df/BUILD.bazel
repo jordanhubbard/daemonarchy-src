@@ -15,3 +15,8 @@ cc_binary(
     additional_linker_inputs = _LIBS,
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "df.1",
+])

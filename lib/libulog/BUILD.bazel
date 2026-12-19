@@ -19,3 +19,11 @@ freebsd_lib(
     symbol_map = "Symbol.map",
     deps = ["//lib/libmd:md_headers"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "ulog.h",
+    "ulog_login.3",
+    "utempter.h",
+    "utempter_add_record.3",
+])

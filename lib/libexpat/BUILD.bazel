@@ -17,3 +17,8 @@ freebsd_lib(
     textual_hdrs = ["//contrib/expat:lib_all"],
     copts = ["-I.", "-DHAVE_EXPAT_CONFIG_H", "-Icontrib/expat/lib"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "libbsdxml.3",
+])

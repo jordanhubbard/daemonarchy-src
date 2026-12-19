@@ -11,3 +11,12 @@ filegroup(
     srcs = ["rmuser.sh"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "adduser.8",
+    "adduser.conf.5",
+    "adduser.sh",
+    "rmuser.8",
+    "rmuser.sh",
+])

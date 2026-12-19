@@ -6,3 +6,8 @@ freebsd_lib(
     shlib_major = 1,
     srcs = ["stdbuf.c"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "libstdbuf.3",
+])

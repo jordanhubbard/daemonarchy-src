@@ -8,3 +8,9 @@ freebsd_lib(
     srcs = ["devctl.c"],
     hdrs = glob(["*.h"]),
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "devctl.3",
+    "devctl.h",
+])

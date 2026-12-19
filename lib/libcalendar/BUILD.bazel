@@ -11,3 +11,9 @@ freebsd_lib(
     ],
     hdrs = ["calendar.h"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "calendar.3",
+    "calendar.h",
+])

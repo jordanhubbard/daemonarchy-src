@@ -14,3 +14,8 @@ filegroup(
     srcs = glob(["ldns/*.h", "compat/*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "drill/drill.1",
+])

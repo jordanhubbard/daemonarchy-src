@@ -7,3 +7,8 @@ cc_binary(
     copts = ["-Ilib/libc/gen"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "pwd_mkdb.8",
+])

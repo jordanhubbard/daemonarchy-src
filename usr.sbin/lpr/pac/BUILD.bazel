@@ -9,3 +9,8 @@ cc_binary(
     deps = ["//usr.sbin/lpr/common_source:lpr"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "pac.8",
+])

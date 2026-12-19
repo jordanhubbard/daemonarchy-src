@@ -8,3 +8,8 @@ cc_binary(
 )
 
 exports_files(["mounttab.c", "mounttab.h"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "rpc.umntall.8",
+])

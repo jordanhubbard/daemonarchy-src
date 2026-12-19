@@ -11,3 +11,27 @@ cc_library(
     textual_hdrs = glob(["**/*.h"], allow_empty = True),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "man/dump_fts.8",
+    "man/ibaddr.8",
+    "man/ibcacheedit.8",
+    "man/ibccconfig.8",
+    "man/ibccquery.8",
+    "man/iblinkinfo.8",
+    "man/ibnetdiscover.8",
+    "man/ibping.8",
+    "man/ibportstate.8",
+    "man/ibqueryerrors.8",
+    "man/ibroute.8",
+    "man/ibstat.8",
+    "man/ibsysstat.8",
+    "man/ibtracert.8",
+    "man/perfquery.8",
+    "man/saquery.8",
+    "man/sminfo.8",
+    "man/smpdump.8",
+    "man/smpquery.8",
+    "man/vendstat.8",
+])

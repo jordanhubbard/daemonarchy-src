@@ -6,3 +6,8 @@ cc_binary(
     srcs = ["getfacl.c"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "getfacl.1",
+])

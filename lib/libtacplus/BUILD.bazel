@@ -14,3 +14,9 @@ freebsd_lib(
         "//lib/libpam/libpam:libpam.so.6",
     ],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "libtacplus.3",
+    "taclib.h",
+])

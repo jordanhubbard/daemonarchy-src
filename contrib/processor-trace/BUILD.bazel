@@ -10,3 +10,12 @@ exports_files(
     ]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "include/pt_compiler.h",
+    "libipt/include/intel-pt.h",
+    "libipt/internal/include/pt_cpu.h",
+    "libipt/internal/include/pt_last_ip.h",
+    "libipt/internal/include/pt_time.h",
+])

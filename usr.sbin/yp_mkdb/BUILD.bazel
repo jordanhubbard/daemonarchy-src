@@ -7,3 +7,8 @@ cc_binary(
     copts = ["-Dyp_error=warnx", "-Ilibexec/ypxfr", "-Iusr.sbin/ypserv"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "yp_mkdb.8",
+])

@@ -8,3 +8,8 @@ cc_binary(
     copts = ["-Iusr.sbin/ypserv/common"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "ypwhich.1",
+])

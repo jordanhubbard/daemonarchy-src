@@ -46,3 +46,9 @@ exports_files(
     ["ipsec_strerror.c", "ipsec_strerror.h", "libpfkey.h", "pfkey.c", "pfkey_dump.c"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "ipsec_set_policy.3",
+    "ipsec_strerror.3",
+])

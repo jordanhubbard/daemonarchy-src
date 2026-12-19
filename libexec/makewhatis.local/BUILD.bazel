@@ -11,3 +11,9 @@ filegroup(
     srcs = ["makewhatis.local.8"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "makewhatis.local.8",
+    "makewhatis.local.sh",
+])

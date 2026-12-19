@@ -23,3 +23,17 @@ filegroup(
     srcs = glob(["src/**/*.h", "src/**/*.hin"], exclude = _EXCLUDE),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "src/include/gssapi.h",
+    "src/include/kdb.h",
+    "src/include/krad.h",
+    "src/include/krb5.h",
+    "src/lib/kadm5/admin.h",
+    "src/util/et/com_err.3",
+    "src/util/et/com_err.h",
+    "src/util/et/compile_et.1",
+    "src/util/verto/verto-module.h",
+    "src/util/verto/verto.h",
+])

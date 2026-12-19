@@ -14,3 +14,8 @@ cc_binary(
 )
 
 exports_files(["debug.c", "debug.h"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "growfs.8",
+])

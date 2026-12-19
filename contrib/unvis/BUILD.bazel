@@ -1,1 +1,6 @@
 exports_files(["unvis.c"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "unvis.1",
+])

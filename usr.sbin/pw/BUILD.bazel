@@ -50,3 +50,9 @@ cc_library(
 )
 
 exports_files(["pw_utils.c", "strtounum.c"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "pw.8",
+    "pw.conf.5",
+])

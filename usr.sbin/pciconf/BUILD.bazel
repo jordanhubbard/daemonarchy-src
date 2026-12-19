@@ -6,3 +6,8 @@ cc_binary(
     srcs = ["pciconf.c", "cap.c", "err.c"] + glob(["*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "pciconf.8",
+])

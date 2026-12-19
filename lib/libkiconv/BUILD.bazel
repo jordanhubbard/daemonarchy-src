@@ -16,3 +16,8 @@ freebsd_lib(
         "xlat16_sysctl.c",
     ],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "kiconv.3",
+])

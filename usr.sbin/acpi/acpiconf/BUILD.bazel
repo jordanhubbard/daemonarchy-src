@@ -7,3 +7,8 @@ cc_binary(
     deps = ["//sys/contrib/dev/acpica/include:acpica_headers"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "acpiconf.8",
+])

@@ -6,3 +6,8 @@ cc_binary(
     srcs = ["cap_mkdb.c"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "cap_mkdb.1",
+])

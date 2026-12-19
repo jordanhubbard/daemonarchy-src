@@ -6,3 +6,8 @@ cc_binary(
     srcs = ["biff.c"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "biff.1",
+])

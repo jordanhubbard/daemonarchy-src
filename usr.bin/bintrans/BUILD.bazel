@@ -12,3 +12,9 @@ filegroup(
     srcs = ["bintrans.1", "uuencode.format.5"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "bintrans.1",
+    "uuencode.format.5",
+])

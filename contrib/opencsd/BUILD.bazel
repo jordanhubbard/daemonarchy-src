@@ -10,3 +10,11 @@ filegroup(
         "decoder/source/**/*.h",
     ]),
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "decoder/include/opencsd/ocsd_if_types.h",
+    "decoder/include/opencsd/ocsd_if_version.h",
+    "decoder/include/opencsd/trc_gen_elem_types.h",
+    "decoder/include/opencsd/trc_pkt_types.h",
+])

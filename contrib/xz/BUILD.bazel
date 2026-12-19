@@ -12,3 +12,10 @@ filegroup(
     ]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "src/lzmainfo/lzmainfo.1",
+    "src/xz/xz.1",
+    "src/xzdec/xzdec.1",
+])

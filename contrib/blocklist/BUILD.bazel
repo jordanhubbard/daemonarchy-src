@@ -22,3 +22,11 @@ cc_library(
     ],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "include/blacklist.h",
+    "include/blocklist.h",
+    "lib/libblacklist.3",
+    "lib/libblocklist.3",
+])

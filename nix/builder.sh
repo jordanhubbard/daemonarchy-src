@@ -4,10 +4,10 @@ PATH=$rescue
 mkdir -p $out/nix-support
 cp $manifest $out/nix-support/install-manifest
 echo $requires > $out/nix-support/requires
+tar -xf $files -C $out
 while read -r k a b c; do
   case $k in
-  f) mkdir -p $out/${c%/*}; cp $files/$c $out/$c; chmod $a $out/$c ;;
   h) mkdir -p $out/${a%/*}; ln -f $out/$b $out/$a ;;
-  s) mkdir -p $out/${a%/*}; ln -s $b $out/$a ;;
+  s) mkdir -p $out/${a%/*}; ln -sf $b $out/$a ;;
   esac
 done < $manifest

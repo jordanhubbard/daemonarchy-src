@@ -21,3 +21,8 @@ zfs_prog(
         "//cddl/lib/libzfsbootenv:libzfsbootenv.so.1",
     ],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "zfsbootcfg.8",
+])

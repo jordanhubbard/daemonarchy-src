@@ -37,3 +37,8 @@ cc_binary(
     deps = ["//lib/libiconv_modules/mapper_std:mapper_std_headers"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "mkcsmapper.1",
+])

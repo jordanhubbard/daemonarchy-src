@@ -5,3 +5,9 @@ filegroup(
     srcs = ["lp.sh"],
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "lp.1",
+    "lp.sh",
+])

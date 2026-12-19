@@ -49,3 +49,28 @@ cc_library(
     ]),
     includes = ["."],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "atf-c++.hpp",
+    "atf-c++/atf-c++.3",
+    "atf-c++/build.hpp",
+    "atf-c++/check.hpp",
+    "atf-c++/macros.hpp",
+    "atf-c++/tests.hpp",
+    "atf-c++/utils.hpp",
+    "atf-c.h",
+    "atf-c/atf-c.3",
+    "atf-c/build.h",
+    "atf-c/check.h",
+    "atf-c/defs.h",
+    "atf-c/error.h",
+    "atf-c/error_fwd.h",
+    "atf-c/macros.h",
+    "atf-c/tc.h",
+    "atf-c/tp.h",
+    "atf-c/utils.h",
+    "atf-sh/atf-check.1",
+    "atf-sh/atf-sh.1",
+    "atf-sh/atf-sh.3",
+])
