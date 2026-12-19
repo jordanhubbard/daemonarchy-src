@@ -1,1 +1,8 @@
 exports_files(["ffs_subr.c", "ffs_tables.c"])
+
+# --- stand/ (Daemonarchy 1.7 BAZEL-001): sources and headers the boot loaders compile ---
+filegroup(
+    name = "stand_hdrs",
+    srcs = glob(["*.h"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)

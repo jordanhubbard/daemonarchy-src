@@ -1,1 +1,9 @@
 exports_files(["md4c.c", "md5c.c"])
+
+# --- stand/ (Daemonarchy 1.7 BAZEL-001): sources and headers the boot loaders compile ---
+filegroup(
+    name = "stand_hdrs",
+    srcs = glob(["**/*.h"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+exports_files(["rijndael/rijndael-alg-fst.c", "rijndael/rijndael-api-fst.c", "rijndael/rijndael-api.c"], visibility = ["//visibility:public"])
