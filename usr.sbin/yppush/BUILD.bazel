@@ -1,0 +1,53 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/yppush/Makefile: SRCS=ypxfr_getmap.c yp_dblookup.c yp_error.c ypxfr_misc.c yppush_main.c yp.h yp_clnt.c yppush_svc.c, .PATH include/rpcsvc usr.sbin/ypserv libexec/ypxfr (yp_dblookup.c and yp_error.c from ypserv, ypxfr_getmap.c and ypxfr_misc.c from ypxfr; exported by their packages); CFLAGS -I. -I libexec/ypxfr; no LIBADD. RPCGEN=RPCGEN_CPP=cpp rpcgen -C: yppush_svc.c is `-DYPPUSH_ONLY -m`, yp_clnt.c is `-DYPSERV_ONLY -l`, yp.h is `-h`, from include/rpcsvc/yp.x.
+_LIBS = [
+]
+
+genrule(
+    name = "yppush_svc_c",
+    srcs = ["//include/rpcsvc:yp.x"],
+    outs = ["yppush_svc.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -C -DYPPUSH_ONLY -m $(location //include/rpcsvc:yp.x) -o $@",
+)
+
+genrule(
+    name = "yp_clnt_c",
+    srcs = ["//include/rpcsvc:yp.x"],
+    outs = ["yp_clnt.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -C -DYPSERV_ONLY -l $(location //include/rpcsvc:yp.x) -o $@",
+)
+
+genrule(
+    name = "yp_h",
+    srcs = ["//include/rpcsvc:yp.x"],
+    outs = ["yp.h"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -C -h $(location //include/rpcsvc:yp.x) -o $@",
+)
+
+cc_binary(
+    name = "yppush",
+    srcs = [
+        "yppush_extern.h",
+        "yppush_main.c",
+        "//usr.sbin/ypserv:yp_dblookup.c",
+        "//usr.sbin/ypserv:yp_error.c",
+        "//usr.sbin/ypserv:yp_extern.h",
+        "//libexec/ypxfr:ypxfr_extern.h",
+        "//libexec/ypxfr:ypxfr_getmap.c",
+        "//libexec/ypxfr:ypxfr_misc.c",
+        ":yp_clnt_c",
+        ":yp_h",
+        ":yppush_svc_c",
+    ],
+    copts = [
+        "-Ilibexec/ypxfr",
+    ],
+    includes = ["."],
+    deps = [
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,51 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/rpc.ypupdated/Makefile: SRCS=ypupdate_prot_svc.c ypupdate_prot.h ypupdated_main.c yp_error.c update.c ypupdated_server.c yp_dblookup.c yp_dbwrite.c yp_dbdelete.c yp_dbupdate.c with .PATH usr.sbin/ypserv libexec/ypxfr (yp_error.c and yp_dblookup.c from ypserv, yp_dbwrite.c from ypxfr; exported by their packages), LIBADD=rpcsvc (shared by path); CFLAGS -I usr.sbin/ypserv -I. -I libexec/ypxfr. ypupdate_prot_svc.c is `RPCGEN_CPP=cpp rpcgen -I -C -m ypupdate_prot.x | sed s/"static int _rpcsvcstate"/"int _rpcsvcstate"/g`, ypupdate_prot.h is `-h`.
+_LIBS = [
+    "//lib/librpcsvc:librpcsvc.so.5",
+]
+
+genrule(
+    name = "ypupdate_prot_svc_c",
+    srcs = ["//include/rpcsvc:ypupdate_prot.x"],
+    outs = ["ypupdate_prot_svc.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -I -C -m $(location //include/rpcsvc:ypupdate_prot.x) | sed 's/static int _rpcsvcstate/int _rpcsvcstate/g' > $@",
+)
+
+genrule(
+    name = "ypupdate_prot_h",
+    srcs = ["//include/rpcsvc:ypupdate_prot.x"],
+    outs = ["ypupdate_prot.h"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -I -C -h $(location //include/rpcsvc:ypupdate_prot.x) -o $@",
+)
+
+cc_binary(
+    name = "rpc.ypupdated",
+    srcs = [
+        "update.c",
+        "yp_dbdelete.c",
+        "yp_dbupdate.c",
+        "ypupdated_extern.h",
+        "ypupdated_main.c",
+        "ypupdated_server.c",
+        "//usr.sbin/ypserv:yp_dblookup.c",
+        "//usr.sbin/ypserv:yp_error.c",
+        "//usr.sbin/ypserv:yp_extern.h",
+        "//libexec/ypxfr:yp_dbwrite.c",
+        "//libexec/ypxfr:ypxfr_extern.h",
+        ":ypupdate_prot_svc_c",
+        ":ypupdate_prot_h",
+    ],
+    copts = [
+        "-Iusr.sbin/ypserv",
+        "-Ilibexec/ypxfr",
+    ],
+    includes = ["."],
+    deps = [
+        "//lib/librpcsvc:rpcsvc_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

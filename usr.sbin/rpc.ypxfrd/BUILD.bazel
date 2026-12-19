@@ -1,0 +1,45 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/rpc.ypxfrd/Makefile: SRCS=ypxfrd_svc.c ypxfrd.h ypxfrd_server.c yp_error.c yp_access.c ypxfrd_main.c with .PATH usr.sbin/ypserv (yp_error.c, yp_access.c, exported by //usr.sbin/ypserv), LIBADD=rpcsvc (shared by path); CFLAGS -I. -DXFRBLOCKSIZE=65535. ypxfrd_svc.c is `RPCGEN_CPP=cpp rpcgen -I -C -m ypxfrd.x | sed s/"static int _rpcsvcstate"/"int _rpcsvcstate"/g` and ypxfrd.h is `-h`, from include/rpcsvc/ypxfrd.x.
+_LIBS = [
+    "//lib/librpcsvc:librpcsvc.so.5",
+]
+
+genrule(
+    name = "ypxfrd_svc_c",
+    srcs = ["//include/rpcsvc:ypxfrd.x"],
+    outs = ["ypxfrd_svc.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -I -C -m $(location //include/rpcsvc:ypxfrd.x) | sed 's/static int _rpcsvcstate/int _rpcsvcstate/g' > $@",
+)
+
+genrule(
+    name = "ypxfrd_h",
+    srcs = ["//include/rpcsvc:ypxfrd.x"],
+    outs = ["ypxfrd.h"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -I -C -h $(location //include/rpcsvc:ypxfrd.x) -o $@",
+)
+
+cc_binary(
+    name = "rpc.ypxfrd",
+    srcs = [
+        "ypxfrd_extern.h",
+        "ypxfrd_main.c",
+        "ypxfrd_server.c",
+        "//usr.sbin/ypserv:yp_access.c",
+        "//usr.sbin/ypserv:yp_error.c",
+        "//usr.sbin/ypserv:yp_extern.h",
+        ":ypxfrd_svc_c",
+        ":ypxfrd_h",
+    ],
+    copts = [
+        "-DXFRBLOCKSIZE=65535",
+    ],
+    includes = ["."],
+    deps = [
+        "//lib/librpcsvc:rpcsvc_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

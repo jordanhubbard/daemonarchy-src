@@ -1,0 +1,37 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/rpcbind/Makefile: SRCS=check_bound.c rpcb_stat.c rpcb_svc_4.c rpcbind.c pmap_svc.c rpcb_svc.c rpcb_svc_com.c security.c warmstart.c util.c; CFLAGS -DPORTMAP, -DINET6 with MK_INET6_SUPPORT (on), -DWARMSTART only with MK_RPCBIND_WARMSTART_SUPPORT (default no: off), -DLIBWRAP with MK_TCP_WRAPPERS (on); LIBADD=util wrap (shared by path). The tests subdirectory is not part of the program.
+_LIBS = [
+    "//lib/libutil:libutil.so.10",
+    "//lib/libwrap:libwrap.so.6",
+]
+
+cc_binary(
+    name = "rpcbind",
+    srcs = [
+        "check_bound.c",
+        "pmap_svc.c",
+        "rpcb_stat.c",
+        "rpcb_svc.c",
+        "rpcb_svc_4.c",
+        "rpcb_svc_com.c",
+        "rpcbind.c",
+        "rpcbind.h",
+        "security.c",
+        "util.c",
+        "warmstart.c",
+    ],
+    copts = [
+        "-DPORTMAP",
+        "-DINET6",
+        "-DLIBWRAP",
+    ],
+    deps = [
+        "//lib/libutil:util_headers",
+        "//lib/libwrap:wrap_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,45 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/rpc.lockd/Makefile: SRCS=kern.c nlm_prot_svc.c lockd.c lock_proc.c lockd_lock.c, LIBADD=rpcsvc (shared by path); CFLAGS -I. -I/usr/include/rpcsvc. nlm_prot_svc.c is `RPCGEN_CPP=cpp rpcgen -L -C -m nlm_prot.x` and nlm_prot.h is `-L -C -h`, both from include/rpcsvc/nlm_prot.x; the test target is a developer program and is not built.
+_LIBS = [
+    "//lib/librpcsvc:librpcsvc.so.5",
+]
+
+genrule(
+    name = "nlm_prot_svc_c",
+    srcs = ["//include/rpcsvc:nlm_prot.x"],
+    outs = ["nlm_prot_svc.c"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -L -C -m $(location //include/rpcsvc:nlm_prot.x) -o $@",
+)
+
+genrule(
+    name = "nlm_prot_h",
+    srcs = ["//include/rpcsvc:nlm_prot.x"],
+    outs = ["nlm_prot.h"],
+    cmd = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -L -C -h $(location //include/rpcsvc:nlm_prot.x) -o $@",
+)
+
+cc_binary(
+    name = "rpc.lockd",
+    srcs = [
+        "kern.c",
+        "lock_proc.c",
+        "lockd.c",
+        "lockd.h",
+        "lockd_lock.c",
+        "lockd_lock.h",
+        ":nlm_prot_svc_c",
+        ":nlm_prot_h",
+    ],
+    copts = [
+        "-I/usr/include/rpcsvc",
+    ],
+    includes = ["."],
+    deps = [
+        "//lib/librpcsvc:rpcsvc_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

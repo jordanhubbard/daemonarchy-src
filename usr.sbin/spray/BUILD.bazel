@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+_LIBS = ["//lib/librpcsvc:librpcsvc.so.5"]
+
+# usr.sbin/spray/Makefile: PROG=spray, no SRCS (spray.c), LIBADD=rpcsvc (linked shared by path as shipped).
+cc_binary(
+    name = "spray",
+    srcs = ["spray.c"],
+    deps = ["//lib/librpcsvc:rpcsvc_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
