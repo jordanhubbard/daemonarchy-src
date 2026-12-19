@@ -1,0 +1,27 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# bin/cpuset/Makefile: PROG=cpuset (cpuset.c), LIBADD=jail util, linked shared by path as shipped.
+# The SYMLINKS entry (/usr/bin/cpuset) is an install step, not an object.
+_LIBS = [
+    "//lib/libjail:libjail.so.1",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "cpuset",
+    srcs = ["cpuset.c"],
+    deps = [
+        "//lib/libjail:jail_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "man",
+    srcs = ["cpuset.1"],
+    visibility = ["//visibility:public"],
+)
