@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Sources, version maps and headers of OFED's infiniband-diags, named by label from the Makefile directories that build them.
+exports_files(
+    glob(["**/*.c", "**/*.cpp", "**/*.map", "**/*.l", "**/*.y"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "headers",
+    textual_hdrs = glob(["**/*.h"], allow_empty = True),
+    visibility = ["//visibility:public"],
+)

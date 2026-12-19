@@ -1,0 +1,19 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/ofed/libibumad/Makefile, read by hand: LIB=ibumad, SHLIB_MAJOR=1, SRCS=umad.c umad_str.c sysfs.c (contrib/ofed/libibumad, .PATH), VERSION_MAP=libibumad.map, no LIBADD; CFLAGS -Icontrib/ofed/libibumad. The infiniband and rdma
+# headers are the build host's (/usr/include), as the Makefile's -I of the installed include directory.
+freebsd_lib(
+    name = "ibumad",
+    shlib_major = 1,
+    srcs = [
+        "//contrib/ofed/libibumad:umad.c",
+        "//contrib/ofed/libibumad:umad_str.c",
+        "//contrib/ofed/libibumad:sysfs.c",
+    ],
+    copts = [
+        "-Icontrib/ofed/libibumad",
+        "-I/usr/include/infiniband",
+    ],
+    deps = ["//contrib/ofed/libibumad:headers"],
+    version_map = "//contrib/ofed/libibumad:libibumad.map",
+)

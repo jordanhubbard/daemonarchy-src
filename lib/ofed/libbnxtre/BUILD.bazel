@@ -1,0 +1,20 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/ofed/libbnxtre/Makefile, read by hand: LIB=bnxtre, SHLIB_MAJOR=1, SRCS=main.c db.c memory.c verbs.c (contrib/ofed/libbnxtre, .PATH), no version map, LIBADD=ibverbs pthread; CFLAGS -Icontrib/ofed/libbnxtre. The infiniband and rdma
+# headers are the build host's (/usr/include), as the Makefile's -I of the installed include directory.
+freebsd_lib(
+    name = "bnxtre",
+    shlib_major = 1,
+    srcs = [
+        "//contrib/ofed/libbnxtre:main.c",
+        "//contrib/ofed/libbnxtre:db.c",
+        "//contrib/ofed/libbnxtre:memory.c",
+        "//contrib/ofed/libbnxtre:verbs.c",
+    ],
+    copts = [
+        "-Icontrib/ofed/libbnxtre",
+        "-I/usr/include/infiniband",
+    ],
+    deps = ["//contrib/ofed/libbnxtre:headers", "//lib/ofed/libibverbs:ibverbs_headers"],
+    shared_deps = ["//lib/ofed/libibverbs:libibverbs.so.1", "//lib/libthr:libthr.so.3"],
+)

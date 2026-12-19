@@ -1,0 +1,21 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/ofed/librdmacm/Makefile, read by hand: LIB=rdmacm, SHLIB_MAJOR=1, SRCS=acm.c addrinfo.c cma.c indexer.c (contrib/ofed/librdmacm, .PATH), VERSION_MAP=librdmacm.map, LIBADD=ibverbs; CFLAGS -Icontrib/ofed/librdmacm. The infiniband and rdma
+# headers are the build host's (/usr/include), as the Makefile's -I of the installed include directory.
+freebsd_lib(
+    name = "rdmacm",
+    shlib_major = 1,
+    srcs = [
+        "//contrib/ofed/librdmacm:acm.c",
+        "//contrib/ofed/librdmacm:addrinfo.c",
+        "//contrib/ofed/librdmacm:cma.c",
+        "//contrib/ofed/librdmacm:indexer.c",
+    ],
+    copts = [
+        "-Icontrib/ofed/librdmacm",
+        "-I/usr/include/infiniband",
+    ],
+    deps = ["//contrib/ofed/librdmacm:headers", "//lib/ofed/libibverbs:ibverbs_headers"],
+    shared_deps = ["//lib/ofed/libibverbs:libibverbs.so.1"],
+    version_map = "//contrib/ofed/librdmacm:librdmacm.map",
+)

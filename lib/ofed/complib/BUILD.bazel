@@ -1,0 +1,35 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/ofed/complib/Makefile, read by hand: LIB=osmcomp, SHLIB_MAJOR=3, SRCS=cl_complib.c cl_dispatcher.c cl_event.c cl_event_wheel.c cl_list.c cl_log.c cl_map.c cl_nodenamemap.c cl_pool.c cl_ptr_vector.c cl_spinlock.c cl_statustext.c cl_thread.c cl_threadpool.c cl_timer.c cl_vector.c ib_statustext.c (contrib/ofed/opensm/complib, .PATH), VERSION_MAP=libosmcomp.map, LIBADD=pthread; CFLAGS -Icontrib/ofed/opensm -DHAVE_CONFIG_H=1.
+# The infiniband headers are the build host's (/usr/include/infiniband), as the Makefile's -I of the installed include directory.
+freebsd_lib(
+    name = "osmcomp",
+    shlib_major = 3,
+    srcs = [
+        "//contrib/ofed/opensm:complib/cl_complib.c",
+        "//contrib/ofed/opensm:complib/cl_dispatcher.c",
+        "//contrib/ofed/opensm:complib/cl_event.c",
+        "//contrib/ofed/opensm:complib/cl_event_wheel.c",
+        "//contrib/ofed/opensm:complib/cl_list.c",
+        "//contrib/ofed/opensm:complib/cl_log.c",
+        "//contrib/ofed/opensm:complib/cl_map.c",
+        "//contrib/ofed/opensm:complib/cl_nodenamemap.c",
+        "//contrib/ofed/opensm:complib/cl_pool.c",
+        "//contrib/ofed/opensm:complib/cl_ptr_vector.c",
+        "//contrib/ofed/opensm:complib/cl_spinlock.c",
+        "//contrib/ofed/opensm:complib/cl_statustext.c",
+        "//contrib/ofed/opensm:complib/cl_thread.c",
+        "//contrib/ofed/opensm:complib/cl_threadpool.c",
+        "//contrib/ofed/opensm:complib/cl_timer.c",
+        "//contrib/ofed/opensm:complib/cl_vector.c",
+        "//contrib/ofed/opensm:complib/ib_statustext.c",
+    ],
+    copts = [
+        "-Icontrib/ofed/opensm",
+        "-DHAVE_CONFIG_H=1",
+        "-I/usr/include/infiniband",
+    ],
+    deps = ["//contrib/ofed/opensm:headers"],
+    shared_deps = ["//lib/libthr:libthr.so.3"],
+    version_map = "//contrib/ofed/opensm:complib/libosmcomp.map",
+)
