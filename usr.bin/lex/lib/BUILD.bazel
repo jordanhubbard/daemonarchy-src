@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# usr.bin/lex/lib/Makefile, read by hand: LIB=ln, SRCS=libmain.c libyywrap.c from contrib/flex/src (.PATH), NO_PIC (a static
+# archive only, no shared object); libl.a and libfl.a are links to it at install time.
+cc_library(
+    name = "ln",
+    srcs = [
+        "//contrib/flex:src/libmain.c",
+        "//contrib/flex:src/libyywrap.c",
+    ],
+    visibility = ["//visibility:public"],
+)
