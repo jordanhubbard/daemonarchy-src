@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/clear_locks/Makefile: PROG=clear_locks, SRCS=clear_locks.c, LIBADD=rpcsvc. Library linked shared, by
+# path, as shipped.
+_LIBS = ["//lib/librpcsvc:librpcsvc.so.5"]
+
+cc_binary(
+    name = "clear_locks",
+    srcs = ["clear_locks.c"],
+    deps = ["//lib/librpcsvc:rpcsvc_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

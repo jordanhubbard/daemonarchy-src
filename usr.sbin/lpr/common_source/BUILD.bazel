@@ -1,0 +1,31 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# usr.sbin/lpr/common_source/Makefile: LIB=lpr, INTERNALLIB (a static archive linked into the lpr programs),
+# SRCS=common.c ctlinfo.c displayq.c matchjobs.c net.c printcap.c request.c rmjob.c startdaemon.c. usr.sbin/lpr/
+# Makefile.inc adds -DINET6 (MK_INET6_SUPPORT, on by default). The programs compile with -I of this directory.
+cc_library(
+    name = "lpr",
+    srcs = [
+        "common.c",
+        "ctlinfo.c",
+        "displayq.c",
+        "matchjobs.c",
+        "net.c",
+        "printcap.c",
+        "request.c",
+        "rmjob.c",
+        "startdaemon.c",
+    ],
+    hdrs = glob(["*.h"]),
+    copts = ["-DINET6"],
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)
+
+# The headers alone, for lptest, which compiles with -I of this directory but does not link the library.
+cc_library(
+    name = "lpr_headers",
+    hdrs = glob(["*.h"]),
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)

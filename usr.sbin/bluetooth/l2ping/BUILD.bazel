@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/bluetooth/l2ping/Makefile: PROG=l2ping (SRCS=l2ping.c), LIBADD=bluetooth. Libraries linked shared, by path, as shipped.
+_LIBS = [
+    "//lib/libbluetooth:libbluetooth.so.4",
+]
+
+cc_binary(
+    name = "l2ping",
+    srcs = [
+        "l2ping.c",
+    ],
+    deps = [
+        "//lib/libbluetooth:bluetooth_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# usr.sbin/cron/lib/Makefile: LIB=cron, INTERNALLIB (a static archive linked into cron and crontab),
+# SRCS=entry.c env.c misc.c, CFLAGS+=-I../cron -DLOGIN_CAP -DPAM. The headers are the ones in usr.sbin/cron/cron.
+cc_library(
+    name = "cron",
+    srcs = [
+        "entry.c",
+        "env.c",
+        "misc.c",
+    ],
+    copts = [
+        "-DLOGIN_CAP",
+        "-DPAM",
+    ],
+    deps = ["//usr.sbin/cron/cron:cron_headers"],
+    visibility = ["//visibility:public"],
+)

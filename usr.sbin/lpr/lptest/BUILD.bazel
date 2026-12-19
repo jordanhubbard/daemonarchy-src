@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# usr.sbin/lpr/lptest/Makefile: PROG=lptest, SRCS=lptest.c, CFLAGS+=-I../common_source (lp.cdefs.h).
+cc_binary(
+    name = "lptest",
+    srcs = ["lptest.c"],
+    deps = ["//usr.sbin/lpr/common_source:lpr_headers"],
+    visibility = ["//visibility:public"],
+)

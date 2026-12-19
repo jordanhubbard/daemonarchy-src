@@ -1,0 +1,44 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/bluetooth/hcsecd/Makefile: SRCS=hcsecd.c lexer.l parser.y, CFLAGS+=-I${.CURDIR}, LIBADD=bluetooth. bsd.dep.mk
+# runs `lex -o lexer.c lexer.l` and `yacc -d -o parser.c parser.y` (which also makes parser.h). Libraries linked
+# shared, by path, as shipped.
+_LIBS = [
+    "//lib/libbluetooth:libbluetooth.so.4",
+]
+
+genrule(
+    name = "lexer_c",
+    srcs = ["lexer.l"],
+    outs = ["lexer.c"],
+    cmd = "/usr/bin/lex -o $@ $(location lexer.l)",
+)
+
+genrule(
+    name = "parser_c",
+    srcs = ["parser.y"],
+    outs = [
+        "parser.c",
+        "parser.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location parser.c) $(location parser.y)",
+)
+
+cc_binary(
+    name = "hcsecd",
+    srcs = [
+        "hcsecd.c",
+        ":lexer_c",
+        ":parser_c",
+    ] + glob(["*.h"]),
+    copts = [
+        "-Iusr.sbin/bluetooth/hcsecd",
+    ],
+    deps = [
+        "//lib/libbluetooth:bluetooth_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

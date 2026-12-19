@@ -5,7 +5,7 @@ load("//build:lib.bzl", "shared_link")
 # LIBADD=jail kvm util, CFLAGS+=-I. -I${.CURDIR}, and -DINET6 -DINET (MK_INET6_SUPPORT, MK_INET_SUPPORT on by
 # default). YFLAGS is -d (sys.mk) with y.tab.h in SRCS, so bsd.dep.mk runs `yacc -d` and copies y.tab.c to
 # jailparse.c; here that is `yacc -d -o jailparse.c` with the header renamed to y.tab.h (-v only writes
-# y.output). The .l.c rule is `lex -t`. Libraries linked shared, by path, as shipped.
+# y.output). bsd.dep.mk runs `lex -o jaillex.c jaillex.l` for the .l file. Libraries linked shared, by path, as shipped.
 _LIBS = [
     "//lib/libjail:libjail.so.1",
     "//lib/libkvm:libkvm.so.7",
@@ -26,7 +26,7 @@ genrule(
     name = "jaillex_c",
     srcs = ["jaillex.l"],
     outs = ["jaillex.c"],
-    cmd = "/usr/bin/lex -t $(location jaillex.l) > $@",
+    cmd = "/usr/bin/lex -o $@ $(location jaillex.l)",
 )
 
 cc_binary(
