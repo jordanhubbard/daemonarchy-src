@@ -1,0 +1,19 @@
+# Sources and headers of the vendored OpenSSL that secure/lib/libcrypto and secure/lib/libssl build (Daemonarchy 1.7
+# BAZEL-001). All sources are exported as files; the headers are one filegroup, with the few .c files that other
+# sources #include as text.
+exports_files(glob(["**/*.c"]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["**/*.h", "**/*.inc", "crypto/LPdir_*.c", "crypto/bn/bn_asm.c", "crypto/des/ncbc_enc.c", "providers/implementations/macs/blake2_mac_impl.c"]),
+    visibility = ["//visibility:public"],
+)
+
+# The perlasm scripts (the assembly generators) and what they load, for secure/lib/libcrypto's regeneration check.
+exports_files(glob(["crypto/*.pl", "crypto/**/asm/*.pl"]))
+
+filegroup(
+    name = "perlasm",
+    srcs = glob(["crypto/perlasm/*.pl"]),
+    visibility = ["//visibility:public"],
+)
