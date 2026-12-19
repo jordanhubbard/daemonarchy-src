@@ -1,0 +1,54 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//lib/libc:libc.bzl", "shared_object", "static_archive")
+
+# lib/libcxxrt/Makefile, read by hand: LIB=cxxrt, SHLIB_MAJOR=1, SHLIBDIR=/lib, WARNS=0, SRCS auxhelper.cc dynamic_cast.cc exception.cc
+# guard.cc libelftc_dem_gnu3.c memory.cc stdexcept.cc terminate.cc typeinfo.cc from contrib/libcxxrt, CFLAGS -isystem contrib/libcxxrt
+# -nostdinc++, C++ standard gnu++17 (bsd.sys.mk). Shared objects are compiled -fPIC -DPIC. No Version.map.<MACHINE> exists for amd64 or
+# aarch64 (only arm), so VERSION_MAP is Version-64.map: Version.map with %%NEW_DELETE_TYPE%% replaced by long (LP64).
+# Linked as installed: NEEDED libgcc_s.so.1 and libc.so.7, no default libraries.
+#   :libcxxrt.so.1  soname libcxxrt.so.1
+#   :libcxxrt_a     libcxxrt.a
+
+exports_files(["Version.map"], visibility = ["//visibility:public"])
+
+SRCS = [
+    "auxhelper.cc",
+    "dynamic_cast.cc",
+    "exception.cc",
+    "guard.cc",
+    "libelftc_dem_gnu3.c",
+    "memory.cc",
+    "stdexcept.cc",
+    "terminate.cc",
+    "typeinfo.cc",
+]
+
+[
+    cc_library(
+        name = "cxxrt" + suffix,
+        srcs = ["//contrib/libcxxrt:" + s for s in SRCS],
+        textual_hdrs = ["//contrib/libcxxrt:headers"],
+        copts = ["-w", "-isystem", "contrib/libcxxrt", "-nostdinc++"] + extra,
+        cxxopts = ["-std=gnu++17"],
+        alwayslink = True,
+        visibility = ["//visibility:public"],
+    )
+    for suffix, extra in [("", []), ("_so", ["-fPIC", "-DPIC"])]
+]
+
+genrule(
+    name = "version_map",
+    srcs = ["Version.map"],
+    outs = ["Version-64.map"],
+    cmd = "sed -e 's/%%NEW_DELETE_TYPE%%/long/' $(SRCS) > $@",
+)
+
+shared_object(
+    name = "libcxxrt.so.1",
+    soname = "libcxxrt.so.1",
+    deps = [":cxxrt_so"],
+    version_map = ":version_map",
+    shared_deps = ["//lib/libgcc_s:libgcc_s.so.1", "//lib/libc:libc.so.7"],
+)
+
+static_archive(name = "libcxxrt_a", out = "libcxxrt.a", deps = [":cxxrt"], visibility = ["//visibility:public"])

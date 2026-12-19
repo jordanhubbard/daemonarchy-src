@@ -1,0 +1,6 @@
+# Headers of LLVM libc that libc++ takes (lib/libc++ adds -isystem contrib/llvm-project/libc for charconv.cpp).
+filegroup(
+    name = "headers",
+    srcs = glob(["**/*.h", "**/*.inc"]),
+    visibility = ["//visibility:public"],
+)

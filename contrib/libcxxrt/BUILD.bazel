@@ -1,0 +1,11 @@
+# Sources and headers of libcxxrt, named by label from lib/libcxxrt and lib/libc++ (BAZEL-001).
+exports_files(
+    glob(["*.cc", "*.c", "*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "headers",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,94 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//lib/libc:libc.bzl", "shared_object", "symver_map")
+load("//lib/libcompiler_rt:compiler_rt.bzl", "CRT_COPTS", "CRT_HDRS", "CRT_SRCS")
+
+# lib/libgcc_s/Makefile, read by hand: SHLIB_NAME=libgcc_s.so.1, SHLIB_LDSCRIPT=libgcc_s.ldscript, MK_SSP=no, WARNS=2,
+# LDFLAGS -nodefaultlibs -Wl,-Bsymbolic, LIBADD=c compiler_rt. SRCS are the compiler-rt builtins of lib/libcompiler_rt/Makefile.inc,
+# the libunwind sources of lib/libgcc_eh/Makefile.inc (all with -fno-exceptions -funwind-tables; the C++ ones -fno-rtti) and nine
+# libm sources from lib/msun/src (s_fabs*, s_fmax*, s_logb*, s_scalbn*). CFLAGS add -I lib/libc/include, -I lib/libc/<cpu>,
+# -I lib/msun/src. Shared objects are compiled -fPIC -DPIC. The version script is Symbol.map and, on arm, arm/Symbol.map, else
+# SymbolDefault.map, joined with Versions.def. NEEDED libc.so.7, FLAGS SYMBOLIC, as installed.
+#   :libgcc_s.so.1   soname libgcc_s.so.1
+#   :libgcc_s.so     the /usr/lib/libgcc_s.so linker script (GROUP ( /lib/libgcc_s.so.1 /usr/lib/libgcc.a )), made from libgcc_s.ldscript
+
+exports_files(["Versions.def", "Symbol.map", "SymbolDefault.map", "libgcc_s.ldscript"], visibility = ["//visibility:public"])
+
+COPTS = CRT_COPTS + [
+    "-fPIC",
+    "-DPIC",
+    "-Icontrib/llvm-project/compiler-rt/lib/builtins",
+    "-Icontrib/llvm-project/libunwind/src",
+    "-Ilib/libc/include",
+    "-Ilib/msun/src",
+    "-D_LIBUNWIND_IS_NATIVE_ONLY",
+    "-D_LIBUNWIND_USE_FRAME_HEADER_CACHE",
+] + select({
+    "@platforms//cpu:x86_64": ["-Ilib/libc/amd64"],
+    "@platforms//cpu:aarch64": ["-Ilib/libc/aarch64"],
+})
+
+HDRS = CRT_HDRS + ["//lib/libc:include_hdrs", "//lib/libc:cpu_hdrs", "//lib/msun:libc_includes", "//contrib/llvm-project/libunwind:src_headers"]
+
+UNWIND = "//contrib/llvm-project/libunwind:src/"
+
+cc_library(
+    name = "gcc_s_crt",
+    srcs = CRT_SRCS + ["//lib/msun:libgcc_s_srcs"],
+    textual_hdrs = HDRS,
+    copts = COPTS,
+    alwayslink = True,
+)
+
+cc_library(
+    name = "gcc_s_eh",
+    srcs = [
+        "//contrib/llvm-project/compiler-rt/lib/builtins:gcc_personality_v0.c",
+        UNWIND + "Unwind-EHABI.cpp",
+        UNWIND + "Unwind-sjlj.c",
+        UNWIND + "UnwindLevel1.c",
+        UNWIND + "UnwindRegistersRestore.S",
+        UNWIND + "UnwindRegistersSave.S",
+        UNWIND + "libunwind.cpp",
+    ],
+    textual_hdrs = HDRS,
+    copts = COPTS,
+    conlyopts = ["-fno-exceptions", "-funwind-tables"],
+    cxxopts = ["-fno-exceptions", "-funwind-tables", "-fno-rtti"],
+    alwayslink = True,
+)
+
+# CFLAGS.UnwindLevel1-gcc-ext.c: -D_LIBUNWIND_SUPPORT_FRAME_APIS on amd64 only.
+cc_library(
+    name = "gcc_s_eh_ext",
+    srcs = [UNWIND + "UnwindLevel1-gcc-ext.c"],
+    textual_hdrs = HDRS,
+    copts = COPTS + ["-fno-exceptions", "-funwind-tables"] + select({
+        "@platforms//cpu:x86_64": ["-D_LIBUNWIND_SUPPORT_FRAME_APIS"],
+        "//conditions:default": [],
+    }),
+    alwayslink = True,
+)
+
+symver_map(
+    name = "gcc_s_version_map",
+    maps = ["Symbol.map", "SymbolDefault.map"],
+    version_def = "Versions.def",
+)
+
+shared_object(
+    name = "libgcc_s.so.1",
+    soname = "libgcc_s.so.1",
+    deps = [":gcc_s_crt", ":gcc_s_eh", ":gcc_s_eh_ext"],
+    version_map = ":gcc_s_version_map",
+    shared_deps = ["//lib/libc:libc.so.7"],
+    extra_inputs = ["//lib/libcompiler_rt:libcompiler_rt_a"],
+    linkopts = ["-Wl,-Bsymbolic", "$(location //lib/libcompiler_rt:libcompiler_rt_a)"],
+)
+
+genrule(
+    name = "libgcc_s_ldscript",
+    srcs = ["libgcc_s.ldscript"],
+    outs = ["libgcc_s.so"],
+    visibility = ["//visibility:public"],
+    cmd = "sed -e 's|@@SHLIB@@|/lib/libgcc_s.so.1|' -e 's|@@LIBDIR@@|/usr/lib|' $(SRCS) > $@",
+)

@@ -1,10 +1,10 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
-load("//build:lib.bzl", "shared_link")
+load("//lib/libc++:cxx.bzl", "cxx_link")
 
 # usr.sbin/pmc/Makefile, read by hand: PROG_CXX=pmc, no man page, CFLAGS+=-I lib/libpmcstat, CXXFLAGS -std=gnu++17 (CXXSTD of bsd.sys.mk), SRCS=pmc.c
 # pmc_util.c cmd_pmc_stat.c cmd_pmc_list.c cmd_pmc_filter.cc cmd_pmc_summary.cc cmd_pmc_frontend.cc cmd_pmc_record.cc cmd_pmc_info.cc display.cc
 # util.cc view.cc, LIBADD=pmc m util ncursesw pmcstat elf dwarf (pmcstat is the INTERNALLIB archive, linked in; the others shared, by path as
-# shipped). It is linked with the C++ driver: libc++ and libcxxrt are the build host's (no Bazel target).
+# shipped). It is linked with the C++ driver: libc++, libcxxrt, libm and libgcc_s are the tree's own (cxx_link, by path).
 _LIBS = [
     "//lib/libpmc:libpmc.so.5",
     "//lib/libutil:libutil.so.10",
@@ -47,7 +47,7 @@ cc_binary(
         "//lib/ncurses/ncurses:ncursesw_headers",
         "//lib/ncurses/tinfo:tinfow_headers",
     ],
-    linkopts = shared_link(_LIBS)[0] + ["-lc++", "-lm"],
-    additional_linker_inputs = shared_link(_LIBS)[1],
+    linkopts = cxx_link(_LIBS)[0],
+    additional_linker_inputs = cxx_link(_LIBS)[1],
     visibility = ["//visibility:public"],
 )

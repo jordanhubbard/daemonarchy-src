@@ -1,10 +1,12 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//lib/libc++:cxx.bzl", "cxx_link")
 
-# usr.bin/rs/Makefile: PROG_CXX=rs (rs.cc); no LIBADD. The Makefile links with ${CXX}, which adds -lc++ -lm; here linkopts do.
+# usr.bin/rs/Makefile: PROG_CXX=rs (rs.cc); no LIBADD. The Makefile links with ${CXX}, which adds -lc++ -lm; here cxx_link does, with the tree's own libc++, libcxxrt, libm and libgcc_s by path.
 
 cc_binary(
     name = "rs",
     srcs = ["rs.cc"],
-    linkopts = ["-lc++", "-lm"],
+    linkopts = cxx_link()[0],
+    additional_linker_inputs = cxx_link()[1],
     visibility = ["//visibility:public"],
 )

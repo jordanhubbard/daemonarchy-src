@@ -113,7 +113,8 @@ shared_object(
     soname = "libsys.so.7",
     deps = [":sys"],
     version_map = ":sys_version_map",
-    linkopts = ["-Wl,-Bsymbolic", "-lcompiler_rt"],
+    extra_inputs = ["//lib/libcompiler_rt:libcompiler_rt_a"],
+    linkopts = ["-Wl,-Bsymbolic", "$(location //lib/libcompiler_rt:libcompiler_rt_a)"],
 )
 
 

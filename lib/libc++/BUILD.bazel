@@ -1,0 +1,196 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//lib/libc:libc.bzl", "static_archive")
+
+# lib/libc++/Makefile, read by hand: LIB=c++, SHLIB_MAJOR=1, SHLIBDIR=/lib, SHLIB_LDSCRIPT=libc++.ldscript, LIBADD=cxxrt, WARNS=0,
+# C++ standard c++23 (clang), no VERSION_MAP. SRCS are the 55 libcxx/src files below. CFLAGS: -isystem libcxx/src, this directory
+# (__config_site), libcxx/include and contrib/libcxxrt, -nostdinc++ -D_LIBCPP_BUILDING_LIBRARY -D_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER
+# -D_LIBCPP_REMOVE_TRANSITIVE_INCLUDES -DLIBCXXRT -fdata-sections -ffunction-sections -fno-semantic-interposition
+# -fvisibility-inlines-hidden -fvisibility=hidden; charconv.cpp adds -isystem contrib/llvm-project/libc. Shared objects are
+# compiled -fPIC -DPIC. libc++.a also holds the nine libcxxrt sources, compiled with these flags (STATICOBJS cxxrt_*.o).
+# Linked as installed: NEEDED libcxxrt.so.1, libgcc_s.so.1, libc.so.7, no default libraries.
+#   :libc++.so.1    soname libc++.so.1
+#   :libc++.so      the /usr/lib/libc++.so linker script (GROUP ( /lib/libc++.so.1 /usr/lib/libcxxrt.so )), from libc++.ldscript
+#   :libc++_a       libc++.a (with the cxxrt objects)
+#   :headers        the C++ header tree installed under /usr/include/c++/v1 (libcxx/include plus __assertion_handler,
+#                   __config_site, libcxx.imp and module.modulemap from this directory, and cxxabi.h from libcxxrt)
+# cxx.bzl has the linker options and inputs C++ programs use to link these libraries (and libm, libgcc_s) by path.
+
+exports_files(
+    ["__assertion_handler", "__config_site", "libcxx.imp", "module.modulemap", "libc++.ldscript", "cxx.bzl"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "local_headers",
+    srcs = ["__assertion_handler", "__config_site", "libcxx.imp", "module.modulemap"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "headers",
+    srcs = [
+        ":local_headers",
+        "//contrib/llvm-project/libcxx:headers",
+        "//contrib/libcxxrt:cxxabi.h",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+SRCS = [
+    "algorithm.cpp",
+    "any.cpp",
+    "atomic.cpp",
+    "barrier.cpp",
+    "bind.cpp",
+    "call_once.cpp",
+    "charconv.cpp",
+    "chrono.cpp",
+    "condition_variable.cpp",
+    "condition_variable_destructor.cpp",
+    "error_category.cpp",
+    "exception.cpp",
+    "expected.cpp",
+    "filesystem/directory_entry.cpp",
+    "filesystem/directory_iterator.cpp",
+    "filesystem/filesystem_clock.cpp",
+    "filesystem/filesystem_error.cpp",
+    "filesystem/int128_builtins.cpp",
+    "filesystem/operations.cpp",
+    "filesystem/path.cpp",
+    "fstream.cpp",
+    "functional.cpp",
+    "future.cpp",
+    "hash.cpp",
+    "ios.cpp",
+    "ios.instantiations.cpp",
+    "iostream.cpp",
+    "locale.cpp",
+    "memory.cpp",
+    "memory_resource.cpp",
+    "mutex.cpp",
+    "mutex_destructor.cpp",
+    "new.cpp",
+    "new_handler.cpp",
+    "new_helpers.cpp",
+    "optional.cpp",
+    "ostream.cpp",
+    "print.cpp",
+    "random.cpp",
+    "random_shuffle.cpp",
+    "regex.cpp",
+    "ryu/d2fixed.cpp",
+    "ryu/d2s.cpp",
+    "ryu/f2s.cpp",
+    "shared_mutex.cpp",
+    "stdexcept.cpp",
+    "string.cpp",
+    "strstream.cpp",
+    "system_error.cpp",
+    "thread.cpp",
+    "typeinfo.cpp",
+    "valarray.cpp",
+    "variant.cpp",
+    "vector.cpp",
+    "verbose_abort.cpp",
+]
+
+CXXRT_SRCS = [
+    "auxhelper.cc",
+    "dynamic_cast.cc",
+    "exception.cc",
+    "guard.cc",
+    "libelftc_dem_gnu3.c",
+    "memory.cc",
+    "stdexcept.cc",
+    "terminate.cc",
+    "typeinfo.cc",
+]
+
+COPTS = [
+    "-w",
+    "-Wno-init-priority-reserved",
+    "-isystem", "contrib/llvm-project/libcxx/src",
+    "-isystem", "lib/libc++",
+    "-isystem", "contrib/llvm-project/libcxx/include",
+    "-isystem", "contrib/libcxxrt",
+    "-nostdinc++",
+    "-D_LIBCPP_BUILDING_LIBRARY",
+    "-D_LIBCPP_HAS_NO_PRAGMA_SYSTEM_HEADER",
+    "-D_LIBCPP_REMOVE_TRANSITIVE_INCLUDES",
+    "-DLIBCXXRT",
+    "-fdata-sections",
+    "-ffunction-sections",
+    "-fno-semantic-interposition",
+    "-fvisibility-inlines-hidden",
+    "-fvisibility=hidden",
+]
+
+HDRS = [
+    ":headers",
+    "//contrib/llvm-project/libcxx:src_headers",
+    "//contrib/llvm-project/libc:headers",
+]
+
+[
+    [
+        cc_library(
+            name = "cxx" + suffix,
+            srcs = ["//contrib/llvm-project/libcxx:src/" + s for s in SRCS if s != "charconv.cpp"],
+            textual_hdrs = HDRS,
+            copts = COPTS + extra,
+            cxxopts = ["-std=c++23"],
+            alwayslink = True,
+        ),
+        # CFLAGS.charconv.cpp: -isystem contrib/llvm-project/libc.
+        cc_library(
+            name = "cxx_charconv" + suffix,
+            srcs = ["//contrib/llvm-project/libcxx:src/charconv.cpp"],
+            textual_hdrs = HDRS,
+            copts = COPTS + extra + ["-isystem", "contrib/llvm-project/libc"],
+            cxxopts = ["-std=c++23"],
+            alwayslink = True,
+        ),
+    ]
+    for suffix, extra in [("", []), ("_so", ["-fPIC", "-DPIC"])]
+]
+
+# STATICOBJS: the libcxxrt objects that go into libc++.a only.
+cc_library(
+    name = "cxx_cxxrt",
+    srcs = ["//contrib/libcxxrt:" + s for s in CXXRT_SRCS],
+    textual_hdrs = HDRS + ["//contrib/libcxxrt:headers"],
+    copts = COPTS,
+    cxxopts = ["-std=c++23"],
+    alwayslink = True,
+)
+
+cc_binary(
+    name = "libc++.so.1",
+    linkshared = True,
+    features = ["-freebsd_link_flags"],
+    linkopts = [
+        "-Wl,-soname,libc++.so.1",
+        "-Wl,-z,relro",
+        "-nodefaultlibs",
+        "-Wl,$(location //lib/libcxxrt:libcxxrt.so.1)",
+        "-Wl,$(location //lib/libgcc_s:libgcc_s.so.1)",
+        "-Wl,$(location //lib/libc:libc.so.7)",
+    ],
+    additional_linker_inputs = [
+        "//lib/libcxxrt:libcxxrt.so.1",
+        "//lib/libgcc_s:libgcc_s.so.1",
+        "//lib/libc:libc.so.7",
+    ],
+    deps = [":cxx_so", ":cxx_charconv_so"],
+    visibility = ["//visibility:public"],
+)
+
+static_archive(name = "libc++_a", out = "libc++.a", deps = [":cxx", ":cxx_charconv", ":cxx_cxxrt"], visibility = ["//visibility:public"])
+
+genrule(
+    name = "libcxx_ldscript",
+    srcs = ["libc++.ldscript"],
+    outs = ["libc++.so"],
+    cmd = "sed -e 's|@@SHLIB@@|/lib/libc++.so.1|' -e 's|@@LIBDIR@@|/usr/lib|' $(SRCS) > $@",
+    visibility = ["//visibility:public"],
+)
