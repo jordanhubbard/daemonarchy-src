@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/ipfwpcap/Makefile: PROG=ipfwpcap, SRCS=ipfwpcap.c, CFLAGS+=-I contrib/libpcap (//contrib/libpcap:headers, not :pcap_headers, which would add the -l of the OFED libraries), LIBADD=pcap (linked shared by path,
+# as shipped).
+_LIBS = ["//lib/libpcap:libpcap.so.8"]
+
+cc_binary(
+    name = "ipfwpcap",
+    srcs = ["ipfwpcap.c"],
+    deps = ["//contrib/libpcap:headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
