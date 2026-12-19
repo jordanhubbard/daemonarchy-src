@@ -1,0 +1,11 @@
+# Headers of OpenZFS that lib/libprocstat's zfs.c compiles against (include paths of its Makefile).
+filegroup(
+    name = "procstat_hdrs",
+    srcs = glob([
+        "include/**/*.h",
+        "lib/libzpool/include/**/*.h",
+        "lib/libspl/include/**/*.h",
+        "module/icp/include/**/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)

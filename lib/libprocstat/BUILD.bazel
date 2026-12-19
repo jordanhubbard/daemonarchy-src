@@ -1,0 +1,80 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//lib/libz:zl.bzl", "freebsd_lib_ex")
+
+# lib/libprocstat/Makefile, read by hand: SHLIB_MAJOR=1, SRCS cd9660.c common_kvm.c core.c libprocstat.c
+# libprocstat_compat.c msdosfs.c smbfs.c udf.c, and zfs.c (MK_CDDL is on by default: -DLIBPROCSTAT_ZFS and the
+# OpenZFS include paths of the Makefile for zfs.c only); CFLAGS -I. -D_KVM_VNODE; LIBADD elf kvm util, linked shared
+# by path; Symbol.map with libc's Versions.def.
+cc_library(
+    name = "zfs_obj",
+    srcs = [
+        "zfs.c",
+        "common_kvm.h",
+        "libprocstat.h",
+        "libprocstat_internal.h",
+        "core.h",
+        "//sys/contrib/openzfs:procstat_hdrs",
+        "//sys/modules/zfs:hdrs",
+    ],
+    copts = [
+        "-Ilib/libprocstat",
+        "-D_KVM_VNODE",
+        "-DLIBPROCSTAT_ZFS",
+        "-DIN_BASE",
+        "-DHAVE_ISSETUGID",
+        "-DZFS_DEBUG",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libzpool/include",
+        "-Isys/contrib/openzfs/lib/libspl/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/contrib/openzfs/include/os/freebsd/zfs",
+        "-Isys/contrib/openzfs/module/icp/include",
+        "-Isys",
+        "-Isys/modules/zfs",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+        "-Wno-cast-qual",
+    ],
+    deps = [
+        "//lib/libkvm:kvm_headers",
+        "//lib/libelf:elf_headers",
+        "//lib/libutil:util_headers",
+    ],
+    alwayslink = True,
+)
+
+freebsd_lib_ex(
+    name = "procstat",
+    shlib_major = 1,
+    srcs = [
+        "cd9660.c",
+        "common_kvm.c",
+        "core.c",
+        "libprocstat.c",
+        "libprocstat_compat.c",
+        "msdosfs.c",
+        "smbfs.c",
+        "udf.c",
+    ],
+    hdrs = [
+        "common_kvm.h",
+        "core.h",
+        "libprocstat.h",
+        "libprocstat_internal.h",
+    ],
+    copts = ["-Ilib/libprocstat", "-D_KVM_VNODE", "-DLIBPROCSTAT_ZFS"],
+    obj_deps = [":zfs_obj"],
+    deps = [
+        "//lib/libkvm:kvm_headers",
+        "//lib/libelf:elf_headers",
+        "//lib/libutil:util_headers",
+    ],
+    shared_deps = [
+        "//lib/libelf:libelf.so.2",
+        "//lib/libkvm:libkvm.so.7",
+        "//lib/libutil:libutil.so.10",
+    ],
+    symbol_map = "Symbol.map",
+)

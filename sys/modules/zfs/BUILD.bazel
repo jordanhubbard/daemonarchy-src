@@ -1,0 +1,10 @@
+exports_files(
+    ["zfs_config.h", "static_ccompile.h", "zfs_gitrev.h"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "hdrs",
+    srcs = glob(["*.h"]),
+    visibility = ["//visibility:public"],
+)

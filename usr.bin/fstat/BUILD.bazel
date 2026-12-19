@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/fstat/Makefile, read by hand: PROG=fstat, SRCS=fstat.c fuser.c main.c, LIBADD=procstat (linked shared by
+# path, as shipped). fuser is a link to fstat, chosen by argv[0].
+_LIBS = ["//lib/libprocstat:libprocstat.so.1"]
+
+cc_binary(
+    name = "fstat",
+    srcs = [
+        "functions.h",
+        "fstat.c",
+        "fuser.c",
+        "main.c",
+    ],
+    deps = ["//lib/libprocstat:procstat_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
