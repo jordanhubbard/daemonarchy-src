@@ -1,0 +1,46 @@
+load("//lib/libz:zl.bzl", "freebsd_lib_ex")
+
+# lib/libfetch/Makefile, read by hand: LIB=fetch, SHLIB_MAJOR=6, SRCS=fetch.c common.c ftp.c http.c file.c ftperr.h
+# httperr.h (the two headers are made from ftp.errors and http.errors by the Makefile's own shell loop, repeated in
+# the genrules); CFLAGS -I. -DINET6 -DWITH_SSL -DFTP_COMBINE_CWDS (MK_INET6_SUPPORT and MK_OPENSSL on by default);
+# LIBADD ssl crypto md, linked shared by path as shipped. No symbol map. The OpenSSL headers are the build host's
+# /usr/include, as in the Makefile.
+[
+    genrule(
+        name = "gen_%serr_h" % p,
+        srcs = ["%s.errors" % p],
+        outs = ["%serr.h" % p],
+        cmd = "{ echo 'static struct fetcherr %s_errlist[] = {'; grep -v '^#' $< | sort | " % p +
+              "while read NUM CAT STRING; do echo \"    { $$NUM, FETCH_$$CAT, \\\"$$STRING\\\" },\"; done; " +
+              "echo '    { -1, FETCH_UNKNOWN, \"Unknown %s error\" }'; echo '};'; } > $@" % p.upper(),
+    )
+    for p in ["ftp", "http"]
+]
+
+freebsd_lib_ex(
+    name = "fetch",
+    shlib_major = 6,
+    srcs = [
+        "common.c",
+        "fetch.c",
+        "file.c",
+        "ftp.c",
+        "http.c",
+        ":gen_ftperr_h",
+        ":gen_httperr_h",
+    ],
+    hdrs = [
+        "common.h",
+        "fetch.h",
+    ],
+    copts = [
+        "-DINET6",
+        "-DWITH_SSL",
+        "-DFTP_COMBINE_CWDS",
+    ],
+    shared_deps = [
+        "//secure/lib/libssl:libssl.so.35",
+        "//secure/lib/libcrypto:libcrypto.so.35",
+        "//lib/libmd:libmd.so.7",
+    ],
+)
