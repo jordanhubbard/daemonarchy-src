@@ -1,0 +1,8 @@
+# Sources and headers of libfido2 that lib/libfido2 and secure/libexec/ssh-sk-helper build (Daemonarchy 1.7 BAZEL-001).
+exports_files(glob(["src/*.c", "openbsd-compat/*.c"]))
+
+filegroup(
+    name = "headers",
+    srcs = glob(["src/**/*.h", "openbsd-compat/*.h"]),
+    visibility = ["//visibility:public"],
+)
