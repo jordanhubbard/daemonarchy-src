@@ -1,0 +1,29 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.sbin/unbound/checkconf/Makefile, read by hand (Makefile.inc: MK_WERROR=no, NO_WTHREAD_SAFETY): PROG=local-unbound-checkconf,
+# CFLAGS+=-I contrib/unbound -I contrib/ldns -I lib/libunbound; the libraries named in LIBADD are linked by path as shipped.
+_LIBS = [
+    "//lib/libunbound:libprivateunbound.so.5",
+    "//lib/libthr:libthr.so.3",
+]
+
+cc_binary(
+    name = "local-unbound-checkconf",
+    srcs = [
+        "//contrib/unbound:util/ub_event.c",
+        "//contrib/unbound:smallapp/unbound-checkconf.c",
+        "//contrib/unbound:smallapp/worker_cb.c",
+    ],
+    copts = [
+        "-Icontrib/unbound",
+        "-Icontrib/ldns",
+        "-Ilib/libunbound",
+    ],
+    deps = [
+        "//lib/libunbound:unbound_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

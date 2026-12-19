@@ -1,0 +1,7 @@
+# usr.sbin/unbound/setup/Makefile: SCRIPTS=local-unbound-setup.sh (installed as local-unbound-setup), no man page.
+# A script has no build step.
+filegroup(
+    name = "local-unbound-setup",
+    srcs = ["local-unbound-setup.sh"],
+    visibility = ["//visibility:public"],
+)
