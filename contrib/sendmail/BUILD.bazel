@@ -1,0 +1,6 @@
+# The sendmail configuration tree that share/sendmail installs as it is in /usr/share/sendmail/cf.
+filegroup(
+    name = "cf",
+    srcs = glob(["cf/**"]),
+    visibility = ["//visibility:public"],
+)

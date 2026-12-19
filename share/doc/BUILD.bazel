@@ -1,0 +1,12 @@
+# share/doc/*/Makefile: documents installed as they are in /usr/share/doc (the roff documents are formatted at install time elsewhere).
+filegroup(
+    name = "doc",
+    srcs = glob(
+        ["**"],
+        exclude = [
+            "**/Makefile*",
+            "**/BUILD.bazel",
+        ],
+    ),
+    visibility = ["//visibility:public"],
+)

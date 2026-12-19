@@ -1,0 +1,12 @@
+# share/termcap/Makefile: termcap.db: termcap = `cap_mkdb -l -f termcap termcap` (CAP_MKDB_ENDIAN from bsd.endian.mk: -l for
+# little-endian CPUs, which both amd64 and aarch64 are). FILES = termcap termcap.db, installed in /usr/share/misc.
+exports_files(["termcap"])
+
+genrule(
+    name = "termcap_db",
+    srcs = ["termcap"],
+    outs = ["termcap.db"],
+    cmd = "cp $< termcap && $(location //usr.bin/cap_mkdb:cap_mkdb) -l -f termcap termcap && cp termcap.db $@",
+    tools = ["//usr.bin/cap_mkdb:cap_mkdb"],
+    visibility = ["//visibility:public"],
+)

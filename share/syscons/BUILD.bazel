@@ -1,0 +1,53 @@
+# share/syscons/{fonts,keymaps}/Makefile install their files as they are in /usr/share/syscons/{fonts,keymaps}.
+# share/syscons/scrnmaps/Makefile compiles mkscrfil.c once per map with -DFIL=\"<map>\", runs it (X.tmp) and writes
+# `uuencode X.tmp X > X.scm`; the host uuencode is used (no native rule yet).
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+_SCRMAPS = [
+    "armscii8-2haik8",
+    "iso-8859-1_to_cp437",
+    "iso-8859-4_for_vga9",
+    "iso-8859-7_to_cp437",
+    "koi8-r2cp866",
+    "koi8-u2cp866u",
+    "us-ascii_to_cp437",
+]
+
+[cc_library(
+    name = "map_" + m,
+    textual_hdrs = ["scrnmaps/" + m],
+    includes = ["scrnmaps"],
+) for m in _SCRMAPS]
+
+[cc_binary(
+    name = "mkscrfil_" + m,
+    srcs = ["scrnmaps/mkscrfil.c"],
+    deps = [":map_" + m],
+    local_defines = ["FIL=\\\"%s\\\"" % m],
+) for m in _SCRMAPS]
+
+[genrule(
+    name = "scrnmap_" + m,
+    srcs = [],
+    outs = ["scrnmaps/%s.scm" % m],
+    cmd = "$(location :mkscrfil_%s) m.tmp && /usr/bin/uuencode m.tmp %s > $@" % (m, m),
+    tools = [":mkscrfil_" + m],
+) for m in _SCRMAPS]
+
+filegroup(
+    name = "scrnmaps",
+    srcs = [":scrnmap_" + m for m in _SCRMAPS],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "fonts",
+    srcs = glob(["fonts/*.fnt"]) + ["fonts/INDEX.fonts"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "keymaps",
+    srcs = glob(["keymaps/*.kbd"]) + ["keymaps/INDEX.keymaps"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,5 @@
+# Bitmap fonts that share/vt/fonts converts with vtfontcvt (its Makefile has .PATH of contrib/spleen).
+exports_files(
+    glob(["*.bdf"]),
+    visibility = ["//visibility:public"],
+)

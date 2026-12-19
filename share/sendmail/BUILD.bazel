@@ -1,0 +1,6 @@
+# share/sendmail/Makefile: `copies` installs every file of contrib/sendmail/cf (found with find -s -L) as it is in /usr/share/sendmail/cf.
+alias(
+    name = "sendmail",
+    actual = "//contrib/sendmail:cf",
+    visibility = ["//visibility:public"],
+)

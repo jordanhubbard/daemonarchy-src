@@ -1,0 +1,24 @@
+# share/misc/Makefile: FILES installed as they are in /usr/share/misc (usbdevs, from sys/dev/usb, and init.ee, from contrib/ee, are not here).
+filegroup(
+    name = "misc",
+    srcs = [
+        "ascii",
+        "birthtoken",
+        "bsd-family-tree",
+        "committers-doc.dot",
+        "committers-ports.dot",
+        "committers-src.dot",
+        "flowers",
+        "iso3166",
+        "iso639",
+        "latin1",
+        "mdoc.template",
+        "operator",
+        "organization.dot",
+        "pci_vendors",
+        "scsi_modes",
+        "usb_vendors",
+        "usb_hid_usages",
+    ],
+    visibility = ["//visibility:public"],
+)

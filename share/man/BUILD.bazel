@@ -1,0 +1,30 @@
+# share/man/man*/Makefile install the manual pages as they are (the .gz compression and the mandoc.db index are made at install time).
+# man4 also has one directory per CPU (man4.i386, man4.aarch64, ...) that its Makefile installs only for that CPU: separate filegroups.
+_ARCHS = [
+    "aarch64",
+    "arm",
+    "i386",
+    "powerpc",
+]
+
+filegroup(
+    name = "man",
+    srcs = glob(
+        ["man*/**"],
+        exclude = [
+            "**/Makefile*",
+            "**/BUILD.bazel",
+            "man4/man4.*/**",
+        ],
+    ),
+    visibility = ["//visibility:public"],
+)
+
+[filegroup(
+    name = "man4_" + a,
+    srcs = glob(
+        ["man4/man4.%s/**" % a],
+        exclude = ["**/Makefile*"],
+    ),
+    visibility = ["//visibility:public"],
+) for a in _ARCHS]

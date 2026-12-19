@@ -1,0 +1,6 @@
+# share/snmp/mibs/Makefile: FREEBSD-MIB.txt installed as it is in /usr/share/snmp/mibs.
+filegroup(
+    name = "mibs",
+    srcs = ["mibs/FREEBSD-MIB.txt"],
+    visibility = ["//visibility:public"],
+)

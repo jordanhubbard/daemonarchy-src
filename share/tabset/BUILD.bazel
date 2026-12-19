@@ -1,0 +1,36 @@
+# share/tabset/Makefile: each FILE is `uudecode < X.uu`. uudecode has no native rule yet, so the host's is used (like lex and yacc).
+_TABSETS = [
+    "3101",
+    "9837",
+    "aa",
+    "aed512",
+    "beehive",
+    "diablo",
+    "dtc382",
+    "hp700-wy",
+    "ibm3101",
+    "std",
+    "stdcrt",
+    "tandem653",
+    "teleray",
+    "vt100",
+    "vt100-w",
+    "wyse-adds",
+    "xerox1720",
+    "xerox1730",
+    "xerox1730-lm",
+    "zenith29",
+]
+
+[genrule(
+    name = "tabset_" + f,
+    srcs = [f + ".uu"],
+    outs = [f],
+    cmd = "/usr/bin/uudecode -o $@ < $<",
+) for f in _TABSETS]
+
+filegroup(
+    name = "tabset",
+    srcs = [":tabset_" + f for f in _TABSETS],
+    visibility = ["//visibility:public"],
+)
