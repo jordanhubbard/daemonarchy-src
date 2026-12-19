@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# sbin/umbctl/Makefile: PROG=umbctl, CFLAGS+=-I${SRCTOP}/sys/dev/usb/net (mbim.h, if_umbreg.h), no LIBADD.
+cc_binary(
+    name = "umbctl",
+    srcs = [
+        "umbctl.c",
+        "//sys/dev/usb/net:if_umbreg.h",
+        "//sys/dev/usb/net:mbim.h",
+    ],
+    copts = ["-Isys/dev/usb/net"],
+    visibility = ["//visibility:public"],
+)

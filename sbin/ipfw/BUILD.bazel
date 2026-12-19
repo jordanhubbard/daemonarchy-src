@@ -1,0 +1,39 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/ipfw/Makefile: SRCS=ipfw2.c dummynet.c ipv6.c main.c nat.c tables.c nat64clat.c nat64lsn.c nat64stl.c
+# nptv6.c, plus altq.c with -DPF (MK_PF on). LIBADD=jail util, linked shared by path as shipped. The dnctl
+# link (LINKS) is an install-time hard link. CWARNFLAGS+=-Wno-cast-align.
+_LIBS = [
+    "//lib/libjail:libjail.so.1",
+    "//lib/libutil:libutil.so.10",
+]
+
+cc_binary(
+    name = "ipfw",
+    srcs = [
+        "altq.c",
+        "dummynet.c",
+        "ipfw2.c",
+        "ipfw2.h",
+        "ipv6.c",
+        "main.c",
+        "nat.c",
+        "nat64clat.c",
+        "nat64lsn.c",
+        "nat64stl.c",
+        "nptv6.c",
+        "tables.c",
+    ],
+    copts = [
+        "-DPF",
+        "-Wno-cast-align",
+    ],
+    deps = [
+        "//lib/libjail:jail_headers",
+        "//lib/libutil:util_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

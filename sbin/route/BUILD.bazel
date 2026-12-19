@@ -1,0 +1,35 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/route/Makefile: SRCS=route.c keywords.h route_netlink.c, CFLAGS+=-DNS -DINET -DINET6 -DJAIL -I.,
+# LIBADD=jail (shared by path as shipped). keywords.h is made from the keywords file with the awk program in
+# the Makefile.
+_LIBS = ["//lib/libjail:libjail.so.1"]
+
+genrule(
+    name = "keywords_h",
+    srcs = ["keywords"],
+    outs = ["keywords.h"],
+    cmd = "LC_ALL=C awk '!/^#|^$$/ { printf \"#define\\tK_%s\\t%d\\n\\t{\\\"%s\\\", K_%s},\\n\", toupper($$1), ++L, $$1, toupper($$1); }' < $(location keywords) > $@",
+)
+
+cc_binary(
+    name = "route",
+    srcs = [
+        "route.c",
+        "route_netlink.c",
+        ":keywords_h",
+    ],
+    copts = [
+        "-DNS",
+        "-DINET",
+        "-DINET6",
+        "-DJAIL",
+        "-I.",
+    ],
+    includes = ["."],
+    deps = ["//lib/libjail:jail_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

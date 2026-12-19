@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sbin/routed/rtquery/Makefile: SRCS=rtquery.c, LIBADD=md (shared by path as shipped), NO_WARRAY_BOUNDS.
+_LIBS = ["//lib/libmd:libmd.so.7"]
+
+cc_binary(
+    name = "rtquery",
+    srcs = ["rtquery.c"],
+    copts = ["-Wno-array-bounds"],
+    deps = ["//lib/libmd:md_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

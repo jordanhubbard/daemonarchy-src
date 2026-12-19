@@ -1,0 +1,2 @@
+# sbin/ggate/shared: ggate.c and ggate.h are on .PATH of ggatec, ggated and ggatel.
+exports_files(["ggate.c", "ggate.h"])
