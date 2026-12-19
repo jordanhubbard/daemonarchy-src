@@ -1,0 +1,12 @@
+# Sources and headers of lib9p, named by label from lib/lib9p.
+exports_files(
+    glob([
+        "*.c",
+        "*.h",
+        "backend/*.c",
+        "backend/*.h",
+        "transport/*.c",
+        "transport/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)

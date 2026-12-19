@@ -2,6 +2,7 @@
 exports_files(
     glob([
         "libbsm/*.c",
+        "libauditd/*.c",
         "bin/praudit/*.c",
         "bsm/*.h",
         "compat/*.h",

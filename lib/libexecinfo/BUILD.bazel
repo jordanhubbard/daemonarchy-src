@@ -1,0 +1,20 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libexecinfo/Makefile: SHLIB_MAJOR=1, SRCS=backtrace.c symtab.c unwind.c from contrib/libexecinfo,
+# CFLAGS+=-I contrib/llvm-project/libunwind/include (unwind.h comes from the host's installed copy of the same header),
+# LIBADD=elf (libelf.so.2, shared by path). The tests/ subdirectory is not built. No symbol map.
+freebsd_lib(
+    name = "execinfo",
+    shlib_major = 1,
+    srcs = [
+        "//contrib/libexecinfo:backtrace.c",
+        "//contrib/libexecinfo:symtab.c",
+        "//contrib/libexecinfo:unwind.c",
+    ],
+    hdrs = [
+        "//contrib/libexecinfo:execinfo.h",
+        "//contrib/libexecinfo:symtab.h",
+    ],
+    includes = ["../../contrib/libexecinfo"],
+    shared_deps = ["//lib/libelf:libelf.so.2"],
+)

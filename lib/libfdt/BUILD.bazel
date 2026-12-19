@@ -1,0 +1,27 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libfdt/Makefile: INTERNALLIB (a static archive only), the nine fdt*.c files of sys/contrib/libfdt (.PATH),
+# CFLAGS+=-I sys/contrib/libfdt, WARNS?=2.
+freebsd_lib(
+    name = "fdt",
+    shlib_major = None,
+    srcs = ["//sys:contrib/libfdt/" + f + ".c" for f in [
+        "fdt",
+        "fdt_addresses",
+        "fdt_empty_tree",
+        "fdt_overlay",
+        "fdt_ro",
+        "fdt_rw",
+        "fdt_strerror",
+        "fdt_sw",
+        "fdt_wip",
+    ]],
+    hdrs = [
+        "//sys:contrib/libfdt/fdt.h",
+        "//sys:contrib/libfdt/libfdt.h",
+        "//sys:contrib/libfdt/libfdt_env.h",
+        "//sys:contrib/libfdt/libfdt_internal.h",
+    ],
+    copts = ["-Isys/contrib/libfdt"],
+    includes = ["../../sys/contrib/libfdt"],
+)

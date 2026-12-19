@@ -1,0 +1,10 @@
+# Sources and headers of the Blocks runtime, named by label from lib/libblocksruntime.
+exports_files(
+    [
+        "Block.h",
+        "Block_private.h",
+        "data.c",
+        "runtime.c",
+    ],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,9 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libssp_nonshared/Makefile: LIB=ssp_nonshared, NO_PIC (a static archive only), SRCS=libssp_nonshared.c, CFLAGS+=-fPIC.
+freebsd_lib(
+    name = "ssp_nonshared",
+    shlib_major = None,
+    srcs = ["libssp_nonshared.c"],
+    copts = ["-fPIC"],
+)

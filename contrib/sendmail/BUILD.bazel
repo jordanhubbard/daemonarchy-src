@@ -4,3 +4,6 @@ filegroup(
     srcs = glob(["cf/**"]),
     visibility = ["//visibility:public"],
 )
+
+# lib/libmilter compiles these.
+exports_files(glob(["libmilter/*.c", "libmilter/*.h"]))

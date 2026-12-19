@@ -1,0 +1,30 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libsamplerate/Makefile: PRIVATELIB (libprivatesamplerate), SHLIB_MAJOR defaults to 5, SRCS=samplerate.c
+# src_linear.c src_sinc.c src_zoh.c from contrib/libsamplerate, CFLAGS+=-DENABLE_SINC_{BEST,MEDIUM,FAST}_CONVERTER
+# -I contrib/libsamplerate. No LIBADD.
+freebsd_lib(
+    name = "samplerate",
+    shlib_major = 5,
+    srcs = [
+        "//contrib/libsamplerate:samplerate.c",
+        "//contrib/libsamplerate:src_linear.c",
+        "//contrib/libsamplerate:src_sinc.c",
+        "//contrib/libsamplerate:src_zoh.c",
+    ],
+    hdrs = [
+        "//contrib/libsamplerate:common.h",
+        "//contrib/libsamplerate:fastest_coeffs.h",
+        "//contrib/libsamplerate:high_qual_coeffs.h",
+        "//contrib/libsamplerate:mid_qual_coeffs.h",
+        "//contrib/libsamplerate:samplerate.h",
+    ],
+    copts = [
+        "-DENABLE_SINC_BEST_CONVERTER",
+        "-DENABLE_SINC_MEDIUM_CONVERTER",
+        "-DENABLE_SINC_FAST_CONVERTER",
+        "-Icontrib/libsamplerate",
+    ],
+    includes = ["../../contrib/libsamplerate"],
+    so_stem = "privatesamplerate",
+)
