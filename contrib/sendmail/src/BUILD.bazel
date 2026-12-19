@@ -7,3 +7,6 @@ cc_library(
     includes = ["."],
     visibility = ["//visibility:public"],
 )
+
+# The sources usr.sbin/sendmail builds (its Makefile has .PATH: contrib/sendmail/src).
+exports_files(glob(["*.c"]))
