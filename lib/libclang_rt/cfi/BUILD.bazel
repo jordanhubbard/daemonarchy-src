@@ -1,0 +1,41 @@
+load("//lib/libclang_rt:crt.bzl", "crt_archive")
+
+# lib/libclang_rt/cfi/Makefile, read by hand: clang_rt.cfi-<arch>, SRCS the 31 files below of contrib/llvm-project/compiler-rt/lib (.PATH), flags of lib/libclang_rt/Makefile.inc.
+# FILES cfi/cfi_ignorelist.txt is installed under /usr/lib/clang/21/share and is not built here.
+crt_archive(
+    name = "cfi",
+    srcs = [
+        "cfi/cfi.cpp",
+        "interception/interception_linux.cpp",
+        "interception/interception_type_test.cpp",
+        "sanitizer_common/sanitizer_allocator.cpp",
+        "sanitizer_common/sanitizer_allocator_checks.cpp",
+        "sanitizer_common/sanitizer_common.cpp",
+        "sanitizer_common/sanitizer_common_libcdep.cpp",
+        "sanitizer_common/sanitizer_deadlock_detector1.cpp",
+        "sanitizer_common/sanitizer_dl.cpp",
+        "sanitizer_common/sanitizer_errno.cpp",
+        "sanitizer_common/sanitizer_file.cpp",
+        "sanitizer_common/sanitizer_flag_parser.cpp",
+        "sanitizer_common/sanitizer_flags.cpp",
+        "sanitizer_common/sanitizer_libc.cpp",
+        "sanitizer_common/sanitizer_libignore.cpp",
+        "sanitizer_common/sanitizer_linux.cpp",
+        "sanitizer_common/sanitizer_linux_libcdep.cpp",
+        "sanitizer_common/sanitizer_mutex.cpp",
+        "sanitizer_common/sanitizer_platform_limits_freebsd.cpp",
+        "sanitizer_common/sanitizer_posix.cpp",
+        "sanitizer_common/sanitizer_posix_libcdep.cpp",
+        "sanitizer_common/sanitizer_printf.cpp",
+        "sanitizer_common/sanitizer_procmaps_bsd.cpp",
+        "sanitizer_common/sanitizer_procmaps_common.cpp",
+        "sanitizer_common/sanitizer_range.cpp",
+        "sanitizer_common/sanitizer_suppressions.cpp",
+        "sanitizer_common/sanitizer_termination.cpp",
+        "sanitizer_common/sanitizer_thread_arg_retval.cpp",
+        "sanitizer_common/sanitizer_thread_registry.cpp",
+        "sanitizer_common/sanitizer_tls_get_addr.cpp",
+        "sanitizer_common/sanitizer_type_traits.cpp",
+    ],
+    archs = ['x86_64', 'aarch64'],
+)

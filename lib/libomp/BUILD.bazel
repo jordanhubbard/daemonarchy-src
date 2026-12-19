@@ -1,0 +1,94 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//build:lib.bzl", "shared_link")
+
+# lib/libomp/Makefile, read by hand: SHLIB_NAME=libomp.so (no version; soname libomp.so), SRCS the 32 files below of contrib/llvm-project/openmp/runtime/src
+# and its thirdparty/ittnotify (.PATH), CFLAGS -D__STDC_CONSTANT_MACROS -D__STDC_FORMAT_MACROS -D__STDC_LIMIT_MACROS -I lib/libomp (kmp_config.h,
+# kmp_i18n_*.inc, omp.h) -I runtime/src -I ittnotify -ffunction-sections -fdata-sections, CXXFLAGS -fvisibility-inlines-hidden -fno-exceptions
+# -fno-rtti, c++17, -Wno-vla-cxx-extension. LDFLAGS -Wl,--warn-shared-textrel --gc-sections -z noexecstack -fini=__kmp_internal_end_fini
+# -soname,libomp.so, VERSION_MAP=exports_so.txt, LIBADD=pthread m (libthr and libm, linked by path; NEEDED libm.so.5 libthr.so.3 libc.so.7 as installed).
+# omp.h goes to /usr/include and libgomp.so is a symlink to libomp.so; neither is built here.
+#   :libomp.so   the shared object
+cc_library(
+    name = "omp",
+    srcs = [
+        "//contrib/llvm-project/openmp:runtime/src/thirdparty/ittnotify/ittnotify_static.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_affinity.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_alloc.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_atomic.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_barrier.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_cancel.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_csupport.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_debug.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_dispatch.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_environment.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_error.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_ftn_cdecl.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_ftn_extra.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_global.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_gsupport.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_i18n.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_io.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_itt.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_lock.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_runtime.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_sched.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_settings.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_str.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_taskdeps.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_tasking.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_threadprivate.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_utility.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_version.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/kmp_wait_release.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/ompt-general.cpp",
+        "//contrib/llvm-project/openmp:runtime/src/z_Linux_asm.S",
+        "//contrib/llvm-project/openmp:runtime/src/z_Linux_util.cpp",
+    ],
+    textual_hdrs = [
+        "kmp_config.h",
+        "kmp_i18n_default.inc",
+        "kmp_i18n_id.inc",
+        "omp.h",
+        "omp-tools.h",
+        "//contrib/llvm-project/openmp:headers",
+    ],
+    copts = [
+        "-w",
+        "-D__STDC_CONSTANT_MACROS",
+        "-D__STDC_FORMAT_MACROS",
+        "-D__STDC_LIMIT_MACROS",
+        "-Ilib/libomp",
+        "-Icontrib/llvm-project/openmp/runtime/src",
+        "-Icontrib/llvm-project/openmp/runtime/src/thirdparty/ittnotify",
+        "-ffunction-sections",
+        "-fdata-sections",
+    ],
+    cxxopts = [
+        "-fvisibility-inlines-hidden",
+        "-fno-exceptions",
+        "-fno-rtti",
+        "-std=c++17",
+    ],
+    alwayslink = True,
+)
+
+_SHARED = [
+    "//lib/msun:libm.so.5",
+    "//lib/libthr:libthr.so.3",
+]
+
+cc_binary(
+    name = "libomp.so",
+    linkshared = True,
+    linkopts = [
+        "-Wl,-soname,libomp.so",
+        "-Wl,--warn-shared-textrel",
+        "-Wl,--gc-sections",
+        "-Wl,-z,noexecstack",
+        "-Wl,-fini=__kmp_internal_end_fini",
+        "-Wl,--version-script=$(location //contrib/llvm-project/openmp:runtime/src/exports_so.txt)",
+    ] + shared_link(_SHARED)[0],
+    additional_linker_inputs = ["//contrib/llvm-project/openmp:runtime/src/exports_so.txt"] + _SHARED,
+    deps = [":omp"],
+    visibility = ["//visibility:public"],
+)

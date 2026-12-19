@@ -1,0 +1,45 @@
+load("//lib/libc:libc.bzl", "static_archive")
+load("//lib/libz:zl.bzl", "freebsd_lib_ex")
+
+# lib/atf/libatf-c/Makefile, read by hand: LIB=atf-c, PRIVATELIB (libprivateatf-c.so.1), SHLIB_MAJOR=1, SRCS the 15 files of
+# contrib/atf/atf-c and atf-c/detail (.PATH), CFLAGS+=-DHAVE_CONFIG_H -I contrib/atf and, from Makefile.inc, -DATF_BUILD_CC/CFLAGS/CPP/CPPFLAGS/CXX/CXXFLAGS ("cc", "-Wall", "cpp", "", "c++", "-Wall"), WARNS=3 (warning level only), no LIBADD.
+# INCS (atf-c/*.h, atf-c.h) go to /usr/include. The tests subdirectory is not built here.
+#   :libprivateatf-c.so.1   the shared object
+#   :libprivateatf-c_a      libprivateatf-c.a
+freebsd_lib_ex(
+    name = "atf-c",
+    shlib_major = 1,
+    private = True,
+    srcs = [
+        "//contrib/atf:atf-c/build.c",
+        "//contrib/atf:atf-c/check.c",
+        "//contrib/atf:atf-c/detail/dynstr.c",
+        "//contrib/atf:atf-c/detail/env.c",
+        "//contrib/atf:atf-c/error.c",
+        "//contrib/atf:atf-c/detail/fs.c",
+        "//contrib/atf:atf-c/detail/list.c",
+        "//contrib/atf:atf-c/detail/map.c",
+        "//contrib/atf:atf-c/detail/process.c",
+        "//contrib/atf:atf-c/detail/sanity.c",
+        "//contrib/atf:atf-c/detail/text.c",
+        "//contrib/atf:atf-c/detail/user.c",
+        "//contrib/atf:atf-c/utils.c",
+        "//contrib/atf:atf-c/tc.c",
+        "//contrib/atf:atf-c/tp.c",
+        "//contrib/atf:atf-c/detail/tp_main.c",
+    ],
+    textual_hdrs = ["//contrib/atf:headers"],
+    copts = [
+        "-DHAVE_CONFIG_H",
+        "-Icontrib/atf",
+        "-DATF_BUILD_CC=\\\"cc\\\"",
+        "-DATF_BUILD_CFLAGS=\\\"-Wall\\\"",
+        "-DATF_BUILD_CPP=\\\"cpp\\\"",
+        "-DATF_BUILD_CPPFLAGS=\\\"\\\"",
+        "-DATF_BUILD_CXX=\\\"c++\\\"",
+        "-DATF_BUILD_CXXFLAGS=\\\"-Wall\\\"",
+    ],
+    includes = ["../../../contrib/atf"],
+)
+
+static_archive(name = "libprivateatf-c_a", out = "libprivateatf-c.a", deps = [":atf-c"], visibility = ["//visibility:public"])

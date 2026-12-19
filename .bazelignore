@@ -1,0 +1,5 @@
+# Upstream test and example packages of vendored code; they load rules (rules_python) and use cc_* rules that the native src build
+# does not provide, and nothing here depends on them.
+contrib/googletest/googletest/test
+contrib/googletest/googlemock/test
+contrib/libcbor/examples

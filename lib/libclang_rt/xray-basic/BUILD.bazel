@@ -1,0 +1,12 @@
+load("//lib/libclang_rt:crt.bzl", "crt_archive")
+
+# lib/libclang_rt/xray-basic/Makefile, read by hand: clang_rt.xray-basic-<arch>, SRCS the 2 files below of contrib/llvm-project/compiler-rt/lib (.PATH), flags of lib/libclang_rt/Makefile.inc plus -DSANITIZER_COMMON_NO_REDEFINE_BUILTINS.
+crt_archive(
+    name = "xray-basic",
+    srcs = [
+        "xray/xray_basic_flags.cpp",
+        "xray/xray_basic_logging.cpp",
+    ],
+    copts = ["-DSANITIZER_COMMON_NO_REDEFINE_BUILTINS"],
+    archs = ['x86_64', 'aarch64'],
+)

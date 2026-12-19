@@ -4,9 +4,10 @@ package(default_visibility = ["//visibility:public"])
 exports_files(glob([
     "src/*.c",
     "src/*.h",
+    "src/*.hpp",
 ]))
 
 filegroup(
     name = "headers",
-    srcs = glob(["src/*.h"]),
+    srcs = glob(["src/*.h", "src/*.hpp"]),
 )

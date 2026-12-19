@@ -1,0 +1,23 @@
+package(default_visibility = ["//visibility:public"])
+
+# contrib/kyua: the sources and headers usr.bin/kyua builds from (Daemonarchy 1.7 BAZEL-001).
+exports_files(glob(["**/*.cpp"]) + ["config.h"])
+
+filegroup(
+    name = "headers",
+    srcs = glob([
+        "**/*.hpp",
+        "**/*.ipp",
+        "**/*.h",
+    ]),
+)
+
+# Data files usr.bin/kyua installs (misc, store, examples, docs).
+exports_files(glob([
+    "misc/*",
+    "store/*.sql",
+    "examples/*",
+    "AUTHORS",
+    "CONTRIBUTORS",
+    "LICENSE",
+]))

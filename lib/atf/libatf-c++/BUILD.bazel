@@ -1,0 +1,32 @@
+load("//lib/libc:libc.bzl", "static_archive")
+load("//lib/libc++:cxx.bzl", "CXX_SHARED", "GCC_S")
+load("//lib/libz:zl.bzl", "freebsd_lib_ex")
+
+# lib/atf/libatf-c++/Makefile, read by hand: LIB_CXX=atf-c++, PRIVATELIB (libprivateatf-c++.so.2), SHLIB_MAJOR=2, LIBADD=atf_c,
+# SRCS the 10 files of contrib/atf/atf-c++ and atf-c++/detail (.PATH), CFLAGS+=-DHAVE_CONFIG_H -I contrib/atf, CXXSTD=gnu++20 (lib/atf/common.mk).
+# Linked with the C++ driver: libprivateatf-c.so.1, then libc++, libcxxrt, libm and libgcc_s by path (//lib/libc++:cxx.bzl), as installed.
+#   :libprivateatf-c++.so.2   the shared object
+#   :libprivateatf-c++_a      libprivateatf-c++.a
+freebsd_lib_ex(
+    name = "atf-c++",
+    shlib_major = 2,
+    private = True,
+    srcs = [
+        "//contrib/atf:atf-c++/detail/application.cpp",
+        "//contrib/atf:atf-c++/build.cpp",
+        "//contrib/atf:atf-c++/check.cpp",
+        "//contrib/atf:atf-c++/detail/env.cpp",
+        "//contrib/atf:atf-c++/detail/exceptions.cpp",
+        "//contrib/atf:atf-c++/detail/fs.cpp",
+        "//contrib/atf:atf-c++/detail/process.cpp",
+        "//contrib/atf:atf-c++/tests.cpp",
+        "//contrib/atf:atf-c++/detail/text.cpp",
+        "//contrib/atf:atf-c++/utils.cpp",
+    ],
+    textual_hdrs = ["//contrib/atf:headers"],
+    copts = ["-DHAVE_CONFIG_H", "-Icontrib/atf", "-std=gnu++20"],
+    includes = ["../../../contrib/atf"],
+    shared_deps = ["//lib/atf/libatf-c:libprivateatf-c.so.1"] + CXX_SHARED + [GCC_S],
+)
+
+static_archive(name = "libprivateatf-c++_a", out = "libprivateatf-c++.a", deps = [":atf-c++"], visibility = ["//visibility:public"])

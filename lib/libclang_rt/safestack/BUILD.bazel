@@ -1,0 +1,12 @@
+load("//lib/libclang_rt:crt.bzl", "crt_archive")
+
+# lib/libclang_rt/safestack/Makefile, read by hand: clang_rt.safestack-<arch>, SRCS the 3 files below of contrib/llvm-project/compiler-rt/lib (.PATH), flags of lib/libclang_rt/Makefile.inc.
+crt_archive(
+    name = "safestack",
+    srcs = [
+        "interception/interception_linux.cpp",
+        "interception/interception_type_test.cpp",
+        "safestack/safestack.cpp",
+    ],
+    archs = ['x86_64', 'aarch64'],
+)

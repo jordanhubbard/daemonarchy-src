@@ -1,0 +1,51 @@
+load("//lib/libclang_rt:crt.bzl", "crt_archive")
+
+# lib/libclang_rt/xray/Makefile, read by hand: clang_rt.xray-<arch>, SRCS the 36 files below of contrib/llvm-project/compiler-rt/lib (.PATH), flags of lib/libclang_rt/Makefile.inc plus -DSANITIZER_COMMON_NO_REDEFINE_BUILTINS.
+# amd64 adds xray/xray_trampoline_x86_64.S and xray/xray_x86_64.cpp; the powerpc64le files are not built.
+# INCS go to /usr/lib/clang/21/include/xray; not built here.
+# The trampoline includes ../builtins/assembly.h.
+crt_archive(
+    name = "xray",
+    srcs = [
+        "sanitizer_common/sanitizer_allocator.cpp",
+        "sanitizer_common/sanitizer_allocator_checks.cpp",
+        "sanitizer_common/sanitizer_common.cpp",
+        "sanitizer_common/sanitizer_common_libcdep.cpp",
+        "sanitizer_common/sanitizer_deadlock_detector1.cpp",
+        "sanitizer_common/sanitizer_dl.cpp",
+        "sanitizer_common/sanitizer_errno.cpp",
+        "sanitizer_common/sanitizer_file.cpp",
+        "sanitizer_common/sanitizer_flag_parser.cpp",
+        "sanitizer_common/sanitizer_flags.cpp",
+        "sanitizer_common/sanitizer_libc.cpp",
+        "sanitizer_common/sanitizer_libignore.cpp",
+        "sanitizer_common/sanitizer_linux.cpp",
+        "sanitizer_common/sanitizer_linux_libcdep.cpp",
+        "sanitizer_common/sanitizer_mutex.cpp",
+        "sanitizer_common/sanitizer_platform_limits_freebsd.cpp",
+        "sanitizer_common/sanitizer_posix.cpp",
+        "sanitizer_common/sanitizer_posix_libcdep.cpp",
+        "sanitizer_common/sanitizer_printf.cpp",
+        "sanitizer_common/sanitizer_procmaps_bsd.cpp",
+        "sanitizer_common/sanitizer_procmaps_common.cpp",
+        "sanitizer_common/sanitizer_range.cpp",
+        "sanitizer_common/sanitizer_suppressions.cpp",
+        "sanitizer_common/sanitizer_termination.cpp",
+        "sanitizer_common/sanitizer_thread_arg_retval.cpp",
+        "sanitizer_common/sanitizer_thread_registry.cpp",
+        "sanitizer_common/sanitizer_tls_get_addr.cpp",
+        "sanitizer_common/sanitizer_type_traits.cpp",
+        "xray/xray_buffer_queue.cpp",
+        "xray/xray_flags.cpp",
+        "xray/xray_init.cpp",
+        "xray/xray_interface.cpp",
+        "xray/xray_log_interface.cpp",
+        "xray/xray_utils.cpp",
+    ],
+    copts = ["-DSANITIZER_COMMON_NO_REDEFINE_BUILTINS"],
+    extra_hdrs = ["//contrib/llvm-project/compiler-rt/lib/builtins:rt_hdrs"],
+    arch_srcs = {
+        "x86_64": ["xray/xray_trampoline_x86_64.S", "xray/xray_x86_64.cpp"],
+    },
+    archs = ["x86_64", "aarch64"],
+)

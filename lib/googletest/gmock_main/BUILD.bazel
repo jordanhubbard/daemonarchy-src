@@ -1,0 +1,33 @@
+load("//lib/libc++:cxx.bzl", "CXX_SHARED", "GCC_S")
+load("//lib/libc:libc.bzl", "static_archive")
+load("//lib/libz:zl.bzl", "freebsd_lib_ex")
+
+# lib/googletest/gmock_main/Makefile, read by hand: LIB_CXX=gmock_main, PRIVATELIB (libprivategmock_main.so.0), SHLIB_MAJOR=0, SRCS=gmock_main.cc from contrib/googletest (.PATH),
+# CXXFLAGS -I googlemock/include -I googlemock -I googletest/include plus GTESTS_CXXFLAGS of share/mk/googletest.test.inc.mk (-DGTEST_HAS_POSIX_RE=1 -DGTEST_HAS_PTHREAD=1
+# -DGTEST_HAS_STREAM_REDIRECTION=1 -frtti), CXXSTD gnu++17, LIBADD=gmock. Linked with the C++ driver: libprivategmock.so.0,
+# then libc++, libcxxrt, libm and libgcc_s by path (//lib/libc++:cxx.bzl).
+#   :libprivategmock_main.so.0   the shared object
+#   :libprivategmock_main_a      libprivategmock_main.a
+freebsd_lib_ex(
+    name = "gmock_main",
+    shlib_major = 0,
+    private = True,
+    srcs = ["//contrib/googletest:googlemock/src/gmock_main.cc"],
+    textual_hdrs = ["//contrib/googletest:headers"],
+    copts = [
+        "-Icontrib/googletest/googlemock/include",
+        "-Icontrib/googletest/googlemock",
+        "-Icontrib/googletest/googletest/include",
+        "-Icontrib/googletest/googletest",
+        "-DGTEST_HAS_POSIX_RE=1",
+        "-DGTEST_HAS_PTHREAD=1",
+        "-DGTEST_HAS_STREAM_REDIRECTION=1",
+        "-frtti",
+        "-Wno-deprecated-copy",
+        "-std=gnu++17",
+    ],
+    includes = ["../../../contrib/googletest/googlemock/include"],
+    shared_deps = ["//lib/googletest/gmock:libprivategmock.so.0"] + CXX_SHARED + [GCC_S],
+)
+
+static_archive(name = "libprivategmock_main_a", out = "libprivategmock_main.a", deps = [":gmock_main"], visibility = ["//visibility:public"])
