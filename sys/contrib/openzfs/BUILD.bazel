@@ -31,6 +31,7 @@ exports_files(glob([
     "cmd/**/*.c",
     "cmd/**/*.h",
     "include/**/*.h",
+    "contrib/pam_zfs_key/*.c",
 ]))
 
 # --- stand/ (Daemonarchy 1.7 BAZEL-001): sources and headers the boot loaders compile ---

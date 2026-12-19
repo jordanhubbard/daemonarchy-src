@@ -1,7 +1,7 @@
 load("//cddl:zfs.bzl", "CTF_HDRS", "zfs_lib", "zfs_prog")
 
 # cddl/usr.bin/ctfconvert/Makefile, read by hand: PROG=ctfconvert, SRCS alist.c ctf.c ctfconvert.c dwarf.c ... util.c along .PATH tools/ctf/common and
-# tools/ctf/cvt, CFLAGS as listed there and in cddl/Makefile.inc, LIBADD=spl dwarf elf z pthread. libdwarf has no Bazel target yet: it is linked as the system -ldwarf.
+# tools/ctf/cvt, CFLAGS as listed there and in cddl/Makefile.inc, LIBADD=spl dwarf elf z pthread. libdwarf is linked by path as //lib/libdwarf:libdwarf.so.4.
 
 zfs_prog(
     name = "ctfconvert",
@@ -48,9 +48,7 @@ zfs_prog(
         "//lib/libelf:libelf.so.2",
         "//lib/libz:libz.so.6",
         "//lib/libthr:libthr.so.3",
-    ],
-    linkopts = [
-        "-ldwarf",
+        "//lib/libdwarf:libdwarf.so.4",
     ],
     hdrs = CTF_HDRS,
 )

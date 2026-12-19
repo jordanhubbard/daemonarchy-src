@@ -1,7 +1,7 @@
 load("//cddl:zfs.bzl", "CTF_HDRS", "zfs_lib", "zfs_prog")
 
 # cddl/usr.sbin/lockstat/Makefile, read by hand: PROG=lockstat, SRCS=lockstat.c sym.c (OpenSolaris cmd/lockstat), CFLAGS as listed there (-DNEED_ERRLOC -g),
-# LIBADD=elf dtrace rt (librt has no Bazel target yet: linked as the system -lrt).
+# LIBADD=elf dtrace rt (librt is linked by path, //lib/librt:librt.so.1).
 
 zfs_prog(
     name = "lockstat",
@@ -36,9 +36,7 @@ zfs_prog(
     shared_deps = [
         "//lib/libelf:libelf.so.2",
         "//cddl/lib/libdtrace:libdtrace.so.2",
-    ],
-    linkopts = [
-        "-lrt",
+        "//lib/librt:librt.so.1",
     ],
     hdrs = CTF_HDRS + ["//sys/cddl/dev:hdrs"],
 )

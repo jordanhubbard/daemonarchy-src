@@ -1,7 +1,7 @@
 load("//cddl:zfs.bzl", "CTF_HDRS", "zfs_lib", "zfs_prog")
 
 # cddl/usr.sbin/plockstat/Makefile, read by hand: PROG=plockstat, SRCS=plockstat.c (OpenSolaris cmd/plockstat), CFLAGS as listed there, LIBADD=dtrace proc
-# (libproc has no Bazel target yet: linked as the system -lproc).
+# (libproc is linked by path, //lib/libproc:libproc.so.5).
 
 zfs_prog(
     name = "plockstat",
@@ -33,9 +33,7 @@ zfs_prog(
     ],
     shared_deps = [
         "//cddl/lib/libdtrace:libdtrace.so.2",
-    ],
-    linkopts = [
-        "-lproc",
+        "//lib/libproc:libproc.so.5",
     ],
     hdrs = CTF_HDRS + ["//sys/cddl/dev:hdrs"],
 )

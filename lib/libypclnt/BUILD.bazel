@@ -1,0 +1,47 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libypclnt/Makefile: LIB=ypclnt, SHLIB_MAJOR=4, SRCS=ypclnt_connect.c ypclnt_error.c ypclnt_free.c ypclnt_new.c ypclnt_passwd.c
+# (ypclnt_get.c is not in SRCS) plus GENSRCS from rpcgen -C with RPCGEN_CPP=cpp: yp.h and yp_clnt.c (include/rpcsvc/yp.x),
+# yppasswd.h, yppasswd_xdr.c and yppasswd_clnt.c (include/rpcsvc/yppasswd.x), yppasswd_private.h, yppasswd_private_clnt.c and
+# yppasswd_private_xdr.c (usr.sbin/rpc.yppasswdd/yppasswd_private.x). INCS=ypclnt.h, CFLAGS+=-I. . No LIBADD, no Symbol.map.
+# rpcgen is the build host's, as in the other rpcgen rules of the tree.
+_RPCGEN = "RPCGEN_CPP=/usr/bin/cpp /usr/bin/rpcgen -C "
+
+_X = {
+    "yp": ("//include/rpcsvc:yp.x", ["h", "clnt.c"]),
+    "yppasswd": ("//include/rpcsvc:yppasswd.x", ["h", "xdr.c", "clnt.c"]),
+    "yppasswd_private": ("//usr.sbin/rpc.yppasswdd:yppasswd_private.x", ["h", "xdr.c", "clnt.c"]),
+}
+
+_FLAG = {"h": "-h", "xdr.c": "-c", "clnt.c": "-l"}
+
+_GEN = []
+
+[genrule(
+    name = "gen_%s_%s" % (stem, kind.replace(".", "_")),
+    srcs = [x[0]],
+    outs = ["%s%s%s" % (stem, "." if kind == "h" else "_", kind)],
+    cmd = _RPCGEN + _FLAG[kind] + " -o $@ $(location %s)" % x[0],
+) for stem, x in _X.items() for kind in x[1]]
+
+freebsd_lib(
+    name = "ypclnt",
+    shlib_major = 4,
+    srcs = [
+        "ypclnt_connect.c",
+        "ypclnt_error.c",
+        "ypclnt_free.c",
+        "ypclnt_new.c",
+        "ypclnt_passwd.c",
+        "yp_clnt.c",
+        "yppasswd_clnt.c",
+        "yppasswd_private_clnt.c",
+        "yppasswd_private_xdr.c",
+        "yppasswd_xdr.c",
+        "yp.h",
+        "yppasswd.h",
+        "yppasswd_private.h",
+    ],
+    hdrs = ["ypclnt.h"],
+    includes = ["."],
+)

@@ -1,7 +1,7 @@
 load("//cddl:zfs.bzl", "CTF_HDRS", "zfs_lib", "zfs_prog")
 
 # cddl/usr.sbin/dtrace/Makefile, read by hand: PROG=dtrace, SRCS=dtrace.c (OpenSolaris cmd/dtrace), CFLAGS as listed there, LIBADD=dtrace ctf elf proc spl xo pthread.
-# libproc has no Bazel target yet: it is linked as the system -lproc. DTRACE_ASAN and the tests subdirectory are not built here.
+# libproc is linked by path (//lib/libproc:libproc.so.5). DTRACE_ASAN and the tests subdirectory are not built here.
 
 zfs_prog(
     name = "dtrace",
@@ -35,9 +35,7 @@ zfs_prog(
         "//cddl/lib/libspl:libspl.so.2",
         "//lib/libxo/libxo:libxo.so.0",
         "//lib/libthr:libthr.so.3",
-    ],
-    linkopts = [
-        "-lproc",
+        "//lib/libproc:libproc.so.5",
     ],
     hdrs = CTF_HDRS + ["//sys/cddl/dev:hdrs"],
 )

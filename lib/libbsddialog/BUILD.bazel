@@ -2,8 +2,8 @@ load("//lib/libz:zl.bzl", "freebsd_lib_ex")
 
 # lib/libbsddialog/Makefile, read by hand: LIB=bsddialog, PRIVATELIB (libprivatebsddialog.so.0), SHLIB_MAJOR=0, the 11
 # sources of contrib/bsddialog/lib (.PATH, plus lib_util.h); CFLAGS -D_XOPEN_SOURCE_EXTENDED; LIBADD=ncursesw tinfow.
-# There is no Bazel rule for ncurses yet, so ncursesw and tinfow are the build host's, linked with -lncursesw -ltinfow
-# (the shared object gets the same NEEDED as the installed one) and <curses.h> comes from the host's /usr/include.
+# ncursesw and tinfow are the native //lib/ncurses libraries, linked by path (NEEDED as in the installed one, no RUNPATH), and
+# <curses.h> is the generated one of lib/ncurses/tinfo.
 freebsd_lib_ex(
     name = "bsddialog",
     shlib_major = 0,
@@ -28,9 +28,13 @@ freebsd_lib_ex(
         "//contrib/bsddialog:lib/lib_util.h",
     ],
     copts = ["-D_XOPEN_SOURCE_EXTENDED"],
-    extra_linkopts = [
-        "-lncursesw",
-        "-ltinfow",
+    shared_deps = [
+        "//lib/ncurses/ncurses:libncursesw.so.9",
+        "//lib/ncurses/tinfo:libtinfow.so.9",
+    ],
+    deps = [
+        "//lib/ncurses/ncurses:ncursesw_headers",
+        "//lib/ncurses/tinfo:tinfow_headers",
     ],
     includes = ["../../contrib/bsddialog/lib"],
 )

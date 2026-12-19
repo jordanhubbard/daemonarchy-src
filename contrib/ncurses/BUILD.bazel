@@ -9,6 +9,12 @@ exports_files(glob([
     "ncurses/**/*.h",
     "ncurses/**/*.sh",
     "ncurses/**/*.awk",
+    "form/*.c",
+    "form/*.h",
+    "menu/*.c",
+    "menu/*.h",
+    "panel/*.c",
+    "panel/*.h",
 ]))
 
 # What the library sources include (-I include, -I ncurses; some .c files are included as text), for genrules.
@@ -28,6 +34,9 @@ cc_library(
     hdrs = glob([
         "include/*.h",
         "ncurses/**/*.h",
+        "form/*.h",
+        "menu/*.h",
+        "panel/*.h",
     ]),
-    textual_hdrs = glob(["ncurses/**/*.c", "include/*.c"]),
+    textual_hdrs = glob(["ncurses/**/*.c", "include/*.c", "form/*.c"]),
 )

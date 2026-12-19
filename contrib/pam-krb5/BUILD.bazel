@@ -1,0 +1,16 @@
+# contrib/pam-krb5: the sources and headers lib/libpam/modules/pam_krb5 builds from (Makefile .PATH: module portable pam-util docs).
+exports_files(glob([
+    "module/*.c",
+    "portable/*.c",
+    "pam-util/*.c",
+]))
+
+filegroup(
+    name = "headers",
+    srcs = glob([
+        "module/*.h",
+        "portable/*.h",
+        "pam-util/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)

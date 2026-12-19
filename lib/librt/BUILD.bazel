@@ -1,0 +1,24 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/librt/Makefile, read by hand: LIB=rt, SHLIB_MAJOR=1 (SHLIBDIR /lib), SRCS=aio.c mq.c sigev_thread.c timer.c, CFLAGS+=-I lib/libc/include -I.
+# -fexceptions (NO_THREAD_STACK_UNWIND is not set) -Wall, WARNS?=2, LIBADD=pthread (libthr.so.3, linked by path), SYMBOL_MAPS=Symbol.map with
+# VERSION_DEF=lib/libc/Versions.def, so the version map is made from them as bsd.symver.mk does. The tests directory is not built.
+freebsd_lib(
+    name = "rt",
+    shlib_major = 1,
+    srcs = [
+        "aio.c",
+        "mq.c",
+        "sigev_thread.c",
+        "timer.c",
+        "sigev_thread.h",
+        "//lib/libc:include_hdrs",
+    ],
+    copts = [
+        "-Ilib/libc/include",
+        "-fexceptions",
+        "-Wall",
+    ],
+    symbol_map = "Symbol.map",
+    shared_deps = ["//lib/libthr:libthr.so.3"],
+)

@@ -1,0 +1,36 @@
+load("//cddl:zfs.bzl", "HDRS")
+load("//lib/libpam/modules:pam.bzl", "pam_module")
+
+# cddl/lib/pam_zfs_key/Makefile, read by hand: LIB=pam_zfs_key (a PAM module: ../../lib/libpam/modules/Makefile.inc gives SHLIB_NAME=pam_zfs_key.so.6,
+# LIBADD+=pam, -DOPENPAM_DEBUG and the openpam -I), SRCS=pam_zfs_key.c from ${ZFSTOP}/contrib/pam_zfs_key, LIBADD=zfs zfs_core nvpair crypto,
+# WARNS?=2, CSTD=c99, the CFLAGS of the OpenZFS userland tools (-DIN_BASE, the include trees, -include ccompile.h and zfs_config.h,
+# -DHAVE_ISSETUGID, -DRUNSTATEDIR) and SHLIBDIR=/usr/lib.
+pam_module(
+    name = "pam_zfs_key",
+    srcs = ["//sys/contrib/openzfs:contrib/pam_zfs_key/pam_zfs_key.c"],
+    textual_hdrs = HDRS,
+    copts = [
+        "-std=iso9899:1999",
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libzpool/include",
+        "-Icddl/compat/opensolaris/include",
+        "-Isys/contrib/openzfs/module/icp/include",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+        "-Isys/contrib/openzfs/include/os/freebsd/zfs",
+        "-DRUNSTATEDIR=\\\"/var/run\\\"",
+    ],
+    shared_deps = [
+        "//cddl/lib/libzfs:libzfs.so.4",
+        "//cddl/lib/libzfs_core:libzfs_core.so.2",
+        "//cddl/lib/libnvpair:libnvpair.so.2",
+        "//secure/lib/libcrypto:libcrypto.so.35",
+    ],
+)
