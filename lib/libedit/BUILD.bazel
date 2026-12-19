@@ -91,3 +91,11 @@ freebsd_lib(
     deps = ["//lib/ncurses/tinfo:tinfow_headers"],
     shared_deps = ["//lib/ncurses/tinfo:libtinfow.so.9"],
 )
+
+# lib/libedit/readline: the <readline/history.h> and <readline/tilde.h> headers (installed headers; lua.c of libexec/flua
+# includes them with -I lib/libedit).
+filegroup(
+    name = "readline_hdrs",
+    srcs = glob(["readline/*.h"]),
+    visibility = ["//visibility:public"],
+)

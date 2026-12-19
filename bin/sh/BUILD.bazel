@@ -1,0 +1,123 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# bin/sh/Makefile, read by hand: PROG=sh; SHSRCS (below) plus GENSRCS=builtins.c nodes.c syntax.c and
+# GENHDRS=builtins.h nodes.h syntax.h token.h; .PATH also bltin (echo.c), bin/kill (kill.c), bin/test (test.c) and
+# usr.bin/printf (printf.c). CFLAGS+=-DSHELL -I. -I${.CURDIR}; LIBADD=edit, linked shared by path as shipped.
+# Generated files as the Makefile: `sh mkbuiltins <dir>` (writes builtins.c, builtins.h in the cwd), mknodes and
+# mksyntax (small programs of this directory, built for the build machine; they write nodes.c/nodes.h and
+# syntax.c/syntax.h in the cwd) and `sh mktokens` (token.h). The profile and dot files, the funcs/ scripts, the tests
+# and sh.1 are install-time or not built here.
+_LIBS = ["//lib/libedit:libedit.so.8"]
+
+filegroup(
+    name = "hdrs",
+    srcs = glob([
+        "*.h",
+        "bltin/*.h",
+    ]),
+)
+
+cc_binary(
+    name = "mknodes",
+    srcs = ["mknodes.c"],
+)
+
+cc_binary(
+    name = "mksyntax",
+    srcs = ["mksyntax.c"] + glob(["*.h"]),
+    copts = ["-Ibin/sh"],
+)
+
+# The generators write fixed file names in the current directory, so run them in a scratch directory.
+genrule(
+    name = "builtins_gen",
+    srcs = [
+        "builtins.def",
+        "mkbuiltins",
+        "shell.h",
+    ],
+    outs = [
+        "builtins.c",
+        "builtins.h",
+    ],
+    cmd = "E=$$PWD; D=$$(mktemp -d); cd $$D && sh $$E/$(location mkbuiltins) $$E/$$(dirname $(location builtins.def)) && cp builtins.c $$E/$(location builtins.c) && cp builtins.h $$E/$(location builtins.h)",
+)
+
+genrule(
+    name = "nodes_gen",
+    srcs = [
+        "nodetypes",
+        "nodes.c.pat",
+    ],
+    outs = [
+        "nodes.c",
+        "nodes.h",
+    ],
+    cmd = "E=$$PWD; D=$$(mktemp -d); cd $$D && $$E/$(location :mknodes) $$E/$(location nodetypes) $$E/$(location nodes.c.pat) && cp nodes.c $$E/$(location nodes.c) && cp nodes.h $$E/$(location nodes.h)",
+    tools = [":mknodes"],
+)
+
+genrule(
+    name = "syntax_gen",
+    outs = [
+        "syntax.c",
+        "syntax.h",
+    ],
+    cmd = "E=$$PWD; D=$$(mktemp -d); cd $$D && $$E/$(location :mksyntax) && cp syntax.c $$E/$(location syntax.c) && cp syntax.h $$E/$(location syntax.h)",
+    tools = [":mksyntax"],
+)
+
+genrule(
+    name = "token_gen",
+    srcs = ["mktokens"],
+    outs = ["token.h"],
+    cmd = "E=$$PWD; D=$$(mktemp -d); cd $$D && sh $$E/$(location mktokens) && cp token.h $$E/$(location token.h)",
+)
+
+cc_binary(
+    name = "sh",
+    srcs = [
+        "alias.c",
+        "arith_yacc.c",
+        "arith_yylex.c",
+        "cd.c",
+        "bltin/echo.c",
+        "error.c",
+        "eval.c",
+        "exec.c",
+        "expand.c",
+        "histedit.c",
+        "input.c",
+        "jobs.c",
+        "//bin/kill:kill.c",
+        "mail.c",
+        "main.c",
+        "memalloc.c",
+        "miscbltin.c",
+        "mystring.c",
+        "options.c",
+        "output.c",
+        "parser.c",
+        "//usr.bin/printf:printf.c",
+        "redir.c",
+        "show.c",
+        "//bin/test:test.c",
+        "trap.c",
+        "var.c",
+        ":hdrs",
+        ":builtins_gen",
+        ":nodes_gen",
+        ":syntax_gen",
+        ":token_gen",
+    ],
+    copts = [
+        "-DSHELL",
+        "-Ibin/sh",
+        "-I$(BINDIR)/bin/sh",
+    ],
+    deps = ["//lib/libedit:edit_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

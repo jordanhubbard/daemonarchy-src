@@ -1,0 +1,44 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# libexec/flua/Makefile, read by hand (BOOTSTRAPPING not defined): PROG=flua, SRCS=lua.c (from contrib/lua/src)
+# linit_flua.c lposix.c (modules/), LIBADD=lua m edit, CFLAGS+= -I lib/liblua -I libexec/flua/modules
+# -I contrib/lua/src -DLUA_PROGNAME="flua" -DLUA_USE_READLINE -I lib/libedit -I contrib/libedit, LDFLAGS+=-Wl,-E.
+# lua (lib/liblua) is a static archive; m and edit are linked shared by path as shipped. The flua modules (lfbsd, lfs,
+# libhash, libjail, libucl, liblyaml, libfreebsd) are SUBDIRs that build loadable shared objects, install-time and
+# not built here.
+_LIBS = [
+    "//lib/msun:libm.so.5",
+    "//lib/libedit:libedit.so.8",
+]
+
+cc_binary(
+    name = "flua",
+    srcs = [
+        "//contrib/lua:src/lua.c",
+        "linit_flua.c",
+        "modules/lposix.c",
+        "modules/lposix.h",
+        "bootstrap.h",
+        "//contrib/libedit:headers",
+        "//lib/libedit:readline_hdrs",
+    ],
+    copts = [
+        "-Ilib/liblua",
+        "-Ilibexec/flua/modules",
+        "-Icontrib/lua/src",
+        "-DLUA_PROGNAME=\\\"flua\\\"",
+        "-DLUA_USE_READLINE",
+        "-Ilib/libedit",
+        "-Icontrib/libedit",
+    ],
+    deps = [
+        "//lib/liblua:lua",
+        "//lib/libedit:edit_headers",
+    ],
+    # //lib/liblua:lua is alwayslink (whole archive), so its linit.c is linked too; flua defines luaL_openlibs itself
+    # (linit_flua.c, first on the command line), as the archive member would not have been pulled in by ld(1).
+    linkopts = ["-Wl,-E", "-Wl,--allow-multiple-definition"] + shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
