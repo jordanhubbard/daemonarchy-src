@@ -1,0 +1,10 @@
+csh.1
+host.1
+file.1
+magic.5
+libmagic.3
+md4.3
+md5.3
+less.1
+lesskey.5
+lessecho.1

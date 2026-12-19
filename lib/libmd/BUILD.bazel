@@ -203,8 +203,11 @@ freebsd_lib(
 
 # nix: source files installed by the Makefile (nix/gen-components.py)
 exports_files([
+    "md4.copyright",
     "md4.h",
+    "md5.copyright",
     "md5.h",
+    "mdX.3",
     "ripemd.3",
     "ripemd.h",
     "sha.3",

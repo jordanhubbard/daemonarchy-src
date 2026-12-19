@@ -47,3 +47,34 @@ nix_world_index(
     name = "world",
     pkgs = [":" + n for n in _NAMES],
 )
+
+# Man pages that the Makefiles make with cat or sed (bin/csh, usr.bin/host, usr.bin/file, lib/libmagic, lib/libmd, usr.bin/less*).
+genrule(name = "man_csh", srcs = ["//contrib/tcsh:tcsh.man"], outs = ["csh.1"], cmd = "cat $< > $@")
+
+genrule(name = "man_host", srcs = ["//contrib/ldns-host:ldns-host.1"], outs = ["host.1"], cmd = "sed -e 's/ldns-//gI' < $< > $@")
+
+[
+    genrule(
+        name = "man_" + out,
+        srcs = ["//contrib/file:doc/" + src, "//lib/libmagic:config.h"],
+        outs = [out],
+        cmd = "V=$$(awk '$$1 == \"#define\" && $$2 == \"VERSION\" { gsub(/\"/, \"\", $$3); print $$3; exit }' $(location //lib/libmagic:config.h)); " +
+              "sed -e 's/__FSECTION__/5/g' -e 's/__CSECTION__/1/g' -e \"s/__VERSION__/$$V/g\" -e 's,__MAGIC__,/usr/share/misc/magic,g' $(location //contrib/file:doc/" + src + ") > $@",
+    )
+    for out, src in [("file.1", "file.man"), ("magic.5", "magic.man"), ("libmagic.3", "libmagic.man")]
+]
+
+[
+    genrule(
+        name = "man_" + out,
+        srcs = ["//lib/libmd:mdX.3", "//lib/libmd:" + n + ".copyright"],
+        outs = [out],
+        cmd = "sed -e 's/mdX/" + n + "/g' -e 's/MDX/" + n.upper() + "/g' $(location //lib/libmd:mdX.3) > $@ && cat $(location //lib/libmd:" + n + ".copyright) >> $@",
+    )
+    for out, n in [("md4.3", "md4"), ("md5.3", "md5")]
+]
+
+[
+    genrule(name = "man_" + out, srcs = ["//contrib/less:" + src], outs = [out], cmd = "cat $< > $@")
+    for out, src in [("less.1", "less.nro"), ("lesskey.5", "lesskey.nro"), ("lessecho.1", "lessecho.nro")]
+]
