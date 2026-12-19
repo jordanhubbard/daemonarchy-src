@@ -1,0 +1,72 @@
+load("//lib/libz:zl.bzl", "freebsd_lib_ex")
+
+# lib/libmagic/Makefile, read by hand: LIB=magic, SHLIB_MAJOR=4, LIBADD=z (linked shared by path); SRCS are the 22
+# .c files of contrib/file/src (.PATH) plus magic.h, made from magic.h.in by sed with FILEVER (the VERSION in
+# config.h, quotes and dots removed) for X.YY; CFLAGS -DMAGIC="/usr/share/misc/magic" -DHAVE_CONFIG_H
+# -I lib/libmagic -I contrib/file/src. No symbol map. The magic and magic.mgc data files and libmagic.pc are not built here.
+genrule(
+    name = "gen_magic_h",
+    srcs = [
+        "//contrib/file:src/magic.h.in",
+        "config.h",
+    ],
+    outs = ["magic.h"],
+    cmd = "v=$$(awk '$$1 == \"#define\" && $$2 == \"VERSION\" { print $$3; exit }' $(location config.h) | sed -e 's/[^0-9]//g'); " +
+          "sed -e \"s,X.YY,$$v,g\" $(location //contrib/file:src/magic.h.in) > $@",
+)
+
+freebsd_lib_ex(
+    name = "magic",
+    shlib_major = 4,
+    srcs = [
+        "//contrib/file:src/" + f
+        for f in [
+            "apprentice.c",
+            "apptype.c",
+            "ascmagic.c",
+            "buffer.c",
+            "cdf.c",
+            "cdf_time.c",
+            "compress.c",
+            "der.c",
+            "encoding.c",
+            "fsmagic.c",
+            "funcs.c",
+            "is_json.c",
+            "is_csv.c",
+            "is_simh.c",
+            "is_tar.c",
+            "magic.c",
+            "print.c",
+            "readcdf.c",
+            "readelf.c",
+            "seccomp.c",
+            "softmagic.c",
+            "swap.c",
+        ]
+    ],
+    hdrs = [
+        "config.h",
+        ":gen_magic_h",
+        "//contrib/file:src/cdf.h",
+        "//contrib/file:src/der.h",
+        "//contrib/file:src/elfclass.h",
+        "//contrib/file:src/file.h",
+        "//contrib/file:src/file_opts.h",
+        "//contrib/file:src/mygetopt.h",
+        "//contrib/file:src/readelf.h",
+        "//contrib/file:src/swap.h",
+        "//contrib/file:src/tar.h",
+    ],
+    copts = [
+        "-DMAGIC=\\\"/usr/share/misc/magic\\\"",
+        "-DHAVE_CONFIG_H",
+        "-Ilib/libmagic",
+        "-Icontrib/file/src",
+    ],
+    includes = ["."],
+    shared_deps = ["//lib/libz:libz.so.6"],
+    deps = ["//lib/libz:z_headers"],
+)
+
+exports_files(["config.h"], visibility = ["//visibility:public"])

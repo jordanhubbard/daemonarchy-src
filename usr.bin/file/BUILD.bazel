@@ -1,0 +1,27 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# usr.bin/file/Makefile, read by hand: PROG=file, SRCS defaults to file.c (contrib/file/src on .PATH);
+# CFLAGS -DMAGIC="/usr/share/misc/magic" -DHAVE_CONFIG_H -I lib/libmagic; LIBADD=magic, linked shared by path as
+# shipped. The man page is made from file.man by sed and is not part of the program target.
+_LIBS = ["//lib/libmagic:libmagic.so.4"]
+
+cc_binary(
+    name = "file",
+    srcs = [
+        "//contrib/file:src/file.h",
+        "//contrib/file:src/file.c",
+        "//contrib/file:src/file_opts.h",
+        "//contrib/file:src/mygetopt.h",
+    ],
+    copts = [
+        "-DMAGIC=\\\"/usr/share/misc/magic\\\"",
+        "-DHAVE_CONFIG_H",
+        "-Ilib/libmagic",
+        "-Icontrib/file/src",
+    ],
+    deps = ["//lib/libmagic:magic_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)
