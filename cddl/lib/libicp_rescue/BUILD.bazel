@@ -1,0 +1,108 @@
+load("//cddl:zfs.bzl", "zfs_lib")
+
+# cddl/lib/libicp_rescue/Makefile, read by hand: LIB=icp_rescue (PACKAGE=utilities), SHLIB_MAJOR=3, LIBADD empty. Same as libicp
+# but without skein.c/skein_iv.c, with module/zfs/zfs_impl.c, no ghash-x86_64.S, -UHAVE_AVX -DRESCUE, and gcm.c also gets
+# -UCAN_USE_GCM_ASM (CFLAGS.gcm.c). The Makefile has no Symbol.map.
+zfs_lib(
+    name = "icp_rescue",
+    shlib_major = 3,
+    srcs = [
+        "//sys/contrib/openzfs:module/icp/spi/kcf_spi.c",
+        "//sys/contrib/openzfs:module/icp/api/kcf_ctxops.c",
+        "//sys/contrib/openzfs:module/icp/api/kcf_cipher.c",
+        "//sys/contrib/openzfs:module/icp/api/kcf_mac.c",
+        "//sys/contrib/openzfs:module/icp/algs/aes/aes_impl_aesni.c",
+        "//sys/contrib/openzfs:module/icp/algs/aes/aes_impl_generic.c",
+        "//sys/contrib/openzfs:module/icp/algs/aes/aes_impl_x86-64.c",
+        "//sys/contrib/openzfs:module/icp/algs/aes/aes_impl.c",
+        "//sys/contrib/openzfs:module/icp/algs/aes/aes_modes.c",
+        "//sys/contrib/openzfs:module/icp/algs/blake3/blake3.c",
+        "//sys/contrib/openzfs:module/icp/algs/blake3/blake3_generic.c",
+        "//sys/contrib/openzfs:module/icp/algs/blake3/blake3_impl.c",
+        "//sys/contrib/openzfs:module/icp/algs/edonr/edonr.c",
+        "//sys/contrib/openzfs:module/icp/algs/modes/modes.c",
+        "//sys/contrib/openzfs:module/icp/algs/modes/gcm_generic.c",
+        "//sys/contrib/openzfs:module/icp/algs/modes/gcm_pclmulqdq.c",
+        "//sys/contrib/openzfs:module/icp/algs/modes/ccm.c",
+        "//sys/contrib/openzfs:module/icp/algs/sha2/sha2_generic.c",
+        "//sys/contrib/openzfs:module/icp/algs/sha2/sha256_impl.c",
+        "//sys/contrib/openzfs:module/icp/algs/sha2/sha512_impl.c",
+        "//sys/contrib/openzfs:module/icp/algs/skein/skein_block.c",
+        "//sys/contrib/openzfs:module/icp/illumos-crypto.c",
+        "//sys/contrib/openzfs:module/icp/io/aes.c",
+        "//sys/contrib/openzfs:module/icp/io/sha2_mod.c",
+        "//sys/contrib/openzfs:module/icp/core/kcf_sched.c",
+        "//sys/contrib/openzfs:module/icp/core/kcf_prov_lib.c",
+        "//sys/contrib/openzfs:module/icp/core/kcf_callprov.c",
+        "//sys/contrib/openzfs:module/icp/core/kcf_mech_tabs.c",
+        "//sys/contrib/openzfs:module/icp/core/kcf_prov_tabs.c",
+        "//sys/contrib/openzfs:module/zfs/zfs_impl.c",
+    ] + select({
+        "@platforms//cpu:x86_64": [
+            "//sys/contrib/openzfs:module/icp/asm-x86_64/aes/aeskey.c",
+        ],
+        "@platforms//cpu:aarch64": [],
+    }),
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-std=iso9899:1999",
+    ] + select({
+        "@platforms//cpu:x86_64": [
+        "-D__amd64",
+        "-D_SYS_STACK_H",
+    ],
+        "@platforms//cpu:aarch64": [],
+    }) + [
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys",
+        "-Icddl/compat/opensolaris/include",
+        "-Isys/contrib/openzfs/module/icp/include",
+        "-Isys/contrib/openzfs/lib/libzpool/include",
+        "-include",
+        "sys/contrib/openzfs/include/sys/simd_config.h",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-UHAVE_AVX",
+        "-DRESCUE",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+    ],
+    groups = {
+        "asm": {
+            "srcs": select({
+        "@platforms//cpu:x86_64": [
+            "//sys/contrib/openzfs:module/icp/asm-x86_64/aes/aes_amd64.S",
+            "//sys/contrib/openzfs:module/icp/asm-x86_64/aes/aes_aesni.S",
+            "//sys/contrib/openzfs:module/icp/asm-x86_64/modes/gcm_pclmulqdq.S",
+            "//sys/contrib/openzfs:module/icp/asm-x86_64/modes/aesni-gcm-x86_64.S",
+            "//sys/contrib/openzfs:module/icp/asm-x86_64/modes/aesni-gcm-avx2-vaes.S",
+            "//sys/contrib/openzfs:module/icp/asm-x86_64/sha2/sha256-x86_64.S",
+            "//sys/contrib/openzfs:module/icp/asm-x86_64/sha2/sha512-x86_64.S",
+            "//sys/contrib/openzfs:module/icp/asm-x86_64/blake3/blake3_avx2.S",
+            "//sys/contrib/openzfs:module/icp/asm-x86_64/blake3/blake3_avx512.S",
+            "//sys/contrib/openzfs:module/icp/asm-x86_64/blake3/blake3_sse2.S",
+            "//sys/contrib/openzfs:module/icp/asm-x86_64/blake3/blake3_sse41.S",
+        ],
+        "@platforms//cpu:aarch64": [
+            "//sys/contrib/openzfs:module/icp/asm-aarch64/blake3/b3_aarch64_sse2.S",
+            "//sys/contrib/openzfs:module/icp/asm-aarch64/blake3/b3_aarch64_sse41.S",
+            "//sys/contrib/openzfs:module/icp/asm-aarch64/sha2/sha256-armv8.S",
+            "//sys/contrib/openzfs:module/icp/asm-aarch64/sha2/sha512-armv8.S",
+        ],
+    }),
+            "copts": ["-DLOCORE"],
+        },
+        "gcm": {
+            "srcs": [
+        "//sys/contrib/openzfs:module/icp/algs/modes/gcm.c",
+    ],
+            "copts": ["-UCAN_USE_GCM_ASM"],
+        },
+    },
+)

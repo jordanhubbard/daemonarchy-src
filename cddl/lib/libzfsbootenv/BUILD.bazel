@@ -1,0 +1,37 @@
+load("//cddl:zfs.bzl", "zfs_lib")
+
+# cddl/lib/libzfsbootenv/Makefile, read by hand: LIB=zfsbootenv, SHLIB_MAJOR=1, LIBADD=zfs nvpair, SRCS lzbe_device.c lzbe_util.c
+# lzbe_pair.c from openzfs lib/libzfsbootenv; CFLAGS.<each>.c = -Wno-cast-qual, so it applies to all.
+zfs_lib(
+    name = "zfsbootenv",
+    shlib_major = 1,
+    srcs = [
+        "//sys/contrib/openzfs:lib/libzfsbootenv/lzbe_device.c",
+        "//sys/contrib/openzfs:lib/libzfsbootenv/lzbe_util.c",
+        "//sys/contrib/openzfs:lib/libzfsbootenv/lzbe_pair.c",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-std=iso9899:1999",
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libzpool/include",
+        "-Icddl/compat/opensolaris/include",
+        "-Isys/contrib/openzfs/module/icp/include",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+        "-Isys/contrib/openzfs/include/os/freebsd/zfs",
+        "-Wno-cast-qual",
+    ],
+    shared_deps = [
+        "//cddl/lib/libzfs:libzfs.so.4",
+        "//cddl/lib/libnvpair:libnvpair.so.2",
+    ],
+)

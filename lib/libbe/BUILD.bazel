@@ -1,0 +1,40 @@
+load("//cddl:zfs.bzl", "zfs_lib")
+
+# lib/libbe/Makefile, read by hand: LIB=be, SHLIB_MAJOR=1 (SHLIBDIR=/lib), LIBADD=zfs nvpair spl zfsbootenv, SRCS be.c be_access.c
+# be_error.c be_info.c, INCS=be.h; CFLAGS.<each>.c = -Wno-cast-qual.
+zfs_lib(
+    name = "be",
+    shlib_major = 1,
+    srcs = [
+        "be.c",
+        "be_access.c",
+        "be_error.c",
+        "be_info.c",
+    ] + ["be.h", "be_impl.h"],
+    copts = [
+        "-DIN_BASE",
+        "-DHAVE_RPC_TYPES",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libspl/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libzfs",
+        "-Isys/contrib/openzfs/lib/libzpool/include",
+        "-Isys",
+        "-Icddl/compat/opensolaris/include",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-Wno-cast-qual",
+    ],
+    shared_deps = [
+        "//cddl/lib/libzfs:libzfs.so.4",
+        "//cddl/lib/libnvpair:libnvpair.so.2",
+        "//cddl/lib/libspl:libspl.so.2",
+        "//cddl/lib/libzfsbootenv:libzfsbootenv.so.1",
+    ],
+)
+
+exports_files(["be.h"])

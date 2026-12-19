@@ -1,0 +1,49 @@
+load("//cddl:zfs.bzl", "zfs_prog")
+
+# cddl/usr.bin/ztest/Makefile, read by hand: PROG=ztest (ztest.c from openzfs cmd), CSTD=c99, CFLAGS -g -DDEBUG=1 -Wno-format -DZFS_DEBUG=1,
+# LIBADD=geom m nvpair umem zpool pthread avl zfs_core spl zutil zfs icp. (No -I sys in this Makefile.)
+
+zfs_prog(
+    name = "ztest",
+    srcs = [
+        "//sys/contrib/openzfs:cmd/ztest.c",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-std=iso9899:1999",
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libzpool/include",
+        "-Icddl/compat/opensolaris/include",
+        "-Isys/contrib/openzfs/module/icp/include",
+        "-include",
+        "sys/contrib/openzfs/include/sys/simd_config.h",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+        "-g",
+        "-DDEBUG=1",
+        "-Wno-format",
+        "-DZFS_DEBUG=1",
+    ],
+    shared_deps = [
+        "//lib/libgeom:libgeom.so.5",
+        "//lib/msun:libm.so.5",
+        "//cddl/lib/libnvpair:libnvpair.so.2",
+        "//cddl/lib/libumem:libumem.so.2",
+        "//cddl/lib/libzpool:libzpool.so.2",
+        "//lib/libthr:libthr.so.3",
+        "//cddl/lib/libavl:libavl.so.2",
+        "//cddl/lib/libzfs_core:libzfs_core.so.2",
+        "//cddl/lib/libspl:libspl.so.2",
+        "//cddl/lib/libzutil:libzutil.so.2",
+        "//cddl/lib/libzfs:libzfs.so.4",
+        "//cddl/lib/libicp:libicp.so.3",
+    ],
+)

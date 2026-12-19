@@ -1,0 +1,6 @@
+# Header-only package: the opensolaris compat headers that cddl/lib and cddl/usr.* compile with -I.
+filegroup(
+    name = "hdrs",
+    srcs = glob(["**/*.h"]),
+    visibility = ["//visibility:public"],
+)

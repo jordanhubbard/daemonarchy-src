@@ -1,0 +1,41 @@
+load("//cddl:zfs.bzl", "zfs_prog")
+
+# cddl/usr.sbin/zhack/Makefile, read by hand: PROG=zhack (zhack.c from openzfs cmd), CSTD=c99, LIBADD=avl nvpair zfs spl zutil zpool pthread.
+
+zfs_prog(
+    name = "zhack",
+    srcs = [
+        "//sys/contrib/openzfs:cmd/zhack.c",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-std=iso9899:1999",
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libzpool/include",
+        "-Isys",
+        "-Icddl/compat/opensolaris/include",
+        "-Isys/contrib/openzfs/module/icp/include",
+        "-include",
+        "sys/contrib/openzfs/include/sys/simd_config.h",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+        "-DDEBUG=1",
+    ],
+    shared_deps = [
+        "//cddl/lib/libavl:libavl.so.2",
+        "//cddl/lib/libnvpair:libnvpair.so.2",
+        "//cddl/lib/libzfs:libzfs.so.4",
+        "//cddl/lib/libspl:libspl.so.2",
+        "//cddl/lib/libzutil:libzutil.so.2",
+        "//cddl/lib/libzpool:libzpool.so.2",
+        "//lib/libthr:libthr.so.3",
+    ],
+)

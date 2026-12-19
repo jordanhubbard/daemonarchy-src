@@ -1,0 +1,32 @@
+load("//cddl:zfs.bzl", "zfs_lib")
+
+# cddl/lib/libzdb/Makefile, read by hand: LIB=zdb, SHLIB_MAJOR=2, LIBADD empty, SRCS=libzdb.c from openzfs lib/libzdb.
+zfs_lib(
+    name = "zdb",
+    shlib_major = 2,
+    srcs = [
+        "//sys/contrib/openzfs:lib/libzdb/libzdb.c",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-std=iso9899:1999",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libzpool/include",
+        "-Isys/contrib/openzfs/include/os/freebsd/zfs",
+        "-Isys",
+        "-Icddl/compat/opensolaris/include",
+        "-include",
+        "sys/contrib/openzfs/include/sys/simd_config.h",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-Isys/contrib/openzfs/lib/libzutil",
+        "-DHAVE_ISSETUGID",
+        "-DIN_BASE",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+    ],
+)

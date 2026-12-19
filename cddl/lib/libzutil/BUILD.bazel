@@ -1,0 +1,41 @@
+load("//cddl:zfs.bzl", "zfs_lib")
+
+# cddl/lib/libzutil/Makefile, read by hand: LIB=zutil, SHLIB_MAJOR=2, LIBADD=avl geom m, SRCS from openzfs lib/libzutil
+# (+ os/freebsd), CSTD=c99.
+zfs_lib(
+    name = "zutil",
+    shlib_major = 2,
+    srcs = [
+        "//sys/contrib/openzfs:lib/libzutil/zutil_device_path.c",
+        "//sys/contrib/openzfs:lib/libzutil/zutil_import.c",
+        "//sys/contrib/openzfs:lib/libzutil/zutil_nicenum.c",
+        "//sys/contrib/openzfs:lib/libzutil/zutil_pool.c",
+        "//sys/contrib/openzfs:lib/libzutil/os/freebsd/zutil_device_path_os.c",
+        "//sys/contrib/openzfs:lib/libzutil/os/freebsd/zutil_import_os.c",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-std=iso9899:1999",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libzpool/include",
+        "-Isys/contrib/openzfs/include/os/freebsd/zfs",
+        "-Isys",
+        "-Icddl/compat/opensolaris/include",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-Isys/contrib/openzfs/lib/libzutil",
+        "-DHAVE_ISSETUGID",
+        "-DIN_BASE",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+    ],
+    shared_deps = [
+        "//cddl/lib/libavl:libavl.so.2",
+        "//lib/libgeom:libgeom.so.5",
+        "//lib/msun:libm.so.5",
+    ],
+)

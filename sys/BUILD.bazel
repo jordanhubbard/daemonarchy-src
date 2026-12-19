@@ -1,0 +1,13 @@
+# Header-only package: the kernel RPC headers (rpc/xdr.h and friends) that OpenZFS user code reaches through -I sys.
+filegroup(
+    name = "rpc_hdrs",
+    srcs = glob(["rpc/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+# usr.sbin/fstyp's geli.c reaches sys/opencrypto/cryptodev.h through geom/eli/g_eli.h and -I sys.
+filegroup(
+    name = "opencrypto_hdrs",
+    srcs = glob(["opencrypto/*.h"]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,59 @@
+load("//cddl:zfs.bzl", "zfs_prog")
+
+# usr.sbin/fstyp/Makefile, read by hand (MK_ZFS and MK_ICONV are on by default): SRCS apfs.c befs.c cd9660.c exfat.c ext2fs.c fstyp.c geli.c hammer.c
+# hammer2.c hfsplus.c msdosfs.c ntfs.c ufs.c zfs.c; CFLAGS -DWITH_ICONV -DHAVE_ZFS; every source but zfs.c gets -I sys, zfs.c gets the OpenZFS
+# CFLAGS.zfs.c of the Makefile (IGNORE_PRAGMA is not modelled); LIBADD=geom md ufs nvpair zfs spl pthread, all linked shared.
+zfs_prog(
+    name = "fstyp",
+    srcs = [
+        "apfs.c",
+        "befs.c",
+        "cd9660.c",
+        "exfat.c",
+        "ext2fs.c",
+        "fstyp.c",
+        "geli.c",
+        "hammer.c",
+        "hammer2.c",
+        "hfsplus.c",
+        "msdosfs.c",
+        "ntfs.c",
+        "ufs.c",
+    ] + ["fstyp.h", "hammer2_disk.h", "hammer_disk.h", "msdosfs.h", "//sys:opencrypto_hdrs"],
+    copts = [
+        "-DWITH_ICONV",
+        "-DHAVE_ZFS",
+        "-Isys",
+    ],
+    shared_deps = [
+        "//lib/libgeom:libgeom.so.5",
+        "//lib/libmd:libmd.so.7",
+        "//lib/libufs:libufs.so.8",
+        "//cddl/lib/libnvpair:libnvpair.so.2",
+        "//cddl/lib/libzfs:libzfs.so.4",
+        "//cddl/lib/libspl:libspl.so.2",
+        "//lib/libthr:libthr.so.3",
+    ],
+    deps = ["//sys/crypto/sha2:sha2_headers"],
+    groups = {
+        "zfs": {
+            "srcs": ["zfs.c", "fstyp.h"],
+            "own_copts": [
+            "-DWITH_ICONV",
+            "-DHAVE_ZFS",
+            "-DIN_BASE",
+            "-Isys/contrib/openzfs/include",
+            "-Isys/contrib/openzfs/lib/libspl/include/",
+            "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+            "-Isys/contrib/openzfs/lib/libzpool/include",
+            "-Isys/contrib/openzfs/module/icp/include",
+            "-include",
+            "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+            "-DHAVE_ISSETUGID",
+            "-include",
+            "sys/modules/zfs/zfs_config.h",
+            "-Wno-cast-qual",
+        ],
+        },
+    },
+)

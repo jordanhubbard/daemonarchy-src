@@ -9,3 +9,26 @@ filegroup(
     ]),
     visibility = ["//visibility:public"],
 )
+
+# Every OpenZFS header the cddl/ libraries and programs include (their -I paths reach all of these trees).
+filegroup(
+    name = "hdrs",
+    srcs = glob([
+        "include/**/*.h",
+        "lib/**/*.h",
+        "module/**/*.h",
+        "cmd/**/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)
+
+# The sources the Makefiles of cddl/ name through .PATH, referred to as //sys/contrib/openzfs:module/zfs/arc.c and so on.
+exports_files(glob([
+    "lib/**/*.c",
+    "module/**/*.c",
+    "module/**/*.S",
+    "module/**/*.h",
+    "cmd/**/*.c",
+    "cmd/**/*.h",
+    "include/**/*.h",
+]))

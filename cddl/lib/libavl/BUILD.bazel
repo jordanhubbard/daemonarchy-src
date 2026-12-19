@@ -1,0 +1,23 @@
+load("//cddl:zfs.bzl", "zfs_lib")
+
+# cddl/lib/libavl/Makefile, read by hand: LIB=avl, SHLIB_MAJOR=2, LIBADD=spl, SRCS=avl.c from openzfs module/avl.
+zfs_lib(
+    name = "avl",
+    shlib_major = 2,
+    srcs = [
+        "//sys/contrib/openzfs:module/avl/avl.c",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+    ],
+    shared_deps = ["//cddl/lib/libspl:libspl.so.2"],
+)

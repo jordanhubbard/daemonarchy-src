@@ -1,0 +1,44 @@
+load("//cddl:zfs.bzl", "zfs_prog")
+
+# cddl/usr.bin/zinject/Makefile, read by hand: PROG=zinject, SRCS=zinject.c translate.c (+ zinject.h) from openzfs cmd/zinject,
+# LIBADD=geom m nvpair umem avl spl zfs_core zfs zutil zpool pthread.
+
+zfs_prog(
+    name = "zinject",
+    srcs = [
+        "//sys/contrib/openzfs:cmd/zinject/zinject.c",
+        "//sys/contrib/openzfs:cmd/zinject/translate.c",
+        "//sys/contrib/openzfs:cmd/zinject/zinject.h",
+    ],
+    copts = [
+        "-DNEED_SOLARIS_BOOLEAN",
+        "-DHAVE_STRLCAT",
+        "-DHAVE_STRLCPY",
+        "-DIN_BASE",
+        "-Isys/contrib/openzfs/include",
+        "-Isys/contrib/openzfs/lib/libspl/include",
+        "-Isys/contrib/openzfs/lib/libspl/include/os/freebsd",
+        "-Isys/contrib/openzfs/lib/libzpool/include",
+        "-Isys",
+        "-Icddl/compat/opensolaris/include",
+        "-Isys/contrib/openzfs/module/icp/include",
+        "-include",
+        "sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h",
+        "-DHAVE_ISSETUGID",
+        "-include",
+        "sys/modules/zfs/zfs_config.h",
+    ],
+    shared_deps = [
+        "//lib/libgeom:libgeom.so.5",
+        "//lib/msun:libm.so.5",
+        "//cddl/lib/libnvpair:libnvpair.so.2",
+        "//cddl/lib/libumem:libumem.so.2",
+        "//cddl/lib/libavl:libavl.so.2",
+        "//cddl/lib/libspl:libspl.so.2",
+        "//cddl/lib/libzfs_core:libzfs_core.so.2",
+        "//cddl/lib/libzfs:libzfs.so.4",
+        "//cddl/lib/libzutil:libzutil.so.2",
+        "//cddl/lib/libzpool:libzpool.so.2",
+        "//lib/libthr:libthr.so.3",
+    ],
+)
