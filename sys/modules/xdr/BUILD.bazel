@@ -1,0 +1,14 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "xdr",
+    srcs = [
+        "s:xdr/xdr.c",
+        "s:xdr/xdr_array.c",
+        "s:xdr/xdr_mbuf.c",
+        "s:xdr/xdr_mem.c",
+        "s:xdr/xdr_reference.c",
+        "s:xdr/xdr_sizeof.c",
+    ],
+    export_syms_kind = "yes",
+)
