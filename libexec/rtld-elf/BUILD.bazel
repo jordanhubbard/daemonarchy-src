@@ -7,3 +7,6 @@ filegroup(
     srcs = glob(["*.h", "amd64/*.h", "aarch64/*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# lib/libthr builds rtld_malloc.c from here (.PATH ${SRCTOP}/libexec/rtld-elf).
+exports_files(["rtld_malloc.c"])
