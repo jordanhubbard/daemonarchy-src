@@ -7,12 +7,12 @@ freebsd_lib(
     name = "regex",
     shlib_major = 1,
     srcs = [
-        "//lib/libc/regex:regcomp.c",
-        "//lib/libc/regex:regerror.c",
-        "//lib/libc/regex:regexec.c",
-        "//lib/libc/regex:regfree.c",
+        "//lib/libc:regex/regcomp.c",
+        "//lib/libc:regex/regerror.c",
+        "//lib/libc:regex/regexec.c",
+        "//lib/libc:regex/regfree.c",
     ],
-    textual_hdrs = ["//lib/libc/regex:private"],
+    textual_hdrs = ["//lib/libc:regex_private"],
     copts = [
         "-DLIBREGEX",
         "-DPOSIX_MISTAKE",
