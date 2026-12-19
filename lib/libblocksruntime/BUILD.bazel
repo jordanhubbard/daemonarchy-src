@@ -1,0 +1,21 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libblocksruntime/Makefile: LIB=BlocksRuntime, SHLIB_MAJOR=0, SRCS=data.c runtime.c found on .PATH
+# contrib/llvm-project/compiler-rt/lib/BlocksRuntime, CFLAGS+=-I${.CURDIR} (config.h), WARNS?=2. No LIBADD, no symbol map.
+freebsd_lib(
+    name = "BlocksRuntime",
+    shlib_major = 0,
+    srcs = [
+        "//contrib/llvm-project/compiler-rt/lib/BlocksRuntime:data.c",
+        "//contrib/llvm-project/compiler-rt/lib/BlocksRuntime:runtime.c",
+    ],
+    hdrs = [
+        "config.h",
+        "//contrib/llvm-project/compiler-rt/lib/BlocksRuntime:Block.h",
+        "//contrib/llvm-project/compiler-rt/lib/BlocksRuntime:Block_private.h",
+    ],
+    includes = [
+        ".",
+        "../../contrib/llvm-project/compiler-rt/lib/BlocksRuntime",
+    ],
+)

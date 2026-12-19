@@ -1,0 +1,20 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libder/Makefile: INTERNALLIB (a static archive only), the six sources of contrib/libder/libder (.PATH). No LIBADD.
+freebsd_lib(
+    name = "der",
+    shlib_major = None,
+    srcs = [
+        "//contrib/libder:libder/libder.c",
+        "//contrib/libder:libder/libder_error.c",
+        "//contrib/libder:libder/libder_obj.c",
+        "//contrib/libder:libder/libder_read.c",
+        "//contrib/libder:libder/libder_type.c",
+        "//contrib/libder:libder/libder_write.c",
+    ],
+    hdrs = [
+        "//contrib/libder:libder/libder.h",
+        "//contrib/libder:libder/libder_private.h",
+    ],
+    includes = ["../../contrib/libder/libder"],
+)

@@ -1,0 +1,10 @@
+# Sources and headers of smbfs, named by label from lib/libsmb.
+exports_files(
+    glob([
+        "lib/smb/*.c",
+        "lib/smb/*.h",
+        "include/*.h",
+        "include/netsmb/*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)

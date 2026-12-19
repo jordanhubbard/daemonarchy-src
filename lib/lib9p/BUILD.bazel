@@ -1,0 +1,53 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/lib9p/Makefile: PRIVATELIB (libprivate9p), SHLIB_MAJOR=1, ten sources of contrib/lib9p (.PATH) including
+# backend/fs.c and transport/socket.c, CFLAGS+=-I contrib/lib9p, LIBADD=sbuf and, since MK_CASPER is not "no",
+# -DWITH_CASPER and casper cap_pwd cap_grp (all shared by path).
+freebsd_lib(
+    name = "9p",
+    shlib_major = 1,
+    srcs = ["//contrib/lib9p:" + f for f in [
+        "connection.c",
+        "genacl.c",
+        "hashtable.c",
+        "log.c",
+        "pack.c",
+        "request.c",
+        "rfuncs.c",
+        "threadpool.c",
+        "utils.c",
+        "backend/fs.c",
+        "transport/socket.c",
+    ]],
+    hdrs = ["//contrib/lib9p:" + f for f in [
+        "apple_endian.h",
+        "fcall.h",
+        "fid.h",
+        "genacl.h",
+        "hashtable.h",
+        "lib9p.h",
+        "lib9p_impl.h",
+        "linux_errno.h",
+        "log.h",
+        "rfuncs.h",
+        "threadpool.h",
+        "backend/backend.h",
+        "backend/fs.h",
+        "transport/socket.h",
+    ]],
+    copts = [
+        "-Icontrib/lib9p",
+        "-DWITH_CASPER",
+    ],
+    includes = [
+        "../../contrib/lib9p",
+        "../../contrib/lib9p/backend",
+    ],
+    shared_deps = [
+        "//lib/libcasper/libcasper:libcasper.so.1",
+        "//lib/libcasper/services/cap_grp:libcap_grp.so.1",
+        "//lib/libcasper/services/cap_pwd:libcap_pwd.so.1",
+        "//lib/libsbuf:libsbuf.so.6",
+    ],
+    so_stem = "private9p",
+)

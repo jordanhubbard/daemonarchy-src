@@ -1,0 +1,21 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libauditd/Makefile: PRIVATELIB (libprivateauditd), SHLIB_MAJOR defaults to 5, SRCS=auditd_lib.c found on
+# .PATH contrib/openbsm/libauditd, CFLAGS+=-I contrib/openbsm -I contrib/openbsm/libbsm, WARNS?=3,
+# CWARNFLAGS.auditd_lib.c+=-Wno-cast-align. No LIBADD.
+freebsd_lib(
+    name = "auditd",
+    shlib_major = 5,
+    srcs = ["//contrib/openbsm:libauditd/auditd_lib.c"],
+    hdrs = ["//contrib/openbsm:libbsm_hdrs"],
+    copts = [
+        "-Icontrib/openbsm",
+        "-Icontrib/openbsm/libbsm",
+        "-Wno-cast-align",
+    ],
+    includes = [
+        "../../contrib/openbsm",
+        "../../contrib/openbsm/libbsm",
+    ],
+    so_stem = "privateauditd",
+)

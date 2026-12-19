@@ -301,3 +301,13 @@ exports_files(
     visibility = ["//visibility:public"],
 )
 # --- end stand/ ---
+
+# lib/libdl compiles the dlfcn.c stubs of libc.
+exports_files(["gen/dlfcn.c"], visibility = ["//visibility:public"])
+
+# The private libc headers lib/libdl/dlfcn.c includes (namespace.h and friends).
+filegroup(
+    name = "libdl_headers",
+    srcs = glob(["include/*.h"]),
+    visibility = ["//visibility:public"],
+)

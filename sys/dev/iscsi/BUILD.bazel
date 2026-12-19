@@ -1,0 +1,5 @@
+# iscsi_proto.h, named by label from lib/libiscsiutil.
+exports_files(
+    ["iscsi_proto.h"],
+    visibility = ["//visibility:public"],
+)

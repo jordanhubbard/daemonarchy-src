@@ -1,0 +1,26 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libiscsiutil/Makefile: INTERNALLIB (a static archive only), SRCS=chap.c connection.c keys.c log.c pdu.c text.c
+# utils.c, CFLAGS+=-I sys/dev/iscsi (iscsi_proto.h), LIBADD=md.
+freebsd_lib(
+    name = "iscsiutil",
+    shlib_major = None,
+    srcs = [
+        "chap.c",
+        "connection.c",
+        "keys.c",
+        "log.c",
+        "pdu.c",
+        "text.c",
+        "utils.c",
+    ],
+    hdrs = [
+        "libiscsiutil.h",
+        "//sys/dev/iscsi:iscsi_proto.h",
+    ],
+    includes = [
+        ".",
+        "../../sys/dev/iscsi",
+    ],
+    deps = ["//lib/libmd:md_headers"],
+)

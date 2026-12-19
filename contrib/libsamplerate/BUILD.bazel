@@ -1,0 +1,8 @@
+# Sources and headers of libsamplerate, named by label from lib/libsamplerate.
+exports_files(
+    glob([
+        "*.c",
+        "*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,12 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/liby/Makefile: LIB=y, NO_PIC (a static archive only), SRCS=main.c yyerror.c.
+freebsd_lib(
+    name = "y",
+    shlib_major = None,
+    srcs = [
+        "main.c",
+        "yyerror.c",
+    ],
+    hdrs = ["yyerror.h"],
+)

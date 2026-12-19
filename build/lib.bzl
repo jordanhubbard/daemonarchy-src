@@ -20,7 +20,7 @@ def shared_link(shared_deps):
     """(linkopts, additional_linker_inputs) that link the given shared objects by path."""
     return (["-Wl,$(location %s)" % d for d in shared_deps], list(shared_deps))
 
-def freebsd_lib(name, shlib_major, srcs, hdrs = [], textual_hdrs = [], copts = [], includes = ["."], deps = [], shared_deps = [], symbol_map = None, version_def = "//lib/libc:Versions.def", version_map = None, extra_linkopts = [], so_stem = None, visibility = ["//visibility:public"]):
+def freebsd_lib(name, shlib_major, srcs, hdrs = [], textual_hdrs = [], copts = [], includes = ["."], deps = [], shared_deps = [], symbol_map = None, version_def = "//lib/libc:Versions.def", version_map = None, extra_linkopts = [], so_stem = None, target_compatible_with = [], visibility = ["//visibility:public"]):
     cc_library(
         name = name,
         srcs = srcs + hdrs,
@@ -30,6 +30,7 @@ def freebsd_lib(name, shlib_major, srcs, hdrs = [], textual_hdrs = [], copts = [
         includes = includes,
         deps = deps,
         alwayslink = True,
+        target_compatible_with = target_compatible_with,
         visibility = visibility,
     )
     cc_library(
@@ -38,6 +39,7 @@ def freebsd_lib(name, shlib_major, srcs, hdrs = [], textual_hdrs = [], copts = [
         textual_hdrs = textual_hdrs,
         includes = includes,
         deps = deps,
+        target_compatible_with = target_compatible_with,
         visibility = visibility,
     )
     if shlib_major == None:
@@ -63,5 +65,6 @@ def freebsd_lib(name, shlib_major, srcs, hdrs = [], textual_hdrs = [], copts = [
         linkopts = linkopts,
         additional_linker_inputs = extra,
         deps = [":" + name],
+        target_compatible_with = target_compatible_with,
         visibility = visibility,
     )

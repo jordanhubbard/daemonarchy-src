@@ -1,0 +1,8 @@
+# Sources and headers of libexecinfo, named by label from lib/libexecinfo.
+exports_files(
+    glob([
+        "*.c",
+        "*.h",
+    ]),
+    visibility = ["//visibility:public"],
+)
