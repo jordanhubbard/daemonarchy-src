@@ -1,0 +1,2 @@
+# rescue/Makefile: SUBDIR=librescue rescue, the programs of /rescue. crunch.bzl is the native crunchgen rule that rescue/rescue uses.
+exports_files(["crunch.bzl"])

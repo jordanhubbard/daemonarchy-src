@@ -1,0 +1,37 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# rescue/librescue/Makefile, read by hand: LIB=rescue, INTERNALLIB (not installed), SRCS = exec.c getusershell.c login_class.c popen.c rcmdsh.c sysctl.c
+# system.c from lib/libc/gen, net, stdlib and lib/libutil (.PATH), WARNS=3, MK_SSP=no. CFLAGS: -DRESCUE -D__DBINTERFACE_PRIVATE, -DINET6 (MK_INET6_SUPPORT),
+# -DPOSIX_MISTAKE, -DBROKEN_DES -DPORTMAP -DDES_BUILTIN, -DYP (MK_NIS yes; MK_HESIOD is off), -I lib/libc/include. The crunched /rescue/rescue links
+# its objects (CRUNCH_LIBS+= librescue/*.o), so they are all kept.
+cc_library(
+    name = "rescue",
+    srcs = [
+        "//lib/libc:gen/exec.c",
+        "//lib/libc:gen/getusershell.c",
+        "//lib/libutil:login_class.c",
+        "//lib/libc:gen/popen.c",
+        "//lib/libc:net/rcmdsh.c",
+        "//lib/libc:gen/sysctl.c",
+        "//lib/libc:stdlib/system.c",
+    ],
+    copts = [
+        "-Wall",
+        "-Wextra",
+        "-fno-stack-protector",
+        "-fno-pie",
+        "-DRESCUE",
+        "-D__DBINTERFACE_PRIVATE",
+        "-DINET6",
+        "-DPOSIX_MISTAKE",
+        "-DBROKEN_DES",
+        "-DPORTMAP",
+        "-DDES_BUILTIN",
+        "-DYP",
+        "-Ilib/libc/include",
+        "-w",
+    ],
+    textual_hdrs = ["//lib/libc:include_hdrs"],
+    alwayslink = True,
+    visibility = ["//visibility:public"],
+)

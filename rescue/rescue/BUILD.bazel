@@ -1,0 +1,204 @@
+load("//rescue:crunch.bzl", "crunch")
+
+# rescue/rescue/Makefile, read by hand for the default options of src.opts.mk on amd64 and aarch64 (MK_TCSH, MK_CCD, MK_INET, MK_INET6_SUPPORT,
+# MK_IPFILTER, MK_IPFW, MK_PF, MK_ROUTED, MK_ZFS, MK_NETCAT, MK_VI, MK_ISCSI and MK_OPENSSL yes): the programs of CRUNCH_PROGS_*, their aliases
+# (CRUNCH_ALIAS_*), crunched into /rescue/rescue by the rule of rescue/crunch.bzl, which does what bsd.crunchgen.mk's Makefile does. The rescue
+# Makefile defines RESCUE and MK_PIE=no, MK_SSP=no, NO_SHARED=yes for the sub-makes; the rule compiles with -DRESCUE -fno-pie.
+# The bsdlabel and fdisk programs are for i386 and amd64 only (MACHINE_CPUARCH).
+
+# (name in the crunched binary, the program's label). The order is the Makefile's (bin, sbin, usr.bin, usr.sbin).
+_PROGS = [
+    ("cat", "//bin/cat:cat"),
+    ("chflags", "//bin/chflags:chflags"),
+    ("chio", "//bin/chio:chio"),
+    ("chmod", "//bin/chmod:chmod"),
+    ("cp", "//bin/cp:cp"),
+    ("date", "//bin/date:date"),
+    ("dd", "//bin/dd:dd"),
+    ("df", "//bin/df:df"),
+    ("echo", "//bin/echo:echo"),
+    ("ed", "//bin/ed:ed"),
+    ("expr", "//bin/expr:expr"),
+    ("getfacl", "//bin/getfacl:getfacl"),
+    ("hostname", "//bin/hostname:hostname"),
+    ("kenv", "//bin/kenv:kenv"),
+    ("kill", "//bin/kill:kill"),
+    ("ln", "//bin/ln:ln"),
+    ("ls", "//bin/ls:ls"),
+    ("mkdir", "//bin/mkdir:mkdir"),
+    ("mv", "//bin/mv:mv"),
+    ("pkill", "//bin/pkill:pkill"),
+    ("ps", "//bin/ps:ps"),
+    ("pwd", "//bin/pwd:pwd"),
+    ("realpath", "//bin/realpath:realpath"),
+    ("rm", "//bin/rm:rm"),
+    ("rmdir", "//bin/rmdir:rmdir"),
+    ("setfacl", "//bin/setfacl:setfacl"),
+    ("sh", "//bin/sh:sh"),
+    ("sleep", "//bin/sleep:sleep"),
+    ("stty", "//bin/stty:stty"),
+    ("sync", "//bin/sync:sync"),
+    ("test", "//bin/test:test"),
+    ("csh", "//bin/csh:csh"),
+    ("camcontrol", "//sbin/camcontrol:camcontrol"),
+    ("clri", "//sbin/clri:clri"),
+    ("devfs", "//sbin/devfs:devfs"),
+    ("dmesg", "//sbin/dmesg:dmesg"),
+    ("dump", "//sbin/dump:dump"),
+    ("dumpfs", "//sbin/dumpfs:dumpfs"),
+    ("dumpon", "//sbin/dumpon:dumpon"),
+    ("fsck", "//sbin/fsck:fsck"),
+    ("fsck_ffs", "//sbin/fsck_ffs:fsck_ffs"),
+    ("fsck_msdosfs", "//sbin/fsck_msdosfs:fsck_msdosfs"),
+    ("fsdb", "//sbin/fsdb:fsdb"),
+    ("fsirand", "//sbin/fsirand:fsirand"),
+    ("geom", "//sbin/geom:geom"),
+    ("ifconfig", "//sbin/ifconfig:ifconfig"),
+    ("init", "//sbin/init:init"),
+    ("kldconfig", "//sbin/kldconfig:kldconfig"),
+    ("kldload", "//sbin/kldload:kldload"),
+    ("kldstat", "//sbin/kldstat:kldstat"),
+    ("kldunload", "//sbin/kldunload:kldunload"),
+    ("ldconfig", "//sbin/ldconfig:ldconfig"),
+    ("md5", "//sbin/md5:md5"),
+    ("mdconfig", "//sbin/mdconfig:mdconfig"),
+    ("mdmfs", "//sbin/mdmfs:mdmfs"),
+    ("mknod", "//sbin/mknod:mknod"),
+    ("mount", "//sbin/mount:mount"),
+    ("mount_cd9660", "//sbin/mount_cd9660:mount_cd9660"),
+    ("mount_msdosfs", "//sbin/mount_msdosfs:mount_msdosfs"),
+    ("mount_nfs", "//sbin/mount_nfs:mount_nfs"),
+    ("mount_nullfs", "//sbin/mount_nullfs:mount_nullfs"),
+    ("mount_udf", "//sbin/mount_udf:mount_udf"),
+    ("mount_unionfs", "//sbin/mount_unionfs:mount_unionfs"),
+    ("newfs", "//sbin/newfs:newfs"),
+    ("newfs_msdos", "//sbin/newfs_msdos:newfs_msdos"),
+    ("nos-tun", "//sbin/nos-tun:nos-tun"),
+    ("reboot", "//sbin/reboot:reboot"),
+    ("restore", "//sbin/restore:restore"),
+    ("rcorder", "//sbin/rcorder:rcorder"),
+    ("route", "//sbin/route:route"),
+    ("savecore", "//sbin/savecore:savecore"),
+    ("shutdown", "//sbin/shutdown:shutdown"),
+    ("swapon", "//sbin/swapon:swapon"),
+    ("sysctl", "//sbin/sysctl:sysctl"),
+    ("tunefs", "//sbin/tunefs:tunefs"),
+    ("umount", "//sbin/umount:umount"),
+    ("ccdconfig", "//sbin/ccdconfig:ccdconfig"),
+    ("ping", "//sbin/ping:ping"),
+    ("rtsol", "//sbin/rtsol:rtsol"),
+    ("ipf", "//sbin/ipf/ipf:ipf"),
+    ("ipfw", "//sbin/ipfw:ipfw"),
+    ("pfctl", "//sbin/pfctl:pfctl"),
+    ("routed", "//sbin/routed:routed"),
+    ("rtquery", "//sbin/routed/rtquery:rtquery"),
+    ("bectl", "//sbin/bectl:bectl"),
+    ("zfs", "//cddl/sbin/zfs:zfs"),
+    ("zfsbootcfg", "//sbin/zfsbootcfg:zfsbootcfg"),
+    ("zpool", "//cddl/sbin/zpool:zpool"),
+    ("bsdlabel", "//sbin/bsdlabel:bsdlabel"),
+    ("fdisk", "//sbin/fdisk:fdisk"),
+    ("dhclient", "//sbin/dhclient:dhclient"),
+    ("head", "//usr.bin/head:head"),
+    ("mt", "//usr.bin/mt:mt"),
+    ("sed", "//usr.bin/sed:sed"),
+    ("tail", "//usr.bin/tail:tail"),
+    ("tee", "//usr.bin/tee:tee"),
+    ("gzip", "//usr.bin/gzip:gzip"),
+    ("bzip2", "//usr.bin/bzip2:bzip2"),
+    ("less", "//usr.bin/less:less"),
+    ("xz", "//usr.bin/xz:xz"),
+    ("zstd", "//usr.bin/zstd:zstd"),
+    ("fetch", "//usr.bin/fetch:fetch"),
+    ("tar", "//usr.bin/tar:bsdtar"),
+    ("nc", "//usr.bin/nc:nc"),
+    ("vi", "//usr.bin/vi:nvi"),
+    ("id", "//usr.bin/id:id"),
+    ("iscsictl", "//usr.bin/iscsictl:iscsictl"),
+    ("zdb", "//cddl/usr.sbin/zdb:zdb"),
+    ("chroot", "//usr.sbin/chroot:chroot"),
+    ("chown", "//usr.sbin/chown:chown"),
+    ("iscsid", "//usr.sbin/iscsid:iscsid"),
+]
+
+# CRUNCH_ALIAS_<prog>: other names that run the program (crunchgen `ln`; CRUNCH_SUPPRESS_LINK_-sh etc. only stop the file system link).
+_ALIAS = {
+    "test": ["["],
+    "sh": ["-sh"],
+    "ln": ["link"],
+    "rm": ["unlink"],
+    "ed": ["red"],
+    "pkill": ["pgrep"],
+    "csh": ["-csh", "tcsh", "-tcsh"],
+    "reboot": ["fastboot", "halt", "fasthalt", "nextboot"],
+    "restore": ["rrestore"],
+    "dump": ["rdump"],
+    "fsck_ffs": ["fsck_4.2bsd", "fsck_ufs"],
+    "geom": ["glabel", "gpart"],
+    "shutdown": ["poweroff"],
+    "bsdlabel": ["disklabel"],
+    "ping": ["ping6"],
+    "gzip": ["gunzip", "gzcat", "zcat"],
+    "bzip2": ["bunzip2", "bzcat"],
+    "less": ["more"],
+    "xz": ["unxz", "lzma", "unlzma", "xzcat", "lzcat"],
+    "zstd": ["unzstd", "zstdcat", "zstdmt"],
+    "vi": ["ex"],
+    "id": ["groups", "whoami"],
+    "chown": ["chgrp"],
+}
+
+# CRUNCH_LIBS, in the order of the Makefile, with the libraries the programs' CRUNCH_LIBS_<prog> lines add (the host's static libraries).
+_LIBS = [
+    "-lcrypt", "-ledit", "-ljail", "-lkvm", "-lelf", "-ltermcapw", "-lutil", "-lxo",
+    "-l80211", "-lalias", "-lcam", "-lncursesw", "-ldevstat", "-lipsec", "-llzma",
+    "-lbe", "-lzpool", "-lzfs", "-lzutil", "-lzfs_core", "-lnvpair", "-lnv",
+    "-lavl", "-lpthread", "-lumem", "-lspl", "-lrt",
+    "-lgeom", "-lbsdxml", "-lkiconv", "-lmt", "-lsbuf", "-lufs", "-lz", "-lbz2", "-lprivatezstd", "-lfetch", "-larchive", "-lssl", "-lcrypto", "-lmd", "-lm",
+]
+
+_NAMES = [n for n, _ in _PROGS]
+
+# The conf file crunchgen reads: `special <prog> objs` names an object, so that it does not run make to find the objects (only the entry table
+# is made here, `crunchgen -c`).
+genrule(
+    name = "rescue_conf",
+    outs = ["rescue.conf"],
+    cmd = "(" + "; ".join(
+        ["echo 'progs " + " ".join(_NAMES) + "'"] +
+        ["echo 'special %s objs %s.o'" % (p, p) for p in _NAMES] +
+        ["echo 'ln %s %s'" % (p, a) for p, al in _ALIAS.items() for a in al]
+    ) + ") > $@",
+)
+
+genrule(
+    name = "rescue_entry",
+    srcs = [":rescue_conf"],
+    outs = ["rescue.c"],
+    cmd = "D=$$PWD; cd $(@D) && $$D/$(location //usr.sbin/crunch/crunchgen) -c rescue.c -e rescue rescue.conf",
+    tools = ["//usr.sbin/crunch/crunchgen"],
+)
+
+crunch(
+    name = "rescue",
+    entry = ":rescue_entry",
+    libs = _LIBS,
+    lo_libs = {
+        "//sbin/ipf/libipf:ipf": "ipf",
+        "//cddl/lib/libzdb:zdb": "zdb",
+    },
+    statics = [
+        "//rescue/librescue:rescue",
+        "//cddl/lib/libicp_rescue:icp_rescue",
+        "//cddl/lib/libzfsbootenv:zfsbootenv",
+    ],
+    progs = {l: n for n, l in _PROGS},
+)
+
+# The names the installed system has as links to /rescue/rescue, one per line.
+genrule(
+    name = "links",
+    srcs = [":rescue_conf"],
+    outs = ["rescue.links"],
+    cmd = "(sed -n 's/^progs //p' $< | tr ' ' '\\n'; sed -n 's/^ln [^ ]* //p' $<) > $@",
+)
