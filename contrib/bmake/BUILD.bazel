@@ -11,3 +11,8 @@ cc_library(
     textual_hdrs = glob(["*.h", "filemon/*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "make.1",
+])

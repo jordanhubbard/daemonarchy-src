@@ -64,3 +64,8 @@ zfs_prog(
         "//lib/libsbuf:sbuf_headers",
     ],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "zfsd.8",
+])

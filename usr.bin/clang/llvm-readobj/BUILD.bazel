@@ -24,3 +24,9 @@ llvm_prog(
     gen_root = "contrib/llvm-project/llvm/tools/llvm-readobj",
     visibility = ["//visibility:public"],
 )
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "llvm-readelf.1",
+    "llvm-readobj.1",
+])

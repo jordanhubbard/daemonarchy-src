@@ -1,2 +1,7 @@
 # Source of ldns-host, built as host(1) by usr.bin/host.
 exports_files(["ldns-host.c"], visibility = ["//visibility:public"])
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "ldns-host.1",
+])
