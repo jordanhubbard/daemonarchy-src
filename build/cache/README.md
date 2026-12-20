@@ -128,15 +128,15 @@ Scope `//bin/... //usr.bin/... -//usr.bin/clang/...` (7889 compile and link acti
 | second amd64 builder (a VM on another host), fresh tree | amd64-1c0b27ac5e5a | 35 | 7889 of 7889 disk cache hits |
 | the same VM with `include/stdio.h` changed in its tree | amd64-acc3e8b8e281 | - | new partition, 47 of 47 executed, 0 disk cache hits (4 targets) |
 | the same VM after the change is reverted | amd64-1c0b27ac5e5a | - | 47 of 47 disk cache hits |
-| cold, aarch64 VM (host scan ABI; smaller sparse tree, 771 actions) | aarch64-c929962522c2 | 48 | 771 executed |
-| same VM, fresh output root | aarch64-c929962522c2 | 25 | 771 of 771 disk cache hits |
+| cold, aarch64 VM (same full tree, 7952 actions) | aarch64-5db5c08e923a | 195 | 7952 executed |
+| same VM, fresh output root | aarch64-5db5c08e923a | 46 | 7952 of 7952 disk cache hits |
 | same builder and cache directory, only `DAEMONARCHY_ABI` differs (host scan ABI) | | 17 | 0 hits: the ABI is in the action keys |
 
-The aarch64 rows predate the move to the sysroot fingerprint (the VMs' trees have no `//sysroot`); they run under the host
-scan id until their trees are refreshed. Nix (before the move to the sysroot fingerprint, so under the host-scan id): 354
-`bin` and `usr.bin` packages built in 71 s, pushed in 9 s (357 KB of zstd nars); after deleting them from the local store,
-`NIX_CACHE=1 nix/install-world.sh` fetched all 354 from the cache with no build in 14 s. Substitution on a second host
-of the same ABI is not yet shown (the second hardware builder was down).
+Nix, under the sysroot-fingerprint id: the 354 `bin` and `usr.bin` packages were pushed again (9 s, 357 KB of zstd nars) to
+`nix/freebsd16.0-amd64-1c0b27ac5e5a`, and `nix copy --from` that cache into an empty second store on the same host
+fetched them. Substitution on a second machine of the same ABI is still not shown: the second hardware builder is down.
+(Earlier, under the host-scan id, `NIX_CACHE=1 nix/install-world.sh` fetched all 354 into the real store in 14 s, with no
+build, against 71 s to build them.)
 
 Caveat: Bazel does not always re-run the sysroot repository rule while its server is alive after a header in the tree is
 edited and edited back, so the printed id can lag (it printed the changed id after the revert). Only the partition name is
