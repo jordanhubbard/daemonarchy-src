@@ -566,16 +566,6 @@ COMPONENTS = [
         },
         "renames": {"command.sh": "command"},
     },
-    # review: member compile_et_static is not a PROG of the Makefile (build tool or test): not installed
-    {
-        "dir": "usr.bin/compile_et",
-        "files": {
-            "//usr.bin/compile_et:compile_et": "usr/bin:555",
-        },
-        "man": [
-            "//contrib/com_err:compile_et.1",
-        ],
-    },
     {
         "dir": "usr.bin/compress",
         "files": {
