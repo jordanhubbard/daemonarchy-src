@@ -1,0 +1,17 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# lib/libcapsicum/Makefile: INCS=capsicum_helpers.h and MAN=capsicum_helpers.3 with MLINKS; no PROG or LIB, nothing to compile
+# (the helpers are static inline functions in the header).
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "capsicum_helpers",
+    hdrs = ["capsicum_helpers.h"],
+    includes = ["."],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "capsicum_helpers.3",
+    "capsicum_helpers.h",
+])

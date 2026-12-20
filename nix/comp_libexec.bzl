@@ -150,10 +150,26 @@ COMPONENTS = [
     {
         "dir": "libexec/flua",
         "files": {
+            "//libexec/flua:fbsd.so": "usr/lib/flua:444",
             "//libexec/flua:flua": "usr/libexec:555",
+            "//libexec/flua:freebsd/kenv.so": "usr/lib/flua/freebsd:444",
+            "//libexec/flua:freebsd/sys/linker.so": "usr/lib/flua/freebsd/sys:444",
+            "//libexec/flua:hash.so": "usr/lib/flua:444",
+            "//libexec/flua:jail.so": "usr/lib/flua:444",
+            "//libexec/flua:lfs.so": "usr/lib/flua:444",
+            "//libexec/flua:ucl.so": "usr/lib/flua:444",
+            "//libexec/flua:yaml.so": "usr/lib/flua:444",
+            "//contrib/lyaml:lib/lyaml/explicit.lua": "usr/share/flua/lyaml:444",
+            "//contrib/lyaml:lib/lyaml/functional.lua": "usr/share/flua/lyaml:444",
+            "//contrib/lyaml:lib/lyaml/implicit.lua": "usr/share/flua/lyaml:444",
+            "//contrib/lyaml:lib/lyaml/init.lua": "usr/share/flua/lyaml:444",
         },
         "man": [
             "//libexec/flua:flua.1",
+            "//libexec/flua:libfreebsd/kenv/freebsd.kenv.3lua",
+            "//libexec/flua:libfreebsd/sys/linker/freebsd.sys.linker.3lua",
+            "//libexec/flua:libhash/hash.3lua",
+            "//libexec/flua:libjail/jail.3lua",
         ],
     },
     {

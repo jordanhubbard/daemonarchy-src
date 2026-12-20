@@ -46,7 +46,7 @@ cc_binary(
 # The flua modules, loadable shared objects (SHLIB_NAME=<name>.so, no version; the soname is the file name; installed
 # in /usr/lib/flua). libexec/flua/Makefile.inc: CFLAGS+= -I contrib/lua/src -I lib/liblua -I libexec/flua. Each
 # Makefile.inc/Makefile of the module directories was read by hand. LIBADD libraries are linked shared by path as
-# shipped. liblyaml (yaml.so, needs libprivateyaml and contrib/lyaml) is not converted: libyaml has no native rule.
+# shipped. liblyaml (yaml.so) is built below from contrib/lyaml with libprivateyaml.
 _MOD_COPTS = [
     "-Icontrib/lua/src",
     "-Ilib/liblua",
@@ -123,6 +123,30 @@ cc_binary(
     visibility = ["//visibility:public"],
 )
 
+# liblyaml: SHLIB_NAME=yaml.so, WARNS=1, SRCS=emitter.c parser.c scanner.c yaml.c from contrib/lyaml/ext/yaml, CFLAGS+= -I
+# contrib/lyaml/ext/yaml -I contrib/libyaml/include -DVERSION="6.2.8", LIBADD=yaml (libprivateyaml.so.1). The Lua files
+# explicit implicit functional init (contrib/lyaml/lib/lyaml) go to /usr/share/flua/lyaml.
+cc_binary(
+    name = "yaml.so",
+    srcs = [
+        "//contrib/lyaml:ext/yaml/emitter.c",
+        "//contrib/lyaml:ext/yaml/parser.c",
+        "//contrib/lyaml:ext/yaml/scanner.c",
+        "//contrib/lyaml:ext/yaml/yaml.c",
+        "//contrib/lyaml:ext/yaml/lyaml.h",
+    ] + _MOD_HDRS,
+    copts = _MOD_COPTS + [
+        "-Icontrib/lyaml/ext/yaml",
+        "-Icontrib/libyaml/include",
+        "-DVERSION=\\\"6.2.8\\\"",
+    ],
+    deps = _MOD_DEPS + ["//lib/libyaml:yaml_headers"],
+    linkshared = True,
+    linkopts = ["-Wl,-soname,yaml.so"] + shared_link(["//lib/libyaml:libprivateyaml.so.1"])[0],
+    additional_linker_inputs = ["//lib/libyaml:libprivateyaml.so.1"],
+    visibility = ["//visibility:public"],
+)
+
 # libfreebsd/kenv: SRCS=kenv.c (SHLIBDIR /usr/lib/flua/freebsd)
 cc_binary(
     name = "freebsd/kenv.so",
@@ -152,4 +176,12 @@ exports_files(["lfs/lfs.c", "lfs/lfs.h", "libhash/lhash.c", "libhash/lhash.h"], 
 # nix: source files installed by the Makefile (nix/gen-components.py)
 exports_files([
     "flua.1",
+])
+
+# nix: source files installed by the Makefiles of the module directories (nix/gen-components.py)
+exports_files([
+    "libfreebsd/kenv/freebsd.kenv.3lua",
+    "libfreebsd/sys/linker/freebsd.sys.linker.3lua",
+    "libhash/hash.3lua",
+    "libjail/jail.3lua",
 ])
