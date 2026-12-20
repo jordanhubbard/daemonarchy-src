@@ -19,7 +19,6 @@ _TOOLS = [
 ]
 
 # Source files that other kernel files #include as text.
-_TEXT_INCLUDES = ["aic_osm_lib.c", "allowedips.c", "apic_vector.S", "atpic_vector.S", "bcopyinout_xscale.S", "blake2b.c", "blake2s.c", "blake3_zfs.c", "blkptr.c", "chacha.c", "consts.S", "cookie.c", "copyout_fast.S", "counter.c", "cover.c", "ctl_ser_table.c", "debug.c", "decompress_unxz.c", "divsufsort.c", "dtrace_anon.c", "dtrace_debug.c", "dtrace_hacks.c", "dtrace_ioctl.c", "dtrace_load.c", "dtrace_modevent.c", "dtrace_sysctl.c", "dtrace_unload.c", "dtrace_vtime.c", "elf_common.c", "entropy_common.c", "error_private.c", "fastcover.c", "fastlz.c", "fe51_mul.S", "fe51_nsquare.S", "fe51_pack.S", "filemon_wrapper.c", "fletcher.c", "freebsd32_systrace_args.c", "fse_compress.c", "fse_decompress.c", "generic_impl.c", "gzip.c", "hist.c", "huf_compress.c", "huf_decompress.c", "ia32_exception.S", "imgact_elf.c", "ip_ftp_pxy.c", "ip_ipsec_pxy.c", "ip_irc_pxy.c", "ip_netbios_pxy.c", "ip_pptp_pxy.c", "ip_raudio_pxy.c", "ip_rcmd_pxy.c", "ip_rpcb_pxy.c", "ip_tftp_pxy.c", "kern_ctf.c", "ladder.S", "ladder_base.S", "linux32_syscalls.c", "linux32_systrace_args.c", "linux_elf.c", "linux_syscalls.c", "linux_systrace_args.c", "locore32.S", "locore64.S", "lxencrypt.c", "lxosapi.c", "lxutil.c", "lzjb.c", "minidump_machdep_base.c", "netback_unit_tests.c", "osapi.c", "pmap.c", "pmap_32.c", "pmap_64.c", "pool.c", "pucdata.c", "qsort.c", "setjmp_aarch64.S", "setjmp_arm.S", "setjmp_i386.S", "setjmp_loongarch64.S", "setjmp_mips.S", "setjmp_ppc.S", "setjmp_rv64g.S", "setjmp_s390x.S", "setjmp_sparc64.S", "setjmp_x86_64.S", "sha256.c", "skein_zfs.c", "subr_busdma_bounce.c", "subr_syscall.c", "systrace_args.c", "threading.c", "trap_subr.S", "trap_subr32.S", "trap_subr64.S", "vm86bios.S", "vmbus_vector.S", "vmm_hyp.c", "vmm_hyp_exception.S", "xz_crc32.c", "xz_dec_bcj.c", "xz_dec_lzma2.c", "xz_dec_stream.c", "zdict.c", "zle.c", "zstd_common.c", "zstd_compress.c", "zstd_compress_literals.c", "zstd_compress_sequences.c", "zstd_compress_superblock.c", "zstd_ddict.c", "zstd_decompress.c", "zstd_decompress_block.c", "zstd_double_fast.c", "zstd_fast.c", "zstd_lazy.c", "zstd_ldm.c", "zstd_opt.c", "zstd_preSplit.c", "zstdmt_compress.c"]
 
 def _ksys_impl(rctx):
     ws = rctx.path(Label("//:MODULE.bazel")).dirname
@@ -52,6 +51,14 @@ def _ksys_impl(rctx):
                     rctx.symlink(e, rel)
             elif e.basename not in ("BUILD.bazel", "BUILD") and not e.basename.endswith(".bzl"):
                 rctx.symlink(e, rel)
+    # The .c/.S files that other kernel files #include as text count as headers: found by scanning, so a new one
+    # needs no list.  (Bazel sandboxes only declared files.)
+    g = rctx.execute(["/usr/bin/grep", "-rhoE", "--include=*.c", "--include=*.h", "--include=*.S", "--include=*.inc", "--exclude-dir=modules",
+                      "#[[:space:]]*include[[:space:]]+[\"<][^\">]*\\.(c|S)[\">]", str(sysdir)])
+    text_includes = {}
+    for line in g.stdout.splitlines():
+        n = (line.split('"')[1] if '"' in line else line.split("<")[1].rstrip(">")).split("/")[-1]
+        text_includes[n] = True
     rctx.file("anchor", "")
     rctx.file("REPO.bazel", "")
     rctx.file("BUILD.bazel", """package(default_visibility = ["//visibility:public"])
@@ -65,12 +72,12 @@ filegroup(
 )
 
 # What a compile may include: headers, .ini tables, and the .c/.S files that other files include as text
-# (listed by name: grep '#include .*\\.\\(c\\|S\\)' under sys/).  The object's own source is a separate input.
+# (found by scanning sys/ for '#include "x.c"').  The object's own source is a separate input.
 filegroup(
     name = "hdrs",
     srcs = glob(["**/*.h", "**/*.inc", "**/*.def", "**/*.ini"] + %s, allow_empty = True),
 )
-""" % repr(["**/" + n for n in _TEXT_INCLUDES]))
+""" % repr(["**/" + n for n in sorted(text_includes)]))
 
 ksys = repository_rule(implementation = _ksys_impl, local = True)
 
