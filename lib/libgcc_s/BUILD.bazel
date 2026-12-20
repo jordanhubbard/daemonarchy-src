@@ -82,7 +82,7 @@ shared_object(
     version_map = ":gcc_s_version_map",
     shared_deps = ["//lib/libc:libc.so.7"],
     extra_inputs = ["//lib/libcompiler_rt:libcompiler_rt_a"],
-    linkopts = ["-Wl,-Bsymbolic", "$(location //lib/libcompiler_rt:libcompiler_rt_a)"],
+    linkopts = ["-Wl,-Bsymbolic", "-Wl,--undefined-version", "$(location //lib/libcompiler_rt:libcompiler_rt_a)"],
 )
 
 genrule(
