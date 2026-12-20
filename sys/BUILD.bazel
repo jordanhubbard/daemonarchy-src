@@ -66,3 +66,25 @@ kplan_check(name = "kplan_check_arm64", arch = "arm64")
 exports_files([
     "dev/usb/usbdevs",
 ])
+
+# --- test programs (tests/sys/*) that compile against the kernel source tree with -I sys ---
+exports_files(["dev/random/hash.c"], visibility = ["//visibility:public"])
+
+filegroup(
+    name = "random_hdrs",
+    srcs = glob(["dev/random/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "sound_hdrs",
+    srcs = glob(["dev/sound/*.h", "dev/sound/pcm/*.h"]),
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "libb2_hdrs",
+    srcs = glob(["contrib/libb2/*.h"]),
+    visibility = ["//visibility:public"],
+)
+# --- end test programs ---

@@ -1,0 +1,164 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tests/sys/cddl/zfs/bin/Makefile, read by hand (bsd.progs.mk, no Kyuafile): SCRIPTS (27 .ksh files, installed without the extension by bsd.prog.mk) and
+# PROGS (13 programs, each SRCS.$p=$p.c), all in BINDIR=SCRIPTSDIR=/usr/tests/sys/cddl/zfs/bin, MAN=, WARNS=0, LIBADD.mmapwrite and
+# LIBADD.rm_lnkcnt_zero_file pthread. devname2devid.c is not in PROGS.
+filegroup(
+    name = "scripts",
+    srcs = [
+        "bsddisks.ksh",
+        "dircmp.ksh",
+        "dumpadm.ksh",
+        "ff.ksh",
+        "fmadm.ksh",
+        "fmdump.ksh",
+        "format.ksh",
+        "groupadd.ksh",
+        "groupdel.ksh",
+        "groupmod.ksh",
+        "groupshow.ksh",
+        "svcs.ksh",
+        "swap.ksh",
+        "testenv.ksh",
+        "useradd.ksh",
+        "userdel.ksh",
+        "usermod.ksh",
+        "zfs.ksh",
+        "zfs_crypto.ksh",
+        "zfs_version.ksh",
+        "zlogin.ksh",
+        "zoneadm.ksh",
+        "zonecfg.ksh",
+        "zpool.ksh",
+        "zpool_bsd.ksh",
+        "zpool_smi.ksh",
+        "zpool_version.ksh",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+exports_files([
+    "bsddisks.ksh",
+    "dircmp.ksh",
+    "dumpadm.ksh",
+    "ff.ksh",
+    "fmadm.ksh",
+    "fmdump.ksh",
+    "format.ksh",
+    "groupadd.ksh",
+    "groupdel.ksh",
+    "groupmod.ksh",
+    "groupshow.ksh",
+    "svcs.ksh",
+    "swap.ksh",
+    "testenv.ksh",
+    "useradd.ksh",
+    "userdel.ksh",
+    "usermod.ksh",
+    "zfs.ksh",
+    "zfs_crypto.ksh",
+    "zfs_version.ksh",
+    "zlogin.ksh",
+    "zoneadm.ksh",
+    "zonecfg.ksh",
+    "zpool.ksh",
+    "zpool_bsd.ksh",
+    "zpool_smi.ksh",
+    "zpool_version.ksh",
+])
+
+cc_binary(
+    name = "chg_usr_exec",
+    srcs = ["chg_usr_exec.c", "file_common.h"],
+    copts = ["-w"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "dir_rd_update",
+    srcs = ["dir_rd_update.c", "file_common.h"],
+    copts = ["-w"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "file_check",
+    srcs = ["file_check.c", "file_common.h"],
+    copts = ["-w"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "file_trunc",
+    srcs = ["file_trunc.c", "file_common.h"],
+    copts = ["-w"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "file_write",
+    srcs = ["file_write.c", "file_common.h"],
+    copts = ["-w"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "largest_file",
+    srcs = ["largest_file.c", "file_common.h"],
+    copts = ["-w"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "mkfile",
+    srcs = ["mkfile.c", "file_common.h"],
+    copts = ["-w"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "mktree",
+    srcs = ["mktree.c", "file_common.h"],
+    copts = ["-w"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "mmapwrite",
+    srcs = ["mmapwrite.c", "file_common.h"],
+    copts = ["-w"],
+    linkopts = shared_link(["//lib/libthr:libthr.so.3"])[0],
+    additional_linker_inputs = ["//lib/libthr:libthr.so.3"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "randfree_file",
+    srcs = ["randfree_file.c", "file_common.h"],
+    copts = ["-w"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "readmmap",
+    srcs = ["readmmap.c", "file_common.h"],
+    copts = ["-w"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "rename_dir",
+    srcs = ["rename_dir.c", "file_common.h"],
+    copts = ["-w"],
+    visibility = ["//visibility:public"],
+)
+
+cc_binary(
+    name = "rm_lnkcnt_zero_file",
+    srcs = ["rm_lnkcnt_zero_file.c", "file_common.h"],
+    copts = ["-w"],
+    linkopts = shared_link(["//lib/libthr:libthr.so.3"])[0],
+    additional_linker_inputs = ["//lib/libthr:libthr.so.3"],
+    visibility = ["//visibility:public"],
+)

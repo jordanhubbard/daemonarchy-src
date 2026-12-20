@@ -8,3 +8,5 @@ filegroup(
     visibility = ["//visibility:public"],
 )
 # --- end stand/ ---
+exports_files(["kern_acct.c"], visibility = ["//visibility:public"])
+exports_files(["subr_physmem.c", "subr_unit.c"], visibility = ["//visibility:public"])

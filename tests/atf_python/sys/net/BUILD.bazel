@@ -1,0 +1,13 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/atf_python/sys/net/Makefile, read by hand: FILES (4 python files), FILESDIR=${TESTSBASE}/atf_python/sys/net, no test programs and no Kyuafile (bsd.prog.mk, not bsd.test.mk).
+atf_tests(
+    testsdir = "/usr/tests/atf_python/sys/net",
+    files = [
+        "__init__.py",
+        "rtsock.py",
+        "tools.py",
+        "vnet.py",
+    ],
+    kyuafile = False,
+)

@@ -1,0 +1,35 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/opencrypto/Makefile, read by hand: ATF_TESTS_C blake2_test poly1305_test, TAP_TESTS_SH runtests (required_programs python3, required_user root),
+# BINDIR=TESTSDIR, CFLAGS -I tests, blake2_test -I sys/opencrypto -I sys/contrib/libb2, poly1305_test -I sys/opencrypto; 3 data files (testsFILES: the cryptodev
+# python modules) installed in /usr/tests/sys/opencrypto with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/opencrypto",
+    tap_sh = {
+        "runtests": "runtests.sh",
+    },
+    c = {
+        "blake2_test": ["blake2_test.c"],
+        "poly1305_test": ["poly1305_test.c"],
+    },
+    files = [
+        "cryptodev.py",
+        "cryptodevh.py",
+        "cryptotest.py",
+    ],
+    metadata = {
+        "runtests": ["required_programs=python3", "required_user=root"],
+    },
+    per = {
+        "blake2_test": {
+            "copts": ["-Isys/opencrypto", "-Isys/contrib/libb2"],
+            "srcs": ["blake2_test.c", "//sys:opencrypto_hdrs", "//sys:libb2_hdrs"],
+        },
+        "poly1305_test": {
+            "copts": ["-Isys/opencrypto"],
+            "srcs": ["poly1305_test.c", "//sys:opencrypto_hdrs"],
+        },
+    },
+    defaults = {"deps": ["//tests:test_headers"]},
+    all_manual = True,
+)

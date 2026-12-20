@@ -1,0 +1,19 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/kern/acct/Makefile, read by hand: ATF_TESTS_C acct_test; convert.c is made from sys/kern/kern_acct.c by the sed in the Makefile (log( -> syslog(,
+# exp -> exponent, the FLOAT_CONVERSION block only) and acct_test.c includes it (DPSRCS), -I OBJDIR; 0 data files (testsFILES) installed in /usr/tests/sys/kern/acct.
+genrule(
+    name = "gen_convert_c",
+    srcs = ["//sys/kern:kern_acct.c"],
+    outs = ["convert.c"],
+    cmd = "sed -n -e 's/log(/syslog(/g' -e 's/exp/exponent/g' -e '/FLOAT_CONVERSION_START/,/FLOAT_CONVERSION_END/p' $< > $@",
+)
+
+atf_tests(
+    testsdir = "/usr/tests/sys/kern/acct",
+    c = {
+        "acct_test": ["acct_test.c"],
+    },
+    textual = [":convert.c"],
+    all_manual = True,
+)

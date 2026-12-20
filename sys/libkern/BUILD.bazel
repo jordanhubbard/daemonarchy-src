@@ -7,3 +7,4 @@ filegroup(
     visibility = ["//visibility:public"],
 )
 # --- end stand/ ---
+exports_files(["x86/crc32_sse42.c", "arm64/crc32c_armv8.S"], visibility = ["//visibility:public"])

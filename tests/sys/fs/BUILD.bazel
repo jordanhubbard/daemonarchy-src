@@ -1,0 +1,26 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/fs/Makefile, read by hand: TESTS_SUBDIRS cd9660 fdescfs fusefs (the C++14 and MK_GOOGLETEST condition holds) pjdfstest tarfs tmpfs ufs unionfs, no test programs of its
+# own; 1 data file (testsFILES) installed in /usr/tests/sys/fs with the Kyuafile bsd.test.mk generates: h_funcs.subr, which is contrib/netbsd-tests/fs/h_funcs.subr with the
+# `atf_require_prog mount_${name}` line removed.
+atf_tests(
+    testsdir = "/usr/tests/sys/fs",
+    subdirs = [
+        "cd9660",
+        "fdescfs",
+        "fusefs",
+        "pjdfstest",
+        "tarfs",
+        "tmpfs",
+        "ufs",
+        "unionfs",
+    ],
+    gen_data = {
+        "h_funcs.subr": {
+            "srcs": ["//contrib/netbsd-tests:fs/h_funcs.subr"],
+            "cmd": "sed -e '/atf_require_prog mount_$${name}/d' $< > $@",
+        },
+    },
+    files = ["h_funcs.subr"],
+    all_manual = True,
+)

@@ -1,0 +1,62 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/gh-bc/tests/Makefile, read by hand: PLAIN_TESTS_SH bc_tests dc_tests in TESTSDIR=/usr/tests/usr.bin/gh-bc; FILESGROUPS (all from contrib/bc, the groups are
+# filegroups of that package): FILESf scripts/functions.sh (0755, TESTSDIR/scripts), FILEStests tests/*.py *.sed *.sh *.txt (0755, TESTSDIR/tests), FILESbc
+# tests/bc/*.*, FILESbc_errors, FILESbc_scripts (0755), FILESdc, FILESdc_errors, FILESdc_scripts (0755), each in the same relative directory under TESTSDIR.
+# They are the :scripts, :tests, :bc, :bc_errors, :bc_scripts, :dc, :dc_errors, :dc_scripts groups, which the nix component installs.
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/gh-bc",
+    plain_sh = {
+        "bc_tests": "bc_tests.sh",
+        "dc_tests": "dc_tests.sh",
+    },
+    all_manual = True,
+)
+
+filegroup(
+    name = "scripts",
+    srcs = ["//contrib/bc:scripts/functions.sh"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "tests",
+    srcs = ["//contrib/bc:gh_tests_top"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "bc",
+    srcs = ["//contrib/bc:gh_tests_bc"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "bc_errors",
+    srcs = ["//contrib/bc:gh_tests_bc_errors"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "bc_scripts",
+    srcs = ["//contrib/bc:gh_tests_bc_scripts"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "dc",
+    srcs = ["//contrib/bc:gh_tests_dc"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "dc_errors",
+    srcs = ["//contrib/bc:gh_tests_dc_errors"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "dc_scripts",
+    srcs = ["//contrib/bc:gh_tests_dc_scripts"],
+    visibility = ["//visibility:public"],
+)

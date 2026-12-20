@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# tests/sys/pjdfstest/pjdfstest/Makefile, read by hand: PROG=pjdfstest from contrib/pjdfstest (.PATH), BINDIR=/usr/tests/sys/pjdfstest, MAN=, CFLAGS -I tests/sys/pjdfstest
+# (config.h). The Makefile has no LIBADD and no test metadata.
+cc_binary(
+    name = "pjdfstest",
+    srcs = [
+        "//contrib/pjdfstest:pjdfstest.c",
+        "//tests/sys/pjdfstest:config.h",
+    ],
+    copts = ["-Itests/sys/pjdfstest"],
+    visibility = ["//visibility:public"],
+)

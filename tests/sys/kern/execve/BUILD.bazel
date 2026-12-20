@@ -1,0 +1,43 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/kern/execve/Makefile, read by hand: ATF_TESTS_SH execve_test, PROGS good_aout execve_helper execve_argc_helper, SCRIPTS (9; empty, sparse_aout
+# and trunc_aout are made by touch and truncate -s 20480 / 16), all in BINDIR=TESTSDIR; 0 data files (testsFILES) installed in /usr/tests/sys/kern/execve.
+genrule(
+    name = "gen_empty",
+    outs = ["empty"],
+    cmd = ": > $@",
+)
+
+genrule(
+    name = "gen_sparse_aout",
+    outs = ["sparse_aout"],
+    cmd = "truncate -s 20480 $@",
+)
+
+genrule(
+    name = "gen_trunc_aout",
+    outs = ["trunc_aout"],
+    cmd = "truncate -s 16 $@",
+)
+
+atf_tests(
+    testsdir = "/usr/tests/sys/kern/execve",
+    sh = {
+        "execve_test": "execve_test.sh",
+    },
+    progs = {
+        "good_aout": ["good_aout.c"],
+        "execve_helper": ["execve_helper.c"],
+        "execve_argc_helper": ["execve_argc_helper.c"],
+    },
+    scripts = {
+        "bad_interp_len": "bad_interp_len",
+        "dev_null_script": "dev_null_script",
+        "good_script": "good_script",
+        "non_exist_shell": "non_exist_shell",
+        "script_arg": "script_arg",
+        "script_arg_nospace": "script_arg_nospace",
+    },
+    extra_data = [":empty", ":sparse_aout", ":trunc_aout"],
+    all_manual = True,
+)

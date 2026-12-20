@@ -1,0 +1,25 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/netlink/Makefile, read by hand: ATF_TESTS_C (6: netlink_socket test_snl test_snl_generic test_rtnl_gre test_rtnl_gif test_rtnl_route),
+# ATF_TESTS_PYTEST (6 .py), CFLAGS -I SRCTOP, WARNS=1; 0 data files (testsFILES) installed in /usr/tests/sys/netlink with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/netlink",
+    c = {
+        "netlink_socket": ["netlink_socket.c"],
+        "test_rtnl_gif": ["test_rtnl_gif.c"],
+        "test_rtnl_gre": ["test_rtnl_gre.c"],
+        "test_rtnl_route": ["test_rtnl_route.c"],
+        "test_snl": ["test_snl.c"],
+        "test_snl_generic": ["test_snl_generic.c"],
+    },
+    pytest = {
+        "test_netlink_message_writer.py": "test_netlink_message_writer.py",
+        "test_nl_core.py": "test_nl_core.py",
+        "test_rtnl_ifaddr.py": "test_rtnl_ifaddr.py",
+        "test_rtnl_iface.py": "test_rtnl_iface.py",
+        "test_rtnl_neigh.py": "test_rtnl_neigh.py",
+        "test_rtnl_route.py": "test_rtnl_route.py",
+    },
+    defaults = {"copts": ["-I."]},
+    all_manual = True,
+)

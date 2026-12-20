@@ -18,3 +18,8 @@ cc_library(
     textual_hdrs = glob(["lib/**/*.c"]),
     visibility = ["//visibility:public"],
 )
+
+# tests/sys/fs/tmpfs installs these (the NetBSD tmpfs tests and their helper functions).
+exports_files(glob(["fs/tmpfs/*.sh", "fs/tmpfs/h_funcs.subr"]), visibility = ["//visibility:public"])
+exports_files(["kernel/t_lockf.c", "kernel/t_mqueue.c", "kernel/t_sysv.c"], visibility = ["//visibility:public"])
+exports_files(["fs/h_funcs.subr"], visibility = ["//visibility:public"])

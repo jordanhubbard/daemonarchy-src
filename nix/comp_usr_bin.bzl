@@ -1015,6 +1015,20 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "usr.bin/gh-bc/tests",
+        "tests": ["//usr.bin/gh-bc/tests:install", "//usr.bin/gh-bc/tests:data", "usr/tests/usr.bin/gh-bc"],
+        "files": {
+            "//usr.bin/gh-bc/tests:scripts": "usr/tests/usr.bin/gh-bc/scripts:755",
+            "//usr.bin/gh-bc/tests:tests": "usr/tests/usr.bin/gh-bc/tests:755",
+            "//usr.bin/gh-bc/tests:bc": "usr/tests/usr.bin/gh-bc/tests/bc:444",
+            "//usr.bin/gh-bc/tests:bc_errors": "usr/tests/usr.bin/gh-bc/tests/bc/errors:444",
+            "//usr.bin/gh-bc/tests:bc_scripts": "usr/tests/usr.bin/gh-bc/tests/bc/scripts:755",
+            "//usr.bin/gh-bc/tests:dc": "usr/tests/usr.bin/gh-bc/tests/dc:444",
+            "//usr.bin/gh-bc/tests:dc_errors": "usr/tests/usr.bin/gh-bc/tests/dc/errors:444",
+            "//usr.bin/gh-bc/tests:dc_scripts": "usr/tests/usr.bin/gh-bc/tests/dc/scripts:755",
+        },
+    },
+    {
         "dir": "usr.bin/gprof",
         "files": {
             "//usr.bin/gprof:gprof": "usr/bin:555",
@@ -3203,6 +3217,13 @@ COMPONENTS = [
         "links": [
             "usr/bin/byacc:usr/bin/yacc",
         ],
+    },
+    {
+        "dir": "usr.bin/yacc/tests",
+        "tests": ["//usr.bin/yacc/tests:install", "//usr.bin/yacc/tests:data", "usr/tests/usr.bin/yacc"],
+        "files": {
+            "//usr.bin/yacc/tests:yacc_data": "usr/tests/usr.bin/yacc/yacc:444",
+        },
     },
     {
         "dir": "usr.bin/yes",

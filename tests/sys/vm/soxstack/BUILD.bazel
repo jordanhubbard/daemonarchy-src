@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# tests/sys/vm/soxstack/Makefile, read by hand: SHLIB=soxstack, SHLIB_NAME=libsoxstack.so, SHLIB_MAJOR=1 (WITHOUT_STATIC, so only the shared object; the
+# Makefile's SHLIB_NAME has no version suffix), LDFLAGS -Wl,-z,execstack, LIBADD procstat, LIBDIR=/usr/tests/sys/vm/stack.
+cc_binary(
+    name = "libsoxstack.so",
+    srcs = ["soxstack.c"],
+    linkshared = True,
+    linkopts = ["-Wl,-soname,libsoxstack.so", "-Wl,-z,execstack"] + shared_link(["//lib/libprocstat:libprocstat.so.1"])[0],
+    additional_linker_inputs = ["//lib/libprocstat:libprocstat.so.1"],
+    deps = ["//lib/libprocstat:procstat_headers"],
+    visibility = ["//visibility:public"],
+)

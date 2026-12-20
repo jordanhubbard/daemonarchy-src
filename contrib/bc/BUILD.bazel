@@ -12,3 +12,12 @@ cc_library(
     textual_hdrs = glob(["include/*.h"]),
     visibility = ["//visibility:public"],
 )
+
+# usr.bin/gh-bc/tests installs the bc and dc test suites (FILESGROUPS of its Makefile, one filegroup per group).
+filegroup(name = "gh_tests_top", srcs = glob(["tests/*.py", "tests/*.sed", "tests/*.sh", "tests/*.txt"]), visibility = ["//visibility:public"])
+filegroup(name = "gh_tests_bc", srcs = glob(["tests/bc/*.*"]), visibility = ["//visibility:public"])
+filegroup(name = "gh_tests_bc_errors", srcs = glob(["tests/bc/errors/*.*"]), visibility = ["//visibility:public"])
+filegroup(name = "gh_tests_bc_scripts", srcs = glob(["tests/bc/scripts/*.*"]), visibility = ["//visibility:public"])
+filegroup(name = "gh_tests_dc", srcs = glob(["tests/dc/*.*"]), visibility = ["//visibility:public"])
+filegroup(name = "gh_tests_dc_errors", srcs = glob(["tests/dc/errors/*.*"]), visibility = ["//visibility:public"])
+filegroup(name = "gh_tests_dc_scripts", srcs = glob(["tests/dc/scripts/*.*"]), visibility = ["//visibility:public"])

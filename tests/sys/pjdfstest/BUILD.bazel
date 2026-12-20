@@ -1,0 +1,3 @@
+# tests/sys/pjdfstest/Makefile, read by hand: SUBDIR pjdfstest tests, no test programs of its own (bsd.subdir.mk); config.h here is the pjdfstest build
+# configuration that tests/sys/pjdfstest/pjdfstest compiles with -I tests/sys/pjdfstest.
+exports_files(["config.h"], visibility = ["//visibility:public"])

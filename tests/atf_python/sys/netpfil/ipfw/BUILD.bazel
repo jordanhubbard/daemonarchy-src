@@ -1,0 +1,16 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/atf_python/sys/netpfil/ipfw/Makefile, read by hand: FILES (7 python files), FILESDIR=${TESTSBASE}/atf_python/sys/netpfil/ipfw, no test programs and no Kyuafile (bsd.prog.mk, not bsd.test.mk).
+atf_tests(
+    testsdir = "/usr/tests/atf_python/sys/netpfil/ipfw",
+    files = [
+        "__init__.py",
+        "insns.py",
+        "insn_headers.py",
+        "ioctl.py",
+        "ioctl_headers.py",
+        "ipfw.py",
+        "utils.py",
+    ],
+    kyuafile = False,
+)

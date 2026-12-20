@@ -1,0 +1,46 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/audit/Makefile, read by hand: ATF_TESTS_C (14), each built from <name>.c and utils.c; 0 data files (testsFILES) installed in /usr/tests/sys/audit with the Kyuafile bsd.test.mk generates.
+# TEST_METADATA timeout/required_user/is_exclusive/required_files for every test, -I contrib/openbsm, -lbsm -lutil and the static libprivateauditd (LDADD LIBAUDITD),
+# -I tests for process-control.c (test_headers).
+atf_tests(
+    testsdir = "/usr/tests/sys/audit",
+    c = {
+        "file-attribute-access": ["file-attribute-access.c", "utils.c"],
+        "file-attribute-modify": ["file-attribute-modify.c", "utils.c"],
+        "file-create": ["file-create.c", "utils.c"],
+        "file-delete": ["file-delete.c", "utils.c"],
+        "file-close": ["file-close.c", "utils.c"],
+        "file-write": ["file-write.c", "utils.c"],
+        "file-read": ["file-read.c", "utils.c"],
+        "open": ["open.c", "utils.c"],
+        "ioctl": ["ioctl.c", "utils.c"],
+        "network": ["network.c", "utils.c"],
+        "inter-process": ["inter-process.c", "utils.c"],
+        "administrative": ["administrative.c", "utils.c"],
+        "process-control": ["process-control.c", "utils.c"],
+        "miscellaneous": ["miscellaneous.c", "utils.c"],
+    },
+    metadata = {
+        "file-attribute-access": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+        "file-attribute-modify": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+        "file-create": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+        "file-delete": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+        "file-close": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+        "file-write": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+        "file-read": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+        "open": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+        "ioctl": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+        "network": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+        "inter-process": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+        "administrative": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+        "process-control": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+        "miscellaneous": ["timeout=30", "required_user=root", "is_exclusive=true", "required_files=/etc/rc.d/auditd /dev/auditpipe"],
+    },
+    defaults = {
+        "copts": ["-Icontrib/openbsm"],
+        "deps": ["//lib/libauditd:auditd", "//tests:test_headers"],
+        "shared": ["//lib/libbsm:libbsm.so.3", "//lib/libutil:libutil.so.10"],
+    },
+    all_manual = True,
+)
