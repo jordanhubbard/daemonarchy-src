@@ -1,0 +1,60 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+# sys/dev/aic7xxx/aicasm/Makefile, read by hand: PROG=aicasm, MAN=, WARNS=0, CSRCS=aicasm.c aicasm_symbol.c,
+# YSRCS=aicasm_gram.y aicasm_macro_gram.y, LSRCS=aicasm_scan.l aicasm_macro_scan.l, GENHDRS=aicasm_gram.h
+# aicasm_macro_gram.h, CFLAGS+=-I${.CURDIR} -Wno-missing-prototypes. YFLAGS=-d (the macro grammar adds -p mm) and
+# LFLAGS (the macro scanner adds -Pmm); the host yacc and lex make the C files, as for usr.bin/m4.
+genrule(
+    name = "aicasm_gram",
+    srcs = ["aicasm_gram.y"],
+    outs = [
+        "aicasm_gram.c",
+        "aicasm_gram.h",
+    ],
+    cmd = "/usr/bin/yacc -d -o $(location aicasm_gram.c) $<",
+)
+
+genrule(
+    name = "aicasm_macro_gram",
+    srcs = ["aicasm_macro_gram.y"],
+    outs = [
+        "aicasm_macro_gram.c",
+        "aicasm_macro_gram.h",
+    ],
+    cmd = "/usr/bin/yacc -p mm -d -o $(location aicasm_macro_gram.c) $<",
+)
+
+genrule(
+    name = "aicasm_scan",
+    srcs = ["aicasm_scan.l"],
+    outs = ["aicasm_scan.c"],
+    cmd = "/usr/bin/lex -o$@ $<",
+)
+
+genrule(
+    name = "aicasm_macro_scan",
+    srcs = ["aicasm_macro_scan.l"],
+    outs = ["aicasm_macro_scan.c"],
+    cmd = "/usr/bin/lex -Pmm -o$@ $<",
+)
+
+cc_binary(
+    name = "aicasm",
+    srcs = [
+        "aicasm.c",
+        "aicasm.h",
+        "aicasm_insformat.h",
+        "aicasm_symbol.c",
+        "aicasm_symbol.h",
+        ":aicasm_gram",
+        ":aicasm_macro_gram",
+        ":aicasm_macro_scan",
+        ":aicasm_scan",
+    ],
+    copts = [
+        "-Isys/dev/aic7xxx/aicasm",
+        "-w",
+        "-Wno-missing-prototypes",
+    ],
+    visibility = ["//visibility:public"],
+)

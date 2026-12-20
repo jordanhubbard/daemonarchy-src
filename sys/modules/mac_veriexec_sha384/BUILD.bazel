@@ -1,0 +1,10 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "mac_veriexec_sha384",
+    srcs = [
+        "s:modules/mac_veriexec_sha384/../../security/mac_veriexec/mac_veriexec_sha384.c",
+        "s:modules/mac_veriexec_sha384/../../crypto/sha2/sha512c.c",
+    ],
+    archs = ["amd64"],
+)

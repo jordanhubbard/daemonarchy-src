@@ -1,0 +1,24 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sys/teken/demo/Makefile: PROG=teken_demo, LDADD=-lncursesw -lteken -lutil, MAN=. libteken and ncursesw are linked by
+# path (shared), libutil as the archive that lib/libutil builds.
+_LIBS = [
+    "//sys/teken/libteken:libteken.so.0",
+    "//lib/ncurses/ncurses:libncursesw.so.9",
+    "//lib/ncurses/tinfo:libtinfow.so.9",
+]
+
+cc_binary(
+    name = "teken_demo",
+    srcs = ["teken_demo.c"],
+    deps = [
+        "//lib/libutil:util",
+        "//lib/ncurses/ncurses:ncursesw_headers",
+        "//lib/ncurses/tinfo:tinfow_headers",
+        "//sys/teken/libteken:teken_headers",
+    ],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

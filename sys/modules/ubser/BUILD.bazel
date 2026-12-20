@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ubser",
+    srcs = [
+        "s:dev/usb/serial/ubser.c",
+        "g:opt_usb.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:usbdevs.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+    archs = ["amd64"],
+)

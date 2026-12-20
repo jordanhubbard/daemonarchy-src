@@ -1,0 +1,27 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "vnicpf",
+    srcs = [
+        "g:pci_iov_if.h",
+        "g:opt_platform.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:ofw_bus_if.h",
+        "g:miibus_if.h",
+        "g:lmac_if.h",
+        "s:dev/vnic/nic_main.c",
+    ],
+    copts_pre = ["-DFDT", "-DPCI_IOV"],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "lmac_if": "dev/vnic/lmac_if.m",
+        "miibus_if": "dev/mii/miibus_if.m",
+        "ofw_bus_if": "dev/ofw/ofw_bus_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+        "pci_iov_if": "dev/pci/pci_iov_if.m",
+    },
+    archs = ["amd64"],
+)

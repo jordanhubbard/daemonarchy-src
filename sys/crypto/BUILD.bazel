@@ -1,3 +1,5 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
 exports_files(["md4c.c", "md5c.c"])
 
 # --- stand/ (Daemonarchy 1.7 BAZEL-001): sources and headers the boot loaders compile ---
@@ -8,3 +10,24 @@ filegroup(
 )
 exports_files(["rijndael/rijndael-alg-fst.c", "rijndael/rijndael-api-fst.c", "rijndael/rijndael-api.c"], visibility = ["//visibility:public"])
 # --- end stand/ ---
+
+# sys/crypto/rijndael/Makefile (Rijndael self test), read by hand: PROG=test00, MAN=, SRCS=test00.c rijndael-alg-fst.c
+# rijndael-api-fst.c, CFLAGS += -I sys -g -static. It is a target of this package, as sys/crypto/rijndael has no BUILD file
+# of its own (the rijndael sources are exported from here for the boot loaders and kernel modules).
+cc_binary(
+    name = "test00",
+    srcs = [
+        "rijndael/rijndael-alg-fst.c",
+        "rijndael/rijndael-api-fst.c",
+        "rijndael/rijndael-api-fst.h",
+        "rijndael/rijndael.h",
+        "rijndael/rijndael_local.h",
+        "rijndael/test00.c",
+    ],
+    copts = [
+        "-Isys",
+        "-g",
+    ],
+    linkopts = ["-static", "-Wl,--no-pie"],
+    visibility = ["//visibility:public"],
+)

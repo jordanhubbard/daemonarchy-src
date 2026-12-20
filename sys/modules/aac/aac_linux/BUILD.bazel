@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "aac_linux",
+    srcs = ["s:dev/aac/aac_linux.c"],
+    archs = ["amd64"],
+)

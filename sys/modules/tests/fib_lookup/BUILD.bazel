@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "fib_lookup",
+    kmod = "test_lookup",
+    srcs = ["g:opt_inet.h", "g:opt_inet6.h", "s:tests/fib_lookup/fib_lookup.c"],
+    archs = ["amd64"],
+)
