@@ -1,0 +1,14 @@
+# stand/man/Makefile: the loader manual pages installed as they are (M.yes plus the ones that the MK_EFI, MK_FORTH, MK_LOADER_KBOOT and
+# MK_LOADER_LUA options enable; all of them are on in this build).
+exports_files(
+    [
+        "boot1.efi.8",
+        "loader.8",
+        "loader.efi.8",
+        "loader.kboot.8",
+        "loader_4th.8",
+        "loader_lua.8",
+        "loader_simp.8",
+    ],
+    visibility = ["//visibility:public"],
+)

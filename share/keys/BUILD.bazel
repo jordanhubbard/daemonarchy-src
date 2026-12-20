@@ -1,0 +1,9 @@
+# share/keys/{pkg,pkgbase-15}/trusted/Makefile: the trusted pkg signing keys installed as they are, mode 644, in /usr/share/keys/<dir>/trusted.
+exports_files(
+    [
+        "pkg/trusted/pkg.freebsd.org.2013102301",
+        "pkgbase-15/trusted/awskms-15",
+        "pkgbase-15/trusted/backup-signing-15",
+    ],
+    visibility = ["//visibility:public"],
+)

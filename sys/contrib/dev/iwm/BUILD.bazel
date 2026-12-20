@@ -1,0 +1,15 @@
+# The Intel wireless firmware images that share/firmwares/iwm installs as they are.
+exports_files(
+    [
+        "iwm-3160-17.fw",
+        "iwm-3168-22.fw",
+        "iwm-7260-17.fw",
+        "iwm-7265-17.fw",
+        "iwm-7265D-22.fw",
+        "iwm-8000C-22.fw",
+        "iwm-8265-22.fw",
+        "iwm-9000-34.fw",
+        "iwm-9260-34.fw",
+    ],
+    visibility = ["//visibility:public"],
+)

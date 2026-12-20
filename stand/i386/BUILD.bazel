@@ -341,3 +341,6 @@ genrule(
     cmd = "cat $(location :pxeldr_bin) $(location :pxeboot.loader) | /bin/dd status=none of=$@ bs=2048 conv=sync",
     target_compatible_with = X86,
 )
+
+# stand/forth installs this as /boot/loader.rc on amd64 and i386 (stand/forth/Makefile prefers ${BOOTSRC}/i386/loader/loader.rc).
+exports_files(["loader/loader.rc"], visibility = ["//visibility:public"])

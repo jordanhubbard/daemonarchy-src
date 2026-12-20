@@ -1,0 +1,10 @@
+# stand/images/Makefile: the PNG brand images installed as they are in /boot/images.
+exports_files(
+    [
+        "freebsd-brand-rev.png",
+        "freebsd-brand.png",
+        "freebsd-install-brand-rev.png",
+        "freebsd-logo-rev.png",
+    ],
+    visibility = ["//visibility:public"],
+)

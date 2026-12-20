@@ -1,0 +1,50 @@
+# stand/forth/Makefile: the Forth sources of the loader, installed as they are in /boot (stand/Makefile.inc sets BINDIR=/boot), with
+# their manual pages. loader.rc and menu.rc come from stand/<MACHINE:amd64->i386>/loader when that directory has them (amd64 and i386:
+# loader.rc only; menu.rc is then this directory's), else from here; the arm64 and other machines use this directory's loader.rc.
+exports_files(
+    [
+        "beastie.4th",
+        "brand.4th",
+        "brand-fbsd.4th",
+        "check-password.4th",
+        "color.4th",
+        "delay.4th",
+        "efi.4th",
+        "frames.4th",
+        "loader.4th",
+        "logo-beastie.4th",
+        "logo-beastiebw.4th",
+        "logo-fbsdbw.4th",
+        "logo-orb.4th",
+        "logo-orbbw.4th",
+        "menu.4th",
+        "menu-commands.4th",
+        "menusets.4th",
+        "screen.4th",
+        "shortcuts.4th",
+        "support.4th",
+        "version.4th",
+        "loader.rc",
+        "menu.rc",
+        "beastie.4th.8",
+        "brand.4th.8",
+        "check-password.4th.8",
+        "color.4th.8",
+        "delay.4th.8",
+        "loader.4th.8",
+        "menu.4th.8",
+        "menusets.4th.8",
+        "version.4th.8",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+# /boot/loader.rc: the one of stand/i386/loader on amd64 (the Makefile prefers ${BOOTSRC}/i386/loader/loader.rc), this directory's elsewhere.
+alias(
+    name = "boot_loader_rc",
+    actual = select({
+        "//stand:amd64": "//stand/i386:loader/loader.rc",
+        "//conditions:default": "loader.rc",
+    }),
+    visibility = ["//visibility:public"],
+)

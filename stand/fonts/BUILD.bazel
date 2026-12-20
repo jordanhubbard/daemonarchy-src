@@ -1,0 +1,40 @@
+# stand/fonts/Makefile: each X.fnt.gz is `vtfontcvt -o X.fnt <bdf files>` (the Terminus bdf files from contrib/terminus, and
+# contrib/spleen's spleen-32x64.bdf for 32x64) followed by `gzip -cn X.fnt > X.fnt.gz`; INDEX.fonts is installed as it is. All go to /boot/fonts.
+_FONTS = {
+    "6x12": ["ter-u12n", "ter-u12b"],
+    "8x14": ["ter-u14n", "ter-u14b"],
+    "8x14v": ["ter-u14v"],
+    "8x16": ["ter-u16n", "ter-u16b"],
+    "8x16b": ["ter-u16b"],
+    "8x16v": ["ter-u16v"],
+    "10x18": ["ter-u18n", "ter-u18b"],
+    "10x20": ["ter-u20n", "ter-u20b"],
+    "11x22": ["ter-u22n", "ter-u22b"],
+    "12x24": ["ter-u24n", "ter-u24b"],
+    "14x28": ["ter-u28n", "ter-u28b"],
+    "16x32": ["ter-u32n", "ter-u32b"],
+}
+
+[genrule(
+    name = "font_" + n,
+    srcs = ["//contrib/terminus:%s.bdf" % b for b in bdfs],
+    outs = [n + ".fnt.gz"],
+    cmd = "$(location //usr.bin/vtfontcvt:vtfontcvt) -o $(@D)/%s.fnt $(SRCS) && gzip -cn $(@D)/%s.fnt > $@ && rm $(@D)/%s.fnt" % (n, n, n),
+    tools = ["//usr.bin/vtfontcvt:vtfontcvt"],
+) for n, bdfs in _FONTS.items()]
+
+genrule(
+    name = "font_32x64",
+    srcs = ["//contrib/spleen:spleen-32x64.bdf"],
+    outs = ["32x64.fnt.gz"],
+    cmd = "$(location //usr.bin/vtfontcvt:vtfontcvt) -o $(@D)/32x64.fnt $< && gzip -cn $(@D)/32x64.fnt > $@ && rm $(@D)/32x64.fnt",
+    tools = ["//usr.bin/vtfontcvt:vtfontcvt"],
+)
+
+exports_files(["INDEX.fonts"], visibility = ["//visibility:public"])
+
+filegroup(
+    name = "fonts",
+    srcs = [":font_" + n for n in _FONTS] + [":font_32x64", "INDEX.fonts"],
+    visibility = ["//visibility:public"],
+)
