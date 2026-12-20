@@ -1,0 +1,12 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# usr.bin/awk/tests/bugs-fixed/Makefile, read by hand: ATF_TESTS_SH bug_fix_test; data files (testsFILES) in /usr/tests/usr.bin/awk/bugs-fixed: `ls *.awk *.ok *.in *.err` of
+# contrib/one-true-awk/bugs-fixed (the :bugs_fixed group of that package).
+atf_tests(
+    testsdir = "/usr/tests/usr.bin/awk/bugs-fixed",
+    sh = {
+        "bug_fix_test": "bug_fix_test.sh",
+    },
+    files = ["//contrib/one-true-awk:bugs_fixed"],
+    all_manual = True,
+)

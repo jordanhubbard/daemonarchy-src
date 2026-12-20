@@ -77,6 +77,10 @@ COMPONENTS = [
         ],
     },
     {
+        "dir": "usr.bin/awk/tests/bugs-fixed",
+        "tests": ["//usr.bin/awk/tests/bugs-fixed:install", "//usr.bin/awk/tests/bugs-fixed:data", "usr/tests/usr.bin/awk/bugs-fixed"],
+    },
+    {
         "dir": "usr.bin/backlight",
         "files": {
             "//usr.bin/backlight:backlight": "usr/bin:555",
@@ -825,6 +829,10 @@ COMPONENTS = [
         "man": [
             "//nix:file.1",
         ],
+    },
+    {
+        "dir": "usr.bin/file/tests",
+        "tests": ["//usr.bin/file/tests:install", "//usr.bin/file/tests:data", "usr/tests/usr.bin/file"],
     },
     {
         "dir": "usr.bin/file2c",
@@ -1725,6 +1733,10 @@ COMPONENTS = [
         "man": [
             "//usr.bin/mkimg:mkimg.1",
         ],
+    },
+    {
+        "dir": "usr.bin/mkimg/tests",
+        "tests": ["//usr.bin/mkimg/tests:install", "//usr.bin/mkimg/tests:data", "usr/tests/usr.bin/mkimg"],
     },
     {
         "dir": "usr.bin/mkstr",

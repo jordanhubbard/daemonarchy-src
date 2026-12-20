@@ -16,3 +16,6 @@ exports_files(
     ],
     visibility = ["//visibility:public"],
 )
+
+# usr.bin/awk/tests/bugs-fixed installs these (ls *.awk *.ok *.in *.err of its Makefile).
+filegroup(name = "bugs_fixed", srcs = glob(["bugs-fixed/*.awk", "bugs-fixed/*.ok", "bugs-fixed/*.in", "bugs-fixed/*.err"]), visibility = ["//visibility:public"])
