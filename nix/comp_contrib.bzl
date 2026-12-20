@@ -138,19 +138,4 @@ COMPONENTS = [
             "//contrib/pnpinfo:pnpinfo.8",
         ],
     },
-    {
-        "dir": "contrib/smart",
-        "files": {
-            "//contrib/smart:smart": "usr/bin:555",
-        },
-        "man": [
-            "//contrib/smart:smart.8",
-        ],
-        "mlinks": [
-            "smart.8 diskhealth.8",
-        ],
-        "links": [
-            "usr/bin/diskhealth:usr/bin/smart",
-        ],
-    },
 ]
