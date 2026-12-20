@@ -1,0 +1,61 @@
+# usr.sbin/ntp/doc/Makefile, read by hand: the html documentation (FILES, from contrib/ntp/html and the .PATH directories, installed to
+# /usr/share/doc/ntp by nix/comp_usr_sbin.bzl) and the manual pages. ntpdate.8 and ntptime.8 are the files here; the other seven are the mdoc sources of
+# contrib/ntp with the section in the .Dt line rewritten by the Makefile's sed suffix rules (.5mdoc.5, .1<prog>mdoc.8).
+
+exports_files(["ntpdate.8", "ntptime.8"], visibility = ["//visibility:public"])
+
+genrule(
+    name = "ntp_conf_5",
+    srcs = ["//contrib/ntp:ntpd/ntp.conf.5mdoc"],
+    outs = ["ntp.conf.5"],
+    cmd = "sed '/^\\.Dt /s/5mdoc/5/' $< > $@",
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "ntp_keys_5",
+    srcs = ["//contrib/ntp:ntpd/ntp.keys.5mdoc"],
+    outs = ["ntp.keys.5"],
+    cmd = "sed '/^\\.Dt /s/5mdoc/5/' $< > $@",
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "ntp-keygen_8",
+    srcs = ["//contrib/ntp:util/ntp-keygen.1ntp-keygenmdoc"],
+    outs = ["ntp-keygen.8"],
+    cmd = "sed '/^\\.Dt /s/1[a-z-][a-z-]*/8/' $< > $@",
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "ntpd_8",
+    srcs = ["//contrib/ntp:ntpd/ntpd.1ntpdmdoc"],
+    outs = ["ntpd.8"],
+    cmd = "sed '/^\\.Dt /s/1[a-z-][a-z-]*/8/' $< > $@",
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "ntpdc_8",
+    srcs = ["//contrib/ntp:ntpdc/ntpdc.1ntpdcmdoc"],
+    outs = ["ntpdc.8"],
+    cmd = "sed '/^\\.Dt /s/1[a-z-][a-z-]*/8/' $< > $@",
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "ntpq_8",
+    srcs = ["//contrib/ntp:ntpq/ntpq.1ntpqmdoc"],
+    outs = ["ntpq.8"],
+    cmd = "sed '/^\\.Dt /s/1[a-z-][a-z-]*/8/' $< > $@",
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "sntp_8",
+    srcs = ["//contrib/ntp:sntp/sntp.1sntpmdoc"],
+    outs = ["sntp.8"],
+    cmd = "sed '/^\\.Dt /s/1[a-z-][a-z-]*/8/' $< > $@",
+    visibility = ["//visibility:public"],
+)
