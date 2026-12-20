@@ -5188,15 +5188,6 @@ COMPONENTS = [
         ],
     },
     {
-        "dir": "lib/libunbound",
-        "files": {
-            "//lib/libunbound:libprivateunbound.so.5": "usr/lib:444",
-        },
-        "symlinks": [
-            "usr/lib/libprivateunbound.so:libprivateunbound.so.5",
-        ],
-    },
-    {
         "dir": "lib/libusb",
         "files": {
             "//lib/libusb:libusb.h": "usr/include:444",
