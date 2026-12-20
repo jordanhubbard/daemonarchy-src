@@ -3032,42 +3032,6 @@ COMPONENTS = [
             "//usr.sbin/uhsoctl:uhsoctl.1",
         ],
     },
-    # review: man page local-unbound-anchor.8 not found (generated?)
-    {
-        "dir": "usr.sbin/unbound/anchor",
-        "files": {
-            "//usr.sbin/unbound/anchor:local-unbound-anchor": "usr/sbin:555",
-        },
-    },
-    # review: man page local-unbound-checkconf.8 not found (generated?)
-    {
-        "dir": "usr.sbin/unbound/checkconf",
-        "files": {
-            "//usr.sbin/unbound/checkconf:local-unbound-checkconf": "usr/sbin:555",
-        },
-    },
-    # review: man page local-unbound-control.8 not found (generated?)
-    {
-        "dir": "usr.sbin/unbound/control",
-        "files": {
-            "//usr.sbin/unbound/control:local-unbound-control": "usr/sbin:555",
-        },
-    },
-    # review: man page local-unbound.8 not found (generated?)
-    # review: man page local-unbound.conf.5 not found (generated?)
-    {
-        "dir": "usr.sbin/unbound/daemon",
-        "files": {
-            "//usr.sbin/unbound/daemon:local-unbound": "usr/sbin:555",
-        },
-    },
-    {
-        "dir": "usr.sbin/unbound/setup",
-        "files": {
-            "//usr.sbin/unbound/setup:local-unbound-setup.sh": "usr/sbin:555",
-        },
-        "renames": {"local-unbound-setup.sh": "local-unbound-setup"},
-    },
     {
         "dir": "usr.sbin/usbconfig",
         "files": {
