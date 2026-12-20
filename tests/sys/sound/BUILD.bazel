@@ -1,0 +1,24 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/sound/Makefile, read by hand: ATF_TESTS_C (4: mmap pcm_read_write polling sndstat), ATF_TESTS_SH (1: hotunload), -I sys, -lnv,
+# CFLAGS.pcm_read_write.c -Wno-cast-align; 0 data files (testsFILES) installed in /usr/tests/sys/sound with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/sound",
+    sh = {
+        "hotunload": "hotunload.sh",
+    },
+    c = {
+        "mmap": ["mmap.c"],
+        "pcm_read_write": ["pcm_read_write.c"],
+        "polling": ["polling.c"],
+        "sndstat": ["sndstat.c"],
+    },
+    per = {
+        "pcm_read_write": {"copts": ["-Wno-cast-align"], "srcs": ["pcm_read_write.c", "//sys:sound_hdrs"]},
+    },
+    defaults = {
+        "copts": ["-Isys"],
+        "shared": ["//lib/libnv:libnv.so.1"],
+    },
+    all_manual = True,
+)

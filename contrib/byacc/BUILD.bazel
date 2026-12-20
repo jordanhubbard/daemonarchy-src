@@ -20,3 +20,8 @@ exports_files([
 exports_files([
     "yacc.1",
 ])
+
+# usr.bin/yacc/tests installs these (FILEStest and FILEStest_yacc of its Makefile).
+exports_files(glob(["test/*.y"]) + ["test/run_test.sh"], visibility = ["//visibility:public"])
+
+filegroup(name = "yacc_test_outputs", srcs = glob(["test/yacc/*"]), visibility = ["//visibility:public"])

@@ -1,0 +1,33 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cddl/zfs/include/Makefile, read by hand: ATF_TESTS_KSH93 libtest_test; 9 data files (testsFILES) installed in /usr/tests/sys/cddl/zfs/include,
+# two of them generated: commands.cfg (awk -v stfsuitedir=/usr/tests/sys/cddl/zfs -f translatecommands.awk commands.txt) and default.cfg
+# (sed "s:%%STFSUITEDIR%%:/usr/tests/sys/cddl/zfs:" default.cfg.in). testenv.ksh is not installed from here.
+atf_tests(
+    testsdir = "/usr/tests/sys/cddl/zfs/include",
+    ksh93 = {
+        "libtest_test": "libtest_test.sh",
+    },
+    gen_data = {
+        "commands.cfg": {
+            "srcs": ["translatecommands.awk", "commands.txt"],
+            "cmd": "awk -v stfsuitedir=/usr/tests/sys/cddl/zfs -f $(location translatecommands.awk) $(location commands.txt) > $@",
+        },
+        "default.cfg": {
+            "srcs": ["default.cfg.in"],
+            "cmd": "sed 's:%%STFSUITEDIR%%:/usr/tests/sys/cddl/zfs:' $< > $@",
+        },
+    },
+    files = [
+        "constants.cfg",
+        "libremote.kshlib",
+        "libgnop.kshlib",
+        "logapi.kshlib",
+        "libtest.kshlib",
+        "stf.shlib",
+        "testenv.kshlib",
+        "commands.cfg",
+        "default.cfg",
+    ],
+    all_manual = True,
+)

@@ -1,0 +1,44 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/fs/tmpfs/Makefile, read by hand: ATF_TESTS_C setgid_test (LIBADD util), NETBSD_ATF_TESTS_SH (22; t_<name>.sh from contrib/netbsd-tests/fs/tmpfs, the
+# devices and pipes tests are commented out), ATF_TESTS_SH_SED for vnd_test and vnode_leak_test; 1 data file (testsFILES: h_funcs.subr, from the same directory)
+# installed in /usr/tests/sys/fs/tmpfs with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/fs/tmpfs",
+    sh = {
+        "create_test": "//contrib/netbsd-tests:fs/tmpfs/t_create.sh",
+        "read_write_test": "//contrib/netbsd-tests:fs/tmpfs/t_read_write.sh",
+        "dots_test": "//contrib/netbsd-tests:fs/tmpfs/t_dots.sh",
+        "exec_test": "//contrib/netbsd-tests:fs/tmpfs/t_exec.sh",
+        "link_test": "//contrib/netbsd-tests:fs/tmpfs/t_link.sh",
+        "mkdir_test": "//contrib/netbsd-tests:fs/tmpfs/t_mkdir.sh",
+        "mknod_test": "//contrib/netbsd-tests:fs/tmpfs/t_mknod.sh",
+        "mount_test": "//contrib/netbsd-tests:fs/tmpfs/t_mount.sh",
+        "trail_slash_test": "//contrib/netbsd-tests:fs/tmpfs/t_trail_slash.sh",
+        "readdir_test": "//contrib/netbsd-tests:fs/tmpfs/t_readdir.sh",
+        "remove_test": "//contrib/netbsd-tests:fs/tmpfs/t_remove.sh",
+        "rename_test": "//contrib/netbsd-tests:fs/tmpfs/t_rename.sh",
+        "rmdir_test": "//contrib/netbsd-tests:fs/tmpfs/t_rmdir.sh",
+        "setattr_test": "//contrib/netbsd-tests:fs/tmpfs/t_setattr.sh",
+        "sizes_test": "//contrib/netbsd-tests:fs/tmpfs/t_sizes.sh",
+        "sockets_test": "//contrib/netbsd-tests:fs/tmpfs/t_sockets.sh",
+        "statvfs_test": "//contrib/netbsd-tests:fs/tmpfs/t_statvfs.sh",
+        "symlink_test": "//contrib/netbsd-tests:fs/tmpfs/t_symlink.sh",
+        "times_test": "//contrib/netbsd-tests:fs/tmpfs/t_times.sh",
+        "truncate_test": "//contrib/netbsd-tests:fs/tmpfs/t_truncate.sh",
+        "vnd_test": "//contrib/netbsd-tests:fs/tmpfs/t_vnd.sh",
+        "vnode_leak_test": "//contrib/netbsd-tests:fs/tmpfs/t_vnode_leak.sh",
+    },
+    c = {
+        "setgid_test": ["setgid_test.c"],
+    },
+    files = ["//contrib/netbsd-tests:fs/tmpfs/h_funcs.subr"],
+    sed = {
+        "vnd_test": "-e 's,vndconfig -u /dev/vnd3,mdconfig -d -u $md_dev,g' -e 's,/dev/vnd3,/dev/$md_dev,g'",
+        "vnode_leak_test": "-e 's,-o -s,-o size=,g'",
+    },
+    per = {
+        "setgid_test": {"shared": ["//lib/libutil:libutil.so.10"]},
+    },
+    all_manual = True,
+)

@@ -1,0 +1,15 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/arch/aarch64/Makefile, read by hand: ATF_TESTS_C sve, PROGS sve_ptrace_helper (BINDIR=TESTSDIR). The directory is built only for aarch64
+# (tests/sys/arch/Makefile adds it with MACHINE_CPUARCH); 0 data files (testsFILES) installed in /usr/tests/sys/arch/aarch64 with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/arch/aarch64",
+    c = {
+        "sve": ["sve.c"],
+    },
+    progs = {
+        "sve_ptrace_helper": ["sve_ptrace_helper.c"],
+    },
+    cpu = "aarch64",
+    all_manual = True,
+)

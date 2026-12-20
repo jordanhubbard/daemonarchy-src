@@ -1,0 +1,20 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/libkern/Makefile, read by hand: ATF_TESTS_C crc32 (the local crc32.c, gsb_crc32.c from sys/libkern on .PATH, plus x86/crc32_sse42.c on amd64 or
+# arm64/crc32c_armv8.S on aarch64; CFLAGS.crc32 -DTESTING) and sign_extend_bitfields, WARNS=3; 0 data files (testsFILES) installed in /usr/tests/sys/libkern
+# with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/libkern",
+    c = {
+        "crc32": ["crc32.c", "//sys/libkern:gsb_crc32.c"] + select({
+            "@platforms//cpu:x86_64": ["//sys/libkern:x86/crc32_sse42.c"],
+            "@platforms//cpu:aarch64": ["//sys/libkern:arm64/crc32c_armv8.S"],
+            "//conditions:default": [],
+        }),
+        "sign_extend_bitfields": ["sign_extend_bitfields.c"],
+    },
+    per = {
+        "crc32": {"copts": ["-DTESTING"]},
+    },
+    all_manual = True,
+)

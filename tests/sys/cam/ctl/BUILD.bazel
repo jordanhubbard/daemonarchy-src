@@ -1,0 +1,37 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/cam/ctl/Makefile, read by hand: ATF_TESTS_SH (5: opcodes persist prevent read_buffer start_stop_unit), PROGS prout_register_huge_cdb (BINDIR=TESTSDIR),
+# LIBADD cam, -I sys, TEST_METADATA is_exclusive; 2 data files (testsFILES) installed in /usr/tests/sys/cam/ctl with the Kyuafile bsd.test.mk generates.
+atf_tests(
+    testsdir = "/usr/tests/sys/cam/ctl",
+    sh = {
+        "opcodes": "opcodes.sh",
+        "persist": "persist.sh",
+        "prevent": "prevent.sh",
+        "read_buffer": "read_buffer.sh",
+        "start_stop_unit": "start_stop_unit.sh",
+    },
+    progs = {
+        "prout_register_huge_cdb": ["prout_register_huge_cdb.c"],
+    },
+    files = [
+        "all-supported-opcodes.txt",
+        "ctl.subr",
+    ],
+    metadata = {
+        "opcodes": ["is_exclusive=true"],
+        "persist": ["is_exclusive=true"],
+        "prevent": ["is_exclusive=true"],
+        "read_buffer": ["is_exclusive=true"],
+        "start_stop_unit": ["is_exclusive=true"],
+    },
+    per = {
+        "prout_register_huge_cdb": {
+            "copts": ["-Isys"],
+            "srcs": ["prout_register_huge_cdb.c", "//sys/cam:hdrs", "//sys/cam/scsi:hdrs"],
+            "deps": ["//sys/cam/ctl:ctl_headers"],
+            "shared": ["//lib/libcam:libcam.so.7"],
+        },
+    },
+    all_manual = True,
+)

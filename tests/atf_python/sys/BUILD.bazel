@@ -1,0 +1,10 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/atf_python/sys/Makefile, read by hand: FILES (1 python files), FILESDIR=${TESTSBASE}/atf_python/sys, no test programs and no Kyuafile (bsd.prog.mk, not bsd.test.mk).
+atf_tests(
+    testsdir = "/usr/tests/atf_python/sys",
+    files = [
+        "__init__.py",
+    ],
+    kyuafile = False,
+)

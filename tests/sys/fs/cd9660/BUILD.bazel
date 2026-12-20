@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/fs/cd9660/Makefile, read by hand: ATF_TESTS_SH cd9660_test, PROGS rrip_corrupt (BINDIR=TESTSDIR, CFLAGS -I SRCTOP);
+# 0 data files (testsFILES) installed in /usr/tests/sys/fs/cd9660 with the Kyuafile bsd.test.mk generates.
+# the on-disk format headers rrip_corrupt.c includes as <sys/fs/cd9660/...> from the source root (-I SRCTOP)
+cc_library(
+    name = "kernel_hdrs",
+    textual_hdrs = [
+        "//sys/fs/cd9660:iso.h",
+        "//sys/fs/cd9660:cd9660_rrip.h",
+        "//sys/fs/cd9660:iso_rrip.h",
+    ],
+)
+
+atf_tests(
+    testsdir = "/usr/tests/sys/fs/cd9660",
+    sh = {
+        "cd9660_test": "cd9660_test.sh",
+    },
+    progs = {
+        "rrip_corrupt": ["rrip_corrupt.c"],
+    },
+    per = {
+        "rrip_corrupt": {"copts": ["-I."], "deps": [":kernel_hdrs"]},
+    },
+    all_manual = True,
+)

@@ -1,0 +1,35 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/devrandom/Makefile, read by hand: ATF_TESTS_C uint128_test (uint128_test.c plus sys/dev/random/hash.c and the two sys/crypto/rijndael sources
+# as LDADD; -I sys, LIBADD md, -Wno-unused-parameter -Wno-cast-align); 0 data files (testsFILES) installed in /usr/tests/sys/devrandom with the Kyuafile bsd.test.mk generates.
+# the kernel headers (and the chacha.c that hash.c includes as text) reached through -I sys
+cc_library(
+    name = "kernel_hdrs",
+    textual_hdrs = [
+        "//sys:random_hdrs",
+        "//sys/crypto:stand_hdrs",
+        "//sys/crypto/chacha20",
+        "//sys/crypto/sha2:stand_hdrs",
+    ],
+)
+
+atf_tests(
+    testsdir = "/usr/tests/sys/devrandom",
+    c = {
+        "uint128_test": [
+            "uint128_test.c",
+            "//sys:dev/random/hash.c",
+            "//sys/crypto:rijndael/rijndael-alg-fst.c",
+            "//sys/crypto:rijndael/rijndael-api-fst.c",
+        ],
+    },
+    per = {
+        "uint128_test": {
+            "copts": ["-Isys", "-Wno-unused-parameter", "-Wno-cast-align"],
+            "deps": [":kernel_hdrs"],
+            "shared": ["//lib/libmd:libmd.so.7"],
+        },
+    },
+    all_manual = True,
+)

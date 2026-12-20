@@ -1,0 +1,17 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/atf_python/sys/netlink/Makefile, read by hand: FILES (8 python files), FILESDIR=${TESTSBASE}/atf_python/sys/netlink, no test programs and no Kyuafile (bsd.prog.mk, not bsd.test.mk).
+atf_tests(
+    testsdir = "/usr/tests/atf_python/sys/netlink",
+    files = [
+        "__init__.py",
+        "attrs.py",
+        "base_headers.py",
+        "message.py",
+        "netlink.py",
+        "netlink_generic.py",
+        "netlink_route.py",
+        "utils.py",
+    ],
+    kyuafile = False,
+)

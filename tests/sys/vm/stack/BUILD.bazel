@@ -1,0 +1,21 @@
+load("//build:atf_test.bzl", "atf_tests")
+
+# tests/sys/vm/stack/Makefile, read by hand: ATF_TESTS_C (3); stack_dt_need_exec_test links -lsoxstack from ../soxstack with -rpath /usr/tests/sys/vm/stack,
+# stack_dlopen_exec_test has the same -rpath; libsoxstack.so (tests/sys/vm/soxstack, LIBDIR here) is installed beside them. 0 data files (testsFILES).
+atf_tests(
+    testsdir = "/usr/tests/sys/vm/stack",
+    c = {
+        "stack_dlopen_exec_test": ["stack_dlopen_exec_test.c"],
+        "stack_dt_need_exec_test": ["stack_dt_need_exec_test.c"],
+        "stack_mprotect_exec_test": ["stack_mprotect_exec_test.c"],
+    },
+    per = {
+        "stack_dlopen_exec_test": {"linkopts": ["-Wl,-rpath,/usr/tests/sys/vm/stack"]},
+        "stack_dt_need_exec_test": {
+            "linkopts": ["-Wl,-rpath,/usr/tests/sys/vm/stack"],
+            "shared": ["//tests/sys/vm/soxstack:libsoxstack.so"],
+        },
+    },
+    extra_data = ["//tests/sys/vm/soxstack:libsoxstack.so"],
+    all_manual = True,
+)
