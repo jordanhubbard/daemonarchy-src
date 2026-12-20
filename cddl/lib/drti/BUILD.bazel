@@ -1,0 +1,42 @@
+load("//cddl:zfs.bzl", "CTF_HDRS")
+
+# cddl/lib/drti/Makefile, read by hand: SRCS=drti.c (cddl/contrib/opensolaris/lib/libdtrace/common), FILES=drti.o installed in /usr/lib/dtrace
+# (FILESDIR=${LIBDIR}/dtrace, LIBMODE). The object is the single translation unit compiled as bsd.lib.mk's .c.o rule does, with
+# CFLAGS -DIN_BASE -DSKIP_SPL_SYS_CONDVAR_H -DHAVE_ISSETUGID -DPIC -fpic, the OpenZFS, opensolaris compat and libdtrace/libctf include paths,
+# and -include ccompile.h. It is linked into programs that use USDT probes (dtrace -G), so it is an object, not a library. Built like lib/csu.
+[
+    genrule(
+        name = "obj_" + cpu,
+        srcs = [
+            "//cddl/contrib/opensolaris:lib/libdtrace/common/drti.c",
+            "//sysroot:include_" + ("amd64" if cpu == "amd64" else "arm64"),
+            "@freebsd_sysroot//:%s/ROOT" % ("amd64" if cpu == "amd64" else "arm64"),
+            "//sysroot:compiler_root",
+        ] + CTF_HDRS,
+        outs = [cpu + "/drti.o"],
+        cmd = " && ".join([
+            "R=$$(dirname $(location @freebsd_sysroot//:%s/ROOT)); C=$$(dirname $(location //sysroot:compiler_root))" % ("amd64" if cpu == "amd64" else "arm64"),
+            "CC=\"/usr/bin/cc -nostdinc -isystem $$C/include -isystem $$R/include\"",
+            "$$CC -O2 -pipe -fno-strict-aliasing -fstack-protector-strong -fpic -DPIC -DIN_BASE -DSKIP_SPL_SYS_CONDVAR_H -DHAVE_ISSETUGID " +
+            "-Isys/contrib/openzfs/include -Isys/contrib/openzfs/lib/libspl/include/ -Isys/contrib/openzfs/lib/libspl/include/os/freebsd -Isys " +
+            "-include sys/contrib/openzfs/include/os/freebsd/spl/sys/ccompile.h " +
+            "-Isys/cddl/compat/opensolaris -Icddl/compat/opensolaris/include -Icddl/contrib/opensolaris/head " +
+            "-Icddl/contrib/opensolaris/lib/libctf/common -Icddl/contrib/opensolaris/lib/libdtrace/common -Isys/cddl/contrib/opensolaris/uts/common " +
+            "-c cddl/contrib/opensolaris/lib/libdtrace/common/drti.c -o $(location " + cpu + "/drti.o)",
+        ]),
+    )
+    for cpu in ["amd64", "aarch64"]
+]
+
+config_setting(name = "amd64", constraint_values = ["@platforms//cpu:x86_64"])
+
+config_setting(name = "aarch64", constraint_values = ["@platforms//cpu:aarch64"])
+
+alias(
+    name = "drti.o",
+    actual = select({
+        ":amd64": ":amd64/drti.o",
+        ":aarch64": ":aarch64/drti.o",
+    }),
+    visibility = ["//visibility:public"],
+)

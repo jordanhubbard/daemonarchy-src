@@ -1,0 +1,35 @@
+# cddl/share/zfs/compatibility.d/Makefile, read by hand: FILES = the 25 feature-set files of sys/contrib/openzfs/cmd/zpool/compatibility.d (.PATH),
+# FILESDIR=${SHAREDIR}/zfs/compatibility.d, and 30 LINKS (hard links, install-time: names such as 2018 -> compat-2018) that nix/comp_cddl.bzl records.
+# The files need no build step; the filegroup names them for the install.
+
+filegroup(
+    name = "compatibility.d",
+    srcs = [
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/compat-2018",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/compat-2019",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/compat-2020",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/compat-2021",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/freebsd-11.0",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/freebsd-11.2",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/freebsd-11.3",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/freenas-9.10.2",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/grub2-2.06",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/grub2-2.12",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/openzfsonosx-1.7.0",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/openzfsonosx-1.8.1",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/openzfsonosx-1.9.3",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/openzfs-2.0-freebsd",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/openzfs-2.0-linux",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/openzfs-2.1-freebsd",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/openzfs-2.1-linux",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/openzfs-2.2",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/openzfs-2.3",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/openzfs-2.4",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/zol-0.6.1",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/zol-0.6.4",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/zol-0.6.5",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/zol-0.7",
+        "//sys/contrib/openzfs:cmd/zpool/compatibility.d/zol-0.8",
+    ],
+    visibility = ["//visibility:public"],
+)

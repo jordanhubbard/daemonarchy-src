@@ -1,0 +1,8 @@
+# cddl/usr.sbin/dwatch/Makefile, read by hand: SCRIPTS=dwatch (installed in /usr/sbin), MAN=dwatch.1; SUBDIR libexec and, with MK_EXAMPLES != no, examples.
+# A script has no build step; the exported file is the install.
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "dwatch",
+    "dwatch.1",
+])
