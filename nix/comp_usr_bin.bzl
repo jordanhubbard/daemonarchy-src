@@ -929,23 +929,6 @@ COMPONENTS = [
         ],
     },
     {
-        "dir": "usr.bin/ftp",
-        "files": {
-            "//usr.bin/ftp:ftp": "usr/bin:555",
-        },
-        "man": [
-            "//contrib/tnftp:src/ftp.1",
-        ],
-        "mlinks": [
-            "ftp.1 pftp.1",
-            "ftp.1 gate-ftp.1",
-        ],
-        "links": [
-            "usr/bin/pftp:usr/bin/ftp",
-            "usr/bin/gate-ftp:usr/bin/ftp",
-        ],
-    },
-    {
         "dir": "usr.bin/gcore",
         "files": {
             "//usr.bin/gcore:gcore": "usr/bin:555",
@@ -3039,15 +3022,6 @@ COMPONENTS = [
         },
         "man": [
             "//usr.bin/wc:wc.1",
-        ],
-    },
-    {
-        "dir": "usr.bin/wg",
-        "files": {
-            "//usr.bin/wg:wg": "usr/bin:555",
-        },
-        "man": [
-            "//contrib/wireguard-tools:man/wg.8",
         ],
     },
     {
