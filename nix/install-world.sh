@@ -14,13 +14,19 @@ set -e
 W=$1; D=$2
 NIXOPTS="--option sandbox false --option build-users-group ''"
 SUDO=${SUDO-sudo -n}
+# S3 cache credentials (from the cache env files, never the repository) go to nix-build inside the sudo shell.
+AWSENV=
+if [ -n "$NIX_CACHE" ]; then
+  for f in /usr/local/etc/daemonarchy-cache.env "$HOME/.config/daemonarchy-cache.env"; do [ -r "$f" ] && . "$f"; done
+  [ -z "$DAEMONARCHY_S3_KEY" ] || AWSENV="AWS_ACCESS_KEY_ID=$DAEMONARCHY_S3_KEY AWS_SECRET_ACCESS_KEY=$DAEMONARCHY_S3_SECRET"
+fi
 mkdir -p "$D"
 # NO_NIX=1 (a host without Nix): take the staged files and install.list straight from the Bazel output, which is what the
 # derivation's builder copies, so the layout can still be compared.
 if [ -n "$NO_NIX" ]; then
   outs=$(for d in $(dirname "$W")/*/install.list; do dirname "$d"; done)
 else
-  outs=$($SUDO sh -c "nix-build --no-out-link --option sandbox false --option build-users-group '' -E 'builtins.attrValues (import $W {})'")
+  outs=$($SUDO sh -c "$AWSENV nix-build --no-out-link --option sandbox false --option build-users-group '' -E 'builtins.attrValues (import $W {})'")
 fi
 for o in $outs; do
   if [ -n "$NO_NIX" ]; then m=$o/install.list; F=$o/files; else m=$o/nix-support/install-manifest; F=$o; fi

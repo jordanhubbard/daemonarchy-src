@@ -26,12 +26,36 @@ while getopts a:ocw:k o; do
   case $o in a) ABI=$OPTARG ;; o) mode=o ;; c) mode=c ;; w) mode=w; out=$OPTARG ;; k) mode=k ;; *) sed -n '2,20p' "$0"; exit 2 ;; esac
 done
 [ -n "$ABI" ] || ABI=$("$HERE/abi-id")
+for f in /usr/local/etc/daemonarchy-cache.env "$HOME/.config/daemonarchy-cache.env"; do [ -r "$f" ] && . "$f"; done
+# Object-store mode: an S3-compatible endpoint (MinIO, Garage, a cloud bucket), one bucket per ABI, no shared filesystem.
+# Settings (never in the repository): DAEMONARCHY_S3_ENDPOINT (host:port, default $DAEMONARCHY_CACHE_HOST:9100),
+# DAEMONARCHY_S3_KEY, DAEMONARCHY_S3_SECRET, DAEMONARCHY_S3_SCHEME (default http), DAEMONARCHY_S3_REGION (default us-east-1).
+S3EP=${DAEMONARCHY_S3_ENDPOINT:-${DAEMONARCHY_CACHE_HOST:+$DAEMONARCHY_CACHE_HOST:9100}}
 D=$C/nix/$ABI
-URL=${NIX_CACHE_URL:-file://$D}
+if [ -n "$S3EP" ] && [ -z "${NIX_CACHE_URL:-}" ]; then
+  BUCKET=da-nix-$(echo "$ABI" | tr 'A-Z.' 'a-z-')
+  URL="s3://$BUCKET?endpoint=$S3EP&scheme=${DAEMONARCHY_S3_SCHEME:-http}&region=${DAEMONARCHY_S3_REGION:-us-east-1}"
+  S3=1
+else S3=0; fi
+[ $S3 = 1 ] || URL=${NIX_CACHE_URL:-file://$D}
 if [ -n "${NIX_CACHE_PUBLIC_KEY:-}" ]; then
   KEYOPT="trusted-public-keys = $NIX_CACHE_PUBLIC_KEY"; REQ=true
 else
   KEYOPT=; REQ=false
+fi
+if [ $S3 = 1 ]; then
+  # Nix reads the credentials from AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY of the process that substitutes; with -o print
+  # the options, and the caller exports the two variables (install-world.sh does this when NIX_CACHE=1).
+  case $mode in
+    k) curl -s -f -o /dev/null --aws-sigv4 "aws:amz:${DAEMONARCHY_S3_REGION:-us-east-1}:s3" --user "$DAEMONARCHY_S3_KEY:$DAEMONARCHY_S3_SECRET" "${DAEMONARCHY_S3_SCHEME:-http}://$S3EP/$BUCKET/nix-cache-info" && { echo "$BUCKET: ok"; exit 0; }; echo "$BUCKET: no cache for this ABI" >&2; exit 1 ;;
+    o) printf '%s\n' "--option extra-substituters $URL --option require-sigs $REQ" ;;
+    *) conf="# Daemonarchy shared build cache, ABI $ABI (S3), build/cache/nix-pull.
+extra-substituters = $URL
+require-sigs = $REQ
+"
+       if [ $mode = w ]; then printf '%s' "$conf" > "$out"; echo "wrote $out"; else printf '%s' "$conf"; fi ;;
+  esac
+  exit 0
 fi
 case $mode in
   k) [ -d "$D" ] && [ -n "$(ls "$D"/*.narinfo 2>/dev/null | head -1)" ] && { : > "$D/.last-used" 2>/dev/null || true; echo "$D: ok"; exit 0; }

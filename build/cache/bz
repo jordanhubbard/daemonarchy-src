@@ -8,6 +8,8 @@
 # workspace has //sysroot, and the host scan otherwise; BZ_NO_SYSROOT=1 skips that step). The disk cache directory is per ABI, so hosts with different system
 # headers or libraries never share entries; the action environment carries the ABI too, so the id is also part of
 # every action key and a cache directory copied or mounted under the wrong name still cannot serve a foreign entry.
+# With DAEMONARCHY_CACHE_HOST (or DAEMONARCHY_BAZEL_CACHE_URL) set, bz uses a Bazel HTTP remote cache instead of the NFS disk
+# cache: --remote_cache=URL, uploads atomic on the server. BZ_NO_REMOTE=1 forces the legacy disk cache.
 # Every other command goes to Bazel unchanged.
 #
 # Environment:
@@ -41,9 +43,21 @@ case $cmd in
 '; exec $BAZEL $pre "$@" ;;
 esac
 
-if [ ! -d "$C/bazel" ]; then
-  if [ "$BZ_REQUIRE_CACHE" = 1 ]; then echo "bz: $C is not mounted (run build/cache/mount-cache.sh)" >&2; exit 1; fi
-  echo "bz: warning: $C/bazel missing, building without the shared cache" >&2
+# Object-store mode (preferred): a Bazel HTTP remote cache (bazel-remote) with atomic uploads, no shared filesystem.
+# Settings come from the environment or, if present, /usr/local/etc/daemonarchy-cache.env and ~/.config/daemonarchy-cache.env
+# (never from this repository): DAEMONARCHY_CACHE_HOST, optionally DAEMONARCHY_BAZEL_CACHE_URL (default http://HOST:9200).
+for f in /usr/local/etc/daemonarchy-cache.env "$HOME/.config/daemonarchy-cache.env"; do [ -r "$f" ] && . "$f"; done
+URL=${DAEMONARCHY_BAZEL_CACHE_URL:-}
+[ -n "$URL" ] || { [ -n "$DAEMONARCHY_CACHE_HOST" ] && URL=http://$DAEMONARCHY_CACHE_HOST:9200; }
+REMOTE=0
+if [ -n "$URL" ] && [ "$BZ_NO_REMOTE" != 1 ]; then
+  if curl -s -m 5 -o /dev/null "$URL/status"; then REMOTE=1
+  elif [ "$BZ_REQUIRE_CACHE" = 1 ]; then echo "bz: remote cache $URL unreachable" >&2; exit 1
+  else echo "bz: warning: remote cache unreachable, falling back" >&2; fi
+fi
+if [ $REMOTE = 0 ] && [ ! -d "$C/bazel" ]; then
+  if [ "$BZ_REQUIRE_CACHE" = 1 ]; then echo "bz: no remote cache configured and $C is not mounted" >&2; exit 1; fi
+  echo "bz: warning: no shared cache, building without it" >&2
   set -- "$cmd" "$@"; IFS='
 '; exec $BAZEL $pre "$@"
 fi
@@ -61,6 +75,17 @@ $a" ;; esac; done
     echo "bz: warning: //sysroot:fingerprint failed, the ABI id uses the host scan" >&2
 fi
 ABI=${DAEMONARCHY_ABI:-$("$HERE/abi-id")}
+if [ $REMOTE = 1 ]; then
+  # The ABI is in every action key via --action_env, so one remote store serves all ABIs without mixing them.
+  extra="--remote_cache=$URL
+--remote_upload_local_results=true
+--remote_timeout=${BZ_REMOTE_TIMEOUT:-120}
+--action_env=DAEMONARCHY_ABI=$ABI"
+  echo "bz: ABI $ABI, remote cache $URL" >&2
+  IFS='
+'
+  exec $BAZEL $pre "$cmd" $extra "$@"
+fi
 D=$C/bazel/$ABI
 mkdir -p "$D"
 : > "$D/.last-used"

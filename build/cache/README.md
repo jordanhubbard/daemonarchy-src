@@ -149,3 +149,27 @@ affected, not correctness: the compile actions carry the staged headers as input
 It is a shared disk cache, not remote execution: each builder still runs its own actions on a miss. It does not make
 two different hosts agree on outputs beyond the sysroot headers: programs still link against the host libraries until
 `--//sysroot:hermetic_link` is the default.
+
+## Object-store mode (replaces NFS)
+
+A shared filesystem without locking can store a partial write as a finished file (zero-byte `cas/` blobs were seen after
+concurrent builds), and doing it properly needs full NFSv4 on server and guests. The preferred mode therefore uses two
+network services with atomic uploads and no mount:
+
+- Bazel: an HTTP remote cache (`bazel-remote`), `bz` passes `--remote_cache=URL --remote_upload_local_results`. The ABI id is
+  in every action key through `--action_env=DAEMONARCHY_ABI`, so one store serves all ABIs without mixing them.
+- Nix: an S3-compatible endpoint (MinIO, Garage or a cloud bucket), one bucket `da-nix-<abi>` per ABI; `nix-push` creates the
+  bucket and runs `nix copy --to s3://...`, `nix-pull -o` prints the substituter; `NIX_CACHE=1 nix/install-world.sh` passes the credentials.
+
+Configuration is never in the repository. A builder sets it in `/usr/local/etc/daemonarchy-cache.env` or
+`~/.config/daemonarchy-cache.env` (mode 600):
+
+    DAEMONARCHY_CACHE_HOST=<server>          # Bazel cache at http://HOST:9200, S3 at HOST:9100
+    DAEMONARCHY_S3_KEY=<access key>
+    DAEMONARCHY_S3_SECRET=<secret>
+
+Overrides: `DAEMONARCHY_BAZEL_CACHE_URL`, `DAEMONARCHY_S3_ENDPOINT`, `DAEMONARCHY_S3_SCHEME`, `DAEMONARCHY_S3_REGION`; `BZ_NO_REMOTE=1`
+forces the legacy disk cache. Server side, two containers: `bazel-remote --dir /data --max_size N` (GB, its own collector
+replaces `gc`) and `minio server /data`; run both as an unprivileged user. Because plain HTTP and S3 work through
+NAT, hosts that cannot mount NFS (the QEMU user-mode guests) need no `nfs-forward` relay. The NFS scripts (`mount-cache.sh`,
+`gc`, `nfs-forward`, the file:// Nix cache) stay as a fallback until all builders have moved. The dev Nix cache is still unsigned.
