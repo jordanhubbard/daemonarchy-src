@@ -132,11 +132,13 @@ Scope `//bin/... //usr.bin/... -//usr.bin/clang/...` (7889 compile and link acti
 | same VM, fresh output root | aarch64-5db5c08e923a | 46 | 7952 of 7952 disk cache hits |
 | same builder and cache directory, only `DAEMONARCHY_ABI` differs (host scan ABI) | | 17 | 0 hits: the ABI is in the action keys |
 
-Nix, under the sysroot-fingerprint id: the 354 `bin` and `usr.bin` packages were pushed again (9 s, 357 KB of zstd nars) to
-`nix/freebsd16.0-amd64-1c0b27ac5e5a`, and `nix copy --from` that cache into an empty second store on the same host
-fetched them. Substitution on a second machine of the same ABI is still not shown: the second hardware builder is down.
-(Earlier, under the host-scan id, `NIX_CACHE=1 nix/install-world.sh` fetched all 354 into the real store in 14 s, with no
-build, against 71 s to build them.)
+Nix, under the sysroot-fingerprint id: the 354 `bin` and `usr.bin` packages were pushed (9 s, 357 KB of zstd nars) to
+`nix/freebsd16.0-amd64-1c0b27ac5e5a`. A second hardware host with the same ABI id (its id computed with the first host's
+sysroot fingerprint file and its own libraries and `/rescue`) then fetched them with `nix copy --from`: 341 paths in 2 s
+(13 were already there from a first attempt), all 354 present and `nix-store --verify-path` clean. Under the host-scan id,
+`NIX_CACHE=1 nix/install-world.sh` fetched all 354 into the real store in 14 s with no build, against 71 s to build them.
+`nix-store -r` with many substitutions at once crashed (segfault) on Nix 2.32.4 here; use `nix copy` or `nix-build`.
+After a reboot the second host had a new address and had to be re-exported; mounts are not persistent.
 
 Caveat: Bazel does not always re-run the sysroot repository rule while its server is alive after a header in the tree is
 edited and edited back, so the printed id can lag (it printed the changed id after the revert). Only the partition name is
