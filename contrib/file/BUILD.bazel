@@ -10,3 +10,7 @@ exports_files([
     "doc/libmagic.man",
     "doc/magic.man",
 ])
+
+# usr.bin/file/tests installs these as they are (the *.result files are copied through awk there).
+filegroup(name = "file_tests_plain", srcs = glob(["tests/*.testfile", "tests/*.flags", "tests/*.magic"]), visibility = ["//visibility:public"])
+exports_files(glob(["tests/*.result"]), visibility = ["//visibility:public"])
