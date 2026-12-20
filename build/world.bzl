@@ -19,12 +19,22 @@ def _obj_stage_impl(ctx):
     for member in ctx.attr.members:
         for f in member[DefaultInfo].files.to_list():
             inputs.append(f)
-            dst = "%s/usr/src/%s/%s/%s" % (out.path, ctx.attr.machine, member.label.package, f.basename)
+            pkg = member.label.package
+            kind = ""
+            if pkg == "sys" and f.is_directory and f.basename == "kernel":
+                # make puts the kernel's files in sys/GENERIC; the rule's output directory is copied there, not under its own name.
+                dst = "%s/usr/src/%s/sys/GENERIC" % (out.path, ctx.attr.machine)
+                kind = "D"
+            elif pkg.startswith("sys/modules/"):
+                # make builds modules under the kernel's directory, at the path of the module's source.
+                dst = "%s/usr/src/%s/sys/GENERIC/modules/usr/src/%s/%s" % (out.path, ctx.attr.machine, pkg, f.basename)
+            else:
+                dst = "%s/usr/src/%s/%s/%s" % (out.path, ctx.attr.machine, pkg, f.basename)
             if dst in used:
                 # Two members of one package produce a file of the same name (test variants): keep both, the later one under its target name.
                 dst = "%s/usr/src/%s/%s/%s.%s" % (out.path, ctx.attr.machine, member.label.package, member.label.name, f.basename)
             used[dst] = True
-            rows.append("%s\t%s" % (f.path, dst))
+            rows.append("%s\t%s\t%s" % (f.path, dst, kind))
     manifest = ctx.actions.declare_file(ctx.label.name + ".manifest")
     ctx.actions.write(manifest, "\n".join(rows) + "\n")
     ctx.actions.run_shell(
@@ -32,9 +42,14 @@ def _obj_stage_impl(ctx):
         outputs = [out],
         command = """set -e
 mkdir -p "$1"
-while IFS="$(printf '\\t')" read -r src dst; do
-  mkdir -p "$(dirname "$dst")"
-  cp -p "$src" "$dst"
+while IFS="$(printf '\\t')" read -r src dst kind; do
+  if [ "$kind" = D ]; then
+    mkdir -p "$dst"
+    cp -pR "$src/." "$dst"
+  else
+    mkdir -p "$(dirname "$dst")"
+    cp -pR "$src" "$dst"
+  fi
 done < "$2"
 """,
         arguments = [out.path, manifest.path],
