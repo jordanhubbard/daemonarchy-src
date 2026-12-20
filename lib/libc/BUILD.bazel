@@ -801,3 +801,25 @@ exports_files([
     "uuid/uuid.3",
     "xdr/xdr.3",
 ])
+
+# The fortify sources lib/libssp builds from the libc tree (lib/libssp/Makefile: .PATH lib/libc/secure). secure is not a sub-package.
+exports_files(
+    [
+        "secure/fgets_chk.c",
+        "secure/libc_stack_protector.c",
+        "secure/memcpy_chk.c",
+        "secure/memmove_chk.c",
+        "secure/memset_chk.c",
+        "secure/snprintf_chk.c",
+        "secure/sprintf_chk.c",
+        "secure/stpcpy_chk.c",
+        "secure/stpncpy_chk.c",
+        "secure/strcat_chk.c",
+        "secure/strcpy_chk.c",
+        "secure/strncat_chk.c",
+        "secure/strncpy_chk.c",
+        "secure/vsnprintf_chk.c",
+        "secure/vsprintf_chk.c",
+    ],
+    visibility = ["//visibility:public"],
+)

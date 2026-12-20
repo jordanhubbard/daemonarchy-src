@@ -1,0 +1,42 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libssp/Makefile: SHLIB=ssp, SHLIB_MAJOR=0, SHLIBDIR=/lib. SSP_SRCS (fgets_chk memcpy_chk memmove_chk memset_chk snprintf_chk
+# sprintf_chk stpcpy_chk stpncpy_chk strcat_chk strcpy_chk strncat_chk strncpy_chk vsnprintf_chk vsprintf_chk) and
+# libc_stack_protector.c come from lib/libc/secure (.PATH). CFLAGS+= -I lib/libc/include -D_elf_aux_info=elf_aux_info and
+# -Wno-unused-parameter for the snprintf/sprintf variants. SSP_CFLAGS is emptied: libssp is built without stack protection.
+# Symbol.map with its own Versions.def (LIBSSP_1.0, LIBSSP_1.1).
+freebsd_lib(
+    name = "ssp",
+    shlib_major = 0,
+    srcs = ["//lib/libc:secure/%s.c" % s for s in [
+        "fgets_chk",
+        "memcpy_chk",
+        "memmove_chk",
+        "memset_chk",
+        "snprintf_chk",
+        "sprintf_chk",
+        "stpcpy_chk",
+        "stpncpy_chk",
+        "strcat_chk",
+        "strcpy_chk",
+        "strncat_chk",
+        "strncpy_chk",
+        "vsnprintf_chk",
+        "vsprintf_chk",
+        "libc_stack_protector",
+    ]] + ["//lib/libc:include_hdrs"],
+    copts = [
+        "-fno-stack-protector",
+        "-Ilib/libc/include",
+        "-D_elf_aux_info=elf_aux_info",
+        "-Wno-unused-parameter",
+    ],
+    symbol_map = "Symbol.map",
+    version_def = "Versions.def",
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "__builtin_object_size.3",
+    "ssp.3",
+])

@@ -1,0 +1,21 @@
+load("//build:lib.bzl", "freebsd_lib")
+
+# lib/libcompat/Makefile: LIB=compat, NO_PIC (a static archive only), WARNS=0, CFLAGS+= -I lib/libc/locale, .PATH 4.3 and 4.4,
+# SRCS = re_comp.c rexec.c cuserid.c.
+freebsd_lib(
+    name = "compat",
+    shlib_major = None,
+    srcs = [
+        "4.3/re_comp.c",
+        "4.3/rexec.c",
+        "4.4/cuserid.c",
+    ],
+    copts = ["-w", "-Ilib/libc/locale"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files([
+    "4.3/re_comp.3",
+    "4.3/rexec.3",
+    "4.4/cuserid.3",
+])

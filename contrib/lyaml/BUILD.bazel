@@ -1,0 +1,10 @@
+# Sources of lyaml (the Lua binding of libyaml), named by label from libexec/flua (liblyaml). ext/yaml/*.c are the module,
+# lib/lyaml/*.lua the Lua part that flua installs in /usr/share/flua/lyaml.
+exports_files(
+    glob([
+        "ext/yaml/*.c",
+        "ext/yaml/*.h",
+        "lib/lyaml/*.lua",
+    ]),
+    visibility = ["//visibility:public"],
+)

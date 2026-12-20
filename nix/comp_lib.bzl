@@ -2517,6 +2517,30 @@ COMPONENTS = [
         "tests_tree": "//lib/libcam/tests:tree",
         "tests_dir": "usr/tests/lib/libcam",
     },
+    {
+        "dir": "lib/libcapsicum",
+        "files": {
+            "//lib/libcapsicum:capsicum_helpers.h": "usr/include:444",
+        },
+        "man": [
+            "//lib/libcapsicum:capsicum_helpers.3",
+        ],
+        "mlinks": [
+            "capsicum_helpers.3 caph_enter.3",
+            "capsicum_helpers.3 caph_enter_casper.3",
+            "capsicum_helpers.3 caph_stream_rights.3",
+            "capsicum_helpers.3 caph_rights_limit.3",
+            "capsicum_helpers.3 caph_fcntls_limit.3",
+            "capsicum_helpers.3 caph_ioctls_limit.3",
+            "capsicum_helpers.3 caph_limit_stream.3",
+            "capsicum_helpers.3 caph_limit_stdin.3",
+            "capsicum_helpers.3 caph_limit_stderr.3",
+            "capsicum_helpers.3 caph_limit_stdout.3",
+            "capsicum_helpers.3 caph_limit_stdio.3",
+            "capsicum_helpers.3 caph_cache_tzdata.3",
+            "capsicum_helpers.3 caph_cache_catpages.3",
+        ],
+    },
     # review: conditional SHLIB_MAJOR
     {
         "dir": "lib/libcasper/libcasper",
@@ -2845,6 +2869,17 @@ COMPONENTS = [
         ],
         "symlinks": [
             "usr/lib/libcom_err.so:libcom_err.so.5",
+        ],
+    },
+    {
+        "dir": "lib/libcompat",
+        "man": [
+            "//lib/libcompat:4.3/re_comp.3",
+            "//lib/libcompat:4.3/rexec.3",
+            "//lib/libcompat:4.4/cuserid.3",
+        ],
+        "mlinks": [
+            "re_comp.3 re_exec.3",
         ],
     },
     {
@@ -4872,6 +4907,19 @@ COMPONENTS = [
         },
         "symlinks": [
             "usr/lib/libprivatesqlite3.so:libprivatesqlite3.so.0",
+        ],
+    },
+    {
+        "dir": "lib/libssp",
+        "files": {
+            "//lib/libssp:libssp.so.0": "lib:444",
+        },
+        "man": [
+            "//lib/libssp:ssp.3",
+            "//lib/libssp:__builtin_object_size.3",
+        ],
+        "symlinks": [
+            "usr/lib/libssp.so:../../lib/libssp.so.0",
         ],
     },
     {
