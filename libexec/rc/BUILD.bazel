@@ -555,19 +555,6 @@ filegroup(
 )
 
 filegroup(
-    name = "rc_d_heimdal",
-    srcs = [
-        "rc.d/ipropd_master",
-        "rc.d/ipropd_slave",
-        "rc.d/kadmind",
-        "rc.d/kdc",
-        "rc.d/kfd",
-        "rc.d/kpasswdd",
-    ],
-    visibility = ["//visibility:public"],
-)
-
-filegroup(
     name = "rc_d_ktls",
     srcs = [
         "rc.d/tlsclntd",

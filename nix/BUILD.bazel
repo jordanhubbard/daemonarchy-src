@@ -6,7 +6,6 @@ load("//nix:comp_lib.bzl", COMP_LIB = "COMPONENTS")
 load("//nix:comp_libexec.bzl", COMP_LIBEXEC = "COMPONENTS")
 load("//nix:comp_secure.bzl", COMP_SECURE = "COMPONENTS")
 load("//nix:comp_cddl.bzl", COMP_CDDL = "COMPONENTS")
-load("//nix:comp_kerberos5.bzl", COMP_KERBEROS5 = "COMPONENTS")
 load("//nix:comp_krb5.bzl", COMP_KRB5 = "COMPONENTS")
 load("//nix:comp_stand.bzl", COMP_STAND = "COMPONENTS")
 load("//nix:comp_share.bzl", COMP_SHARE = "COMPONENTS")
@@ -34,7 +33,6 @@ _NAMES = nix_components(
     COMP_LIBEXEC +
     COMP_SECURE +
     COMP_CDDL +
-    COMP_KERBEROS5 +
     COMP_KRB5 +
     COMP_STAND +
     COMP_SHARE +
@@ -153,7 +151,7 @@ genrule(name = "man_host", srcs = ["//contrib/ldns-host:ldns-host.1"], outs = ["
     ]
 ]
 
-# libexec/atrun, usr.sbin/tcpdump/tcpdump, kerberos5/lib/libkafs5: sed recipes of their Makefiles (values of usr.bin/at/Makefile.inc).
+# libexec/atrun, usr.sbin/tcpdump/tcpdump: sed recipes of their Makefiles (values of usr.bin/at/Makefile.inc).
 genrule(
     name = "man_atrun",
     srcs = ["//libexec/atrun:atrun.man"],
@@ -168,9 +166,3 @@ genrule(
     cmd = "sed -e 's/@MAN_MISC_INFO@/7/g' -e 's/@MAN_FILE_FORMATS@/5/g' $< > $@",
 )
 
-genrule(
-    name = "man_kafs5",
-    srcs = ["//crypto/heimdal:lib/kafs/kafs.3"],
-    outs = ["kafs5.3"],
-    cmd = "sed -e 's/libkafs, -lkafs/libkafs5, -lkafs5/g' $< > $@",
-)

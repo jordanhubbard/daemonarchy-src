@@ -2858,19 +2858,6 @@ COMPONENTS = [
         },
     },
     # review: INCS token ${COM_ERRDIR}/com_err.h
-    # review: INCS token ${COM_ERRDIR}/com_right.h
-    {
-        "dir": "lib/libcom_err",
-        "files": {
-            "//lib/libcom_err:libcom_err.so.5": "usr/lib:444",
-        },
-        "man": [
-            "//contrib/com_err:com_err.3",
-        ],
-        "symlinks": [
-            "usr/lib/libcom_err.so:libcom_err.so.5",
-        ],
-    },
     {
         "dir": "lib/libcompat",
         "man": [
@@ -3721,60 +3708,6 @@ COMPONENTS = [
         ],
         "symlinks": [
             "usr/lib/libgpio.so:libgpio.so.0",
-        ],
-    },
-    {
-        "dir": "lib/libgssapi",
-        "files": {
-            "//lib/libgssapi:libgssapi.so.10": "usr/lib:444",
-        },
-        "man": [
-            "//lib/libgssapi:gssapi.3",
-            "//lib/libgssapi:gss_accept_sec_context.3",
-            "//lib/libgssapi:gss_acquire_cred.3",
-            "//lib/libgssapi:gss_add_cred.3",
-            "//lib/libgssapi:gss_add_oid_set_member.3",
-            "//lib/libgssapi:gss_canonicalize_name.3",
-            "//lib/libgssapi:gss_compare_name.3",
-            "//lib/libgssapi:gss_context_time.3",
-            "//lib/libgssapi:gss_create_empty_oid_set.3",
-            "//lib/libgssapi:gss_delete_sec_context.3",
-            "//lib/libgssapi:gss_display_name.3",
-            "//lib/libgssapi:gss_display_status.3",
-            "//lib/libgssapi:gss_duplicate_name.3",
-            "//lib/libgssapi:gss_export_name.3",
-            "//lib/libgssapi:gss_export_sec_context.3",
-            "//lib/libgssapi:gss_get_mic.3",
-            "//lib/libgssapi:gss_import_name.3",
-            "//lib/libgssapi:gss_import_sec_context.3",
-            "//lib/libgssapi:gss_indicate_mechs.3",
-            "//lib/libgssapi:gss_init_sec_context.3",
-            "//lib/libgssapi:gss_inquire_context.3",
-            "//lib/libgssapi:gss_inquire_cred.3",
-            "//lib/libgssapi:gss_inquire_cred_by_mech.3",
-            "//lib/libgssapi:gss_inquire_mechs_for_name.3",
-            "//lib/libgssapi:gss_inquire_names_for_mech.3",
-            "//lib/libgssapi:gss_process_context_token.3",
-            "//lib/libgssapi:gss_release_buffer.3",
-            "//lib/libgssapi:gss_release_cred.3",
-            "//lib/libgssapi:gss_release_name.3",
-            "//lib/libgssapi:gss_release_oid_set.3",
-            "//lib/libgssapi:gss_test_oid_set_member.3",
-            "//lib/libgssapi:gss_unwrap.3",
-            "//lib/libgssapi:gss_verify_mic.3",
-            "//lib/libgssapi:gss_wrap.3",
-            "//lib/libgssapi:gss_wrap_size_limit.3",
-            "//lib/libgssapi:mech.5",
-        ],
-        "mlinks": [
-            "gss_get_mic.3 gss_sign.3",
-            "gss_unwrap.3 gss_unseal.3",
-            "gss_verify_mic.3 gss_verify.3",
-            "gss_wrap.3 gss_seal.3",
-            "mech.5 qop.5",
-        ],
-        "symlinks": [
-            "usr/lib/libgssapi.so:libgssapi.so.10",
         ],
     },
     {
