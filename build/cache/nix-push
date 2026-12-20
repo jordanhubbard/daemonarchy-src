@@ -33,8 +33,19 @@ shift $((OPTIND - 1))
 # With -w BAZEL-BIN/nix/x.nix the workspace is two levels up, where abi-id finds bazel-bin/sysroot/fingerprint.<cpu>.
 if [ -z "$ABI" ] && [ -n "$W" ] && [ -d "$(dirname "$W")/../.." ]; then ABI=$(cd "$(dirname "$W")/../.." && "$HERE/abi-id"); fi
 [ -n "$ABI" ] || ABI=$("$HERE/abi-id")
-[ -d "$C/nix" ] || { echo "nix-push: $C/nix missing (run build/cache/mount-cache.sh)" >&2; exit 1; }
-D=$C/nix/$ABI
+for f in /usr/local/etc/daemonarchy-cache.env "$HOME/.config/daemonarchy-cache.env"; do [ -r "$f" ] && . "$f"; done
+# Object-store mode: an S3-compatible endpoint (MinIO, Garage, a cloud bucket), one bucket per ABI, no shared filesystem.
+# Settings (never in the repository): DAEMONARCHY_S3_ENDPOINT (host:port, default $DAEMONARCHY_CACHE_HOST:9100),
+# DAEMONARCHY_S3_KEY, DAEMONARCHY_S3_SECRET, DAEMONARCHY_S3_SCHEME (default http), DAEMONARCHY_S3_REGION (default us-east-1).
+S3EP=${DAEMONARCHY_S3_ENDPOINT:-${DAEMONARCHY_CACHE_HOST:+$DAEMONARCHY_CACHE_HOST:9100}}
+if [ -n "$S3EP" ]; then
+  BUCKET=da-nix-$(echo "$ABI" | tr 'A-Z.' 'a-z-')
+  S3URL="s3://$BUCKET?endpoint=$S3EP&scheme=${DAEMONARCHY_S3_SCHEME:-http}&region=${DAEMONARCHY_S3_REGION:-us-east-1}&compression=zstd"
+  D=$BUCKET
+else
+  [ -d "$C/nix" ] || { echo "nix-push: no S3 endpoint configured and $C/nix missing" >&2; exit 1; }
+  D=$C/nix/$ABI
+fi
 if [ -n "$W" ]; then
   paths=$($SUDO sh -c "nix-build --no-out-link $NIXOPTS -E 'builtins.attrValues (import $W {})'")
 elif [ $# -gt 0 ]; then paths="$*"
@@ -43,6 +54,13 @@ else paths=$(cat); fi
 n=$(echo $paths | wc -w | tr -d ' ')
 echo "nix-push: $n store paths -> $D (ABI $ABI)"
 if [ $DRY = 1 ]; then for p in $paths; do echo "$p"; done; exit 0; fi
+if [ -n "$S3EP" ]; then
+  # create the bucket if needed (a PUT on an existing own bucket succeeds)
+  curl -s -f -o /dev/null -X PUT --aws-sigv4 "aws:amz:${DAEMONARCHY_S3_REGION:-us-east-1}:s3" --user "$DAEMONARCHY_S3_KEY:$DAEMONARCHY_S3_SECRET" "${DAEMONARCHY_S3_SCHEME:-http}://$S3EP/$BUCKET" || true
+  $SUDO env AWS_ACCESS_KEY_ID="$DAEMONARCHY_S3_KEY" AWS_SECRET_ACCESS_KEY="$DAEMONARCHY_S3_SECRET" $NIX --extra-experimental-features nix-command copy --no-check-sigs --to "$S3URL" $paths
+  echo "nix-push: pushed $n store paths to $S3EP/$BUCKET"
+  exit 0
+fi
 mkdir -p "$D"
 : > "$D/.last-used"
 # Unsigned by design: --no-check-sigs lets Nix copy paths it built itself (they carry no signature).
