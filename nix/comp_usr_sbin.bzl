@@ -685,40 +685,6 @@ COMPONENTS = [
             "//usr.sbin/bsdinstall:bsdinstall.8",
         ],
     },
-    {
-        "dir": "usr.sbin/bsdinstall/distextract",
-        "files": {
-            "//usr.sbin/bsdinstall/distextract:distextract": "usr/libexec/bsdinstall:555",
-        },
-    },
-    {
-        "dir": "usr.sbin/bsdinstall/distfetch",
-        "files": {
-            "//usr.sbin/bsdinstall/distfetch:distfetch": "usr/libexec/bsdinstall:555",
-        },
-    },
-    {
-        "dir": "usr.sbin/bsdinstall/partedit",
-        "files": {
-            "//usr.sbin/bsdinstall/partedit:partedit": "usr/libexec/bsdinstall:555",
-        },
-        "man": [
-            "//usr.sbin/bsdinstall/partedit:sade.8",
-        ],
-        "links": [
-            "usr/libexec/bsdinstall/autopart:usr/libexec/bsdinstall/partedit",
-            "usr/libexec/bsdinstall/scriptedpart:usr/libexec/bsdinstall/partedit",
-        ],
-        "symlinks": [
-            "usr/sbin/sade:../libexec/bsdinstall/partedit",
-        ],
-    },
-    {
-        "dir": "usr.sbin/bsdinstall/runconsoles",
-        "files": {
-            "//usr.sbin/bsdinstall/runconsoles:runconsoles": "usr/libexec/bsdinstall:555",
-        },
-    },
     # review: script pkgbase not found
     {
         "dir": "usr.sbin/bsdinstall/scripts",
