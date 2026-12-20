@@ -1,0 +1,8 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "sample",
+    kmod = "ng_sample",
+    srcs = ["s:netgraph/ng_sample.c", "g:opt_netgraph.h"],
+    archs = ["amd64"],
+)

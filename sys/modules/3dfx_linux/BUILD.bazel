@@ -1,0 +1,7 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "3dfx_linux",
+    srcs = ["s:dev/tdfx/tdfx_linux.c"],
+    archs = ["amd64"],
+)

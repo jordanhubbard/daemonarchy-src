@@ -1,0 +1,19 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "glxiic",
+    srcs = [
+        "s:dev/glxiic/glxiic.c",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:pci_if.h",
+        "g:iicbus_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "iicbus_if": "dev/iicbus/iicbus_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)

@@ -1,0 +1,22 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "sbni",
+    kmod = "if_sbni",
+    srcs = [
+        "s:dev/sbni/if_sbni.c",
+        "s:dev/sbni/if_sbni_isa.c",
+        "s:dev/sbni/if_sbni_pci.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:isa_if.h",
+        "g:pci_if.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "isa_if": "isa/isa_if.m",
+        "pci_if": "dev/pci/pci_if.m",
+    },
+    archs = ["amd64"],
+)

@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//build:lib.bzl", "shared_link")
+
+# sys/teken/stress/Makefile: PROG=teken_stress, LDADD=-lteken, MAN=. libteken is linked by path (shared).
+_LIBS = ["//sys/teken/libteken:libteken.so.0"]
+
+cc_binary(
+    name = "teken_stress",
+    srcs = ["teken_stress.c"],
+    deps = ["//sys/teken/libteken:teken_headers"],
+    linkopts = shared_link(_LIBS)[0],
+    additional_linker_inputs = shared_link(_LIBS)[1],
+    visibility = ["//visibility:public"],
+)

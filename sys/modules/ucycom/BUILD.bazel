@@ -1,0 +1,17 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "ucycom",
+    srcs = [
+        "s:dev/usb/serial/ucycom.c",
+        "g:opt_usb.h",
+        "g:device_if.h",
+        "g:bus_if.h",
+        "g:usbdevs.h",
+    ],
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+    },
+    archs = ["amd64"],
+)

@@ -1,0 +1,20 @@
+load("//sys/modules:kmod.bzl", "kmod")
+
+kmod(
+    name = "spigen",
+    srcs = [
+        "s:dev/spibus/spigen.c",
+        "g:bus_if.h",
+        "g:device_if.h",
+        "g:opt_platform.h",
+        "g:opt_spi.h",
+        "g:spibus_if.h",
+    ],
+    export_syms_kind = "yes",
+    m_files = {
+        "bus_if": "kern/bus_if.m",
+        "device_if": "kern/device_if.m",
+        "spibus_if": "dev/spibus/spibus_if.m",
+    },
+    archs = ["amd64"],
+)
