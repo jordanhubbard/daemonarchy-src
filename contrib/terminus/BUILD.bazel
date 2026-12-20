@@ -1,5 +1,5 @@
 
 
 # --- stand/ (Daemonarchy 1.7 BAZEL-001): sources and headers the boot loaders compile ---
-exports_files(["ter-u16b.bdf"], visibility = ["//visibility:public"])
+exports_files(glob(["ter-u*.bdf"]), visibility = ["//visibility:public"])  # stand/fonts also converts the other sizes
 # --- end stand/ ---

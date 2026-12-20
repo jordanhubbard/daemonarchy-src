@@ -1,0 +1,11 @@
+# The smbfs examples that share/examples/smbfs installs as they are (dot.nsmbrc and the print/ files, .PATH contrib/smbfs/examples).
+exports_files(
+    [
+        "dot.nsmbrc",
+        "print/lj6l",
+        "print/ljspool",
+        "print/printcap.sample",
+        "print/tolj",
+    ],
+    visibility = ["//visibility:public"],
+)

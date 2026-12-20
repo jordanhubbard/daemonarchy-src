@@ -1,0 +1,18 @@
+# share/examples/smbfs/Makefile: dot.nsmbrc (from contrib/smbfs/examples, .PATH) installed in /usr/share/examples/smbfs; the print/ subdirectory's
+# files (share/examples/smbfs/print/Makefile, same .PATH under print/) go to /usr/share/examples/smbfs/print.
+filegroup(
+    name = "examples",
+    srcs = ["//contrib/smbfs/examples:dot.nsmbrc"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "print",
+    srcs = [
+        "//contrib/smbfs/examples:print/lj6l",
+        "//contrib/smbfs/examples:print/ljspool",
+        "//contrib/smbfs/examples:print/printcap.sample",
+        "//contrib/smbfs/examples:print/tolj",
+    ],
+    visibility = ["//visibility:public"],
+)

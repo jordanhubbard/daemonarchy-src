@@ -1,0 +1,8 @@
+# stand/defaults/Makefile: loader.conf installed as /boot/defaults/loader.conf and the manual page loader.conf.5, both as they are.
+exports_files(
+    [
+        "loader.conf",
+        "loader.conf.5",
+    ],
+    visibility = ["//visibility:public"],
+)
