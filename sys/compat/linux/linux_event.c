@@ -40,6 +40,9 @@
 #include <sys/mutex.h>
 #include <sys/poll.h>
 #include <sys/proc.h>
+#include <sys/signalvar.h>
+#include <sys/uio.h>
+#include <sys/stat.h>
 #include <sys/selinfo.h>
 #include <sys/specialfd.h>
 #include <sys/sx.h>
@@ -717,3 +720,225 @@ linux_timerfd_settime64(struct thread *td, struct linux_timerfd_settime64_args *
 	return (error);
 }
 #endif
+
+
+/*
+ * Daemonarchy Linux 6.12 signalfd4 implementation backed by FreeBSD
+ * kern_sigtimedwait(9) + per-fd signal mask.
+ */
+#define	LINUX_SFD_CLOEXEC	02000000
+#define	LINUX_SFD_NONBLOCK	00004000
+
+struct linux_signalfd_siginfo {
+	uint32_t	ssi_signo;
+	int32_t		ssi_errno;
+	int32_t		ssi_code;
+	uint32_t	ssi_pid;
+	uint32_t	ssi_uid;
+	int32_t		ssi_fd;
+	uint32_t	ssi_tid;
+	uint32_t	ssi_band;
+	uint32_t	ssi_overrun;
+	uint32_t	ssi_trapno;
+	int32_t		ssi_status;
+	int32_t		ssi_int;
+	uint64_t	ssi_ptr;
+	uint64_t	ssi_utime;
+	uint64_t	ssi_stime;
+	uint64_t	ssi_addr;
+	uint16_t	ssi_addr_lsb;
+	uint16_t	__pad2;
+	int32_t		ssi_syscall;
+	uint64_t	ssi_call_addr;
+	uint32_t	ssi_arch;
+	uint8_t		__pad[28];
+};
+
+struct linux_signalfd {
+	struct mtx	sfd_mtx;
+	sigset_t	sfd_mask;
+};
+
+static fo_rdwr_t	linux_signalfd_read;
+static fo_ioctl_t	linux_signalfd_ioctl;
+static fo_poll_t	linux_signalfd_poll;
+static fo_stat_t	linux_signalfd_stat;
+static fo_close_t	linux_signalfd_close;
+
+static const struct fileops linux_signalfd_ops = {
+	.fo_read = linux_signalfd_read,
+	.fo_write = invfo_rdwr,
+	.fo_truncate = invfo_truncate,
+	.fo_ioctl = linux_signalfd_ioctl,
+	.fo_poll = linux_signalfd_poll,
+	.fo_kqfilter = invfo_kqfilter,
+	.fo_stat = linux_signalfd_stat,
+	.fo_close = linux_signalfd_close,
+	.fo_chmod = invfo_chmod,
+	.fo_chown = invfo_chown,
+	.fo_sendfile = invfo_sendfile,
+	.fo_flags = DFLAG_PASSABLE,
+};
+
+static int
+linux_signalfd_read(struct file *fp, struct uio *uio, struct ucred *active_cred,
+    int flags, struct thread *td)
+{
+	struct linux_signalfd *sfd = fp->f_data;
+	struct linux_signalfd_siginfo ssi;
+	sigset_t mask;
+	ksiginfo_t ksi;
+	struct timespec zero_ts = { .tv_sec = 0, .tv_nsec = 0 };
+	bool nonblock;
+	int error, count = 0;
+
+	if (uio->uio_resid < sizeof(ssi))
+		return (EINVAL);
+
+	nonblock = ((fp->f_flag & FNONBLOCK) != 0) ||
+	    ((flags & FOF_OFFSET) != 0);
+
+	mtx_lock(&sfd->sfd_mtx);
+	mask = sfd->sfd_mask;
+	mtx_unlock(&sfd->sfd_mtx);
+
+	while (uio->uio_resid >= sizeof(ssi)) {
+		ksiginfo_init(&ksi);
+		error = kern_sigtimedwait(td, mask, &ksi,
+		    (nonblock || count > 0) ? &zero_ts : NULL);
+		if (error != 0) {
+			if (count > 0)
+				return (0);
+			return (error);
+		}
+		memset(&ssi, 0, sizeof(ssi));
+		ssi.ssi_signo = bsd_to_linux_signal(ksi.ksi_signo);
+		ssi.ssi_errno = ksi.ksi_errno;
+		ssi.ssi_code = ksi.ksi_code;
+		ssi.ssi_pid = ksi.ksi_pid;
+		ssi.ssi_uid = ksi.ksi_uid;
+		ssi.ssi_status = ksi.ksi_status;
+		ssi.ssi_addr = (uintptr_t)ksi.ksi_addr;
+		error = uiomove(&ssi, sizeof(ssi), uio);
+		if (error != 0)
+			return (error);
+		count++;
+	}
+	return (0);
+}
+
+static int
+linux_signalfd_ioctl(struct file *fp, u_long com, void *data,
+    struct ucred *active_cred, struct thread *td)
+{
+	switch (com) {
+	case FIONBIO:
+	case FIOASYNC:
+		return (0);
+	default:
+		return (ENOTTY);
+	}
+}
+
+static int
+linux_signalfd_poll(struct file *fp, int events, struct ucred *active_cred,
+    struct thread *td)
+{
+	struct linux_signalfd *sfd = fp->f_data;
+	struct proc *p = td->td_proc;
+	sigset_t mask, pending;
+	int revents = 0;
+
+	mtx_lock(&sfd->sfd_mtx);
+	mask = sfd->sfd_mask;
+	mtx_unlock(&sfd->sfd_mtx);
+
+	PROC_LOCK(p);
+	pending = p->p_siglist;
+	SIGSETOR(pending, td->td_siglist);
+	PROC_UNLOCK(p);
+
+	SIGSETAND(pending, mask);
+	if (!SIGISEMPTY(pending) && (events & (POLLIN | POLLRDNORM)) != 0)
+		revents |= events & (POLLIN | POLLRDNORM);
+	return (revents);
+}
+
+static int
+linux_signalfd_stat(struct file *fp, struct stat *st,
+    struct ucred *active_cred)
+{
+	bzero(st, sizeof(*st));
+	st->st_mode = S_IFIFO | 0600;
+	return (0);
+}
+
+static int
+linux_signalfd_close(struct file *fp, struct thread *td)
+{
+	struct linux_signalfd *sfd = fp->f_data;
+
+	if (sfd != NULL) {
+		mtx_destroy(&sfd->sfd_mtx);
+		free(sfd, M_LINUX);
+		fp->f_data = NULL;
+	}
+	return (0);
+}
+
+int
+linux_signalfd4(struct thread *td, struct linux_signalfd4_args *args)
+{
+	struct linux_signalfd *sfd;
+	struct file *fp;
+	l_sigset_t lmask;
+	sigset_t bmask;
+	int fd, fflags, error;
+
+	if (args->sizemask != sizeof(l_sigset_t))
+		return (EINVAL);
+	if ((args->flags & ~(LINUX_SFD_CLOEXEC | LINUX_SFD_NONBLOCK)) != 0)
+		return (EINVAL);
+	error = copyin(args->mask, &lmask, sizeof(lmask));
+	if (error != 0)
+		return (error);
+	linux_to_bsd_sigset(&lmask, &bmask);
+	SIGDELSET(bmask, SIGKILL);
+	SIGDELSET(bmask, SIGSTOP);
+
+	if (args->fd != -1) {
+		error = fget(td, args->fd, &cap_no_rights, &fp);
+		if (error != 0)
+			return (error);
+		if (fp->f_ops != &linux_signalfd_ops) {
+			fdrop(fp, td);
+			return (EINVAL);
+		}
+		sfd = fp->f_data;
+		mtx_lock(&sfd->sfd_mtx);
+		sfd->sfd_mask = bmask;
+		mtx_unlock(&sfd->sfd_mtx);
+		fdrop(fp, td);
+		td->td_retval[0] = args->fd;
+		return (0);
+	}
+
+	sfd = malloc(sizeof(*sfd), M_LINUX, M_WAITOK | M_ZERO);
+	mtx_init(&sfd->sfd_mtx, "linux_signalfd", NULL, MTX_DEF);
+	sfd->sfd_mask = bmask;
+
+	fflags = FREAD;
+	if ((args->flags & LINUX_SFD_NONBLOCK) != 0)
+		fflags |= FNONBLOCK;
+	error = falloc_caps(td, &fp, &fd,
+	    (args->flags & LINUX_SFD_CLOEXEC) != 0 ? O_CLOEXEC : 0, NULL);
+	if (error != 0) {
+		mtx_destroy(&sfd->sfd_mtx);
+		free(sfd, M_LINUX);
+		return (error);
+	}
+	finit(fp, fflags, DTYPE_DEV, sfd, &linux_signalfd_ops);
+	fdrop(fp, td);
+	td->td_retval[0] = fd;
+	return (0);
+}

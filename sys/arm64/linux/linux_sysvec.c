@@ -596,7 +596,7 @@ static const Elf64_Brandinfo linux_glibc2brand = {
 	.brand		= ELFOSABI_LINUX,
 	.machine	= EM_AARCH64,
 	.compat_3_brand	= "Linux",
-	.interp_path	= "/lib64/ld-linux-x86-64.so.2",
+	.interp_path	= "/lib/ld-linux-aarch64.so.1",
 	.sysvec		= &elf_linux_sysvec,
 	.interp_newpath	= NULL,
 	.brand_note	= &linux64_brandnote,
@@ -604,8 +604,20 @@ static const Elf64_Brandinfo linux_glibc2brand = {
 	    LINUX_BI_FUTEX_REQUEUE,
 };
 
+static const Elf64_Brandinfo linux_muslbrand = {
+	.brand		= ELFOSABI_NONE,
+	.machine	= EM_AARCH64,
+	.compat_3_brand	= "Linux",
+	.interp_path	= "/lib/ld-musl-aarch64.so.1",
+	.sysvec		= &elf_linux_sysvec,
+	.interp_newpath	= NULL,
+	.brand_note	= NULL,
+	.flags		= BI_CAN_EXEC_DYN | LINUX_BI_FUTEX_REQUEUE,
+};
+
 const Elf64_Brandinfo *linux_brandlist[] = {
 	&linux_glibc2brand,
+	&linux_muslbrand,
 	NULL
 };
 

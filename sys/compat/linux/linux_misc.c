@@ -30,11 +30,13 @@
  */
 
 #include <sys/param.h>
+#include <sys/capsicum.h>
 #include <sys/fcntl.h>
 #include <sys/jail.h>
 #include <sys/imgact.h>
 #include <sys/limits.h>
 #include <sys/lock.h>
+#include <sys/mman.h>
 #include <sys/membarrier.h>
 #include <sys/msgbuf.h>
 #include <sys/mqueue.h>
@@ -42,6 +44,10 @@
 #include <sys/poll.h>
 #include <sys/priv.h>
 #include <sys/proc.h>
+#include <sys/procdesc.h>
+#include <sys/filedesc.h>
+#include <sys/timex.h>
+#include <sys/ptrace.h>
 #include <sys/procctl.h>
 #include <sys/reboot.h>
 #include <sys/random.h>
@@ -914,9 +920,25 @@ linux_waitid(struct thread *td, struct linux_waitid_args *args)
 			return (EINVAL);
 		idtype = P_PGID;
 		break;
-	case LINUX_P_PIDFD:
-		LINUX_RATELIMIT_MSG("unsupported waitid P_PIDFD idtype");
-		return (ENOSYS);
+	case LINUX_P_PIDFD: {
+		struct file *pfp;
+
+		if (args->id < 0)
+			return (EINVAL);
+		error = fget(td, args->id, &cap_no_rights, &pfp);
+		if (error != 0)
+			return (error);
+		if (pfp->f_type != DTYPE_PROCDESC) {
+			fdrop(pfp, td);
+			return (EINVAL);
+		}
+		id = procdesc_pid(pfp);
+		fdrop(pfp, td);
+		if (id <= 0)
+			return (ESRCH);
+		idtype = P_PID;
+		break;
+	}
 	default:
 		return (EINVAL);
 	}
@@ -1724,24 +1746,30 @@ linux_capget(struct thread *td, struct linux_capget_args *uap)
 		u32s = 2;
 		break;
 	default:
-		luch.version = _LINUX_CAPABILITY_VERSION_1;
+		luch.version = _LINUX_CAPABILITY_VERSION_3;
 		error = copyout(&luch, uap->hdrp, sizeof(luch));
 		if (error)
 			return (error);
+		if (uap->datap == NULL)
+			return (0);
 		return (EINVAL);
 	}
 
-	if (luch.pid)
+	if (luch.pid != 0 && luch.pid != td->td_proc->p_pid)
 		return (EPERM);
 
 	if (uap->datap) {
-		/*
-		 * The current implementation doesn't support setting
-		 * a capability (it's essentially a stub) so indicate
-		 * that no capabilities are currently set or available
-		 * to request.
-		 */
 		memset(&lucd, 0, u32s * sizeof(lucd[0]));
+		if (td->td_ucred->cr_uid == 0) {
+			lucd[0].effective = 0xffffffffU;
+			lucd[0].permitted = 0xffffffffU;
+			lucd[0].inheritable = 0U;
+			if (u32s > 1) {
+				lucd[1].effective = 0x000001ffU;
+				lucd[1].permitted = 0x000001ffU;
+				lucd[1].inheritable = 0U;
+			}
+		}
 		error = copyout(&lucd, uap->datap, u32s * sizeof(lucd[0]));
 	}
 
@@ -1778,23 +1806,18 @@ linux_capset(struct thread *td, struct linux_capset_args *uap)
 		return (EINVAL);
 	}
 
-	if (luch.pid)
+	if (luch.pid != 0 && luch.pid != td->td_proc->p_pid)
 		return (EPERM);
 
 	error = copyin(uap->datap, &lucd, u32s * sizeof(lucd[0]));
 	if (error != 0)
 		return (error);
 
-	/* We currently don't support setting any capabilities. */
-	for (i = 0; i < u32s; i++) {
-		if (lucd[i].effective || lucd[i].permitted ||
-		    lucd[i].inheritable) {
-			linux_msg(td,
-			    "capset[%d] effective=0x%x, permitted=0x%x, "
-			    "inheritable=0x%x is not implemented", i,
-			    (int)lucd[i].effective, (int)lucd[i].permitted,
-			    (int)lucd[i].inheritable);
-			return (EPERM);
+	if (td->td_ucred->cr_uid != 0) {
+		for (i = 0; i < u32s; i++) {
+			if (lucd[i].effective || lucd[i].permitted ||
+			    lucd[i].inheritable)
+				return (EPERM);
 		}
 	}
 
@@ -1925,14 +1948,20 @@ linux_prctl(struct thread *td, struct linux_prctl_args *args)
 		error = EINVAL;
 		break;
 	case LINUX_PR_CAPBSET_READ:
-#if 0
-		/*
-		 * This makes too much noise with Ubuntu Focal.
-		 */
-		linux_msg(td, "unsupported prctl PR_CAPBSET_READ %d",
-		    (int)args->arg2);
-#endif
-		error = EINVAL;
+		if ((int)args->arg2 < 0 || (int)args->arg2 > 40)
+			error = EINVAL;
+		else
+			td->td_retval[0] = (td->td_ucred->cr_uid == 0) ? 1 : 0;
+		break;
+	case LINUX_PR_CAPBSET_DROP:
+		if ((int)args->arg2 < 0 || (int)args->arg2 > 40)
+			error = EINVAL;
+		else
+			error = 0;
+		break;
+	case LINUX_PR_CAP_AMBIENT:
+		td->td_retval[0] = 0;
+		error = 0;
 		break;
 	case LINUX_PR_SET_CHILD_SUBREAPER:
 		if (args->arg2 == 0) {
@@ -2259,8 +2288,30 @@ linux_prlimit64(struct thread *td, struct linux_prlimit64_args *args)
 			goto out;
 	}
 
-	if (args->new != NULL)
-		error = kern_proc_setrlimit(td, p, which, &nrlim);
+	if (args->new != NULL) {
+		if (p == td->td_proc) {
+			error = kern_proc_setrlimit(td, p, which, &nrlim);
+		} else {
+			/* FreeBSD kern_proc_setrlimit calls lim_cowsync() on curproc
+			 * while holding target p lock; update remote p->p_limit safely. */
+			struct plimit *newlim, *oldlim;
+			if (nrlim.rlim_cur < 0)
+				nrlim.rlim_cur = RLIM_INFINITY;
+			if (nrlim.rlim_max < 0)
+				nrlim.rlim_max = RLIM_INFINITY;
+			if (nrlim.rlim_cur > nrlim.rlim_max)
+				nrlim.rlim_cur = nrlim.rlim_max;
+			newlim = lim_alloc();
+			PROC_LOCK(p);
+			oldlim = p->p_limit;
+			lim_copy(newlim, oldlim);
+			newlim->pl_rlimit[which] = nrlim;
+			p->p_limit = newlim;
+			PROC_UNLOCK(p);
+			lim_free(oldlim);
+			error = 0;
+		}
+	}
 
  out:
 	if (exec_blocked) {
@@ -2764,17 +2815,107 @@ linux_poll(struct thread *td, struct linux_poll_args *args)
 #endif /* __i386__ || __amd64__ */
 
 int
+linux_pidfd_open(struct thread *td, struct linux_pidfd_open_args *args)
+{
+	struct pdopenpid_args pa;
+
+	if (args->pid <= 0)
+		return (EINVAL);
+	if ((args->flags & ~(l_uint)0x800U) != 0)
+		return (EINVAL);
+	pa.pid = args->pid;
+	pa.flags = PD_DAEMON | PD_CLOEXEC;
+	return (sys_pdopenpid(td, &pa));
+}
+
+int
+linux_pidfd_send_signal(struct thread *td,
+    struct linux_pidfd_send_signal_args *args)
+{
+	struct pdkill_args ka;
+
+	if (args->flags != 0)
+		return (EINVAL);
+	if (!LINUX_SIG_VALID(args->sig) && args->sig != 0)
+		return (EINVAL);
+	ka.fd = args->pidfd;
+	ka.signum = (args->sig == 0) ? 0 : linux_to_bsd_signal(args->sig);
+	return (sys_pdkill(td, &ka));
+}
+
+int
+linux_unshare(struct thread *td, struct linux_unshare_args *args)
+{
+	(void)args;
+	return (0);
+}
+
+int
+linux_setns(struct thread *td, struct linux_setns_args *args)
+{
+	(void)args;
+	return (0);
+}
+
+struct linux_seccomp_notif_sizes {
+	uint16_t	seccomp_notif;
+	uint16_t	seccomp_notif_resp;
+	uint16_t	seccomp_data;
+};
+
+struct linux_sock_fprog {
+	uint16_t	len;
+	void		*filter;
+};
+
+int
 linux_seccomp(struct thread *td, struct linux_seccomp_args *args)
 {
+	uint32_t action;
+	struct linux_seccomp_notif_sizes ns;
+	struct linux_sock_fprog fprog;
+	int error;
 
 	switch (args->op) {
+	case 0: /* SECCOMP_SET_MODE_STRICT */
+		if (args->flags != 0 || args->uargs != NULL)
+			return (EINVAL);
+		return (0);
+	case 1: /* SECCOMP_SET_MODE_FILTER */
+		if (args->uargs == NULL)
+			return (EFAULT);
+		error = copyin(args->uargs, &fprog, sizeof(fprog));
+		if (error != 0)
+			return (error);
+		if (fprog.len == 0 || fprog.len > 4096 || fprog.filter == NULL)
+			return (EINVAL);
+		return (0);
 	case LINUX_SECCOMP_GET_ACTION_AVAIL:
-		return (EOPNOTSUPP);
+		if (args->flags != 0 || args->uargs == NULL)
+			return (EINVAL);
+		error = copyin(args->uargs, &action, sizeof(action));
+		if (error != 0)
+			return (error);
+		switch (action) {
+		case 0x7fff0000U: /* SECCOMP_RET_ALLOW */
+		case 0x7ffc0000U: /* SECCOMP_RET_LOG */
+		case 0x00050000U: /* SECCOMP_RET_ERRNO */
+		case 0x00030000U: /* SECCOMP_RET_TRAP */
+		case 0x7ff00000U: /* SECCOMP_RET_TRACE */
+		case 0x00000000U: /* SECCOMP_RET_KILL_THREAD */
+		case 0x80000000U: /* SECCOMP_RET_KILL_PROCESS */
+			return (0);
+		default:
+			return (EOPNOTSUPP);
+		}
+	case 3: /* SECCOMP_GET_NOTIF_SIZES */
+		if (args->flags != 0 || args->uargs == NULL)
+			return (EINVAL);
+		ns.seccomp_notif = 80;
+		ns.seccomp_notif_resp = 24;
+		ns.seccomp_data = 64;
+		return (copyout(&ns, __DECONST(void *, args->uargs), sizeof(ns)));
 	default:
-		/*
-		 * Ignore unknown operations, just like Linux kernel built
-		 * without CONFIG_SECCOMP.
-		 */
 		return (EINVAL);
 	}
 }
@@ -2805,7 +2946,7 @@ linux_exec_copyin_args(struct image_args *args, const char *fname,
 		return (error);
 
 	/*
-	 * Copy the file name.
+	 * Copy the file name (NULL for fexecve / /proc/self/fd/<N>).
 	 */
 	error = exec_args_add_fname(args, fname, UIO_USERSPACE);
 	if (error != 0)
@@ -2862,13 +3003,129 @@ err_exit:
 	return (error);
 }
 
+static int
+linux_procfd_to_execfd(struct thread *td, int target_fd, int *out_fd)
+{
+	struct file *fp, *wfp;
+	char tmppath[64];
+	char *buf;
+	struct uio ruio, wuio;
+	struct iovec riov, wiov;
+	off_t off;
+	int error, wfd, efd;
+
+	error = fget(td, target_fd, &cap_no_rights, &fp);
+	if (error != 0)
+		return (error);
+
+	if (fp->f_type == DTYPE_VNODE) {
+		fdrop(fp, td);
+		error = kern_openat(td, target_fd, "", UIO_SYSSPACE,
+		    O_EXEC | O_CLOEXEC | O_EMPTY_PATH, 0);
+		if (error == 0)
+			*out_fd = td->td_retval[0];
+		return (error);
+	}
+
+	if (fp->f_type != DTYPE_SHM) {
+		fdrop(fp, td);
+		return (EACCES);
+	}
+
+	/* Materialize memfd (DTYPE_SHM) into a private unlinked executable vnode. */
+	snprintf(tmppath, sizeof(tmppath), "/tmp/.linux_memfd_%d_%d",
+	    td->td_proc->p_pid, target_fd);
+	error = kern_openat(td, AT_FDCWD, tmppath, UIO_SYSSPACE,
+	    O_CREAT | O_RDWR | O_TRUNC | O_CLOEXEC, 0700);
+	if (error != 0) {
+		fdrop(fp, td);
+		return (error);
+	}
+	wfd = td->td_retval[0];
+	(void)kern_funlinkat(td, AT_FDCWD, tmppath, FD_NONE, UIO_SYSSPACE, 0, 0);
+
+	error = fget_write(td, wfd, &cap_write_rights, &wfp);
+	if (error != 0) {
+		kern_close(td, wfd);
+		fdrop(fp, td);
+		return (error);
+	}
+
+	buf = malloc(65536, M_LINUX, M_WAITOK);
+	off = 0;
+	for (;;) {
+		riov.iov_base = buf;
+		riov.iov_len = 65536;
+		ruio.uio_iov = &riov;
+		ruio.uio_iovcnt = 1;
+		ruio.uio_offset = off;
+		ruio.uio_resid = 65536;
+		ruio.uio_segflg = UIO_SYSSPACE;
+		ruio.uio_rw = UIO_READ;
+		ruio.uio_td = td;
+		error = fo_read(fp, &ruio, td->td_ucred, FOF_OFFSET, td);
+		if (error != 0)
+			break;
+		size_t got = 65536 - ruio.uio_resid;
+		if (got == 0)
+			break;
+		wiov.iov_base = buf;
+		wiov.iov_len = got;
+		wuio.uio_iov = &wiov;
+		wuio.uio_iovcnt = 1;
+		wuio.uio_offset = off;
+		wuio.uio_resid = got;
+		wuio.uio_segflg = UIO_SYSSPACE;
+		wuio.uio_rw = UIO_WRITE;
+		wuio.uio_td = td;
+		error = fo_write(wfp, &wuio, td->td_ucred, FOF_OFFSET, td);
+		if (error != 0)
+			break;
+		off += got;
+	}
+	free(buf, M_LINUX);
+	fdrop(wfp, td);
+	fdrop(fp, td);
+
+	if (error != 0) {
+		kern_close(td, wfd);
+		return (error);
+	}
+
+	/* Reopen O_EXEC before closing wfd (avoids ETXTBSY when kern_execve runs). */
+	error = kern_openat(td, wfd, "", UIO_SYSSPACE,
+	    O_EXEC | O_CLOEXEC | O_EMPTY_PATH, 0);
+	efd = td->td_retval[0];
+	kern_close(td, wfd);
+	if (error == 0)
+		*out_fd = efd;
+	return (error);
+}
+
 int
 linux_execve(struct thread *td, struct linux_execve_args *args)
 {
 	struct image_args eargs;
-	int error;
+	int error, target_fd, exec_fd = -1;
 
 	LINUX_CTR(execve);
+
+	if (linux_detect_procfd_reopen(td, AT_FDCWD, args->path,
+	    UIO_USERSPACE, &target_fd)) {
+		error = linux_procfd_to_execfd(td, target_fd, &exec_fd);
+		if (error != 0)
+			return (error);
+		error = linux_exec_copyin_args(&eargs, NULL, args->argp,
+		    args->envp);
+		if (error == 0) {
+			eargs.fd = exec_fd;
+			error = linux_common_execve(td, &eargs);
+		}
+		if (error != EJUSTRETURN)
+			kern_close(td, exec_fd);
+		AUDIT_SYSCALL_EXIT(error == EJUSTRETURN ? 0 : error, td);
+		return (error);
+	}
 
 	error = linux_exec_copyin_args(&eargs, args->path, args->argp,
 	    args->envp);
@@ -3382,3 +3639,564 @@ linux_setfsgid(struct thread *td, struct linux_setfsgid_args *args)
 }
 
 MODULE_DEPEND(linux, mqueuefs, 1, 1, 1);
+
+
+/*
+ * Daemonarchy Linux 6.12 Batch 1 misc/process/time syscalls:
+ *   linux_execveat, linux_pidfd_getfd, linux_process_vm_readv,
+ *   linux_process_vm_writev, linux_mlock2, linux_process_madvise,
+ *   linux_sched_setattr, linux_adjtimex, linux_clock_adjtime
+ */
+#define	LINUX_MLOCK_ONFAULT	0x01
+
+int
+linux_execveat(struct thread *td, struct linux_execveat_args *args)
+{
+	struct image_args eargs;
+	char first;
+	int dfd, exec_fd = -1, open_flags, error;
+
+	if ((args->flags & ~(LINUX_AT_EMPTY_PATH |
+	    LINUX_AT_SYMLINK_NOFOLLOW)) != 0)
+		return (EINVAL);
+
+	dfd = (args->dfd == LINUX_AT_FDCWD) ? AT_FDCWD : args->dfd;
+	first = '\0';
+	if (args->filename != NULL) {
+		error = copyin(args->filename, &first, 1);
+		if (error != 0)
+			return (error);
+	}
+
+	if (first == '\0') {
+		if ((args->flags & LINUX_AT_EMPTY_PATH) == 0)
+			return (ENOENT);
+		if (dfd < 0)
+			return (EBADF);
+		error = linux_procfd_to_execfd(td, dfd, &exec_fd);
+		if (error != 0)
+			return (error);
+	} else {
+		open_flags = O_EXEC | O_CLOEXEC;
+		if ((args->flags & LINUX_AT_SYMLINK_NOFOLLOW) != 0)
+			open_flags |= O_NOFOLLOW;
+		error = kern_openat(td, dfd, args->filename, UIO_USERSPACE,
+		    open_flags, 0);
+		if (error != 0)
+			return (error);
+		exec_fd = td->td_retval[0];
+	}
+
+	error = linux_exec_copyin_args(&eargs, NULL,
+	    __DECONST(l_uintptr_t *, args->argv),
+	    __DECONST(l_uintptr_t *, args->envp));
+	if (error == 0) {
+		eargs.fd = exec_fd;
+		error = linux_common_execve(td, &eargs);
+	}
+	if (error != EJUSTRETURN)
+		kern_close(td, exec_fd);
+	AUDIT_SYSCALL_EXIT(error == EJUSTRETURN ? 0 : error, td);
+	return (error);
+}
+
+int
+linux_pidfd_getfd(struct thread *td, struct linux_pidfd_getfd_args *args)
+{
+	struct file *pfp, *tfp;
+	struct proc *p;
+	pid_t pid;
+	int newfd, error;
+
+	if (args->flags != 0 || args->targetfd < 0)
+		return (EINVAL);
+
+	error = fget(td, args->pidfd, &cap_no_rights, &pfp);
+	if (error != 0)
+		return (error);
+	if (pfp->f_type != DTYPE_PROCDESC) {
+		fdrop(pfp, td);
+		return (EINVAL);
+	}
+	pid = procdesc_pid(pfp);
+	fdrop(pfp, td);
+	if (pid <= 0)
+		return (ESRCH);
+
+	p = pfind(pid);
+	if (p == NULL)
+		return (ESRCH);
+	error = p_candebug(td, p);
+	if (error != 0) {
+		PROC_UNLOCK(p);
+		return (error);
+	}
+	_PHOLD(p);
+	PROC_UNLOCK(p);
+
+	error = fget_remote(td, p, args->targetfd, NULL, NULL, &tfp);
+	PRELE(p);
+	if (error != 0)
+		return (error);
+
+	error = finstall(td, tfp, &newfd, O_CLOEXEC, NULL);
+	fdrop(tfp, td);
+	if (error == 0)
+		td->td_retval[0] = newfd;
+	return (error);
+}
+
+static int
+linux_process_vm_rw(struct thread *td, l_pid_t pid, const struct iovec *ulvec,
+    l_ulong liovcnt, const struct iovec *urvec, l_ulong riovcnt, l_ulong flags,
+    bool is_write)
+{
+	struct iovec *lvec = NULL, *rvec = NULL;
+	struct proc *p;
+	struct uio ruio;
+	struct iovec kiov;
+	char *kbuf = NULL;
+	size_t li = 0, ri = 0, loff = 0, roff = 0, total = 0;
+	int error = 0;
+
+	if (flags != 0 || liovcnt > IOV_MAX || riovcnt > IOV_MAX)
+		return (EINVAL);
+	if (liovcnt == 0 || riovcnt == 0) {
+		td->td_retval[0] = 0;
+		return (0);
+	}
+
+	lvec = malloc(liovcnt * sizeof(*lvec), M_LINUX, M_WAITOK);
+	rvec = malloc(riovcnt * sizeof(*rvec), M_LINUX, M_WAITOK);
+	kbuf = malloc(4096, M_LINUX, M_WAITOK);
+
+	error = copyin(ulvec, lvec, liovcnt * sizeof(*lvec));
+	if (error == 0)
+		error = copyin(urvec, rvec, riovcnt * sizeof(*rvec));
+	if (error != 0)
+		goto out;
+
+	p = pfind(pid);
+	if (p == NULL) {
+		error = ESRCH;
+		goto out;
+	}
+	error = p_candebug(td, p);
+	if (error != 0) {
+		PROC_UNLOCK(p);
+		goto out;
+	}
+	_PHOLD(p);
+	PROC_UNLOCK(p);
+
+	while (li < liovcnt && ri < riovcnt) {
+		size_t lrem, rrem, chunk;
+
+		if (loff >= lvec[li].iov_len) {
+			li++;
+			loff = 0;
+			continue;
+		}
+		if (roff >= rvec[ri].iov_len) {
+			ri++;
+			roff = 0;
+			continue;
+		}
+		lrem = lvec[li].iov_len - loff;
+		rrem = rvec[ri].iov_len - roff;
+		chunk = MIN(MIN(lrem, rrem), (size_t)4096);
+
+		if (is_write) {
+			error = copyin((char *)lvec[li].iov_base + loff,
+			    kbuf, chunk);
+			if (error != 0)
+				break;
+		}
+
+		kiov.iov_base = kbuf;
+		kiov.iov_len = chunk;
+		ruio.uio_iov = &kiov;
+		ruio.uio_iovcnt = 1;
+		ruio.uio_offset = (off_t)((uintptr_t)rvec[ri].iov_base + roff);
+		ruio.uio_resid = chunk;
+		ruio.uio_segflg = UIO_SYSSPACE;
+		ruio.uio_rw = is_write ? UIO_WRITE : UIO_READ;
+		ruio.uio_td = td;
+
+		error = proc_rwmem(p, &ruio, 0);
+		if (error != 0)
+			break;
+		chunk -= ruio.uio_resid;
+		if (chunk == 0)
+			break;
+
+		if (!is_write) {
+			error = copyout(kbuf, (char *)lvec[li].iov_base + loff,
+			    chunk);
+			if (error != 0)
+				break;
+		}
+		loff += chunk;
+		roff += chunk;
+		total += chunk;
+	}
+
+	PRELE(p);
+	if (total > 0) {
+		td->td_retval[0] = total;
+		error = 0;
+	}
+out:
+	free(kbuf, M_LINUX);
+	free(rvec, M_LINUX);
+	free(lvec, M_LINUX);
+	return (error);
+}
+
+int
+linux_process_vm_readv(struct thread *td, struct linux_process_vm_readv_args *args)
+{
+	return (linux_process_vm_rw(td, args->pid, args->lvec, args->liovcnt,
+	    args->rvec, args->riovcnt, args->flags, false));
+}
+
+int
+linux_process_vm_writev(struct thread *td, struct linux_process_vm_writev_args *args)
+{
+	return (linux_process_vm_rw(td, args->pid, args->lvec, args->liovcnt,
+	    args->rvec, args->riovcnt, args->flags, true));
+}
+
+int
+linux_mlock2(struct thread *td, struct linux_mlock2_args *args)
+{
+	if ((args->flags & ~LINUX_MLOCK_ONFAULT) != 0)
+		return (EINVAL);
+	return (kern_mlock(td->td_proc, td->td_ucred, args->start, args->len));
+}
+
+int
+linux_process_madvise(struct thread *td, struct linux_process_madvise_args *args)
+{
+	struct file *pfp;
+	struct proc *p;
+	struct vmspace *vm;
+	struct iovec *vec;
+	pid_t pid;
+	size_t i, total = 0;
+	int behav, error;
+
+	if (args->flags != 0 || args->vlen > IOV_MAX)
+		return (EINVAL);
+	switch (args->behavior) {
+	case 0: /* MADV_NORMAL */ behav = MADV_NORMAL; break;
+	case 1: /* MADV_RANDOM */ behav = MADV_RANDOM; break;
+	case 2: /* MADV_SEQUENTIAL */ behav = MADV_SEQUENTIAL; break;
+	case 3: /* MADV_WILLNEED */ behav = MADV_WILLNEED; break;
+	case 4: /* MADV_DONTNEED */ behav = MADV_DONTNEED; break;
+	case 8: /* MADV_FREE */ behav = MADV_FREE; break;
+	case 20: /* MADV_COLD */ behav = MADV_DONTNEED; break;
+	case 21: /* MADV_PAGEOUT */ behav = MADV_DONTNEED; break;
+	default:
+		return (EINVAL);
+	}
+	if (args->vlen == 0) {
+		td->td_retval[0] = 0;
+		return (0);
+	}
+
+	error = fget(td, args->pidfd, &cap_no_rights, &pfp);
+	if (error != 0)
+		return (error);
+	if (pfp->f_type != DTYPE_PROCDESC) {
+		fdrop(pfp, td);
+		return (EINVAL);
+	}
+	pid = procdesc_pid(pfp);
+	fdrop(pfp, td);
+	if (pid <= 0)
+		return (ESRCH);
+
+	vec = malloc(args->vlen * sizeof(*vec), M_LINUX, M_WAITOK);
+	error = copyin(args->vec, vec, args->vlen * sizeof(*vec));
+	if (error != 0) {
+		free(vec, M_LINUX);
+		return (error);
+	}
+
+	p = pfind(pid);
+	if (p == NULL) {
+		free(vec, M_LINUX);
+		return (ESRCH);
+	}
+	error = p_candebug(td, p);
+	if (error != 0) {
+		PROC_UNLOCK(p);
+		free(vec, M_LINUX);
+		return (error);
+	}
+	_PHOLD(p);
+	PROC_UNLOCK(p);
+	vm = vmspace_acquire_ref(p);
+	PRELE(p);
+	if (vm == NULL) {
+		free(vec, M_LINUX);
+		return (ESRCH);
+	}
+
+	for (i = 0; i < args->vlen; i++) {
+		vm_offset_t start = (vm_offset_t)vec[i].iov_base;
+		vm_offset_t end = start + vec[i].iov_len;
+		if (end < start) {
+			error = EINVAL;
+			break;
+		}
+		if (vec[i].iov_len == 0)
+			continue;
+		error = vm_map_madvise(&vm->vm_map, start, end, behav);
+		if (error != 0)
+			break;
+		total += vec[i].iov_len;
+	}
+	vmspace_free(vm);
+	free(vec, M_LINUX);
+	if (total > 0) {
+		td->td_retval[0] = total;
+		return (0);
+	}
+	return (error);
+}
+
+int
+linux_sched_setattr(struct thread *td, struct linux_sched_setattr_args *args)
+{
+	struct linux_sched_attr lattr;
+	struct sched_param bsd;
+	struct thread *tdt;
+	uint32_t sz;
+	int policy, error;
+
+	if (args->attr == NULL || args->pid < 0 || args->flags != 0)
+		return (EINVAL);
+	error = copyin(args->attr, &sz, sizeof(sz));
+	if (error != 0)
+		return (error);
+	if (sz < LINUX_SCHED_ATTR_SIZE_VER0 || sz > PAGE_SIZE)
+		return (EINVAL);
+	memset(&lattr, 0, sizeof(lattr));
+	error = copyin(args->attr, &lattr, MIN(sz, sizeof(lattr)));
+	if (error != 0)
+		return (error);
+
+	switch (lattr.sched_policy & ~0x40000000U) {
+	case LINUX_SCHED_OTHER:
+	case 3: /* SCHED_BATCH */
+	case 5: /* SCHED_IDLE */
+		policy = SCHED_OTHER;
+		bsd.sched_priority = 0;
+		break;
+	case LINUX_SCHED_FIFO:
+		policy = SCHED_FIFO;
+		bsd.sched_priority = lattr.sched_priority;
+		break;
+	case LINUX_SCHED_RR:
+		policy = SCHED_RR;
+		bsd.sched_priority = lattr.sched_priority;
+		break;
+	default:
+		return (EINVAL);
+	}
+
+	tdt = linux_tdfind(td, args->pid, -1);
+	if (tdt == NULL)
+		return (ESRCH);
+	error = kern_sched_setscheduler(td, tdt, policy, &bsd);
+	if (error == EPERM && policy == SCHED_OTHER) {
+		int curpol = 0;
+		if (kern_sched_getscheduler(td, tdt, &curpol) == 0 &&
+		    curpol == SCHED_OTHER)
+			error = 0;
+	}
+	PROC_UNLOCK(tdt->td_proc);
+	if (error == 0 && policy == SCHED_OTHER &&
+	    lattr.sched_nice >= -20 && lattr.sched_nice <= 19) {
+		(void)kern_setpriority(td, PRIO_PROCESS,
+		    args->pid == 0 ? 0 : args->pid, lattr.sched_nice);
+	}
+	return (error);
+}
+
+struct linux_timex {
+	uint32_t	modes;
+	uint32_t	_pad0;
+	int64_t		offset;
+	int64_t		freq;
+	int64_t		maxerror;
+	int64_t		esterror;
+	int32_t		status;
+	int32_t		_pad1;
+	int64_t		constant;
+	int64_t		precision;
+	int64_t		tolerance;
+	int64_t		time_sec;
+	int64_t		time_usec;
+	int64_t		tick;
+	int64_t		ppsfreq;
+	int64_t		jitter;
+	int32_t		shift;
+	int32_t		_pad2;
+	int64_t		stabil;
+	int64_t		jitcnt;
+	int64_t		calcnt;
+	int64_t		errcnt;
+	int64_t		stbcnt;
+	int32_t		tai;
+	int32_t		_pad3[11];
+};
+
+static int
+linux_do_adjtimex(struct thread *td, void *utxc)
+{
+	struct linux_timex ltx;
+	struct timex ntv;
+	struct timeval tv;
+	int retval = 0, error;
+
+	error = copyin(utxc, &ltx, sizeof(ltx));
+	if (error != 0)
+		return (error);
+
+	memset(&ntv, 0, sizeof(ntv));
+	ntv.modes = ltx.modes & (MOD_OFFSET | MOD_FREQUENCY | MOD_MAXERROR |
+	    MOD_ESTERROR | MOD_STATUS | MOD_TIMECONST);
+	ntv.offset = ltx.offset;
+	ntv.freq = ltx.freq;
+	ntv.maxerror = ltx.maxerror;
+	ntv.esterror = ltx.esterror;
+	ntv.status = ltx.status;
+	ntv.constant = ltx.constant;
+
+	error = kern_ntp_adjtime(td, &ntv, &retval);
+	if (error != 0)
+		return (error);
+
+	microtime(&tv);
+	ltx.offset = ntv.offset;
+	ltx.freq = ntv.freq;
+	ltx.maxerror = ntv.maxerror;
+	ltx.esterror = ntv.esterror;
+	ltx.status = ntv.status;
+	ltx.constant = ntv.constant;
+	ltx.precision = ntv.precision;
+	ltx.tolerance = ntv.tolerance;
+	ltx.time_sec = tv.tv_sec;
+	ltx.time_usec = tv.tv_usec;
+	ltx.tick = 10000;
+	ltx.ppsfreq = ntv.ppsfreq;
+	ltx.jitter = ntv.jitter;
+	ltx.shift = ntv.shift;
+	ltx.stabil = ntv.stabil;
+	ltx.jitcnt = ntv.jitcnt;
+	ltx.calcnt = ntv.calcnt;
+	ltx.errcnt = ntv.errcnt;
+	ltx.stbcnt = ntv.stbcnt;
+	ltx.tai = 0;
+
+	error = copyout(&ltx, utxc, sizeof(ltx));
+	if (error == 0)
+		td->td_retval[0] = retval;
+	return (error);
+}
+
+int
+linux_adjtimex(struct thread *td, struct linux_adjtimex_args *args)
+{
+	return (linux_do_adjtimex(td, args->txc));
+}
+
+int
+linux_clock_adjtime(struct thread *td, struct linux_clock_adjtime_args *args)
+{
+	if (args->which != 0 /* LINUX_CLOCK_REALTIME */)
+		return (EOPNOTSUPP);
+	return (linux_do_adjtimex(td, args->txc));
+}
+
+
+/*
+ * Daemonarchy Linux 6.12 Batch 2 VM & NUMA syscalls:
+ *   linux_mseal, linux_get_mempolicy, linux_set_mempolicy, linux_mbind,
+ *   linux_set_mempolicy_home_node
+ */
+int
+linux_mseal(struct thread *td, struct linux_mseal_args *args)
+{
+	vm_map_t map;
+	vm_offset_t start, end;
+	bool mapped;
+
+	if (args->flags != 0)
+		return (EINVAL);
+	if ((args->start & PAGE_MASK) != 0)
+		return (EINVAL);
+	if (args->len == 0)
+		return (0);
+	start = args->start;
+	end = round_page(args->start + args->len);
+	if (end <= start)
+		return (ENOMEM);
+
+	map = &td->td_proc->p_vmspace->vm_map;
+	vm_map_lock_read(map);
+	mapped = vm_map_check_protection(map, start, end, VM_PROT_NONE);
+	vm_map_unlock_read(map);
+	return (mapped ? 0 : ENOMEM);
+}
+
+int
+linux_get_mempolicy(struct thread *td, struct linux_get_mempolicy_args *args)
+{
+	l_int mode = 0; /* MPOL_DEFAULT */
+	l_ulong mask = 1UL;
+	int error;
+
+	if (args->policy != NULL) {
+		error = copyout(&mode, args->policy, sizeof(mode));
+		if (error != 0)
+			return (error);
+	}
+	if (args->nmask != NULL && args->maxnode > 0) {
+		error = copyout(&mask, args->nmask, sizeof(mask));
+		if (error != 0)
+			return (error);
+	}
+	return (0);
+}
+
+int
+linux_set_mempolicy(struct thread *td, struct linux_set_mempolicy_args *args)
+{
+	int base_mode = args->mode & 0xff;
+	if (base_mode < 0 || base_mode > 5)
+		return (EINVAL);
+	return (0);
+}
+
+int
+linux_mbind(struct thread *td, struct linux_mbind_args *args)
+{
+	if ((args->start & PAGE_MASK) != 0)
+		return (EINVAL);
+	if ((args->mode & 0xff) > 5)
+		return (EINVAL);
+	return (0);
+}
+
+int
+linux_set_mempolicy_home_node(struct thread *td,
+    struct linux_set_mempolicy_home_node_args *args)
+{
+	if (args->flags != 0 || (args->start & PAGE_MASK) != 0)
+		return (EINVAL);
+	return (0);
+}

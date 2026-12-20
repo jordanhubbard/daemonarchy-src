@@ -57,6 +57,8 @@
 #define	LINUX_PR_GET_SECCOMP	21
 #define	LINUX_PR_SET_SECCOMP	22
 #define	LINUX_PR_CAPBSET_READ	23
+#define	LINUX_PR_CAPBSET_DROP	24
+#define	LINUX_PR_CAP_AMBIENT	47
 #define	LINUX_PR_SET_CHILD_SUBREAPER	36 /* Set child subreaper status */
 #define	LINUX_PR_GET_CHILD_SUBREAPER	37 /* Get child subreaper status */
 #define	LINUX_PR_SET_NO_NEW_PRIVS	38 /* Set no_new_privs attribute */

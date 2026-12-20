@@ -58,6 +58,8 @@
 #include <sys/mutex.h>
 #include <sys/namei.h>
 #include <sys/proc.h>
+#include <sys/stat.h>
+#include <sys/file.h>
 #include <sys/ptrace.h>
 #include <sys/queue.h>
 #include <sys/resourcevar.h>
@@ -472,7 +474,10 @@ _mtab_helper(const struct pfs_node *pn, const struct statfs *sp,
 			*mntfrom += 4;
 	}
 
-	if (strcmp(*fstype, "linsysfs") == 0) {
+	if (strcmp(*mntto, "/sys/fs/cgroup") == 0 ||
+	    strcmp(*mntto, "/compat/linux/sys/fs/cgroup") == 0) {
+		*mntfrom = *fstype = "cgroup2";
+	} else if (strcmp(*fstype, "linsysfs") == 0) {
 		*mntfrom = *fstype = "sysfs";
 	} else {
 		/* For Linux msdosfs is called vfat */
@@ -2495,9 +2500,236 @@ linprocfs_domqueue_queues_max(PFS_FILL_ARGS)
 	return (0);
 }
 
+
+static int
+linprocfs_fdinfo_vis(PFS_VIS_ARGS)
+{
+	char *endp;
+	long fd;
+
+	if (p == NULL || p->p_fd == NULL)
+		return (0);
+	fd = strtol(pn->pn_name, &endp, 10);
+	if (*endp != '\0' || fd < 0 || fd >= 64)
+		return (0);
+	{
+		struct fdescenttbl *fdt = p->p_fd->fd_files;
+		if (fdt != NULL && (u_int)fd < fdt->fdt_nfiles &&
+		    fdt->fdt_ofiles[fd].fde_file != NULL)
+			return (1);
+	}
+	return (0);
+}
+
+static int
+linprocfs_doprocfdinfo(PFS_FILL_ARGS)
+{
+	struct file *fp;
+	struct stat st;
+	char *endp;
+	long fd;
+	int err;
+
+	fd = strtol(pn->pn_name, &endp, 10);
+	if (*endp != '\0' || fd < 0)
+		return (ENOENT);
+	PROC_LOCK(p);
+	_PHOLD(p);
+	PROC_UNLOCK(p);
+	err = fget_remote(td, p, (int)fd, NULL, NULL, &fp);
+	PRELE(p);
+	if (err != 0)
+		return (ENOENT);
+
+	bzero(&st, sizeof(st));
+	(void)fo_stat(fp, &st, td->td_ucred);
+	sbuf_printf(sb, "pos:\t%jd\nflags:\t0%o\nmnt_id:\t0\nino:\t%ju\n",
+	    (intmax_t)fp->f_offset, fp->f_flag, (uintmax_t)st.st_ino);
+	fdrop(fp, td);
+	return (0);
+}
+
+static int
+linprocfs_doprocsmaps_common(PFS_FILL_ARGS, bool rollup)
+{
+	struct vmspace *vm;
+	vm_map_t map;
+	vm_map_entry_t entry;
+	unsigned long total_kb = 0, rss_kb = 0;
+
+	PROC_LOCK(p);
+	if ((p->p_flag & P_SYSTEM) != 0) {
+		PROC_UNLOCK(p);
+		return (0);
+	}
+	_PHOLD(p);
+	PROC_UNLOCK(p);
+
+	vm = vmspace_acquire_ref(p);
+	PRELE(p);
+	if (vm == NULL)
+		return (0);
+
+	map = &vm->vm_map;
+	vm_map_lock_read(map);
+	VM_MAP_ENTRY_FOREACH(entry, map) {
+		unsigned long sz_kb = (entry->end - entry->start) >> 10;
+		unsigned long res_kb = 0;
+		if ((entry->eflags & MAP_ENTRY_IS_SUB_MAP) == 0 &&
+		    entry->object.vm_object != NULL) {
+			res_kb = ((unsigned long)entry->object.vm_object->resident_page_count *
+			    PAGE_SIZE) >> 10;
+			if (res_kb > sz_kb)
+				res_kb = sz_kb;
+		}
+		total_kb += sz_kb;
+		rss_kb += res_kb;
+		if (!rollup) {
+			sbuf_printf(sb,
+			    "%08lx-%08lx %c%c%c%c %08lx 00:00 0\n"
+			    "Size:           %8lu kB\n"
+			    "Rss:            %8lu kB\n"
+			    "Pss:            %8lu kB\n"
+			    "Private_Dirty:  %8lu kB\n",
+			    (unsigned long)entry->start,
+			    (unsigned long)entry->end,
+			    (entry->protection & VM_PROT_READ) ? 'r' : '-',
+			    (entry->protection & VM_PROT_WRITE) ? 'w' : '-',
+			    (entry->protection & VM_PROT_EXECUTE) ? 'x' : '-',
+			    (entry->eflags & MAP_ENTRY_COW) ? 'p' : 's',
+			    (unsigned long)entry->offset,
+			    sz_kb, res_kb, res_kb, res_kb);
+		}
+	}
+	vm_map_unlock_read(map);
+	vmspace_free(vm);
+
+	if (rollup) {
+		sbuf_printf(sb,
+		    "00000000-ffffffff ---p 00000000 00:00 0 [rollup]\n"
+		    "Rss:            %8lu kB\n"
+		    "Pss:            %8lu kB\n"
+		    "Shared_Clean:          0 kB\n"
+		    "Shared_Dirty:          0 kB\n"
+		    "Private_Clean:         0 kB\n"
+		    "Private_Dirty:  %8lu kB\n"
+		    "Referenced:     %8lu kB\n"
+		    "Anonymous:      %8lu kB\n"
+		    "Swap:                  0 kB\n"
+		    "Locked:                0 kB\n"
+		    "Size:           %8lu kB\n",
+		    rss_kb, rss_kb, rss_kb, rss_kb, rss_kb, total_kb);
+	}
+	return (0);
+}
+
+static int
+linprocfs_doprocsmaps(PFS_FILL_ARGS)
+{
+	return (linprocfs_doprocsmaps_common(td, p, pn, sb, uio, false));
+}
+
+static int
+linprocfs_doprocsmaps_rollup(PFS_FILL_ARGS)
+{
+	return (linprocfs_doprocsmaps_common(td, p, pn, sb, uio, true));
+}
+
+static int
+linprocfs_doipforward(PFS_FILL_ARGS)
+{
+	sbuf_printf(sb, "0\n");
+	return (0);
+}
+
 /*
  * Constructor
  */
+static int
+linprocfs_docgroups(PFS_FILL_ARGS)
+{
+	sbuf_printf(sb, "#subsys_name\thierarchy\tnum_cgroups\tenabled\n");
+	sbuf_printf(sb, "cpu\t0\t1\t1\n");
+	sbuf_printf(sb, "memory\t0\t1\t1\n");
+	sbuf_printf(sb, "pids\t0\t1\t1\n");
+	return (0);
+}
+
+static int
+linprocfs_doproccgroup(PFS_FILL_ARGS)
+{
+	sbuf_printf(sb, "0::/\n");
+	return (0);
+}
+
+static int
+linprocfs_doproccomm(PFS_FILL_ARGS)
+{
+	PROC_LOCK(p);
+	sbuf_printf(sb, "%s\n", p->p_comm);
+	PROC_UNLOCK(p);
+	return (0);
+}
+
+static int
+linprocfs_doprocidmap(PFS_FILL_ARGS)
+{
+	if (uio->uio_rw == UIO_READ)
+		sbuf_printf(sb, "         0          0 4294967295\n");
+	return (0);
+}
+
+static int
+linprocfs_doprocsetgroups(PFS_FILL_ARGS)
+{
+	if (uio->uio_rw == UIO_READ)
+		sbuf_printf(sb, "allow\n");
+	return (0);
+}
+
+static int
+linprocfs_doprocns(PFS_FILL_ARGS)
+{
+	uint32_t prid;
+	unsigned long ino;
+
+	PROC_LOCK(p);
+	prid = (p->p_ucred && p->p_ucred->cr_prison) ?
+	    (uint32_t)p->p_ucred->cr_prison->pr_id : 0;
+	PROC_UNLOCK(p);
+	ino = 4026531836UL + (unsigned long)(prid * 16U);
+	if (strcmp(pn->pn_name, "mnt") == 0)
+		ino += 4;
+	else if (strcmp(pn->pn_name, "uts") == 0)
+		ino += 2;
+	else if (strcmp(pn->pn_name, "ipc") == 0)
+		ino += 3;
+	else if (strcmp(pn->pn_name, "net") == 0)
+		ino += 5;
+	else if (strcmp(pn->pn_name, "user") == 0)
+		ino += 1;
+	else if (strcmp(pn->pn_name, "cgroup") == 0)
+		ino += 6;
+	sbuf_printf(sb, "%s:[%lu]", pn->pn_name, ino);
+	return (0);
+}
+
+static int
+linprocfs_doroot_maxkeys(PFS_FILL_ARGS)
+{
+	if (uio->uio_rw == UIO_READ)
+		sbuf_printf(sb, "1000000\n");
+	return (0);
+}
+
+static int
+linprocfs_domax_user_ns(PFS_FILL_ARGS)
+{
+	if (uio->uio_rw == UIO_READ)
+		sbuf_printf(sb, "65536\n");
+	return (0);
+}
+
 static int
 linprocfs_init(PFS_INIT_ARGS)
 {
@@ -2526,8 +2758,12 @@ linprocfs_init(PFS_INIT_ARGS)
 	    PFS_RD);
 	pfs_create_file(root, NULL, "partitions", &linprocfs_dopartitions, NULL,
 	    NULL, NULL, PFS_RD);
+	pfs_create_file(root, NULL, "cgroups", &linprocfs_docgroups, NULL,
+	    NULL, NULL, PFS_RD);
 	pfs_create_link(root, NULL, "self", &procfs_docurproc, NULL, NULL, NULL,
 	    0);
+	pfs_create_link(root, NULL, "thread-self", &procfs_docurproc, NULL,
+	    NULL, NULL, 0);
 	pfs_create_file(root, NULL, "stat", &linprocfs_dostat, NULL, NULL, NULL,
 	    PFS_RD);
 	pfs_create_file(root, NULL, "swaps", &linprocfs_doswaps, NULL, NULL,
@@ -2561,6 +2797,10 @@ linprocfs_init(PFS_INIT_ARGS)
 	    &procfs_notsystem, NULL, 0);
 	pfs_create_file(dir, NULL, "maps", &linprocfs_doprocmaps, NULL, NULL,
 	    NULL, PFS_RD | PFS_AUTODRAIN);
+	pfs_create_file(dir, NULL, "smaps", &linprocfs_doprocsmaps, NULL, NULL,
+	    NULL, PFS_RD | PFS_AUTODRAIN);
+	pfs_create_file(dir, NULL, "smaps_rollup", &linprocfs_doprocsmaps_rollup,
+	    NULL, NULL, NULL, PFS_RD | PFS_AUTODRAIN);
 	pfs_create_file(dir, NULL, "mem", &linprocfs_doprocmem, procfs_attr_rw,
 	    &procfs_candebug, NULL, PFS_RDWR | PFS_RAW);
 	pfs_create_file(dir, NULL, "mountinfo", &linprocfs_doprocmountinfo,
@@ -2577,12 +2817,53 @@ linprocfs_init(PFS_INIT_ARGS)
 	    NULL, NULL, PFS_RD);
 	pfs_create_link(dir, NULL, "fd", &linprocfs_dofdescfs, NULL, NULL, NULL,
 	    0);
+	{
+		struct pfs_node *fdi;
+		static const char *fdnames[64] = {
+		    "0","1","2","3","4","5","6","7","8","9",
+		    "10","11","12","13","14","15","16","17","18","19",
+		    "20","21","22","23","24","25","26","27","28","29",
+		    "30","31","32","33","34","35","36","37","38","39",
+		    "40","41","42","43","44","45","46","47","48","49",
+		    "50","51","52","53","54","55","56","57","58","59",
+		    "60","61","62","63"
+		};
+		int fi;
+		pfs_create_dir(dir, &fdi, "fdinfo", NULL, NULL, NULL, 0);
+		for (fi = 0; fi < 64; fi++) {
+			pfs_create_file(fdi, NULL, fdnames[fi],
+			    &linprocfs_doprocfdinfo, NULL,
+			    &linprocfs_fdinfo_vis, NULL, PFS_RD);
+		}
+	}
 	pfs_create_file(dir, NULL, "auxv", &linprocfs_doauxv, NULL,
 	    &procfs_candebug, NULL, PFS_RD | PFS_RAWRD);
 	pfs_create_file(dir, NULL, "limits", &linprocfs_doproclimits, NULL,
 	    NULL, NULL, PFS_RD);
 	pfs_create_file(dir, NULL, "oom_score_adj", &linprocfs_do_oom_score_adj,
 	    procfs_attr_rw, &procfs_candebug, NULL, PFS_RDWR);
+	pfs_create_file(dir, NULL, "cgroup", &linprocfs_doproccgroup, NULL,
+	    NULL, NULL, PFS_RD);
+	pfs_create_file(dir, NULL, "comm", &linprocfs_doproccomm, NULL, NULL,
+	    NULL, PFS_RD);
+	pfs_create_file(dir, NULL, "uid_map", &linprocfs_doprocidmap, procfs_attr_rw,
+	    NULL, NULL, PFS_RDWR);
+	pfs_create_file(dir, NULL, "gid_map", &linprocfs_doprocidmap, procfs_attr_rw,
+	    NULL, NULL, PFS_RDWR);
+	pfs_create_file(dir, NULL, "setgroups", &linprocfs_doprocsetgroups,
+	    procfs_attr_rw, NULL, NULL, PFS_RDWR);
+	{
+		struct pfs_node *nsdir;
+		pfs_create_dir(dir, &nsdir, "ns", NULL, NULL, NULL, 0);
+		pfs_create_file(nsdir, NULL, "cgroup", &linprocfs_doprocns, NULL, NULL, NULL, PFS_RD);
+		pfs_create_file(nsdir, NULL, "ipc", &linprocfs_doprocns, NULL, NULL, NULL, PFS_RD);
+		pfs_create_file(nsdir, NULL, "mnt", &linprocfs_doprocns, NULL, NULL, NULL, PFS_RD);
+		pfs_create_file(nsdir, NULL, "net", &linprocfs_doprocns, NULL, NULL, NULL, PFS_RD);
+		pfs_create_file(nsdir, NULL, "pid", &linprocfs_doprocns, NULL, NULL, NULL, PFS_RD);
+		pfs_create_file(nsdir, NULL, "pid_for_children", &linprocfs_doprocns, NULL, NULL, NULL, PFS_RD);
+		pfs_create_file(nsdir, NULL, "user", &linprocfs_doprocns, NULL, NULL, NULL, PFS_RD);
+		pfs_create_file(nsdir, NULL, "uts", &linprocfs_doprocns, NULL, NULL, NULL, PFS_RD);
+	}
 
 	/* /proc/<pid>/task/... */
 	pfs_create_dir(dir, &dir, "task", linprocfs_dotaskattr, NULL, NULL, 0);
@@ -2598,6 +2879,13 @@ linprocfs_init(PFS_INIT_ARGS)
 
 	/* /proc/sys/... */
 	pfs_create_dir(root, &sys, "sys", NULL, NULL, NULL, 0);
+	{
+		struct pfs_node *snet, *sipv4;
+		pfs_create_dir(sys, &snet, "net", NULL, NULL, NULL, 0);
+		pfs_create_dir(snet, &sipv4, "ipv4", NULL, NULL, NULL, 0);
+		pfs_create_file(sipv4, NULL, "ip_forward",
+		    &linprocfs_doipforward, NULL, NULL, NULL, PFS_RD);
+	}
 
 	/* /proc/sys/kernel/... */
 	pfs_create_dir(sys, &dir, "kernel", NULL, NULL, NULL, 0);
@@ -2629,6 +2917,21 @@ linprocfs_init(PFS_INIT_ARGS)
 	    NULL, PFS_RD);
 	pfs_create_file(dir, NULL, "threads-max", &linprocfs_dothreads_max,
 	    NULL, NULL, NULL, PFS_RD);
+
+	/* /proc/sys/kernel/keys/... */
+	{
+		struct pfs_node *kdir;
+		pfs_create_dir(dir, &kdir, "keys", NULL, NULL, NULL, 0);
+		pfs_create_file(kdir, NULL, "root_maxkeys", &linprocfs_doroot_maxkeys,
+		    procfs_attr_rw, NULL, NULL, PFS_RDWR);
+	}
+	/* /proc/sys/user/... */
+	{
+		struct pfs_node *udir;
+		pfs_create_dir(sys, &udir, "user", NULL, NULL, NULL, 0);
+		pfs_create_file(udir, NULL, "max_user_namespaces", &linprocfs_domax_user_ns,
+		    procfs_attr_rw, NULL, NULL, PFS_RDWR);
+	}
 
 	/* /proc/sys/kernel/random/... */
 	pfs_create_dir(dir, &dir, "random", NULL, NULL, NULL, 0);

@@ -97,7 +97,7 @@
 #define	LINUX_SYS_linux_chmod	90
 #define	LINUX_SYS_fchmod	91
 #define	LINUX_SYS_linux_chown	92
-#define	LINUX_SYS_fchown	93
+#define	LINUX_SYS_linux_fchown	93
 #define	LINUX_SYS_linux_lchown	94
 #define	LINUX_SYS_umask	95
 #define	LINUX_SYS_gettimeofday	96
@@ -354,4 +354,8 @@
 #define	LINUX_SYS_linux_cachestat	451
 #define	LINUX_SYS_linux_fchmodat2	452
 #define	LINUX_SYS_linux_map_shadow_stack	453
-#define	LINUX_SYS_MAXSYSCALL	454
+#define	LINUX_SYS_linux_sys_futex_wake	454
+#define	LINUX_SYS_linux_sys_futex_wait	455
+#define	LINUX_SYS_linux_sys_futex_requeue	456
+#define	LINUX_SYS_linux_mseal	462
+#define	LINUX_SYS_MAXSYSCALL	463

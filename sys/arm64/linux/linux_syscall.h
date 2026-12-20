@@ -38,6 +38,7 @@
 #define	LINUX_SYS_linux_symlinkat	36
 #define	LINUX_SYS_linux_linkat	37
 #define	LINUX_SYS_linux_renameat	38
+#define	LINUX_SYS_linux_umount	39
 #define	LINUX_SYS_linux_mount	40
 #define	LINUX_SYS_linux_pivot_root	41
 #define	LINUX_SYS_linux_statfs	43
@@ -52,11 +53,12 @@
 #define	LINUX_SYS_fchmod	52
 #define	LINUX_SYS_linux_fchmodat	53
 #define	LINUX_SYS_linux_fchownat	54
-#define	LINUX_SYS_fchown	55
+#define	LINUX_SYS_linux_fchown	55
 #define	LINUX_SYS_linux_openat	56
 #define	LINUX_SYS_close	57
 #define	LINUX_SYS_linux_vhangup	58
 #define	LINUX_SYS_linux_pipe2	59
+#define	LINUX_SYS_linux_quotactl	60
 #define	LINUX_SYS_linux_getdents64	61
 #define	LINUX_SYS_linux_lseek	62
 #define	LINUX_SYS_read	63
@@ -77,6 +79,7 @@
 #define	LINUX_SYS_linux_readlinkat	78
 #define	LINUX_SYS_linux_newfstatat	79
 #define	LINUX_SYS_linux_newfstat	80
+#define	LINUX_SYS_sync	81
 #define	LINUX_SYS_fsync	82
 #define	LINUX_SYS_linux_fdatasync	83
 #define	LINUX_SYS_linux_sync_file_range	84
@@ -207,6 +210,7 @@
 #define	LINUX_SYS_linux_shutdown	210
 #define	LINUX_SYS_linux_sendmsg	211
 #define	LINUX_SYS_linux_recvmsg	212
+#define	LINUX_SYS_linux_readahead	213
 #define	LINUX_SYS_linux_brk	214
 #define	LINUX_SYS_munmap	215
 #define	LINUX_SYS_linux_mremap	216
@@ -301,4 +305,8 @@
 #define	LINUX_SYS_linux_set_mempolicy_home_node	450
 #define	LINUX_SYS_linux_cachestat	451
 #define	LINUX_SYS_linux_fchmodat2	452
-#define	LINUX_SYS_MAXSYSCALL	453
+#define	LINUX_SYS_linux_sys_futex_wake	454
+#define	LINUX_SYS_linux_sys_futex_wait	455
+#define	LINUX_SYS_linux_sys_futex_requeue	456
+#define	LINUX_SYS_linux_mseal	462
+#define	LINUX_SYS_MAXSYSCALL	463

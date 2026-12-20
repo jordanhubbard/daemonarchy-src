@@ -121,8 +121,16 @@ linux_kern_fstat(struct thread *td, int fd, struct stat *sbp)
 	AUDIT_ARG_FILE(td->td_proc, fp);
 
 	error = fo_stat(fp, sbp, td->td_ucred);
-	if (error == 0 && (vp = fp->f_vnode) != NULL)
+	if (error == 0 && fp->f_type == DTYPE_PTS) {
+		sbp->st_ino = 2; /* Linux DEVPTS_PTMX_INO */
+		sbp->st_mode = S_IFCHR | 0666;
+		sbp->st_rdev = makedev(5, 2); /* Linux /dev/pts/ptmx (5,2) */
+	} else if (error == 0 && (vp = fp->f_vnode) != NULL) {
 		translate_vnhook_major_minor(vp, sbp);
+		if (sbp->st_ino == 2 && vp->v_mount != NULL &&
+		    strcmp(vp->v_mount->mnt_stat.f_fstypename, "linprocfs") == 0)
+			sbp->st_ino = 1;
+	}
 	fdrop(fp, td);
 #ifdef KTRACE
 	if (KTRPOINT(td, KTR_STRUCT))
@@ -136,11 +144,15 @@ linux_kern_statat(struct thread *td, int flag, int fd, const char *path,
     enum uio_seg pathseg, struct stat *sbp)
 {
 	struct nameidata nd;
-	int error;
+	int error, target_fd;
 
 	if ((flag & ~(AT_SYMLINK_NOFOLLOW | AT_RESOLVE_BENEATH |
 	    AT_EMPTY_PATH)) != 0)
 		return (EINVAL);
+
+	if ((flag & AT_SYMLINK_NOFOLLOW) == 0 &&
+	    linux_detect_procfd_reopen(td, fd, path, pathseg, &target_fd))
+		return (linux_kern_fstat(td, target_fd, sbp));
 
 	NDINIT_ATRIGHTS(&nd, LOOKUP, at2cnpflags(flag, AT_RESOLVE_BENEATH |
 	    AT_SYMLINK_NOFOLLOW | AT_EMPTY_PATH) | LOCKSHARED | LOCKLEAF |
@@ -153,8 +165,12 @@ linux_kern_statat(struct thread *td, int flag, int fd, const char *path,
 		return (error);
 	}
 	error = VOP_STAT(nd.ni_vp, sbp, td->td_ucred, NOCRED);
-	if (error == 0)
+	if (error == 0) {
 		translate_vnhook_major_minor(nd.ni_vp, sbp);
+		if (sbp->st_ino == 2 && nd.ni_vp->v_mount != NULL &&
+		    strcmp(nd.ni_vp->v_mount->mnt_stat.f_fstypename, "linprocfs") == 0)
+			sbp->st_ino = 1;
+	}
 	NDFREE_PNBUF(&nd);
 	vput(nd.ni_vp);
 #ifdef KTRACE
@@ -342,6 +358,7 @@ struct l_statfs {
 #define	LINUX_DEVFS_SUPER_MAGIC	0x1373L
 #define	LINUX_SHMFS_MAGIC	0x01021994
 #define	LINUX_SYSFS_MAGIC	0x62656572
+#define	LINUX_CGROUP2_SUPER_MAGIC	0x63677270L
 
 static long
 bsd_to_linux_ftype(const char *fstypename)
@@ -354,6 +371,9 @@ bsd_to_linux_ftype(const char *fstypename)
 		{"nfs",      LINUX_NFS_SUPER_MAGIC},
 		{"ext2fs",   LINUX_EXT2_SUPER_MAGIC},
 		{"procfs",   LINUX_PROC_SUPER_MAGIC},
+		{"linprocfs", LINUX_PROC_SUPER_MAGIC},
+		{"cgroup2",  LINUX_CGROUP2_SUPER_MAGIC},
+		{"fdescfs",  LINUX_DEVFS_SUPER_MAGIC},
 		{"msdosfs",  LINUX_MSDOS_SUPER_MAGIC},
 		{"ntfs",     LINUX_NTFS_SUPER_MAGIC},
 		{"nwfs",     LINUX_NCP_SUPER_MAGIC},
@@ -400,6 +420,16 @@ bsd_to_linux_statfs(struct statfs *bsd_statfs, struct l_statfs *linux_statfs)
 	statfs_scale_blocks(bsd_statfs, INT32_MAX);
 #endif
 	linux_statfs->f_type = bsd_to_linux_ftype(bsd_statfs->f_fstypename);
+	if (strcmp(bsd_statfs->f_mntonname, "/sys/fs/cgroup") == 0 ||
+	    strncmp(bsd_statfs->f_mntonname, "/sys/fs/cgroup/", 15) == 0 ||
+	    strcmp(bsd_statfs->f_mntonname, "/compat/linux/sys/fs/cgroup") == 0)
+		linux_statfs->f_type = LINUX_CGROUP2_SUPER_MAGIC;
+	else if (strcmp(bsd_statfs->f_fstypename, "devfs") == 0) {
+		size_t mlen = strlen(bsd_statfs->f_mntonname);
+		if (mlen >= 8 &&
+		    strcmp(bsd_statfs->f_mntonname + mlen - 8, "/dev/pts") == 0)
+			linux_statfs->f_type = 0x1cd1; /* DEVPTS_SUPER_MAGIC */
+	}
 	linux_statfs->f_bsize = bsd_statfs->f_bsize;
 	linux_statfs->f_blocks = bsd_statfs->f_blocks;
 	linux_statfs->f_bfree = bsd_statfs->f_bfree;
@@ -444,6 +474,10 @@ bsd_to_linux_statfs64(struct statfs *bsd_statfs, struct l_statfs64 *linux_statfs
 {
 
 	linux_statfs->f_type = bsd_to_linux_ftype(bsd_statfs->f_fstypename);
+	if (strcmp(bsd_statfs->f_mntonname, "/sys/fs/cgroup") == 0 ||
+	    strncmp(bsd_statfs->f_mntonname, "/sys/fs/cgroup/", 15) == 0 ||
+	    strcmp(bsd_statfs->f_mntonname, "/compat/linux/sys/fs/cgroup") == 0)
+		linux_statfs->f_type = LINUX_CGROUP2_SUPER_MAGIC;
 	linux_statfs->f_bsize = bsd_statfs->f_bsize;
 	linux_statfs->f_blocks = bsd_statfs->f_blocks;
 	linux_statfs->f_bfree = bsd_statfs->f_bfree;
@@ -508,8 +542,22 @@ linux_fstatfs(struct thread *td, struct linux_fstatfs_args *args)
 
 	bsd_statfs = malloc(sizeof(struct statfs), M_STATFS, M_WAITOK);
 	error = kern_fstatfs(td, args->fd, bsd_statfs);
-	if (error == 0)
+	if (error == 0) {
 		error = bsd_to_linux_statfs(bsd_statfs, &linux_statfs);
+	} else if (error == EINVAL) {
+		struct file *fp;
+		if (fget(td, args->fd, &cap_fstatfs_rights, &fp) == 0) {
+			if (fp->f_type == DTYPE_PTS) {
+				memset(&linux_statfs, 0, sizeof(linux_statfs));
+				linux_statfs.f_type = 0x1cd1; /* DEVPTS_SUPER_MAGIC */
+				linux_statfs.f_bsize = 4096;
+				linux_statfs.f_frsize = 4096;
+				linux_statfs.f_namelen = MAXNAMLEN;
+				error = 0;
+			}
+			fdrop(fp, td);
+		}
+	}
 	free(bsd_statfs, M_STATFS);
 	if (error != 0)
 		return (error);

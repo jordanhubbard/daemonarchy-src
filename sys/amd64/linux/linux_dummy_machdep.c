@@ -56,7 +56,7 @@ DUMMY(io_destroy);
 DUMMY(io_getevents);
 DUMMY(io_submit);
 DUMMY(io_cancel);
-DUMMY(readahead);
+/* implemented: readahead */
 DUMMY(restart_syscall);
 /* Linux 3.15: */
 DUMMY(kexec_file_load);

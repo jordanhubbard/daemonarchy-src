@@ -197,6 +197,10 @@ struct linux_renameat_args {
 	char newdfd_l_[PADL_(l_int)]; l_int newdfd; char newdfd_r_[PADR_(l_int)];
 	char newname_l_[PADL_(const char *)]; const char * newname; char newname_r_[PADR_(const char *)];
 };
+struct linux_umount_args {
+	char path_l_[PADL_(char *)]; char * path; char path_r_[PADR_(char *)];
+	char flags_l_[PADL_(l_int)]; l_int flags; char flags_r_[PADR_(l_int)];
+};
 struct linux_mount_args {
 	char specialfile_l_[PADL_(char *)]; char * specialfile; char specialfile_r_[PADR_(char *)];
 	char dir_l_[PADL_(char *)]; char * dir; char dir_r_[PADR_(char *)];
@@ -205,7 +209,8 @@ struct linux_mount_args {
 	char data_l_[PADL_(void *)]; void * data; char data_r_[PADR_(void *)];
 };
 struct linux_pivot_root_args {
-	syscallarg_t dummy;
+	char new_root_l_[PADL_(const char *)]; const char * new_root; char new_root_r_[PADR_(const char *)];
+	char put_old_l_[PADL_(const char *)]; const char * put_old; char put_old_r_[PADR_(const char *)];
 };
 struct linux_statfs_args {
 	char path_l_[PADL_(char *)]; char * path; char path_r_[PADR_(char *)];
@@ -249,6 +254,11 @@ struct linux_fchownat_args {
 	char gid_l_[PADL_(l_gid_t)]; l_gid_t gid; char gid_r_[PADR_(l_gid_t)];
 	char flag_l_[PADL_(l_int)]; l_int flag; char flag_r_[PADR_(l_int)];
 };
+struct linux_fchown_args {
+	char fd_l_[PADL_(l_int)]; l_int fd; char fd_r_[PADR_(l_int)];
+	char uid_l_[PADL_(l_uid_t)]; l_uid_t uid; char uid_r_[PADR_(l_uid_t)];
+	char gid_l_[PADL_(l_gid_t)]; l_gid_t gid; char gid_r_[PADR_(l_gid_t)];
+};
 struct linux_openat_args {
 	char dfd_l_[PADL_(l_int)]; l_int dfd; char dfd_r_[PADR_(l_int)];
 	char filename_l_[PADL_(const char *)]; const char * filename; char filename_r_[PADR_(const char *)];
@@ -261,6 +271,12 @@ struct linux_vhangup_args {
 struct linux_pipe2_args {
 	char pipefds_l_[PADL_(l_int *)]; l_int * pipefds; char pipefds_r_[PADR_(l_int *)];
 	char flags_l_[PADL_(l_int)]; l_int flags; char flags_r_[PADR_(l_int)];
+};
+struct linux_quotactl_args {
+	char cmd_l_[PADL_(l_uint)]; l_uint cmd; char cmd_r_[PADR_(l_uint)];
+	char special_l_[PADL_(const char *)]; const char * special; char special_r_[PADR_(const char *)];
+	char id_l_[PADL_(l_int)]; l_int id; char id_r_[PADR_(l_int)];
+	char addr_l_[PADL_(void *)]; void * addr; char addr_r_[PADR_(void *)];
 };
 struct linux_getdents64_args {
 	char fd_l_[PADL_(l_uint)]; l_uint fd; char fd_r_[PADR_(l_uint)];
@@ -330,10 +346,16 @@ struct linux_ppoll_args {
 	char ssize_l_[PADL_(l_size_t)]; l_size_t ssize; char ssize_r_[PADR_(l_size_t)];
 };
 struct linux_signalfd4_args {
-	syscallarg_t dummy;
+	char fd_l_[PADL_(l_int)]; l_int fd; char fd_r_[PADR_(l_int)];
+	char mask_l_[PADL_(l_sigset_t *)]; l_sigset_t * mask; char mask_r_[PADR_(l_sigset_t *)];
+	char sizemask_l_[PADL_(l_size_t)]; l_size_t sizemask; char sizemask_r_[PADR_(l_size_t)];
+	char flags_l_[PADL_(l_int)]; l_int flags; char flags_r_[PADR_(l_int)];
 };
 struct linux_vmsplice_args {
-	syscallarg_t dummy;
+	char fd_l_[PADL_(l_int)]; l_int fd; char fd_r_[PADR_(l_int)];
+	char iov_l_[PADL_(const struct iovec *)]; const struct iovec * iov; char iov_r_[PADR_(const struct iovec *)];
+	char nr_segs_l_[PADL_(l_ulong)]; l_ulong nr_segs; char nr_segs_r_[PADR_(l_ulong)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
 struct linux_splice_args {
 	char fd_in_l_[PADL_(int)]; int fd_in; char fd_in_r_[PADR_(int)];
@@ -344,7 +366,10 @@ struct linux_splice_args {
 	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
 struct linux_tee_args {
-	syscallarg_t dummy;
+	char fdin_l_[PADL_(l_int)]; l_int fdin; char fdin_r_[PADR_(l_int)];
+	char fdout_l_[PADL_(l_int)]; l_int fdout; char fdout_r_[PADR_(l_int)];
+	char len_l_[PADL_(l_size_t)]; l_size_t len; char len_r_[PADR_(l_size_t)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
 struct linux_readlinkat_args {
 	char dfd_l_[PADL_(l_int)]; l_int dfd; char dfd_r_[PADR_(l_int)];
@@ -419,7 +444,7 @@ struct linux_set_tid_address_args {
 	char tidptr_l_[PADL_(l_int *)]; l_int * tidptr; char tidptr_r_[PADR_(l_int *)];
 };
 struct linux_unshare_args {
-	syscallarg_t dummy;
+	char flags_l_[PADL_(l_ulong)]; l_ulong flags; char flags_r_[PADR_(l_ulong)];
 };
 struct linux_sys_futex_args {
 	char uaddr_l_[PADL_(uint32_t *)]; uint32_t * uaddr; char uaddr_r_[PADR_(uint32_t *)];
@@ -659,7 +684,7 @@ struct linux_getcpu_args {
 	char cache_l_[PADL_(void *)]; void * cache; char cache_r_[PADR_(void *)];
 };
 struct linux_adjtimex_args {
-	syscallarg_t dummy;
+	char txc_l_[PADL_(void *)]; void * txc; char txc_r_[PADR_(void *)];
 };
 struct linux_getpid_args {
 	syscallarg_t dummy;
@@ -852,6 +877,11 @@ struct linux_recvmsg_args {
 	char msg_l_[PADL_(l_uintptr_t)]; l_uintptr_t msg; char msg_r_[PADR_(l_uintptr_t)];
 	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
+struct linux_readahead_args {
+	char fd_l_[PADL_(l_int)]; l_int fd; char fd_r_[PADR_(l_int)];
+	char offset_l_[PADL_(l_loff_t)]; l_loff_t offset; char offset_r_[PADR_(l_loff_t)];
+	char count_l_[PADL_(l_size_t)]; l_size_t count; char count_r_[PADR_(l_size_t)];
+};
 struct linux_brk_args {
 	char dsend_l_[PADL_(l_ulong)]; l_ulong dsend; char dsend_r_[PADR_(l_ulong)];
 };
@@ -924,13 +954,24 @@ struct linux_remap_file_pages_args {
 	syscallarg_t dummy;
 };
 struct linux_mbind_args {
-	syscallarg_t dummy;
+	char start_l_[PADL_(l_ulong)]; l_ulong start; char start_r_[PADR_(l_ulong)];
+	char len_l_[PADL_(l_ulong)]; l_ulong len; char len_r_[PADR_(l_ulong)];
+	char mode_l_[PADL_(l_ulong)]; l_ulong mode; char mode_r_[PADR_(l_ulong)];
+	char nodemask_l_[PADL_(const l_ulong *)]; const l_ulong * nodemask; char nodemask_r_[PADR_(const l_ulong *)];
+	char maxnode_l_[PADL_(l_ulong)]; l_ulong maxnode; char maxnode_r_[PADR_(l_ulong)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
 struct linux_get_mempolicy_args {
-	syscallarg_t dummy;
+	char policy_l_[PADL_(l_int *)]; l_int * policy; char policy_r_[PADR_(l_int *)];
+	char nmask_l_[PADL_(l_ulong *)]; l_ulong * nmask; char nmask_r_[PADR_(l_ulong *)];
+	char maxnode_l_[PADL_(l_ulong)]; l_ulong maxnode; char maxnode_r_[PADR_(l_ulong)];
+	char addr_l_[PADL_(l_ulong)]; l_ulong addr; char addr_r_[PADR_(l_ulong)];
+	char flags_l_[PADL_(l_ulong)]; l_ulong flags; char flags_r_[PADR_(l_ulong)];
 };
 struct linux_set_mempolicy_args {
-	syscallarg_t dummy;
+	char mode_l_[PADL_(l_int)]; l_int mode; char mode_r_[PADR_(l_int)];
+	char nmask_l_[PADL_(const l_ulong *)]; const l_ulong * nmask; char nmask_r_[PADR_(const l_ulong *)];
+	char maxnode_l_[PADL_(l_ulong)]; l_ulong maxnode; char maxnode_r_[PADR_(l_ulong)];
 };
 struct linux_migrate_pages_args {
 	syscallarg_t dummy;
@@ -991,7 +1032,8 @@ struct linux_open_by_handle_at_args {
 	char flags_l_[PADL_(l_int)]; l_int flags; char flags_r_[PADR_(l_int)];
 };
 struct linux_clock_adjtime_args {
-	syscallarg_t dummy;
+	char which_l_[PADL_(clockid_t)]; clockid_t which; char which_r_[PADR_(clockid_t)];
+	char txc_l_[PADL_(void *)]; void * txc; char txc_r_[PADR_(void *)];
 };
 struct linux_syncfs_args {
 	char fd_l_[PADL_(l_int)]; l_int fd; char fd_r_[PADR_(l_int)];
@@ -1163,25 +1205,41 @@ struct linux_io_uring_register_args {
 	syscallarg_t dummy;
 };
 struct linux_open_tree_args {
-	syscallarg_t dummy;
+	char dfd_l_[PADL_(l_int)]; l_int dfd; char dfd_r_[PADR_(l_int)];
+	char filename_l_[PADL_(const char *)]; const char * filename; char filename_r_[PADR_(const char *)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
 struct linux_move_mount_args {
-	syscallarg_t dummy;
+	char from_dfd_l_[PADL_(l_int)]; l_int from_dfd; char from_dfd_r_[PADR_(l_int)];
+	char from_pathname_l_[PADL_(const char *)]; const char * from_pathname; char from_pathname_r_[PADR_(const char *)];
+	char to_dfd_l_[PADL_(l_int)]; l_int to_dfd; char to_dfd_r_[PADR_(l_int)];
+	char to_pathname_l_[PADL_(const char *)]; const char * to_pathname; char to_pathname_r_[PADR_(const char *)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
 struct linux_fsopen_args {
-	syscallarg_t dummy;
+	char fs_name_l_[PADL_(const char *)]; const char * fs_name; char fs_name_r_[PADR_(const char *)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
 struct linux_fsconfig_args {
-	syscallarg_t dummy;
+	char fd_l_[PADL_(l_int)]; l_int fd; char fd_r_[PADR_(l_int)];
+	char cmd_l_[PADL_(l_uint)]; l_uint cmd; char cmd_r_[PADR_(l_uint)];
+	char key_l_[PADL_(const char *)]; const char * key; char key_r_[PADR_(const char *)];
+	char value_l_[PADL_(const void *)]; const void * value; char value_r_[PADR_(const void *)];
+	char aux_l_[PADL_(l_int)]; l_int aux; char aux_r_[PADR_(l_int)];
 };
 struct linux_fsmount_args {
-	syscallarg_t dummy;
+	char fs_fd_l_[PADL_(l_int)]; l_int fs_fd; char fs_fd_r_[PADR_(l_int)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
+	char attr_flags_l_[PADL_(l_uint)]; l_uint attr_flags; char attr_flags_r_[PADR_(l_uint)];
 };
 struct linux_fspick_args {
-	syscallarg_t dummy;
+	char dfd_l_[PADL_(l_int)]; l_int dfd; char dfd_r_[PADR_(l_int)];
+	char path_l_[PADL_(const char *)]; const char * path; char path_r_[PADR_(const char *)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
 struct linux_pidfd_open_args {
-	syscallarg_t dummy;
+	char pid_l_[PADL_(l_pid_t)]; l_pid_t pid; char pid_r_[PADR_(l_pid_t)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
 struct linux_clone3_args {
 	char uargs_l_[PADL_(struct l_user_clone_args *)]; struct l_user_clone_args * uargs; char uargs_r_[PADR_(struct l_user_clone_args *)];
@@ -1193,10 +1251,15 @@ struct linux_close_range_args {
 	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
 struct linux_openat2_args {
-	syscallarg_t dummy;
+	char dfd_l_[PADL_(l_int)]; l_int dfd; char dfd_r_[PADR_(l_int)];
+	char filename_l_[PADL_(const char *)]; const char * filename; char filename_r_[PADR_(const char *)];
+	char how_l_[PADL_(void *)]; void * how; char how_r_[PADR_(void *)];
+	char size_l_[PADL_(l_size_t)]; l_size_t size; char size_r_[PADR_(l_size_t)];
 };
 struct linux_pidfd_getfd_args {
-	syscallarg_t dummy;
+	char pidfd_l_[PADL_(l_int)]; l_int pidfd; char pidfd_r_[PADR_(l_int)];
+	char targetfd_l_[PADL_(l_int)]; l_int targetfd; char targetfd_r_[PADR_(l_int)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
 struct linux_faccessat2_args {
 	char dfd_l_[PADL_(l_int)]; l_int dfd; char dfd_r_[PADR_(l_int)];
@@ -1205,7 +1268,11 @@ struct linux_faccessat2_args {
 	char flags_l_[PADL_(l_int)]; l_int flags; char flags_r_[PADR_(l_int)];
 };
 struct linux_process_madvise_args {
-	syscallarg_t dummy;
+	char pidfd_l_[PADL_(l_int)]; l_int pidfd; char pidfd_r_[PADR_(l_int)];
+	char vec_l_[PADL_(const struct iovec *)]; const struct iovec * vec; char vec_r_[PADR_(const struct iovec *)];
+	char vlen_l_[PADL_(l_size_t)]; l_size_t vlen; char vlen_r_[PADR_(l_size_t)];
+	char behavior_l_[PADL_(l_int)]; l_int behavior; char behavior_r_[PADR_(l_int)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
 struct linux_epoll_pwait2_args {
 	char epfd_l_[PADL_(l_int)]; l_int epfd; char epfd_r_[PADR_(l_int)];
@@ -1216,7 +1283,11 @@ struct linux_epoll_pwait2_args {
 	char sigsetsize_l_[PADL_(l_size_t)]; l_size_t sigsetsize; char sigsetsize_r_[PADR_(l_size_t)];
 };
 struct linux_mount_setattr_args {
-	syscallarg_t dummy;
+	char dfd_l_[PADL_(l_int)]; l_int dfd; char dfd_r_[PADR_(l_int)];
+	char path_l_[PADL_(const char *)]; const char * path; char path_r_[PADR_(const char *)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
+	char uattr_l_[PADL_(void *)]; void * uattr; char uattr_r_[PADR_(void *)];
+	char usize_l_[PADL_(l_size_t)]; l_size_t usize; char usize_r_[PADR_(l_size_t)];
 };
 struct linux_quotactl_fd_args {
 	syscallarg_t dummy;
@@ -1237,16 +1308,54 @@ struct linux_process_mrelease_args {
 	syscallarg_t dummy;
 };
 struct linux_futex_waitv_args {
-	syscallarg_t dummy;
+	char waiters_l_[PADL_(void *)]; void * waiters; char waiters_r_[PADR_(void *)];
+	char nr_futexes_l_[PADL_(l_uint)]; l_uint nr_futexes; char nr_futexes_r_[PADR_(l_uint)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
+	char timeout_l_[PADL_(void *)]; void * timeout; char timeout_r_[PADR_(void *)];
+	char clockid_l_[PADL_(clockid_t)]; clockid_t clockid; char clockid_r_[PADR_(clockid_t)];
 };
 struct linux_set_mempolicy_home_node_args {
-	syscallarg_t dummy;
+	char start_l_[PADL_(l_ulong)]; l_ulong start; char start_r_[PADR_(l_ulong)];
+	char len_l_[PADL_(l_ulong)]; l_ulong len; char len_r_[PADR_(l_ulong)];
+	char home_node_l_[PADL_(l_ulong)]; l_ulong home_node; char home_node_r_[PADR_(l_ulong)];
+	char flags_l_[PADL_(l_ulong)]; l_ulong flags; char flags_r_[PADR_(l_ulong)];
 };
 struct linux_cachestat_args {
-	syscallarg_t dummy;
+	char fd_l_[PADL_(l_uint)]; l_uint fd; char fd_r_[PADR_(l_uint)];
+	char cstat_range_l_[PADL_(void *)]; void * cstat_range; char cstat_range_r_[PADR_(void *)];
+	char cstat_l_[PADL_(void *)]; void * cstat; char cstat_r_[PADR_(void *)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
 };
 struct linux_fchmodat2_args {
-	syscallarg_t dummy;
+	char dfd_l_[PADL_(l_int)]; l_int dfd; char dfd_r_[PADR_(l_int)];
+	char filename_l_[PADL_(const char *)]; const char * filename; char filename_r_[PADR_(const char *)];
+	char mode_l_[PADL_(l_mode_t)]; l_mode_t mode; char mode_r_[PADR_(l_mode_t)];
+	char flags_l_[PADL_(l_int)]; l_int flags; char flags_r_[PADR_(l_int)];
+};
+struct linux_sys_futex_wake_args {
+	char uaddr_l_[PADL_(void *)]; void * uaddr; char uaddr_r_[PADR_(void *)];
+	char mask_l_[PADL_(l_ulong)]; l_ulong mask; char mask_r_[PADR_(l_ulong)];
+	char nr_l_[PADL_(l_int)]; l_int nr; char nr_r_[PADR_(l_int)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
+};
+struct linux_sys_futex_wait_args {
+	char uaddr_l_[PADL_(void *)]; void * uaddr; char uaddr_r_[PADR_(void *)];
+	char val_l_[PADL_(l_ulong)]; l_ulong val; char val_r_[PADR_(l_ulong)];
+	char mask_l_[PADL_(l_ulong)]; l_ulong mask; char mask_r_[PADR_(l_ulong)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
+	char timeout_l_[PADL_(void *)]; void * timeout; char timeout_r_[PADR_(void *)];
+	char clockid_l_[PADL_(clockid_t)]; clockid_t clockid; char clockid_r_[PADR_(clockid_t)];
+};
+struct linux_sys_futex_requeue_args {
+	char waiters_l_[PADL_(void *)]; void * waiters; char waiters_r_[PADR_(void *)];
+	char flags_l_[PADL_(l_uint)]; l_uint flags; char flags_r_[PADR_(l_uint)];
+	char nr_wake_l_[PADL_(l_int)]; l_int nr_wake; char nr_wake_r_[PADR_(l_int)];
+	char nr_requeue_l_[PADL_(l_int)]; l_int nr_requeue; char nr_requeue_r_[PADR_(l_int)];
+};
+struct linux_mseal_args {
+	char start_l_[PADL_(l_ulong)]; l_ulong start; char start_r_[PADR_(l_ulong)];
+	char len_l_[PADL_(l_size_t)]; l_size_t len; char len_r_[PADR_(l_size_t)];
+	char flags_l_[PADL_(l_ulong)]; l_ulong flags; char flags_r_[PADR_(l_ulong)];
 };
 int	linux_setxattr(struct thread *, struct linux_setxattr_args *);
 int	linux_lsetxattr(struct thread *, struct linux_lsetxattr_args *);
@@ -1280,6 +1389,7 @@ int	linux_unlinkat(struct thread *, struct linux_unlinkat_args *);
 int	linux_symlinkat(struct thread *, struct linux_symlinkat_args *);
 int	linux_linkat(struct thread *, struct linux_linkat_args *);
 int	linux_renameat(struct thread *, struct linux_renameat_args *);
+int	linux_umount(struct thread *, struct linux_umount_args *);
 int	linux_mount(struct thread *, struct linux_mount_args *);
 int	linux_pivot_root(struct thread *, struct linux_pivot_root_args *);
 int	linux_statfs(struct thread *, struct linux_statfs_args *);
@@ -1291,9 +1401,11 @@ int	linux_faccessat(struct thread *, struct linux_faccessat_args *);
 int	linux_chdir(struct thread *, struct linux_chdir_args *);
 int	linux_fchmodat(struct thread *, struct linux_fchmodat_args *);
 int	linux_fchownat(struct thread *, struct linux_fchownat_args *);
+int	linux_fchown(struct thread *, struct linux_fchown_args *);
 int	linux_openat(struct thread *, struct linux_openat_args *);
 int	linux_vhangup(struct thread *, struct linux_vhangup_args *);
 int	linux_pipe2(struct thread *, struct linux_pipe2_args *);
+int	linux_quotactl(struct thread *, struct linux_quotactl_args *);
 int	linux_getdents64(struct thread *, struct linux_getdents64_args *);
 int	linux_lseek(struct thread *, struct linux_lseek_args *);
 int	linux_write(struct thread *, struct linux_write_args *);
@@ -1420,6 +1532,7 @@ int	linux_getsockopt(struct thread *, struct linux_getsockopt_args *);
 int	linux_shutdown(struct thread *, struct linux_shutdown_args *);
 int	linux_sendmsg(struct thread *, struct linux_sendmsg_args *);
 int	linux_recvmsg(struct thread *, struct linux_recvmsg_args *);
+int	linux_readahead(struct thread *, struct linux_readahead_args *);
 int	linux_brk(struct thread *, struct linux_brk_args *);
 int	linux_mremap(struct thread *, struct linux_mremap_args *);
 int	linux_add_key(struct thread *, struct linux_add_key_args *);
@@ -1508,6 +1621,10 @@ int	linux_futex_waitv(struct thread *, struct linux_futex_waitv_args *);
 int	linux_set_mempolicy_home_node(struct thread *, struct linux_set_mempolicy_home_node_args *);
 int	linux_cachestat(struct thread *, struct linux_cachestat_args *);
 int	linux_fchmodat2(struct thread *, struct linux_fchmodat2_args *);
+int	linux_sys_futex_wake(struct thread *, struct linux_sys_futex_wake_args *);
+int	linux_sys_futex_wait(struct thread *, struct linux_sys_futex_wait_args *);
+int	linux_sys_futex_requeue(struct thread *, struct linux_sys_futex_requeue_args *);
+int	linux_mseal(struct thread *, struct linux_mseal_args *);
 #define	LINUX_SYS_AUE_linux_setxattr	AUE_NULL
 #define	LINUX_SYS_AUE_linux_lsetxattr	AUE_NULL
 #define	LINUX_SYS_AUE_linux_fsetxattr	AUE_NULL
@@ -1540,6 +1657,7 @@ int	linux_fchmodat2(struct thread *, struct linux_fchmodat2_args *);
 #define	LINUX_SYS_AUE_linux_symlinkat	AUE_SYMLINKAT
 #define	LINUX_SYS_AUE_linux_linkat	AUE_LINKAT
 #define	LINUX_SYS_AUE_linux_renameat	AUE_RENAMEAT
+#define	LINUX_SYS_AUE_linux_umount	AUE_UMOUNT
 #define	LINUX_SYS_AUE_linux_mount	AUE_MOUNT
 #define	LINUX_SYS_AUE_linux_pivot_root	AUE_PIVOT_ROOT
 #define	LINUX_SYS_AUE_linux_statfs	AUE_STATFS
@@ -1551,9 +1669,11 @@ int	linux_fchmodat2(struct thread *, struct linux_fchmodat2_args *);
 #define	LINUX_SYS_AUE_linux_chdir	AUE_CHDIR
 #define	LINUX_SYS_AUE_linux_fchmodat	AUE_FCHMODAT
 #define	LINUX_SYS_AUE_linux_fchownat	AUE_FCHOWNAT
+#define	LINUX_SYS_AUE_linux_fchown	AUE_FCHOWN
 #define	LINUX_SYS_AUE_linux_openat	AUE_OPEN_RWTC
 #define	LINUX_SYS_AUE_linux_vhangup	AUE_NULL
 #define	LINUX_SYS_AUE_linux_pipe2	AUE_NULL
+#define	LINUX_SYS_AUE_linux_quotactl	AUE_QUOTACTL
 #define	LINUX_SYS_AUE_linux_getdents64	AUE_GETDIRENTRIES
 #define	LINUX_SYS_AUE_linux_lseek	AUE_LSEEK
 #define	LINUX_SYS_AUE_linux_write	AUE_NULL
@@ -1680,6 +1800,7 @@ int	linux_fchmodat2(struct thread *, struct linux_fchmodat2_args *);
 #define	LINUX_SYS_AUE_linux_shutdown	AUE_NULL
 #define	LINUX_SYS_AUE_linux_sendmsg	AUE_SENDMSG
 #define	LINUX_SYS_AUE_linux_recvmsg	AUE_RECVMSG
+#define	LINUX_SYS_AUE_linux_readahead	AUE_NULL
 #define	LINUX_SYS_AUE_linux_brk	AUE_NULL
 #define	LINUX_SYS_AUE_linux_mremap	AUE_NULL
 #define	LINUX_SYS_AUE_linux_add_key	AUE_NULL
@@ -1710,7 +1831,7 @@ int	linux_fchmodat2(struct thread *, struct linux_fchmodat2_args *);
 #define	LINUX_SYS_AUE_linux_fanotify_mark	AUE_NULL
 #define	LINUX_SYS_AUE_linux_name_to_handle_at	AUE_NULL
 #define	LINUX_SYS_AUE_linux_open_by_handle_at	AUE_NULL
-#define	LINUX_SYS_AUE_linux_clock_adjtime	AUE_NULL
+#define	LINUX_SYS_AUE_linux_clock_adjtime	AUE_ADJTIME
 #define	LINUX_SYS_AUE_linux_syncfs	AUE_SYNC
 #define	LINUX_SYS_AUE_linux_setns	AUE_NULL
 #define	LINUX_SYS_AUE_linux_sendmmsg	AUE_NULL
@@ -1767,7 +1888,11 @@ int	linux_fchmodat2(struct thread *, struct linux_fchmodat2_args *);
 #define	LINUX_SYS_AUE_linux_futex_waitv	AUE_NULL
 #define	LINUX_SYS_AUE_linux_set_mempolicy_home_node	AUE_NULL
 #define	LINUX_SYS_AUE_linux_cachestat	AUE_NULL
-#define	LINUX_SYS_AUE_linux_fchmodat2	AUE_NULL
+#define	LINUX_SYS_AUE_linux_fchmodat2	AUE_FCHMODAT
+#define	LINUX_SYS_AUE_linux_sys_futex_wake	AUE_NULL
+#define	LINUX_SYS_AUE_linux_sys_futex_wait	AUE_NULL
+#define	LINUX_SYS_AUE_linux_sys_futex_requeue	AUE_NULL
+#define	LINUX_SYS_AUE_linux_mseal	AUE_NULL
 
 #undef PAD_
 #undef PADL_

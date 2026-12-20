@@ -317,6 +317,14 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 		*n_args = 4;
 		break;
 	}
+	/* linux_umount */
+	case 39: {
+		struct linux_umount_args *p = params;
+		uarg[a++] = (intptr_t)p->path; /* char * */
+		iarg[a++] = p->flags; /* l_int */
+		*n_args = 2;
+		break;
+	}
 	/* linux_mount */
 	case 40: {
 		struct linux_mount_args *p = params;
@@ -330,7 +338,10 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 	}
 	/* linux_pivot_root */
 	case 41: {
-		*n_args = 0;
+		struct linux_pivot_root_args *p = params;
+		uarg[a++] = (intptr_t)p->new_root; /* const char * */
+		uarg[a++] = (intptr_t)p->put_old; /* const char * */
+		*n_args = 2;
 		break;
 	}
 	/* linux_statfs */
@@ -433,12 +444,12 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 		*n_args = 5;
 		break;
 	}
-	/* fchown */
+	/* linux_fchown */
 	case 55: {
-		struct fchown_args *p = params;
-		iarg[a++] = p->fd; /* int */
-		iarg[a++] = p->uid; /* int */
-		iarg[a++] = p->gid; /* int */
+		struct linux_fchown_args *p = params;
+		iarg[a++] = p->fd; /* l_int */
+		iarg[a++] = p->uid; /* l_uid_t */
+		iarg[a++] = p->gid; /* l_gid_t */
 		*n_args = 3;
 		break;
 	}
@@ -470,6 +481,16 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 		uarg[a++] = (intptr_t)p->pipefds; /* l_int * */
 		iarg[a++] = p->flags; /* l_int */
 		*n_args = 2;
+		break;
+	}
+	/* linux_quotactl */
+	case 60: {
+		struct linux_quotactl_args *p = params;
+		iarg[a++] = p->cmd; /* l_uint */
+		uarg[a++] = (intptr_t)p->special; /* const char * */
+		iarg[a++] = p->id; /* l_int */
+		uarg[a++] = (intptr_t)p->addr; /* void * */
+		*n_args = 4;
 		break;
 	}
 	/* linux_getdents64 */
@@ -603,12 +624,22 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 	}
 	/* linux_signalfd4 */
 	case 74: {
-		*n_args = 0;
+		struct linux_signalfd4_args *p = params;
+		iarg[a++] = p->fd; /* l_int */
+		uarg[a++] = (intptr_t)p->mask; /* l_sigset_t * */
+		iarg[a++] = p->sizemask; /* l_size_t */
+		iarg[a++] = p->flags; /* l_int */
+		*n_args = 4;
 		break;
 	}
 	/* linux_vmsplice */
 	case 75: {
-		*n_args = 0;
+		struct linux_vmsplice_args *p = params;
+		iarg[a++] = p->fd; /* l_int */
+		uarg[a++] = (intptr_t)p->iov; /* const struct iovec * */
+		iarg[a++] = p->nr_segs; /* l_ulong */
+		iarg[a++] = p->flags; /* l_uint */
+		*n_args = 4;
 		break;
 	}
 	/* linux_splice */
@@ -625,7 +656,12 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 	}
 	/* linux_tee */
 	case 77: {
-		*n_args = 0;
+		struct linux_tee_args *p = params;
+		iarg[a++] = p->fdin; /* l_int */
+		iarg[a++] = p->fdout; /* l_int */
+		iarg[a++] = p->len; /* l_size_t */
+		iarg[a++] = p->flags; /* l_uint */
+		*n_args = 4;
 		break;
 	}
 	/* linux_readlinkat */
@@ -654,6 +690,11 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 		iarg[a++] = p->fd; /* l_uint */
 		uarg[a++] = (intptr_t)p->buf; /* struct l_newstat * */
 		*n_args = 2;
+		break;
+	}
+	/* sync */
+	case 81: {
+		*n_args = 0;
 		break;
 	}
 	/* fsync */
@@ -780,7 +821,9 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 	}
 	/* linux_unshare */
 	case 97: {
-		*n_args = 0;
+		struct linux_unshare_args *p = params;
+		iarg[a++] = p->flags; /* l_ulong */
+		*n_args = 1;
 		break;
 	}
 	/* linux_sys_futex */
@@ -1365,7 +1408,9 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 	}
 	/* linux_adjtimex */
 	case 171: {
-		*n_args = 0;
+		struct linux_adjtimex_args *p = params;
+		uarg[a++] = (intptr_t)p->txc; /* void * */
+		*n_args = 1;
 		break;
 	}
 	/* linux_getpid */
@@ -1720,6 +1765,15 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 		*n_args = 3;
 		break;
 	}
+	/* linux_readahead */
+	case 213: {
+		struct linux_readahead_args *p = params;
+		iarg[a++] = p->fd; /* l_int */
+		iarg[a++] = p->offset; /* l_loff_t */
+		iarg[a++] = p->count; /* l_size_t */
+		*n_args = 3;
+		break;
+	}
 	/* linux_brk */
 	case 214: {
 		struct linux_brk_args *p = params;
@@ -1886,17 +1940,34 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 	}
 	/* linux_mbind */
 	case 235: {
-		*n_args = 0;
+		struct linux_mbind_args *p = params;
+		iarg[a++] = p->start; /* l_ulong */
+		iarg[a++] = p->len; /* l_ulong */
+		iarg[a++] = p->mode; /* l_ulong */
+		uarg[a++] = (intptr_t)p->nodemask; /* const l_ulong * */
+		iarg[a++] = p->maxnode; /* l_ulong */
+		iarg[a++] = p->flags; /* l_uint */
+		*n_args = 6;
 		break;
 	}
 	/* linux_get_mempolicy */
 	case 236: {
-		*n_args = 0;
+		struct linux_get_mempolicy_args *p = params;
+		uarg[a++] = (intptr_t)p->policy; /* l_int * */
+		uarg[a++] = (intptr_t)p->nmask; /* l_ulong * */
+		iarg[a++] = p->maxnode; /* l_ulong */
+		iarg[a++] = p->addr; /* l_ulong */
+		iarg[a++] = p->flags; /* l_ulong */
+		*n_args = 5;
 		break;
 	}
 	/* linux_set_mempolicy */
 	case 237: {
-		*n_args = 0;
+		struct linux_set_mempolicy_args *p = params;
+		iarg[a++] = p->mode; /* l_int */
+		uarg[a++] = (intptr_t)p->nmask; /* const l_ulong * */
+		iarg[a++] = p->maxnode; /* l_ulong */
+		*n_args = 3;
 		break;
 	}
 	/* linux_migrate_pages */
@@ -1997,7 +2068,10 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 	}
 	/* linux_clock_adjtime */
 	case 266: {
-		*n_args = 0;
+		struct linux_clock_adjtime_args *p = params;
+		iarg[a++] = p->which; /* clockid_t */
+		uarg[a++] = (intptr_t)p->txc; /* void * */
+		*n_args = 2;
 		break;
 	}
 	/* linux_syncfs */
@@ -2289,37 +2363,67 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 	}
 	/* linux_open_tree */
 	case 428: {
-		*n_args = 0;
+		struct linux_open_tree_args *p = params;
+		iarg[a++] = p->dfd; /* l_int */
+		uarg[a++] = (intptr_t)p->filename; /* const char * */
+		iarg[a++] = p->flags; /* l_uint */
+		*n_args = 3;
 		break;
 	}
 	/* linux_move_mount */
 	case 429: {
-		*n_args = 0;
+		struct linux_move_mount_args *p = params;
+		iarg[a++] = p->from_dfd; /* l_int */
+		uarg[a++] = (intptr_t)p->from_pathname; /* const char * */
+		iarg[a++] = p->to_dfd; /* l_int */
+		uarg[a++] = (intptr_t)p->to_pathname; /* const char * */
+		iarg[a++] = p->flags; /* l_uint */
+		*n_args = 5;
 		break;
 	}
 	/* linux_fsopen */
 	case 430: {
-		*n_args = 0;
+		struct linux_fsopen_args *p = params;
+		uarg[a++] = (intptr_t)p->fs_name; /* const char * */
+		iarg[a++] = p->flags; /* l_uint */
+		*n_args = 2;
 		break;
 	}
 	/* linux_fsconfig */
 	case 431: {
-		*n_args = 0;
+		struct linux_fsconfig_args *p = params;
+		iarg[a++] = p->fd; /* l_int */
+		iarg[a++] = p->cmd; /* l_uint */
+		uarg[a++] = (intptr_t)p->key; /* const char * */
+		uarg[a++] = (intptr_t)p->value; /* const void * */
+		iarg[a++] = p->aux; /* l_int */
+		*n_args = 5;
 		break;
 	}
 	/* linux_fsmount */
 	case 432: {
-		*n_args = 0;
+		struct linux_fsmount_args *p = params;
+		iarg[a++] = p->fs_fd; /* l_int */
+		iarg[a++] = p->flags; /* l_uint */
+		iarg[a++] = p->attr_flags; /* l_uint */
+		*n_args = 3;
 		break;
 	}
 	/* linux_fspick */
 	case 433: {
-		*n_args = 0;
+		struct linux_fspick_args *p = params;
+		iarg[a++] = p->dfd; /* l_int */
+		uarg[a++] = (intptr_t)p->path; /* const char * */
+		iarg[a++] = p->flags; /* l_uint */
+		*n_args = 3;
 		break;
 	}
 	/* linux_pidfd_open */
 	case 434: {
-		*n_args = 0;
+		struct linux_pidfd_open_args *p = params;
+		iarg[a++] = p->pid; /* l_pid_t */
+		iarg[a++] = p->flags; /* l_uint */
+		*n_args = 2;
 		break;
 	}
 	/* linux_clone3 */
@@ -2341,12 +2445,21 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 	}
 	/* linux_openat2 */
 	case 437: {
-		*n_args = 0;
+		struct linux_openat2_args *p = params;
+		iarg[a++] = p->dfd; /* l_int */
+		uarg[a++] = (intptr_t)p->filename; /* const char * */
+		uarg[a++] = (intptr_t)p->how; /* void * */
+		iarg[a++] = p->size; /* l_size_t */
+		*n_args = 4;
 		break;
 	}
 	/* linux_pidfd_getfd */
 	case 438: {
-		*n_args = 0;
+		struct linux_pidfd_getfd_args *p = params;
+		iarg[a++] = p->pidfd; /* l_int */
+		iarg[a++] = p->targetfd; /* l_int */
+		iarg[a++] = p->flags; /* l_uint */
+		*n_args = 3;
 		break;
 	}
 	/* linux_faccessat2 */
@@ -2361,7 +2474,13 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 	}
 	/* linux_process_madvise */
 	case 440: {
-		*n_args = 0;
+		struct linux_process_madvise_args *p = params;
+		iarg[a++] = p->pidfd; /* l_int */
+		uarg[a++] = (intptr_t)p->vec; /* const struct iovec * */
+		iarg[a++] = p->vlen; /* l_size_t */
+		iarg[a++] = p->behavior; /* l_int */
+		iarg[a++] = p->flags; /* l_uint */
+		*n_args = 5;
 		break;
 	}
 	/* linux_epoll_pwait2 */
@@ -2378,7 +2497,13 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 	}
 	/* linux_mount_setattr */
 	case 442: {
-		*n_args = 0;
+		struct linux_mount_setattr_args *p = params;
+		iarg[a++] = p->dfd; /* l_int */
+		uarg[a++] = (intptr_t)p->path; /* const char * */
+		iarg[a++] = p->flags; /* l_uint */
+		uarg[a++] = (intptr_t)p->uattr; /* void * */
+		iarg[a++] = p->usize; /* l_size_t */
+		*n_args = 5;
 		break;
 	}
 	/* linux_quotactl_fd */
@@ -2413,22 +2538,84 @@ systrace_args(int sysnum, void *params, uint64_t *uarg, int *n_args)
 	}
 	/* linux_futex_waitv */
 	case 449: {
-		*n_args = 0;
+		struct linux_futex_waitv_args *p = params;
+		uarg[a++] = (intptr_t)p->waiters; /* void * */
+		iarg[a++] = p->nr_futexes; /* l_uint */
+		iarg[a++] = p->flags; /* l_uint */
+		uarg[a++] = (intptr_t)p->timeout; /* void * */
+		iarg[a++] = p->clockid; /* clockid_t */
+		*n_args = 5;
 		break;
 	}
 	/* linux_set_mempolicy_home_node */
 	case 450: {
-		*n_args = 0;
+		struct linux_set_mempolicy_home_node_args *p = params;
+		iarg[a++] = p->start; /* l_ulong */
+		iarg[a++] = p->len; /* l_ulong */
+		iarg[a++] = p->home_node; /* l_ulong */
+		iarg[a++] = p->flags; /* l_ulong */
+		*n_args = 4;
 		break;
 	}
 	/* linux_cachestat */
 	case 451: {
-		*n_args = 0;
+		struct linux_cachestat_args *p = params;
+		iarg[a++] = p->fd; /* l_uint */
+		uarg[a++] = (intptr_t)p->cstat_range; /* void * */
+		uarg[a++] = (intptr_t)p->cstat; /* void * */
+		iarg[a++] = p->flags; /* l_uint */
+		*n_args = 4;
 		break;
 	}
 	/* linux_fchmodat2 */
 	case 452: {
-		*n_args = 0;
+		struct linux_fchmodat2_args *p = params;
+		iarg[a++] = p->dfd; /* l_int */
+		uarg[a++] = (intptr_t)p->filename; /* const char * */
+		iarg[a++] = p->mode; /* l_mode_t */
+		iarg[a++] = p->flags; /* l_int */
+		*n_args = 4;
+		break;
+	}
+	/* linux_sys_futex_wake */
+	case 454: {
+		struct linux_sys_futex_wake_args *p = params;
+		uarg[a++] = (intptr_t)p->uaddr; /* void * */
+		iarg[a++] = p->mask; /* l_ulong */
+		iarg[a++] = p->nr; /* l_int */
+		iarg[a++] = p->flags; /* l_uint */
+		*n_args = 4;
+		break;
+	}
+	/* linux_sys_futex_wait */
+	case 455: {
+		struct linux_sys_futex_wait_args *p = params;
+		uarg[a++] = (intptr_t)p->uaddr; /* void * */
+		iarg[a++] = p->val; /* l_ulong */
+		iarg[a++] = p->mask; /* l_ulong */
+		iarg[a++] = p->flags; /* l_uint */
+		uarg[a++] = (intptr_t)p->timeout; /* void * */
+		iarg[a++] = p->clockid; /* clockid_t */
+		*n_args = 6;
+		break;
+	}
+	/* linux_sys_futex_requeue */
+	case 456: {
+		struct linux_sys_futex_requeue_args *p = params;
+		uarg[a++] = (intptr_t)p->waiters; /* void * */
+		iarg[a++] = p->flags; /* l_uint */
+		iarg[a++] = p->nr_wake; /* l_int */
+		iarg[a++] = p->nr_requeue; /* l_int */
+		*n_args = 4;
+		break;
+	}
+	/* linux_mseal */
+	case 462: {
+		struct linux_mseal_args *p = params;
+		iarg[a++] = p->start; /* l_ulong */
+		iarg[a++] = p->len; /* l_size_t */
+		iarg[a++] = p->flags; /* l_ulong */
+		*n_args = 3;
 		break;
 	}
 	default:
@@ -2981,6 +3168,19 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 			break;
 		};
 		break;
+	/* linux_umount */
+	case 39:
+		switch (ndx) {
+		case 0:
+			p = "userland char *";
+			break;
+		case 1:
+			p = "l_int";
+			break;
+		default:
+			break;
+		};
+		break;
 	/* linux_mount */
 	case 40:
 		switch (ndx) {
@@ -3005,6 +3205,16 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_pivot_root */
 	case 41:
+		switch (ndx) {
+		case 0:
+			p = "userland const char *";
+			break;
+		case 1:
+			p = "userland const char *";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_statfs */
 	case 43:
@@ -3174,17 +3384,17 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 			break;
 		};
 		break;
-	/* fchown */
+	/* linux_fchown */
 	case 55:
 		switch (ndx) {
 		case 0:
-			p = "int";
+			p = "l_int";
 			break;
 		case 1:
-			p = "int";
+			p = "l_uid_t";
 			break;
 		case 2:
-			p = "int";
+			p = "l_gid_t";
 			break;
 		default:
 			break;
@@ -3230,6 +3440,25 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 			break;
 		case 1:
 			p = "l_int";
+			break;
+		default:
+			break;
+		};
+		break;
+	/* linux_quotactl */
+	case 60:
+		switch (ndx) {
+		case 0:
+			p = "l_uint";
+			break;
+		case 1:
+			p = "userland const char *";
+			break;
+		case 2:
+			p = "l_int";
+			break;
+		case 3:
+			p = "userland void *";
 			break;
 		default:
 			break;
@@ -3481,9 +3710,41 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_signalfd4 */
 	case 74:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "userland l_sigset_t *";
+			break;
+		case 2:
+			p = "l_size_t";
+			break;
+		case 3:
+			p = "l_int";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_vmsplice */
 	case 75:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "userland const struct iovec *";
+			break;
+		case 2:
+			p = "l_ulong";
+			break;
+		case 3:
+			p = "l_uint";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_splice */
 	case 76:
@@ -3512,6 +3773,22 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_tee */
 	case 77:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "l_int";
+			break;
+		case 2:
+			p = "l_size_t";
+			break;
+		case 3:
+			p = "l_uint";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_readlinkat */
 	case 78:
@@ -3563,6 +3840,9 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		default:
 			break;
 		};
+		break;
+	/* sync */
+	case 81:
 		break;
 	/* fsync */
 	case 82:
@@ -3767,6 +4047,13 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_unshare */
 	case 97:
+		switch (ndx) {
+		case 0:
+			p = "l_ulong";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_sys_futex */
 	case 98:
@@ -4712,6 +4999,13 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_adjtimex */
 	case 171:
+		switch (ndx) {
+		case 0:
+			p = "userland void *";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_getpid */
 	case 172:
@@ -5311,6 +5605,22 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 			break;
 		};
 		break;
+	/* linux_readahead */
+	case 213:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "l_loff_t";
+			break;
+		case 2:
+			p = "l_size_t";
+			break;
+		default:
+			break;
+		};
+		break;
 	/* linux_brk */
 	case 214:
 		switch (ndx) {
@@ -5568,12 +5878,66 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_mbind */
 	case 235:
+		switch (ndx) {
+		case 0:
+			p = "l_ulong";
+			break;
+		case 1:
+			p = "l_ulong";
+			break;
+		case 2:
+			p = "l_ulong";
+			break;
+		case 3:
+			p = "userland const l_ulong *";
+			break;
+		case 4:
+			p = "l_ulong";
+			break;
+		case 5:
+			p = "l_uint";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_get_mempolicy */
 	case 236:
+		switch (ndx) {
+		case 0:
+			p = "userland l_int *";
+			break;
+		case 1:
+			p = "userland l_ulong *";
+			break;
+		case 2:
+			p = "l_ulong";
+			break;
+		case 3:
+			p = "l_ulong";
+			break;
+		case 4:
+			p = "l_ulong";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_set_mempolicy */
 	case 237:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "userland const l_ulong *";
+			break;
+		case 2:
+			p = "l_ulong";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_migrate_pages */
 	case 238:
@@ -5728,6 +6092,16 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_clock_adjtime */
 	case 266:
+		switch (ndx) {
+		case 0:
+			p = "clockid_t";
+			break;
+		case 1:
+			p = "userland void *";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_syncfs */
 	case 267:
@@ -6235,24 +6609,121 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_open_tree */
 	case 428:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "userland const char *";
+			break;
+		case 2:
+			p = "l_uint";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_move_mount */
 	case 429:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "userland const char *";
+			break;
+		case 2:
+			p = "l_int";
+			break;
+		case 3:
+			p = "userland const char *";
+			break;
+		case 4:
+			p = "l_uint";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_fsopen */
 	case 430:
+		switch (ndx) {
+		case 0:
+			p = "userland const char *";
+			break;
+		case 1:
+			p = "l_uint";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_fsconfig */
 	case 431:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "l_uint";
+			break;
+		case 2:
+			p = "userland const char *";
+			break;
+		case 3:
+			p = "userland const void *";
+			break;
+		case 4:
+			p = "l_int";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_fsmount */
 	case 432:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "l_uint";
+			break;
+		case 2:
+			p = "l_uint";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_fspick */
 	case 433:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "userland const char *";
+			break;
+		case 2:
+			p = "l_uint";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_pidfd_open */
 	case 434:
+		switch (ndx) {
+		case 0:
+			p = "l_pid_t";
+			break;
+		case 1:
+			p = "l_uint";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_clone3 */
 	case 435:
@@ -6285,9 +6756,38 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_openat2 */
 	case 437:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "userland const char *";
+			break;
+		case 2:
+			p = "userland void *";
+			break;
+		case 3:
+			p = "l_size_t";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_pidfd_getfd */
 	case 438:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "l_int";
+			break;
+		case 2:
+			p = "l_uint";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_faccessat2 */
 	case 439:
@@ -6310,6 +6810,25 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_process_madvise */
 	case 440:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "userland const struct iovec *";
+			break;
+		case 2:
+			p = "l_size_t";
+			break;
+		case 3:
+			p = "l_int";
+			break;
+		case 4:
+			p = "l_uint";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_epoll_pwait2 */
 	case 441:
@@ -6338,6 +6857,25 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_mount_setattr */
 	case 442:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "userland const char *";
+			break;
+		case 2:
+			p = "l_uint";
+			break;
+		case 3:
+			p = "userland void *";
+			break;
+		case 4:
+			p = "l_size_t";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_quotactl_fd */
 	case 443:
@@ -6359,15 +6897,161 @@ systrace_entry_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_futex_waitv */
 	case 449:
+		switch (ndx) {
+		case 0:
+			p = "userland void *";
+			break;
+		case 1:
+			p = "l_uint";
+			break;
+		case 2:
+			p = "l_uint";
+			break;
+		case 3:
+			p = "userland void *";
+			break;
+		case 4:
+			p = "clockid_t";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_set_mempolicy_home_node */
 	case 450:
+		switch (ndx) {
+		case 0:
+			p = "l_ulong";
+			break;
+		case 1:
+			p = "l_ulong";
+			break;
+		case 2:
+			p = "l_ulong";
+			break;
+		case 3:
+			p = "l_ulong";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_cachestat */
 	case 451:
+		switch (ndx) {
+		case 0:
+			p = "l_uint";
+			break;
+		case 1:
+			p = "userland void *";
+			break;
+		case 2:
+			p = "userland void *";
+			break;
+		case 3:
+			p = "l_uint";
+			break;
+		default:
+			break;
+		};
 		break;
 	/* linux_fchmodat2 */
 	case 452:
+		switch (ndx) {
+		case 0:
+			p = "l_int";
+			break;
+		case 1:
+			p = "userland const char *";
+			break;
+		case 2:
+			p = "l_mode_t";
+			break;
+		case 3:
+			p = "l_int";
+			break;
+		default:
+			break;
+		};
+		break;
+	/* linux_sys_futex_wake */
+	case 454:
+		switch (ndx) {
+		case 0:
+			p = "userland void *";
+			break;
+		case 1:
+			p = "l_ulong";
+			break;
+		case 2:
+			p = "l_int";
+			break;
+		case 3:
+			p = "l_uint";
+			break;
+		default:
+			break;
+		};
+		break;
+	/* linux_sys_futex_wait */
+	case 455:
+		switch (ndx) {
+		case 0:
+			p = "userland void *";
+			break;
+		case 1:
+			p = "l_ulong";
+			break;
+		case 2:
+			p = "l_ulong";
+			break;
+		case 3:
+			p = "l_uint";
+			break;
+		case 4:
+			p = "userland void *";
+			break;
+		case 5:
+			p = "clockid_t";
+			break;
+		default:
+			break;
+		};
+		break;
+	/* linux_sys_futex_requeue */
+	case 456:
+		switch (ndx) {
+		case 0:
+			p = "userland void *";
+			break;
+		case 1:
+			p = "l_uint";
+			break;
+		case 2:
+			p = "l_int";
+			break;
+		case 3:
+			p = "l_int";
+			break;
+		default:
+			break;
+		};
+		break;
+	/* linux_mseal */
+	case 462:
+		switch (ndx) {
+		case 0:
+			p = "l_ulong";
+			break;
+		case 1:
+			p = "l_size_t";
+			break;
+		case 2:
+			p = "l_ulong";
+			break;
+		default:
+			break;
+		};
 		break;
 	default:
 		break;
@@ -6547,6 +7231,11 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		if (ndx == 0 || ndx == 1)
 			p = "int";
 		break;
+	/* linux_umount */
+	case 39:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_mount */
 	case 40:
 		if (ndx == 0 || ndx == 1)
@@ -6554,6 +7243,9 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_pivot_root */
 	case 41:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_statfs */
 	case 43:
 		if (ndx == 0 || ndx == 1)
@@ -6614,7 +7306,7 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		if (ndx == 0 || ndx == 1)
 			p = "int";
 		break;
-	/* fchown */
+	/* linux_fchown */
 	case 55:
 		if (ndx == 0 || ndx == 1)
 			p = "int";
@@ -6633,6 +7325,11 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 	case 58:
 	/* linux_pipe2 */
 	case 59:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
+	/* linux_quotactl */
+	case 60:
 		if (ndx == 0 || ndx == 1)
 			p = "int";
 		break;
@@ -6703,8 +7400,14 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_signalfd4 */
 	case 74:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_vmsplice */
 	case 75:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_splice */
 	case 76:
 		if (ndx == 0 || ndx == 1)
@@ -6712,6 +7415,9 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_tee */
 	case 77:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_readlinkat */
 	case 78:
 		if (ndx == 0 || ndx == 1)
@@ -6727,6 +7433,8 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		if (ndx == 0 || ndx == 1)
 			p = "int";
 		break;
+	/* sync */
+	case 81:
 	/* fsync */
 	case 82:
 		if (ndx == 0 || ndx == 1)
@@ -6804,6 +7512,9 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_unshare */
 	case 97:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_sys_futex */
 	case 98:
 		if (ndx == 0 || ndx == 1)
@@ -7148,6 +7859,9 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_adjtimex */
 	case 171:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_getpid */
 	case 172:
 	/* linux_getppid */
@@ -7332,6 +8046,11 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		if (ndx == 0 || ndx == 1)
 			p = "int";
 		break;
+	/* linux_readahead */
+	case 213:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_brk */
 	case 214:
 		if (ndx == 0 || ndx == 1)
@@ -7421,10 +8140,19 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 	case 234:
 	/* linux_mbind */
 	case 235:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_get_mempolicy */
 	case 236:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_set_mempolicy */
 	case 237:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_migrate_pages */
 	case 238:
 	/* linux_move_pages */
@@ -7472,6 +8200,9 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_clock_adjtime */
 	case 266:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_syncfs */
 	case 267:
 		if (ndx == 0 || ndx == 1)
@@ -7619,18 +8350,39 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 	case 427:
 	/* linux_open_tree */
 	case 428:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_move_mount */
 	case 429:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_fsopen */
 	case 430:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_fsconfig */
 	case 431:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_fsmount */
 	case 432:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_fspick */
 	case 433:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_pidfd_open */
 	case 434:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_clone3 */
 	case 435:
 		if (ndx == 0 || ndx == 1)
@@ -7643,8 +8395,14 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_openat2 */
 	case 437:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_pidfd_getfd */
 	case 438:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_faccessat2 */
 	case 439:
 		if (ndx == 0 || ndx == 1)
@@ -7652,6 +8410,9 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_process_madvise */
 	case 440:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_epoll_pwait2 */
 	case 441:
 		if (ndx == 0 || ndx == 1)
@@ -7659,6 +8420,9 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 		break;
 	/* linux_mount_setattr */
 	case 442:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_quotactl_fd */
 	case 443:
 	/* linux_landlock_create_ruleset */
@@ -7673,12 +8437,44 @@ systrace_return_setargdesc(int sysnum, int ndx, char *desc, size_t descsz)
 	case 448:
 	/* linux_futex_waitv */
 	case 449:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_set_mempolicy_home_node */
 	case 450:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_cachestat */
 	case 451:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	/* linux_fchmodat2 */
 	case 452:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
+	/* linux_sys_futex_wake */
+	case 454:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
+	/* linux_sys_futex_wait */
+	case 455:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
+	/* linux_sys_futex_requeue */
+	case 456:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
+	/* linux_mseal */
+	case 462:
+		if (ndx == 0 || ndx == 1)
+			p = "int";
+		break;
 	default:
 		break;
 	};

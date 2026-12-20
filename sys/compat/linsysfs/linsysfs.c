@@ -515,6 +515,34 @@ linsysfs_cpuxonline(PFS_FILL_ARGS)
 	return (0);
 }
 
+static int
+linsysfs_cpu_topology_zero(PFS_FILL_ARGS)
+{
+	sbuf_printf(sb, "0\n");
+	return (0);
+}
+
+static int
+linsysfs_cpu_siblings(PFS_FILL_ARGS)
+{
+	sbuf_printf(sb, "0-%d\n", mp_ncpus > 0 ? mp_ncpus - 1 : 0);
+	return (0);
+}
+
+static int
+linsysfs_thp_enabled(PFS_FILL_ARGS)
+{
+	sbuf_printf(sb, "always [madvise] never\n");
+	return (0);
+}
+
+static int
+linsysfs_thp_defrag(PFS_FILL_ARGS)
+{
+	sbuf_printf(sb, "always defer defer+madvise [madvise] never\n");
+	return (0);
+}
+
 static void
 linsysfs_listcpus(struct pfs_node *dir)
 {
@@ -538,6 +566,18 @@ linsysfs_listcpus(struct pfs_node *dir)
 
 		pfs_create_file(cpu, NULL, "online", &linsysfs_cpuxonline, NULL,
 		    NULL, NULL, PFS_RD);
+		{
+			struct pfs_node *topo;
+			pfs_create_dir(cpu, &topo, "topology", NULL, NULL, NULL, 0);
+			pfs_create_file(topo, NULL, "core_id",
+			    &linsysfs_cpu_topology_zero, NULL, NULL, NULL, PFS_RD);
+			pfs_create_file(topo, NULL, "physical_package_id",
+			    &linsysfs_cpu_topology_zero, NULL, NULL, NULL, PFS_RD);
+			pfs_create_file(topo, NULL, "thread_siblings_list",
+			    &linsysfs_cpu_topology_zero, NULL, NULL, NULL, PFS_RD);
+			pfs_create_file(topo, NULL, "core_siblings_list",
+			    &linsysfs_cpu_siblings, NULL, NULL, NULL, PFS_RD);
+		}
 	}
 	free(name, M_TEMP);
 }
@@ -610,10 +650,26 @@ linsysfs_init(PFS_INIT_ARGS)
 
 	linsysfs_listcpus(cpu);
 
+	/* /sys/fs/cgroup */
+	{
+		struct pfs_node *fsdir;
+		pfs_create_dir(root, &fsdir, "fs", NULL, NULL, NULL, 0);
+		pfs_create_dir(fsdir, NULL, "cgroup", NULL, NULL, NULL, 0);
+	}
+
 	/* /sys/kernel */
 	pfs_create_dir(root, &kernel, "kernel", NULL, NULL, NULL, 0);
 	/* /sys/kernel/debug, mountpoint for lindebugfs. */
 	pfs_create_dir(kernel, NULL, "debug", NULL, NULL, NULL, 0);
+	{
+		struct pfs_node *mmdir, *thp;
+		pfs_create_dir(kernel, &mmdir, "mm", NULL, NULL, NULL, 0);
+		pfs_create_dir(mmdir, &thp, "transparent_hugepage", NULL, NULL, NULL, 0);
+		pfs_create_file(thp, NULL, "enabled", &linsysfs_thp_enabled, NULL,
+		    NULL, NULL, PFS_RD);
+		pfs_create_file(thp, NULL, "defrag", &linsysfs_thp_defrag, NULL,
+		    NULL, NULL, PFS_RD);
+	}
 
 	linsysfs_net_init();
 

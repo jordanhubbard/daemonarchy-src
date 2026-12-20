@@ -57,16 +57,16 @@ UNIMPLEMENTED(security);
 UNIMPLEMENTED(vserver);
 
 DUMMY(vhangup);
-DUMMY(pivot_root);
-DUMMY(adjtimex);
+/* implemented: pivot_root */
+/* implemented: adjtimex */
 DUMMY(swapoff);
 DUMMY(init_module);
 DUMMY(delete_module);
 DUMMY(lookup_dcookie);
 DUMMY(remap_file_pages);
-DUMMY(mbind);
-DUMMY(get_mempolicy);
-DUMMY(set_mempolicy);
+/* implemented: mbind */
+/* implemented: get_mempolicy */
+/* implemented: set_mempolicy */
 DUMMY(kexec_load);
 /* Linux 2.6.11: */
 DUMMY(add_key);
@@ -74,64 +74,64 @@ DUMMY(request_key);
 DUMMY(keyctl);
 /* Linux 2.6.16: */
 DUMMY(migrate_pages);
-DUMMY(unshare);
+/* implemented: unshare */
 /* Linux 2.6.17: */
-DUMMY(tee);
-DUMMY(vmsplice);
+/* implemented: tee */
+/* implemented: vmsplice */
 /* Linux 2.6.18: */
 DUMMY(move_pages);
 /* Linux 2.6.27: */
-DUMMY(signalfd4);
+/* implemented: signalfd4 */
 /* Linux 2.6.31: */
 DUMMY(perf_event_open);
 /* Linux 2.6.36: */
 DUMMY(fanotify_init);
 DUMMY(fanotify_mark);
 /* Linux 2.6.39: */
-DUMMY(clock_adjtime);
+/* implemented: clock_adjtime */
 /* Linux 3.0: */
-DUMMY(setns);
+/* implemented: setns */
 /* Linux 3.2: */
-DUMMY(process_vm_readv);
-DUMMY(process_vm_writev);
+/* implemented: process_vm_readv */
+/* implemented: process_vm_writev */
 /* Linux 3.8: */
 DUMMY(finit_module);
-DUMMY(sched_setattr);
+/* implemented: sched_setattr */
 /* Linux 3.18: */
 DUMMY(bpf);
 /* Linux 3.19: */
-DUMMY(execveat);
+/* implemented: execveat */
 /* Linux 4.2: */
 DUMMY(userfaultfd);
 /* Linux 4.4: */
-DUMMY(mlock2);
+/* implemented: mlock2 */
 /* Linux 4.6: */
-DUMMY(preadv2);
-DUMMY(pwritev2);
+/* implemented: preadv2 */
+/* implemented: pwritev2 */
 /* Linux 4.8: */
 /* Linux 4.18: */
 DUMMY(io_pgetevents);
 /* Linux 5.1: */
-DUMMY(pidfd_send_signal);
+/* implemented: pidfd_send_signal */
 DUMMY(io_uring_setup);
 DUMMY(io_uring_enter);
 DUMMY(io_uring_register);
 /* Linux 5.2: */
-DUMMY(open_tree);
-DUMMY(move_mount);
-DUMMY(fsopen);
-DUMMY(fsconfig);
-DUMMY(fsmount);
-DUMMY(fspick);
+/* implemented: open_tree */
+/* implemented: move_mount */
+/* implemented: fsopen */
+/* implemented: fsconfig */
+/* implemented: fsmount */
+/* implemented: fspick */
 /* Linux 5.3: */
-DUMMY(pidfd_open);
+/* implemented: pidfd_open */
 /* Linux 5.6: */
-DUMMY(openat2);
-DUMMY(pidfd_getfd);
+/* implemented: openat2 */
+/* implemented: pidfd_getfd */
 /* Linux 5.10: */
-DUMMY(process_madvise);
+/* implemented: process_madvise */
 /* Linux 5.12: */
-DUMMY(mount_setattr);
+/* implemented: mount_setattr */
 /* Linux 5.13: */
 DUMMY(landlock_create_ruleset);
 DUMMY(landlock_add_rule);
@@ -142,9 +142,9 @@ DUMMY(quotactl_fd);
 /* Linux 5.15: */
 DUMMY(process_mrelease);
 /* Linux 5.16: */
-DUMMY(futex_waitv);
-DUMMY(set_mempolicy_home_node);
+/* implemented: futex_waitv */
+/* implemented: set_mempolicy_home_node */
 /* Linux 6.5: */
-DUMMY(cachestat);
+/* implemented: cachestat */
 /* Linux 6.6: */
-DUMMY(fchmodat2);
+/* implemented: fchmodat2 */

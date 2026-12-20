@@ -1070,3 +1070,151 @@ release_futexes(struct thread *td, struct linux_emuldata *em)
 		    LINUX_HANDLE_DEATH_PENDING);
 	}
 }
+
+
+/*
+ * Daemonarchy Linux 6.12 Batch 2 futex syscalls:
+ *   linux_futex_waitv (Linux 5.16+),
+ *   linux_futex_wake / linux_futex_wait / linux_futex_requeue (Linux 6.7+ FUTEX2)
+ */
+#define	LINUX_FUTEX_WAITV_MAX	128
+#define	LINUX_FUTEX2_SIZE_U32	0x02
+#define	LINUX_FUTEX2_SIZE_MASK	0x03
+#define	LINUX_FUTEX2_PRIVATE	0x80
+
+struct linux_futex_waitv {
+	uint64_t	val;
+	uint64_t	uaddr;
+	uint32_t	flags;
+	uint32_t	__reserved;
+};
+
+int
+linux_futex_waitv(struct thread *td, struct linux_futex_waitv_args *args)
+{
+	struct linux_futex_waitv *waiters;
+	struct timespec lts;
+	sbintime_t deadline = 0, now;
+	uint32_t cur, i;
+	int error;
+
+	if (args->flags != 0 || args->nr_futexes == 0 ||
+	    args->nr_futexes > LINUX_FUTEX_WAITV_MAX || args->waiters == NULL)
+		return (EINVAL);
+
+	if (args->timeout != NULL) {
+		error = copyin(args->timeout, &lts, sizeof(lts));
+		if (error != 0)
+			return (error);
+		if (lts.tv_sec < 0 || lts.tv_nsec < 0 ||
+		    lts.tv_nsec >= 1000000000L)
+			return (EINVAL);
+		deadline = tstosbt(lts);
+	}
+
+	waiters = malloc(args->nr_futexes * sizeof(*waiters), M_LINUX,
+	    M_WAITOK);
+	error = copyin(args->waiters, waiters,
+	    args->nr_futexes * sizeof(*waiters));
+	if (error != 0) {
+		free(waiters, M_LINUX);
+		return (error);
+	}
+
+	for (i = 0; i < args->nr_futexes; i++) {
+		if (waiters[i].__reserved != 0 ||
+		    (waiters[i].flags & LINUX_FUTEX2_SIZE_MASK) !=
+		    LINUX_FUTEX2_SIZE_U32 ||
+		    (waiters[i].uaddr & 3) != 0) {
+			free(waiters, M_LINUX);
+			return (EINVAL);
+		}
+	}
+
+	for (;;) {
+		for (i = 0; i < args->nr_futexes; i++) {
+			if (fueword32((void *)(uintptr_t)waiters[i].uaddr,
+			    &cur) != 0) {
+				free(waiters, M_LINUX);
+				return (EFAULT);
+			}
+			if (cur != (uint32_t)waiters[i].val) {
+				free(waiters, M_LINUX);
+				return (EAGAIN);
+			}
+		}
+		if (args->timeout != NULL) {
+			now = sbinuptime();
+			if (now >= deadline) {
+				free(waiters, M_LINUX);
+				return (ETIMEDOUT);
+			}
+		}
+		error = pause_sbt("lfwaitv", SBT_1MS, 0, C_CATCH);
+		if (error == EINTR || error == ERESTART) {
+			free(waiters, M_LINUX);
+			return (EINTR);
+		}
+	}
+}
+
+int
+linux_sys_futex_wake(struct thread *td, struct linux_sys_futex_wake_args *args)
+{
+	struct linux_sys_futex_args fa;
+
+	if ((args->flags & LINUX_FUTEX2_SIZE_MASK) != LINUX_FUTEX2_SIZE_U32 ||
+	    args->uaddr == NULL || ((uintptr_t)args->uaddr & 3) != 0)
+		return (EINVAL);
+	memset(&fa, 0, sizeof(fa));
+	fa.uaddr = args->uaddr;
+	fa.op = LINUX_FUTEX_WAKE_BITSET |
+	    ((args->flags & LINUX_FUTEX2_PRIVATE) != 0 ?
+	    LINUX_FUTEX_PRIVATE_FLAG : 0);
+	fa.val = args->nr;
+	fa.val3 = (uint32_t)args->mask;
+	return (linux_sys_futex(td, &fa));
+}
+
+int
+linux_sys_futex_wait(struct thread *td, struct linux_sys_futex_wait_args *args)
+{
+	struct linux_sys_futex_args fa;
+
+	if ((args->flags & LINUX_FUTEX2_SIZE_MASK) != LINUX_FUTEX2_SIZE_U32 ||
+	    args->uaddr == NULL || ((uintptr_t)args->uaddr & 3) != 0)
+		return (EINVAL);
+	memset(&fa, 0, sizeof(fa));
+	fa.uaddr = args->uaddr;
+	fa.op = LINUX_FUTEX_WAIT_BITSET |
+	    ((args->flags & LINUX_FUTEX2_PRIVATE) != 0 ?
+	    LINUX_FUTEX_PRIVATE_FLAG : 0);
+	fa.val = (uint32_t)args->val;
+	fa.timeout = args->timeout;
+	fa.val3 = (uint32_t)args->mask;
+	return (linux_sys_futex(td, &fa));
+}
+
+int
+linux_sys_futex_requeue(struct thread *td, struct linux_sys_futex_requeue_args *args)
+{
+	struct linux_futex_waitv pair[2];
+	struct linux_sys_futex_args fa;
+	int error;
+
+	if (args->flags != 0 || args->waiters == NULL)
+		return (EINVAL);
+	error = copyin(args->waiters, pair, sizeof(pair));
+	if (error != 0)
+		return (error);
+	memset(&fa, 0, sizeof(fa));
+	fa.uaddr = (uint32_t *)(uintptr_t)pair[0].uaddr;
+	fa.op = LINUX_FUTEX_CMP_REQUEUE |
+	    ((pair[0].flags & LINUX_FUTEX2_PRIVATE) != 0 ?
+	    LINUX_FUTEX_PRIVATE_FLAG : 0);
+	fa.val = args->nr_wake;
+	fa.timeout = (void *)(uintptr_t)args->nr_requeue;
+	fa.uaddr2 = (uint32_t *)(uintptr_t)pair[1].uaddr;
+	fa.val3 = (uint32_t)pair[0].val;
+	return (linux_sys_futex(td, &fa));
+}

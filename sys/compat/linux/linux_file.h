@@ -61,11 +61,28 @@
 #define	LINUX_MS_NODEV		0x0004
 #define	LINUX_MS_NOEXEC		0x0008
 #define	LINUX_MS_REMOUNT	0x0020
+#define	LINUX_MS_BIND		0x1000
+#define	LINUX_MS_MOVE		0x2000
+#define	LINUX_MS_REC		0x4000
+#define	LINUX_MS_UNBINDABLE	(1UL << 17)
+#define	LINUX_MS_PRIVATE	(1UL << 18)
+#define	LINUX_MS_SLAVE		(1UL << 19)
+#define	LINUX_MS_SHARED		(1UL << 20)
+#define	LINUX_MS_PROPAGATION	(LINUX_MS_SHARED | LINUX_MS_PRIVATE | LINUX_MS_SLAVE | LINUX_MS_UNBINDABLE)
 
 /*
  * umount2 flags
  */
 #define	LINUX_MNT_FORCE		0x0001
+#define	LINUX_MNT_DETACH	0x0002
+#define	LINUX_MNT_EXPIRE	0x0004
+#define	LINUX_UMOUNT_NOFOLLOW	0x0008
+
+struct l_open_how {
+	uint64_t	flags;
+	uint64_t	mode;
+	uint64_t	resolve;
+};
 
 /*
  * common open/fcntl flags
@@ -239,5 +256,8 @@ int	linux_common_openflags(int);
  * #define	LINUX_CLOSE_RANGE_UNSHARE	(1U << 1)
  */
 #define	LINUX_CLOSE_RANGE_CLOEXEC	(1U << 2)
+
+bool linux_detect_procfd_reopen(struct thread *td, int dirfd,
+    const char *upath, enum uio_seg seg, int *target_fd);
 
 #endif	/* !_LINUX_FILE_H_ */

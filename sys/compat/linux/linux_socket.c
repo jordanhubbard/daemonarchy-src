@@ -1386,6 +1386,42 @@ linux_recvfrom(struct thread *td, struct linux_recvfrom_args *args)
 	msg.msg_control = 0;
 	msg.msg_flags = linux_to_bsd_msg_flags(args->flags);
 
+	if (args->len == 0 &&
+	    (args->flags & (LINUX_MSG_PEEK | LINUX_MSG_TRUNC)) ==
+	    (LINUX_MSG_PEEK | LINUX_MSG_TRUNC)) {
+		struct file *fp;
+		struct socket *so;
+		struct uio auio;
+		struct iovec kiov;
+		char *kbuf;
+		int rflags = MSG_PEEK;
+
+		if ((args->flags & LINUX_MSG_DONTWAIT) != 0)
+			rflags |= MSG_DONTWAIT;
+		error = getsock(td, args->s, &cap_recv_rights, &fp);
+		if (error != 0)
+			goto out;
+		so = fp->f_data;
+		if ((fp->f_flag & FNONBLOCK) != 0)
+			rflags |= MSG_NBIO;
+		kbuf = malloc(65536, M_TEMP, M_WAITOK);
+		kiov.iov_base = kbuf;
+		kiov.iov_len = 65536;
+		auio.uio_iov = &kiov;
+		auio.uio_iovcnt = 1;
+		auio.uio_offset = 0;
+		auio.uio_resid = 65536;
+		auio.uio_segflg = UIO_SYSSPACE;
+		auio.uio_rw = UIO_READ;
+		auio.uio_td = td;
+		error = soreceive(so, NULL, &auio, NULL, NULL, &rflags);
+		if (error == 0)
+			td->td_retval[0] = 65536 - auio.uio_resid;
+		free(kbuf, M_TEMP);
+		fdrop(fp, td);
+		goto out;
+	}
+
 	error = kern_recvit(td, args->s, &msg, UIO_SYSSPACE, NULL);
 	if (error != 0)
 		goto out;

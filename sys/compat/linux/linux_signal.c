@@ -33,6 +33,7 @@
 #include <sys/lock.h>
 #include <sys/mutex.h>
 #include <sys/proc.h>
+#include <sys/ptrace.h>
 #include <sys/signalvar.h>
 #include <sys/sx.h>
 #include <sys/syscallsubr.h>
@@ -559,8 +560,21 @@ linux_kill(struct thread *td, struct linux_kill_args *args)
 
 	if (args->pid > PID_MAX)
 		return (linux_psignal(td, args->pid, sig));
-	else
-		return (kern_kill(td, args->pid, sig));
+	else {
+		int error = kern_kill(td, args->pid, sig);
+		if (error == 0 && sig == SIGKILL && args->pid > 0) {
+			struct proc *p = pfind(args->pid);
+			if (p != NULL) {
+				if ((p->p_flag & P_TRACED) != 0) {
+					p->p_flag |= P_WKILLED;
+					if ((p->p_flag & P_STOPPED_TRACE) != 0)
+						ptrace_unsuspend(p);
+				}
+				PROC_UNLOCK(p);
+			}
+		}
+		return (error);
+	}
 }
 
 int

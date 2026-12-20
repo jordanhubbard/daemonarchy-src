@@ -221,6 +221,27 @@ linsysfs_if_visible(PFS_VIS_ARGS)
 	return (visible);
 }
 
+
+static int
+linsysfs_if_operstate(PFS_FILL_ARGS)
+{
+	struct epoch_tracker et;
+	if_t ifp;
+
+	CURVNET_SET(TD_TO_VNET(td));
+	NET_EPOCH_ENTER(et);
+	ifp = ifname_linux_to_ifp(pn->pn_parent->pn_name);
+	if (ifp != NULL) {
+		sbuf_printf(sb, "%s\n",
+		    (if_getflags(ifp) & IFF_UP) != 0 ? "up" : "down");
+	} else {
+		sbuf_printf(sb, "unknown\n");
+	}
+	NET_EPOCH_EXIT(et);
+	CURVNET_RESTORE();
+	return (0);
+}
+
 static int
 linsysfs_net_addif(if_t ifp, void *arg)
 {
@@ -252,6 +273,8 @@ linsysfs_net_addif(if_t ifp, void *arg)
 		pfs_create_file(nic, NULL, "tx_queue_len", &linsysfs_if_txq_len,
 		    NULL, NULL, NULL, PFS_RD);
 		pfs_create_file(nic, NULL, "type", &linsysfs_if_type, NULL,
+		    NULL, NULL, PFS_RD);
+		pfs_create_file(nic, NULL, "operstate", &linsysfs_if_operstate, NULL,
 		    NULL, NULL, PFS_RD);
 	}
 	/*

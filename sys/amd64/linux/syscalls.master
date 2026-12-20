@@ -642,11 +642,11 @@
 		    l_gid_t gid
 		);
 	}
-93	AUE_FCHOWN	NOPROTO {
-		int fchown(
-		    int fd,
-		    int uid,
-		    int gid
+93	AUE_FCHOWN	STD {
+		int linux_fchown(
+		    l_int fd,
+		    l_uid_t uid,
+		    l_gid_t gid
 		);
 	}
 94	AUE_LCHOWN	STD {
@@ -982,7 +982,10 @@
 		int linux_modify_ldt(void);
 	}
 155	AUE_PIVOT_ROOT	STD {
-		int linux_pivot_root(void);
+		int linux_pivot_root(
+		    const char *new_root,
+		    const char *put_old
+		);
 	}
 156	AUE_SYSCTL	STD {
 		int linux_sysctl(
@@ -1005,7 +1008,9 @@
 		);
 	}
 159	AUE_ADJTIME	STD {
-		int linux_adjtimex(void);
+		int linux_adjtimex(
+		    void *txc
+		);
 	}
 160	AUE_SETRLIMIT	STD {
 		int linux_setrlimit(
@@ -1093,7 +1098,12 @@
 177	AUE_NULL	UNIMPL	get_kernel_syms
 178	AUE_NULL	UNIMPL	query_module
 179	AUE_QUOTACTL	STD {
-		int linux_quotactl(void);
+		int linux_quotactl(
+		    l_uint cmd,
+		    const char *special,
+		    l_int id,
+		    void *addr
+		);
 	}
 180	AUE_NULL	UNIMPL	nfsservctl
 181	AUE_GETPMSG	UNIMPL	getpmsg
@@ -1105,7 +1115,11 @@
 		int linux_gettid(void);
 	}
 187	AUE_NULL	STD {
-		int linux_readahead(void);
+		int linux_readahead(
+		    l_int fd,
+		    l_loff_t offset,
+		    l_size_t count
+		);
 	}
 188	AUE_NULL	STD {
 		int linux_setxattr(
@@ -1386,13 +1400,30 @@
 	}
 236	AUE_NULL	UNIMPL	vserver
 237	AUE_NULL	STD {
-		int linux_mbind(void);
+		int linux_mbind(
+		    l_ulong start,
+		    l_ulong len,
+		    l_ulong mode,
+		    const l_ulong *nodemask,
+		    l_ulong maxnode,
+		    l_uint flags
+		);
 	}
 238	AUE_NULL	STD {
-		int linux_set_mempolicy(void);
+		int linux_set_mempolicy(
+		    l_int mode,
+		    const l_ulong *nmask,
+		    l_ulong maxnode
+		);
 	}
 239	AUE_NULL	STD {
-		int linux_get_mempolicy(void);
+		int linux_get_mempolicy(
+		    l_int *policy,
+		    l_ulong *nmask,
+		    l_ulong maxnode,
+		    l_ulong addr,
+		    l_ulong flags
+		);
 	}
 240	AUE_NULL	STD {
 		int linux_mq_open(
@@ -1611,7 +1642,9 @@
 		);
 	}
 272	AUE_NULL	STD {
-		int linux_unshare(void);
+		int linux_unshare(
+		    l_int flags
+		);
 	}
 273	AUE_NULL	STD {
 		int linux_set_robust_list(
@@ -1637,7 +1670,12 @@
 		);
 	}
 276	AUE_NULL	STD {
-		int linux_tee(void);
+		int linux_tee(
+		    l_int fdin,
+		    l_int fdout,
+		    l_size_t len,
+		    l_uint flags
+		);
 	}
 277	AUE_NULL	STD {
 		int linux_sync_file_range(
@@ -1648,7 +1686,12 @@
 		);
 	}
 278	AUE_NULL	STD {
-		int linux_vmsplice(void);
+		int linux_vmsplice(
+		    l_int fd,
+		    const struct iovec *iov,
+		    l_ulong nr_segs,
+		    l_uint flags
+		);
 	}
 279	AUE_NULL	STD {
 		int linux_move_pages(void);
@@ -1717,7 +1760,12 @@
 	}
 ; Linux 2.6.27:
 289	AUE_NULL	STD {
-		int linux_signalfd4(void);
+		int linux_signalfd4(
+		    l_int fd,
+		    l_sigset_t *mask,
+		    l_size_t sizemask,
+		    l_int flags
+		);
 	}
 290	AUE_NULL	STD {
 		int linux_eventfd2(
@@ -1823,7 +1871,10 @@
 		);
 	}
 305	AUE_NULL	STD {
-		int linux_clock_adjtime(void);
+		int linux_clock_adjtime(
+		    clockid_t which,
+		    void *txc
+		);
 	}
 306	AUE_SYNC	STD {
 		int linux_syncfs(
@@ -2083,26 +2134,56 @@
 	}
 ; Linux 5.2:
 428    AUE_NULL		STD {
-		int linux_open_tree(void);
+		int linux_open_tree(
+		    l_int dfd,
+		    const char *filename,
+		    l_uint flags
+		);
 	}
 429    AUE_NULL		STD {
-		int linux_move_mount(void);
+		int linux_move_mount(
+		    l_int from_dfd,
+		    const char *from_pathname,
+		    l_int to_dfd,
+		    const char *to_pathname,
+		    l_uint flags
+		);
 	}
 430    AUE_NULL		STD {
-		int linux_fsopen(void);
+		int linux_fsopen(
+		    const char *fs_name,
+		    l_uint flags
+		);
 	}
 431    AUE_NULL		STD {
-		int linux_fsconfig(void);
+		int linux_fsconfig(
+		    l_int fd,
+		    l_uint cmd,
+		    const char *key,
+		    const void *value,
+		    l_int aux
+		);
 	}
 432    AUE_NULL		STD {
-		int linux_fsmount(void);
+		int linux_fsmount(
+		    l_int fs_fd,
+		    l_uint flags,
+		    l_uint attr_flags
+		);
 	}
 433    AUE_NULL		STD {
-		int linux_fspick(void);
+		int linux_fspick(
+		    l_int dfd,
+		    const char *path,
+		    l_uint flags
+		);
 	}
 ; Linux 5.3:
 434    AUE_NULL		STD {
-		int linux_pidfd_open(void);
+		int linux_pidfd_open(
+		    l_pid_t pid,
+		    l_uint flags
+		);
 	}
 435    AUE_NULL		STD {
 		int linux_clone3(
@@ -2120,10 +2201,19 @@
 	}
 ; Linux 5.6:
 437    AUE_NULL		STD {
-		int linux_openat2(void);
+		int linux_openat2(
+		    l_int dfd,
+		    const char *filename,
+		    void *how,
+		    l_size_t size
+		);
 	}
 438    AUE_NULL		STD {
-		int linux_pidfd_getfd(void);
+		int linux_pidfd_getfd(
+		    l_int pidfd,
+		    l_int targetfd,
+		    l_uint flags
+		);
 	}
 ; Linux 5.8:
 439    AUE_NULL		STD {
@@ -2136,7 +2226,13 @@
 	}
 ; Linux 5.10:
 440    AUE_NULL		STD {
-		int linux_process_madvise(void);
+		int linux_process_madvise(
+		    l_int pidfd,
+		    const struct iovec *vec,
+		    l_size_t vlen,
+		    l_int behavior,
+		    l_uint flags
+		);
 	}
 ; Linux 5.11:
 441    AUE_NULL		STD {
@@ -2151,7 +2247,13 @@
 	}
 ; Linux 5.12:
 442    AUE_NULL		STD {
-		int linux_mount_setattr(void);
+		int linux_mount_setattr(
+		    l_int dfd,
+		    const char *path,
+		    l_uint flags,
+		    void *uattr,
+		    l_size_t usize
+		);
 	}
 ; Linux 5.14:
 443	AUE_NULL		STD {
@@ -2177,22 +2279,85 @@
 	}
 ; Linux 5.16:
 449	AUE_NULL		STD {
-		int linux_futex_waitv(void);
+		int linux_futex_waitv(
+		    void *waiters,
+		    l_uint nr_futexes,
+		    l_uint flags,
+		    void *timeout,
+		    clockid_t clockid
+		);
 	}
 ; Linux 5.17:
 450	AUE_NULL		STD {
-		int linux_set_mempolicy_home_node(void);
+		int linux_set_mempolicy_home_node(
+		    l_ulong start,
+		    l_ulong len,
+		    l_ulong home_node,
+		    l_ulong flags
+		);
 	}
 ; Linux 6.5:
 451	AUE_NULL		STD {
-		int linux_cachestat(void);
+		int linux_cachestat(
+		    l_uint fd,
+		    void *cstat_range,
+		    void *cstat,
+		    l_uint flags
+		);
 	}
 ; Linux 6.6:
 452	AUE_NULL		STD {
-		int linux_fchmodat2(void);
+		int linux_fchmodat2(
+		    l_int dfd,
+		    const char *filename,
+		    l_mode_t mode,
+		    l_int flags
+		);
 	}
 453	AUE_NULL		STD {
 		int linux_map_shadow_stack(void);
+	}
+
+; Linux 6.7:
+454	AUE_NULL		STD {
+		int linux_sys_futex_wake(
+		    void *uaddr,
+		    l_ulong mask,
+		    l_int nr,
+		    l_uint flags
+		);
+	}
+455	AUE_NULL		STD {
+		int linux_sys_futex_wait(
+		    void *uaddr,
+		    l_ulong val,
+		    l_ulong mask,
+		    l_uint flags,
+		    void *timeout,
+		    clockid_t clockid
+		);
+	}
+456	AUE_NULL		STD {
+		int linux_sys_futex_requeue(
+		    void *waiters,
+		    l_uint flags,
+		    l_int nr_wake,
+		    l_int nr_requeue
+		);
+	}
+; Linux 6.8:
+457	AUE_NULL		UNIMPL	statmount
+458	AUE_NULL		UNIMPL	listmount
+459	AUE_NULL		UNIMPL	lsm_get_self_attr
+460	AUE_NULL		UNIMPL	lsm_set_self_attr
+461	AUE_NULL		UNIMPL	lsm_list_modules
+; Linux 6.10:
+462	AUE_NULL		STD {
+		int linux_mseal(
+		    l_ulong start,
+		    l_size_t len,
+		    l_ulong flags
+		);
 	}
 
 ; vim: syntax=off

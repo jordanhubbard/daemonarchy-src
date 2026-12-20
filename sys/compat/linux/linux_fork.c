@@ -38,6 +38,9 @@
 #include <sys/pmckern.h>
 #endif
 #include <sys/proc.h>
+#include <sys/vnode.h>
+#include <sys/file.h>
+#include <sys/capsicum.h>
 #include <sys/ptrace.h>
 #include <sys/racct.h>
 #include <sys/sched.h>
@@ -423,10 +426,7 @@ linux_clone3_args_valid(struct l_user_clone_args *uca)
 		LINUX_RATELIMIT_MSG("unsupported clone3 option CLONE_NEWTIME");
 		return (ENOSYS);
 	}
-	if ((uca->flags & LINUX_CLONE_INTO_CGROUP) != 0) {
-		LINUX_RATELIMIT_MSG("unsupported clone3 option CLONE_INTO_CGROUP");
-		return (ENOSYS);
-	}
+	/* CLONE_INTO_CGROUP fd is validated in linux_clone3(). */
 	if (uca->set_tid != 0 || uca->set_tid_size != 0) {
 		LINUX_RATELIMIT_MSG("unsupported clone3 set_tid");
 		return (ENOSYS);
@@ -461,6 +461,23 @@ linux_clone3(struct thread *td, struct linux_clone3_args *args)
 	error = linux_clone3_args_valid(uca);
 	if (error != 0)
 		goto out;
+	if ((uca->flags & LINUX_CLONE_INTO_CGROUP) != 0) {
+		struct file *cgfp;
+		if (uca->cgroup > INT_MAX) {
+			error = EBADF;
+			goto out;
+		}
+		error = fget(td, (int)uca->cgroup, &cap_no_rights, &cgfp);
+		if (error != 0)
+			goto out;
+		if (cgfp->f_type != DTYPE_VNODE || cgfp->f_vnode == NULL ||
+		    cgfp->f_vnode->v_type != VDIR) {
+			fdrop(cgfp, td);
+			error = ENOTDIR;
+			goto out;
+		}
+		fdrop(cgfp, td);
+	}
 	ca = malloc(sizeof(*ca), M_LINUX, M_WAITOK | M_ZERO);
 	ca->flags = uca->flags;
 	ca->child_tid = PTRIN(uca->child_tid);

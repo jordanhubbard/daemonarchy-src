@@ -167,10 +167,44 @@ rtnl_from_linux(struct nlmsghdr *hdr, struct nl_pstate *npt)
 		return (rtnl_neigh_from_linux(hdr, npt));
 	case NL_RTM_GETADDR:
 		return (rtnl_ifaddr_from_linux(hdr, npt));
-	/* Silence warning for the messages where no translation is required */
 	case NL_RTM_NEWLINK:
 	case NL_RTM_DELLINK:
 	case NL_RTM_GETLINK:
+		if (hdr->nlmsg_len >= sizeof(struct nlmsghdr) +
+		    sizeof(struct ifinfomsg)) {
+			struct ifinfomsg *ifi = (struct ifinfomsg *)(hdr + 1);
+			int attrs_len = hdr->nlmsg_len -
+			    sizeof(struct nlmsghdr) -
+			    NETLINK_ALIGN(sizeof(struct ifinfomsg));
+			struct nlattr *nla_head = (struct nlattr *)
+			    ((char *)(hdr + 1) +
+			    NETLINK_ALIGN(sizeof(struct ifinfomsg)));
+			struct nlattr *nla;
+			bool has_ifname = false;
+
+			NLA_FOREACH(nla, nla_head, attrs_len) {
+				if (nla->nla_len < sizeof(struct nlattr))
+					break;
+				if (nla->nla_type == IFLA_IFNAME) {
+					char *name = (char *)(nla + 1);
+					has_ifname = true;
+					if (nla->nla_len == sizeof(*nla) + 3 &&
+					    strcmp(name, "lo") == 0) {
+						memcpy(name, "lo0", 4);
+						nla->nla_len = sizeof(*nla) + 4;
+					}
+				}
+			}
+			if (hdr->nlmsg_type == NL_RTM_NEWLINK &&
+			    ifi->ifi_index == 0 && !has_ifname &&
+			    (ifi->ifi_change & IFF_UP) != 0) {
+				if_t lo_ifp = ifunit_ref("lo0");
+				if (lo_ifp != NULL) {
+					ifi->ifi_index = if_getindex(lo_ifp);
+					if_rele(lo_ifp);
+				}
+			}
+		}
 		break;
 	default:
 		RT_LOG(LOG_DEBUG, "Passing message type %d untranslated",
