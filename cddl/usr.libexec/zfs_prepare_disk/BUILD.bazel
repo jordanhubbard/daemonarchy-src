@@ -1,0 +1,17 @@
+# cddl/usr.libexec/zfs_prepare_disk/Makefile, read by hand: SCRIPTS=zfs_prepare_disk (sys/contrib/openzfs/scripts, SCRIPTSDIR=/usr/libexec/zfs),
+# MAN=zfs_prepare_disk.8 made from man/man8/zfs_prepare_disk.8.in with `sed -e 's|@zfsexecdir@|${LIBEXECDIR}/zfs|g'` (MAN_SUB).
+# The script has no build step; the filegroup carries it.
+
+filegroup(
+    name = "zfs_prepare_disk",
+    srcs = ["//sys/contrib/openzfs:scripts/zfs_prepare_disk"],
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "zfs_prepare_disk.8",
+    srcs = ["//sys/contrib/openzfs:man/man8/zfs_prepare_disk.8.in"],
+    outs = ["zfs_prepare_disk.8"],
+    cmd = "sed -e 's|@zfsexecdir@|/usr/libexec/zfs|g' $(location //sys/contrib/openzfs:man/man8/zfs_prepare_disk.8.in) > $@",
+    visibility = ["//visibility:public"],
+)

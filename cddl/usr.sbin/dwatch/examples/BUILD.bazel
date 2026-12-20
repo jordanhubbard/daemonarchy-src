@@ -1,0 +1,10 @@
+# cddl/usr.sbin/dwatch/examples/Makefile, read by hand: FILES=profile_template, FILESDIR=${SHAREDIR}/examples/dwatch (only with MK_EXAMPLES != no). No build step.
+
+filegroup(
+    name = "examples",
+    srcs = ["profile_template"],
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files(["profile_template"])

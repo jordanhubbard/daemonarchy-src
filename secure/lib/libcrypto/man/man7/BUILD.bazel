@@ -1,0 +1,11 @@
+# secure/lib/libcrypto/man/man7/Makefile, read by hand: MAN+= the section 7 pages of OpenSSL's doc/man tree as FreeBSD formats them (157 here) and 3 MLINKS. The Makefile is included by
+# secure/lib/libcrypto/Makefile.man (.PATH the directory); install is gzip'd into /usr/share/man/man7. The pages are source files (no build step).
+
+filegroup(
+    name = "man",
+    srcs = glob(["*.7"]),
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files(glob(["*.7"]))

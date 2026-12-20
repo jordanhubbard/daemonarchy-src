@@ -1,0 +1,11 @@
+# secure/caroot/trusted/Makefile, read by hand: BINDIR=/usr/share/certs/trusted, FILES = every *.pem of the directory (the Makefile globs them with `echo *.pem`,
+# so the filegroup does too: a certificate added by `make updatecerts` is picked up), 118 at this snapshot. No build step.
+
+filegroup(
+    name = "certs",
+    srcs = glob(["*.pem"]),
+    visibility = ["//visibility:public"],
+)
+
+# nix: source files installed by the Makefile (nix/gen-components.py)
+exports_files(glob(["*.pem"]))
