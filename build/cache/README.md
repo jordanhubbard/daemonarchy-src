@@ -1,5 +1,9 @@
 # Shared build cache (1.7)
 
+> **The NFS export is retired (2026-12-20).** The shared cache runs over a Bazel HTTP remote cache and an S3 endpoint only
+> (see "Object-store mode" below). `mount-cache.sh`, `nfs-forward` and the file:// Nix cache described in the NFS sections are
+> kept for reference and for building without the object store; the server no longer exports the dataset.
+
 Builders share one cache so that a component built by one of them is not built again by another of the same ABI.
 The cache is a directory tree on a file server, mounted over NFS on every builder, with one partition per ABI:
 
@@ -172,4 +176,4 @@ Overrides: `DAEMONARCHY_BAZEL_CACHE_URL`, `DAEMONARCHY_S3_ENDPOINT`, `DAEMONARCH
 forces the legacy disk cache. Server side, two containers: `bazel-remote --dir /data --max_size N` (GB, its own collector
 replaces `gc`) and `minio server /data`; run both as an unprivileged user. Because plain HTTP and S3 work through
 NAT, hosts that cannot mount NFS (the QEMU user-mode guests) need no `nfs-forward` relay. The NFS scripts (`mount-cache.sh`,
-`gc`, `nfs-forward`, the file:// Nix cache) stay as a fallback until all builders have moved. The dev Nix cache is still unsigned.
+`gc`, `nfs-forward`, the file:// Nix cache) are obsolete now that all builders use the object store. The dev Nix cache is still unsigned.
