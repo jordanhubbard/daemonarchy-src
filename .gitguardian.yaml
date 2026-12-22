@@ -1,0 +1,13 @@
+# GitGuardian configuration for this repository.
+# Read by the GitGuardian GitHub check and by ggshield.
+version: 2
+
+secret:
+  ignored_paths:
+    # Imported FreeBSD source: programs that handle passwords and keys trip
+    # the "Generic Password" detectors; reviewed as false positives
+    # (operator decision 2026-12-21).
+    - "contrib/**"
+    - "crypto/**"
+    - "secure/**"
+    - "sys/contrib/**"
