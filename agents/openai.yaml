@@ -1,0 +1,4 @@
+interface:
+  display_name: "daemonarchy-src (Literate AI)"
+  short_description: "Maintain daemonarchy-src 1.6.x contracts, evidence, and FreeBSD source authority"
+  default_prompt: "Use $literate-ai to follow SKILL.md and AGENTS.md when planning and validating daemonarchy-src 1.6.x changes."

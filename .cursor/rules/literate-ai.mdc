@@ -1,0 +1,7 @@
+---
+description: Follow the canonical Literate AI project workflow for daemonarchy-src
+alwaysApply: true
+---
+
+Read and follow `../../SKILL.md` before changing this project or its authority.
+See `../../AGENTS.md` for repository-group and branch policy.
