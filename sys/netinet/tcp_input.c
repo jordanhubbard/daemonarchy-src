@@ -1127,7 +1127,8 @@ tfo_socket_result:
 		 * causes.
 		 */
 		if (thflags & TH_RST) {
-			syncache_chkrst(&inc, th, port);
+			tcp_dooptions(&to, optp, optlen, 0);
+			syncache_chkrst(&inc, &to, th, m, port);
 			goto dropunlock;
 		}
 		/*
@@ -1435,6 +1436,8 @@ tcp_autorcvbuf(struct tcpcb *tp, u_int tlen)
 			    (so->so_rcv.sb_hiwat / 2)), V_tcp_autorcvbuf_max);
 			if (sbreserve_locked(so, SO_RCV, newsize, NULL)) {
 				TCP_PROBE2(receive__autoresize, tp, newsize);
+				tcp_hc_updatepipes(&tp->t_inpcb.inp_inc,
+				    newsize, 0);
 			} else {
 				so->so_rcv.sb_flags &= ~SB_AUTOSIZE;
 			}

@@ -206,6 +206,7 @@ gerald [label="Gerald Pfeifer\ngerald@FreeBSD.org\n2002/04/03"]
 gjb [label="Glen Barber\ngjb@FreeBSD.org\n2012/06/19"]
 glewis [label="Greg Lewis\nglewis@FreeBSD.org\n2002/04/08"]
 grembo [label="Michael Gmelin\ngrembo@FreeBSD.org\n2014/01/21"]
+hiroo [label="Hiroo Ono\nhiroo@FreeBSD.org\n2026/12/12"]
 hrs [label="Hiroki Sato\nhrs@FreeBSD.org\n2004/04/10"]
 jase [label="Jase Thew\njase@FreeBSD.org\n2012/05/30"]
 jbeich [label="Jan Beich\njbeich@FreeBSD.org\n2015/01/19"]
@@ -257,6 +258,7 @@ milki [label="Jonathan Chu\nmilki@FreeBSD.org\n2013/12/15"]
 misha [label="Mikhail Pchelin\nmisha@FreeBSD.org\n2016/11/15"]
 mm [label="Martin Matuska\nmm@FreeBSD.org\n2007/04/04"]
 mmokhi [label="Mahdi Mokhtari\nmmokhi@FreeBSD.org\n2017/02/09"]
+mzar [label="Marek Zarychta\nmzar@FreeBSD.org\n2026/11/21"]
 nc [label="Neel Chauhan\nnc@FreeBSD.org\n2021/01/02"]
 netchild [label="Alexander Leidinger\nnetchild@FreeBSD.org\n2002/03/19"]
 nobutaka [label="Nobutaka Mantani\nnobutaka@FreeBSD.org\n2001/11/02"]
@@ -327,6 +329,7 @@ zirias [label="Felix Palmen\nzirias@FreeBSD.org\n2022/08/02"]
 # Keep the list sorted by mentor login.
 
 "0mp" -> driesm
+"0mp" -> hiroo
 "0mp" -> nc
 
 acm -> ahze
@@ -482,6 +485,8 @@ erwin -> lbr
 erwin -> lth
 erwin -> rea
 erwin -> simon
+
+farrokhi -> mzar
 
 feld -> brnrd
 feld -> junovitch
@@ -716,6 +721,7 @@ novel -> rm
 obrien -> mharo
 obrien -> gerald
 
+olivier -> mzar
 olivier -> pizzamig
 
 osa -> mce
@@ -745,6 +751,7 @@ pgollucci -> swills
 philip -> driesm
 philip -> fox
 philip -> koitsu
+philip -> mzar
 
 pi -> meta
 pi -> tz
@@ -834,6 +841,8 @@ tabthorpe -> pgj
 tabthorpe -> rene
 tabthorpe -> zi
 tabthorpe -> gblach
+
+tagattie -> hiroo
 
 tcberner -> adridg
 tcberner -> arrowd

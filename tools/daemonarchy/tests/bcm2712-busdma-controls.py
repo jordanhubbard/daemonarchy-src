@@ -52,7 +52,7 @@ def main():
         funcs.append(function(machine, name))
     shared = ["reserve_bounce_pages", "_bus_dmamap_reserve_pages", "addr_needs_bounce", "add_bounce_page", "free_bounce_pages", "_bus_dmamap_addseg", "_bus_dmamap_addsegs"]
     # ARM64 branch of the two conditional add_bounce_page signatures.
-    common = re.sub(r"#if defined\(__amd64__\) \|\| defined\(__i386__\)\nstatic bus_addr_t\nadd_bounce_page\(.*?#else\n", "", common, count=1, flags=re.S)
+    common = re.sub(r"#if defined\(__amd64__\)\nstatic bus_addr_t\nadd_bounce_page\(.*?#else\n", "", common, count=1, flags=re.S)
     common = common.replace("bus_addr_t addr, bus_size_t size)\n#endif", "bus_addr_t addr, bus_size_t size)", 1)
     for name in shared:
         funcs.append(function(common, name))

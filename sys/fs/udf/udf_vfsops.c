@@ -205,7 +205,7 @@ udf_mount(struct mount *mp)
 
 	fspec = NULL;
 	error = vfs_getopt(opts, "from", (void **)&fspec, &len);
-	if (!error && fspec[len - 1] != '\0')
+	if (!error && (len == 0 || fspec[len - 1] != '\0'))
 		return (EINVAL);
 
 	if (mp->mnt_flag & MNT_UPDATE) {
@@ -215,6 +215,25 @@ udf_mount(struct mount *mp)
 	/* Check that the mount device exists */
 	if (fspec == NULL)
 		return (EINVAL);
+
+	/*
+	 * Check the rest of the options now, errors after
+	 * udf_mountfs() would leak the mount.
+	 */
+	udf_flags = NULL;
+	error = vfs_getopt(opts, "flags", (void **)&udf_flags, &len);
+	if (error || len != sizeof(int))
+		return (EINVAL);
+	cs_disk = cs_local = NULL;
+	if ((*udf_flags & UDFMNT_KICONV) != 0) {
+		cs_disk = vfs_getopts(opts, "cs_disk", &error);
+		if (error != 0)
+			return (error);
+		cs_local = vfs_getopts(opts, "cs_local", &error);
+		if (error != 0)
+			return (error);
+	}
+
 	NDINIT(ndp, LOOKUP, FOLLOW | LOCKLEAF, UIO_SYSSPACE, fspec);
 	if ((error = namei(ndp)))
 		return (error);
@@ -241,22 +260,9 @@ udf_mount(struct mount *mp)
 	}
 
 	imp = VFSTOUDFFS(mp);
-
-	udf_flags = NULL;
-	error = vfs_getopt(opts, "flags", (void **)&udf_flags, &len);
-	if (error || len != sizeof(int))
-		return (EINVAL);
 	imp->im_flags = *udf_flags;
 
 	if (imp->im_flags & UDFMNT_KICONV && udf_iconv) {
-		cs_disk = NULL;
-		error = vfs_getopt(opts, "cs_disk", (void **)&cs_disk, &len);
-		if (!error && cs_disk[len - 1] != '\0')
-			return (EINVAL);
-		cs_local = NULL;
-		error = vfs_getopt(opts, "cs_local", (void **)&cs_local, &len);
-		if (!error && cs_local[len - 1] != '\0')
-			return (EINVAL);
 		udf_iconv->open(cs_local, cs_disk, &imp->im_d2l);
 #if 0
 		udf_iconv->open(cs_disk, cs_local, &imp->im_l2d);
@@ -293,8 +299,9 @@ udf_checktag(struct desc_tag *tag, uint16_t id)
 }
 
 static int
-udf_mountfs(struct vnode *devvp, struct mount *mp)
+udf_mountfs(struct vnode *odevvp, struct mount *mp)
 {
+	struct vnode *devvp;
 	struct buf *bp = NULL;
 	struct cdev *dev;
 	struct anchor_vdp avdp;
@@ -313,19 +320,16 @@ udf_mountfs(struct vnode *devvp, struct mount *mp)
 	struct g_consumer *cp;
 	struct bufobj *bo;
 
-	dev = devvp->v_rdev;
-	dev_ref(dev);
-	g_topology_lock();
-	error = g_vfs_open(devvp, &cp, "udf", 0);
-	g_topology_unlock();
+	error = g_vfs_mount_open(mp, odevvp, "udf", 0, &devvp, &cp);
+	if (error != 0)
+		return (error);
 	VOP_UNLOCK(devvp);
-	if (error)
-		goto bail;
+	dev = devvp->v_rdev;
 
 	bo = &devvp->v_bufobj;
 
-	if (devvp->v_rdev->si_iosize_max != 0)
-		mp->mnt_iosize_max = devvp->v_rdev->si_iosize_max;
+	if (dev->si_iosize_max != 0)
+		mp->mnt_iosize_max = dev->si_iosize_max;
 	if (mp->mnt_iosize_max > maxphys)
 		mp->mnt_iosize_max = maxphys;
 
@@ -348,6 +352,7 @@ udf_mountfs(struct vnode *devvp, struct mount *mp)
 	udfmp->im_mountp = mp;
 	udfmp->im_dev = dev;
 	udfmp->im_devvp = devvp;
+	udfmp->im_odevvp = odevvp;
 	udfmp->im_d2l = NULL;
 	udfmp->im_cp = cp;
 	udfmp->im_bo = bo;
@@ -361,13 +366,13 @@ udf_mountfs(struct vnode *devvp, struct mount *mp)
 	 */
 	logical_secsize = 2048;
 
-	if (((logical_secsize % cp->provider->sectorsize) != 0) ||
-	    (logical_secsize < cp->provider->sectorsize)) {
+	if (((logical_secsize % bo->bo_bsize) != 0) ||
+	    (logical_secsize < bo->bo_bsize)) {
 		error = EINVAL;
 		goto bail;
 	}
 
-	bsize = cp->provider->sectorsize;
+	bsize = bo->bo_bsize;
 
 	/* 
 	 * Get the Anchor Volume Descriptor Pointer from sector 256.
@@ -473,6 +478,7 @@ udf_mountfs(struct vnode *devvp, struct mount *mp)
 	if (size < UDF_FENTRY_SIZE) {
 		printf("Invalid root directory file entry length %u\n",
 		    size);
+		error = EINVAL;
 		goto bail;
 	}
 	if ((error = udf_readdevblks(udfmp, sector, size, &bp)) != 0) {
@@ -496,9 +502,7 @@ bail:
 		free(udfmp, M_UDFMOUNT);
 	if (bp != NULL)
 		brelse(bp);
-	if (cp != NULL)
-		g_vfs_close_unlocked(cp);
-	dev_rel(dev);
+	g_vfs_mount_close(odevvp, cp);
 	return error;
 };
 
@@ -525,9 +529,8 @@ udf_unmount(struct mount *mp, int mntflags)
 #endif
 	}
 
-	g_vfs_close_unlocked(udfmp->im_cp);
-	vrele(udfmp->im_devvp);
-	dev_rel(udfmp->im_dev);
+	g_vfs_mount_close(udfmp->im_odevvp, udfmp->im_cp);
+	vrele(udfmp->im_odevvp);
 
 	if (udfmp->s_table != NULL)
 		free(udfmp->s_table, M_UDFMOUNT);

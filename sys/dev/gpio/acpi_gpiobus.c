@@ -31,7 +31,6 @@
 #include <sys/module.h>
 #include <sys/gpio.h>
 
-#include <contrib/dev/acpica/include/acpi.h>
 #include <dev/acpica/acpivar.h>
 
 #include <dev/gpio/gpiobusvar.h>
@@ -45,11 +44,6 @@ struct acpi_gpiobus_softc {
 	struct gpiobus_softc	super_sc;
 	ACPI_CONNECTION_INFO	handler_info;
 	bool			handler_installed;
-};
-
-struct acpi_gpiobus_ctx {
-	struct gpiobus_softc	*sc;
-	ACPI_HANDLE		dev_handle;
 };
 
 struct acpi_gpiobus_ivar
@@ -110,48 +104,6 @@ acpi_gpiobus_convflags(ACPI_RESOURCE_GPIO *gpio_res)
 }
 
 static ACPI_STATUS
-acpi_gpiobus_enumerate_res(ACPI_RESOURCE *res, void *context)
-{
-	ACPI_RESOURCE_GPIO *gpio_res = &res->Data.Gpio;
-	struct acpi_gpiobus_ctx *ctx = context;
-	struct gpiobus_softc *super_sc = ctx->sc;
-	ACPI_HANDLE handle;
-	uint32_t flags, i;
-
-	if (res->Type != ACPI_RESOURCE_TYPE_GPIO)
-		return (AE_OK);
-
-	if (ACPI_FAILURE(AcpiGetHandle(ACPI_ROOT_OBJECT,
-	    gpio_res->ResourceSource.StringPtr, &handle)) ||
-	    handle != ctx->dev_handle)
-		return (AE_OK);
-
-	if (__predict_false(gpio_res->PinTableLength > super_sc->sc_npins)) {
-		device_printf(super_sc->sc_busdev,
-		    "invalid pin table length %hu, max: %d (bad ACPI tables?)\n",
-		    gpio_res->PinTableLength, super_sc->sc_npins);
-		return (AE_LIMIT);
-	}
-
-	flags = acpi_gpiobus_convflags(gpio_res);
-	for (i = 0; i < gpio_res->PinTableLength; i++) {
-		UINT16 pin = gpio_res->PinTable[i];
-
-		if (__predict_false(pin >= super_sc->sc_npins)) {
-			device_printf(super_sc->sc_busdev,
-			    "invalid pin 0x%x, max: 0x%x (bad ACPI tables?)\n",
-			    pin, super_sc->sc_npins - 1);
-			return (AE_LIMIT);
-		}
-
-		GPIO_PIN_SETFLAGS(super_sc->sc_dev, pin, flags &
-		    ~GPIO_INTR_MASK);
-	}
-
-	return (AE_OK);
-}
-
-static ACPI_STATUS
 acpi_gpiobus_enumerate_aei(ACPI_RESOURCE *res, void *context)
 {
 	ACPI_RESOURCE_GPIO *gpio_res = &res->Data.Gpio;
@@ -169,29 +121,6 @@ acpi_gpiobus_enumerate_aei(ACPI_RESOURCE *res, void *context)
 
 	for (int i = 0; i < gpio_res->PinTableLength; i++)
 		pins[(*npins)++] = gpio_res->PinTable[i];
-	return (AE_OK);
-}
-
-static ACPI_STATUS
-acpi_gpiobus_enumerate(ACPI_HANDLE handle, UINT32 depth, void *context,
-    void **result)
-{
-	UINT32 sta;
-
-	/*
-	 * If no _STA method or if it failed, then assume that
-	 * the device is present.
-	 */
-	if (!ACPI_FAILURE(acpi_GetInteger(handle, "_STA", &sta)) &&
-	    !ACPI_DEVICE_PRESENT(sta))
-		return (AE_OK);
-
-	if (!acpi_has_hid(handle))
-		return (AE_OK);
-
-	/* Look for GPIO resources */
-	AcpiWalkResources(handle, "_CRS", acpi_gpiobus_enumerate_res, context);
-
 	return (AE_OK);
 }
 
@@ -340,7 +269,6 @@ static int
 acpi_gpiobus_attach(device_t dev)
 {
 	struct acpi_gpiobus_softc *sc;
-	struct acpi_gpiobus_ctx ctx;
 	ACPI_HANDLE handle;
 	ACPI_STATUS status;
 	int err;
@@ -365,15 +293,6 @@ acpi_gpiobus_attach(device_t dev)
 	}
 
 	sc->handler_installed = true;
-	ctx.dev_handle = handle;
-	ctx.sc = &sc->super_sc;
-
-	status = AcpiWalkNamespace(ACPI_TYPE_DEVICE, ACPI_ROOT_OBJECT,
-	    ACPI_UINT32_MAX, acpi_gpiobus_enumerate, NULL, &ctx, NULL);
-
-	if (ACPI_FAILURE(status))
-		device_printf(dev, "Failed to enumerate GPIO resources\n");
-
 	/* Look for AEI child */
 	acpi_gpiobus_attach_aei(sc, handle);
 	return (0);

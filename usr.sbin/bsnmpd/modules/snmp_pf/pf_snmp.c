@@ -1285,9 +1285,7 @@ pfs_refresh(void)
 		return (0);
 
 	pfctl_free_status(pfs);
-	pfs = pfctl_get_status_h(pfh);
-
-	if (pfs == NULL) {
+	if (pfctl_get_status(pfh, &pfs) != 0) {
 		syslog(LOG_ERR, "pfs_refresh(): pfctl_get_status failure");
 		return (-1);
 	}
@@ -1319,7 +1317,7 @@ pft_refresh(void)
 {
 	struct pfr_table filter;
 	struct pft_entry *e;
-	int i, numtbls = 1;
+	int i = 0;
 
 	while (!TAILQ_EMPTY(&pft_table)) {
 		e = TAILQ_FIRST(&pft_table);
@@ -1336,7 +1334,7 @@ pft_refresh(void)
 	}
 
 	pft_table_age = time(NULL);
-	pft_table_count = numtbls;
+	pft_table_count = i;
 	pf_tick = this_tick;
 
 	return (0);
@@ -1526,6 +1524,8 @@ pfl_scan_ruleset(const char *path)
 
 			TAILQ_INSERT_TAIL(&pfl_table, e, link);
 		}
+
+		pfctl_rule_clear_pools(&rule);
 	}
 
 	return (0);

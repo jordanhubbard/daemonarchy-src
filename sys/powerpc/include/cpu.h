@@ -64,20 +64,37 @@ extern u_long cpu_features2;
 static __inline u_int64_t
 get_cyclecount(void)
 {
-	u_int32_t _upper, _lower;
 	u_int64_t _time;
 
-	__asm __volatile(
-		"mftb %0\n"
-		"mftbu %1"
-		: "=r" (_lower), "=r" (_upper));
+#ifdef __powerpc64__
+	/* A single mftb reads the whole 64-bit time base atomically. */
+	__asm __volatile("mftb %0" : "=r" (_time));
+#else
+	u_int32_t _upper, _lower, _tmp;
+
+	/* Read TBU again and retry if TBL wrapped in between. */
+	do {
+		__asm __volatile(
+			"mftbu %0\n"
+			"mftb %1\n"
+			"mftbu %2"
+			: "=r" (_upper), "=r" (_lower), "=r" (_tmp));
+	} while (_upper != _tmp);
 
 	_time = (u_int64_t)_upper;
 	_time = (_time << 32) + _lower;
+#endif
 	return (_time);
 }
 
+#ifdef __powerpc64__
+/* A 32-bit process can have the upper half of r1 set; the CPU ignores it. */
+#define	cpu_getstack(td)						\
+	(SV_PROC_FLAG((td)->td_proc, SV_ILP32) ?			\
+	    (uint32_t)(td)->td_frame->fixreg[1] : (td)->td_frame->fixreg[1])
+#else
 #define	cpu_getstack(td)	((td)->td_frame->fixreg[1])
+#endif
 #define	cpu_spinwait()		__asm __volatile("or 27,27,27") /* yield */
 #define	cpu_lock_delay()	DELAY(1)
 

@@ -246,6 +246,10 @@ readboot(int dosfs, struct bootblock *boot)
 			boot->bpbFATs, (size_t)boot->FATsecs);
 		return FSFATAL;
 	}
+	if (boot->FATsecs > UINT32_MAX / boot->bpbBytesPerSec) {
+		pfatal("FAT size too large (%u sectors)\n", boot->FATsecs);
+		return FSFATAL;
+	}
 
 	boot->FirstCluster = (boot->bpbRootDirEnts * 32 +
 	    boot->bpbBytesPerSec - 1) / boot->bpbBytesPerSec +
@@ -265,27 +269,24 @@ readboot(int dosfs, struct bootblock *boot)
 	    (boot->NumSectors - boot->FirstCluster) / boot->bpbSecPerClust;
 
 	if (boot->flags & FAT32) {
-		if (boot->NumClusters > (CLUST_RSRVD & CLUST32_MASK)) {
+		if (boot->NumClusters >
+		    ((CLUST_RSRVD - CLUST_FIRST) & CLUST32_MASK)) {
 			pfatal("Filesystem too big (%u clusters) for FAT32 partition",
 			    boot->NumClusters);
 			return FSFATAL;
 		}
-		if (boot->NumClusters < (CLUST_RSRVD & CLUST16_MASK)) {
+		if (boot->NumClusters <=
+		    ((CLUST_RSRVD - CLUST_FIRST) & CLUST16_MASK)) {
 			pfatal("Filesystem too small (%u clusters) for FAT32 partition",
 			    boot->NumClusters);
 			return FSFATAL;
 		}
 		boot->ClustMask = CLUST32_MASK;
-
-		if (boot->bpbRootClust < CLUST_FIRST ||
-		    boot->bpbRootClust >= boot->NumClusters) {
-			pfatal("Root directory starts with cluster out of range(%u)",
-			       boot->bpbRootClust);
-			return FSFATAL;
-		}
-	} else if (boot->NumClusters < (CLUST_RSRVD&CLUST12_MASK)) {
+	} else if (boot->NumClusters <=
+	    ((CLUST_RSRVD - CLUST_FIRST) & CLUST12_MASK)) {
 		boot->ClustMask = CLUST12_MASK;
-	} else if (boot->NumClusters < (CLUST_RSRVD&CLUST16_MASK)) {
+	} else if (boot->NumClusters <=
+	    ((CLUST_RSRVD - CLUST_FIRST) & CLUST16_MASK)) {
 		boot->ClustMask = CLUST16_MASK;
 	} else {
 		pfatal("Filesystem too big (%u clusters) for non-FAT32 partition",
@@ -305,12 +306,12 @@ readboot(int dosfs, struct bootblock *boot)
 		break;
 	}
 
-	/* The table also needs entries for the two reserved cluster numbers. */
-	if (boot->NumFatEntries < boot->NumClusters + CLUST_FIRST) {
-		pfatal("FAT size too small, %u entries won't fit into %u sectors\n",
-		       boot->NumClusters + CLUST_FIRST, boot->FATsecs);
-		return FSFATAL;
-	}
+	/*
+	 * Ignore the clusters past the FAT, as the kernel does.
+	 * newfs_msdos(8) could create file systems with them.
+	 */
+	if (boot->NumClusters > boot->NumFatEntries - CLUST_FIRST)
+		boot->NumClusters = boot->NumFatEntries - CLUST_FIRST;
 
 	/*
 	 * There are two reserved clusters. To avoid adding CLUST_FIRST every
@@ -318,6 +319,14 @@ readboot(int dosfs, struct bootblock *boot)
 	 * which is CLUST_FIRST to denote the first out-of-range cluster number.
 	 */
 	boot->NumClusters += CLUST_FIRST;
+
+	if ((boot->flags & FAT32) &&
+	    (boot->bpbRootClust < CLUST_FIRST ||
+	    boot->bpbRootClust >= boot->NumClusters)) {
+		pfatal("Root directory starts with cluster out of range(%u)",
+		       boot->bpbRootClust);
+		return FSFATAL;
+	}
 
 	boot->ClusterSize = boot->bpbBytesPerSec * boot->bpbSecPerClust;
 

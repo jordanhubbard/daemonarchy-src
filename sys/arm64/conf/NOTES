@@ -28,7 +28,6 @@ makeoptions	WITH_CTF=1		# Run ctfconvert(1) for DTrace support
 options 	PRINTF_BUFR_SIZE=128	# Prevent printf output being interspersed.
 options 	KDTRACE_FRAME		# Ensure frames are compiled in
 options 	VFP			# Floating-point support
-options 	RACCT_DEFAULT_TO_DISABLED # Set kern.racct.enable=0 by default
 
 # SoC support
 options 	SOC_ALLWINNER_A64
@@ -111,6 +110,7 @@ device		sdhci_xenon		# Marvell Xenon SD/MMC controller
 device		aw_mmc			# Allwinner SD/MMC controller
 device		dwmmc
 device		dwmmc_altera
+device		mtk_msdc		# MediaTek SD/MMC controller
 device		rk_emmcphy
 
 # Serial (COM) ports
@@ -196,6 +196,7 @@ device		vt_simplefb
 
 # EVDEV support
 options 	EVDEV_SUPPORT		# evdev support in legacy drivers
+device		ir
 device		aw_cir
 
 # Pseudo devices.

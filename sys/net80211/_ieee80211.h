@@ -377,7 +377,29 @@ struct ieee80211_channel {
 /*
  * Definitions for (internal, basic) types.
  */
+
+/*
+ * RSSI - signed RSSI, referenced against the current noise floor;
+ * in units of 1/2 dB.
+ *
+ * XXX this has a range problem. The maximum value it can
+ * represent is 63.5dB, which above a -92dBm noise floor is
+ * -28.5dBm - which is 1.4uW, a small value but achievable
+ * if a device is adjacent to a transmitter.
+ */
 typedef int8_t				net80211_rssi_t;
+
+/*
+ * Noise floor - signed noise floor, in units of 1 dBm.
+ * Note this is an absolute value, not a relative value.
+ */
+typedef int8_t				net80211_nf_t;
+
+/*
+ * "Average" RSSI - used by the IEEE80211_RSSI_LPF family of macros.
+ * See ieee80211_node.h for more information.
+ */
+typedef uint32_t			net80211_avgrssi_t;
 
 /*
  * 802.11 rate set.
@@ -461,8 +483,8 @@ struct ieee80211_regdomain {
 #define	IEEE80211_MAX_EVM_PILOTS	16	/* 468 subcarriers, 16 pilots */
 
 struct ieee80211_mimo_chan_info {
-	int8_t	rssi[IEEE80211_MAX_CHAIN_PRISEC];
-	int8_t	noise[IEEE80211_MAX_CHAIN_PRISEC];
+	net80211_rssi_t	rssi[IEEE80211_MAX_CHAIN_PRISEC];
+	net80211_nf_t	noise[IEEE80211_MAX_CHAIN_PRISEC];
 };
 
 struct ieee80211_mimo_info {
@@ -492,7 +514,7 @@ struct ieee80211_mimo_info {
 #define	IEEE80211_C_SWSLEEP	0x00080000	/* CAPABILITY: do sleep here */
 #define	IEEE80211_C_SWAMSDUTX	0x00100000	/* CAPABILITY: software A-MSDU TX */
 #define	IEEE80211_C_UAPSD	0x00200000	/* CAPABILITY: U-APSD */
-/* 0x7c0000 available */
+#define	IEEE80211_C_MFP		0x00400000	/* CAPABILITY: MFP */
 #define	IEEE80211_C_WPA1	0x00800000	/* CAPABILITY: WPA1 avail */
 #define	IEEE80211_C_WPA2	0x01000000	/* CAPABILITY: WPA2 avail */
 #define	IEEE80211_C_WPA		0x01800000	/* CAPABILITY: WPA1+WPA2 avail*/
@@ -623,13 +645,13 @@ struct ieee80211_rx_stats {
 	uint64_t c_rx_tsf;		/* 32 or 64 bit TSF */
 
 	/* All DWORD aligned */
-	net80211_rssi_t c_nf_ctl[IEEE80211_MAX_CHAINS];	/* per-chain NF */
-	net80211_rssi_t c_nf_ext[IEEE80211_MAX_CHAINS];	/* per-chain NF */
+	net80211_nf_t c_nf_ctl[IEEE80211_MAX_CHAINS];	/* per-chain NF */
+	net80211_nf_t c_nf_ext[IEEE80211_MAX_CHAINS];	/* per-chain NF */
 	net80211_rssi_t c_rssi_ctl[IEEE80211_MAX_CHAINS];	/* per-chain RSSI */
 	net80211_rssi_t c_rssi_ext[IEEE80211_MAX_CHAINS];	/* per-chain RSSI */
 
 	/* 32 bits */
-	int8_t c_nf;			/* global NF */
+	net80211_nf_t c_nf;		/* global NF */
 	net80211_rssi_t c_rssi;			/* global RSSI */
 	uint8_t c_chain;		/* number of RX chains involved */
 	uint8_t c_rate;			/* legacy; 11n rate code; VHT MCS */
@@ -657,6 +679,12 @@ struct ieee80211_rx_stats {
 
 struct ieee80211_rx_params {
 	struct ieee80211_rx_stats params;
+};
+
+enum ieee80211_mfp_mode {
+	IEEE80211_MFP_PROTMODE_DISABLED = 0,
+	IEEE80211_MFP_PROTMODE_OPTIONAL = 1,
+	IEEE80211_MFP_PROTMODE_REQUIRED = 2,
 };
 
 #endif /* _NET80211__IEEE80211_H_ */

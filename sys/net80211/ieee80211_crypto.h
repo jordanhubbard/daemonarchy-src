@@ -225,8 +225,10 @@ struct ieee80211_cipher {
 	void	(*ic_detach)(struct ieee80211_key *);
 	int	(*ic_setkey)(struct ieee80211_key *);
 	void	(*ic_setiv)(struct ieee80211_key *, uint8_t *);
-	int	(*ic_encap)(struct ieee80211_key *, struct mbuf *);
-	int	(*ic_decap)(struct ieee80211_key *, struct mbuf *, int);
+	int	(*ic_encap)(struct ieee80211_key *,
+			const struct ieee80211_node *, struct mbuf *);
+	int	(*ic_decap)(struct ieee80211_key *,
+			const struct ieee80211_node *, struct mbuf *, int);
 	/*
 	 * ic_enmic() and ic_demic() are currently only used by TKIP.
 	 * Please see ieee80211_crypto_enmic() and ieee80211_crypto_demic()
@@ -357,7 +359,7 @@ ieee80211_crypto_set_key_txmic_data(struct ieee80211_key *k,
 {
 	if (len > IEEE80211_TX_MICBUF_128_SIZE)
 		return (false);
-	memset(k->wk_key, '\0', IEEE80211_TX_MICBUF_128_SIZE);
+	memset(k->wk_txmic, '\0', IEEE80211_TX_MICBUF_128_SIZE);
 	memcpy(k->wk_txmic, data, len);
 	return (true);
 }
@@ -382,7 +384,7 @@ ieee80211_crypto_set_key_rxmic_data(struct ieee80211_key *k,
 {
 	if (len > IEEE80211_RX_MICBUF_128_SIZE)
 		return (false);
-	memset(k->wk_key, '\0', IEEE80211_RX_MICBUF_128_SIZE);
+	memset(k->wk_rxmic, '\0', IEEE80211_RX_MICBUF_128_SIZE);
 	memcpy(k->wk_rxmic, data, len);
 	return (true);
 }

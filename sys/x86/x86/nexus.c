@@ -39,11 +39,6 @@
  * and I/O memory address space.
  */
 
-#ifdef __amd64__
-#define	DEV_APIC
-#else
-#include "opt_apic.h"
-#endif
 #include "opt_isa.h"
 #include "opt_pci.h"
 
@@ -72,9 +67,7 @@
 #include <machine/pc/bios.h>
 #include <machine/resource.h>
 
-#ifdef DEV_APIC
 #include "pcib_if.h"
-#endif
 
 #ifdef DEV_ISA
 #include <isa/isavar.h>
@@ -93,6 +86,7 @@ static device_probe_t		nexus_probe;
 static device_attach_t		nexus_attach;
 
 static bus_add_child_t		nexus_add_child;
+static bus_child_deleted_t	nexus_child_deleted;
 static bus_print_child_t	nexus_print_child;
 
 static bus_alloc_resource_t	nexus_alloc_resource;
@@ -113,7 +107,7 @@ static bus_teardown_intr_t	nexus_teardown_intr;
 
 static bus_get_cpus_t		nexus_get_cpus;
 
-#if defined(DEV_APIC) && defined(DEV_PCI)
+#ifdef DEV_PCI
 static pcib_alloc_msi_t		nexus_alloc_msi;
 static pcib_release_msi_t	nexus_release_msi;
 static pcib_alloc_msix_t	nexus_alloc_msix;
@@ -133,6 +127,7 @@ static device_method_t nexus_methods[] = {
 	/* Bus interface */
 	DEVMETHOD(bus_print_child,	nexus_print_child),
 	DEVMETHOD(bus_add_child,	nexus_add_child),
+	DEVMETHOD(bus_child_deleted,	nexus_child_deleted),
 	DEVMETHOD(bus_activate_resource, bus_generic_rman_activate_resource),
 	DEVMETHOD(bus_adjust_resource,	bus_generic_rman_adjust_resource),
 	DEVMETHOD(bus_alloc_resource,	nexus_alloc_resource),
@@ -157,7 +152,7 @@ static device_method_t nexus_methods[] = {
 	DEVMETHOD(bus_get_cpus,		nexus_get_cpus),
 
 	/* pcib interface */
-#if defined(DEV_APIC) && defined(DEV_PCI)
+#ifdef DEV_PCI
 	DEVMETHOD(pcib_alloc_msi,	nexus_alloc_msi),
 	DEVMETHOD(pcib_release_msi,	nexus_release_msi),
 	DEVMETHOD(pcib_alloc_msix,	nexus_alloc_msix),
@@ -304,6 +299,13 @@ nexus_print_child(device_t bus, device_t child)
 	return (retval);
 }
 
+static void
+nexus_free_device(struct nexus_device *const ndev)
+{
+	resource_list_free(&ndev->nx_resources);
+	free(ndev, M_NEXUSDEV);
+}
+
 static device_t
 nexus_add_child(device_t bus, u_int order, const char *name, int unit)
 {
@@ -317,10 +319,18 @@ nexus_add_child(device_t bus, u_int order, const char *name, int unit)
 
 	child = device_add_child_ordered(bus, order, name, unit);
 
-	/* should we free this in nexus_child_detached? */
-	device_set_ivars(child, ndev);
+	if (child != NULL)
+		device_set_ivars(child, ndev);
+	else
+		nexus_free_device(ndev);
 
 	return (child);
+}
+
+static void
+nexus_child_deleted(device_t dev, device_t child)
+{
+	nexus_free_device(device_get_ivars(child));
 }
 
 static struct rman *
@@ -581,7 +591,7 @@ nexus_add_irq(u_long irq)
 		panic("%s: failed", __func__);
 }
 
-#if defined(DEV_APIC) && defined(DEV_PCI)
+#ifdef DEV_PCI
 static int
 nexus_alloc_msix(device_t pcib, device_t dev, int *irq)
 {
@@ -616,7 +626,7 @@ nexus_map_msi(device_t pcib, device_t dev, int irq, uint64_t *addr, uint32_t *da
 
 	return (msi_map(irq, addr, data));
 }
-#endif /* DEV_APIC && DEV_PCI */
+#endif /* DEV_PCI */
 
 /* Placeholder for system RAM. */
 static void

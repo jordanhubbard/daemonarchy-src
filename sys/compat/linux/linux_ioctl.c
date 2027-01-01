@@ -43,7 +43,6 @@
 #include <sys/malloc.h>
 #include <sys/mman.h>
 #include <sys/proc.h>
-#include <sys/vnode.h>
 #include <sys/sbuf.h>
 #include <sys/sockio.h>
 #include <sys/soundcard.h>
@@ -60,7 +59,6 @@
 
 #include <dev/evdev/input.h>
 #include <dev/hid/hidraw.h>
-#include <dev/iicbus/iic.h>
 #include <dev/usb/usb_ioctl.h>
 
 #ifdef COMPAT_LINUX32
@@ -102,10 +100,9 @@ DEFINE_LINUX_IOCTL_SET(vfat, VFAT);
 DEFINE_LINUX_IOCTL_SET(console, CONSOLE);
 DEFINE_LINUX_IOCTL_SET(hdio, HDIO);
 DEFINE_LINUX_IOCTL_SET(disk, DISK);
-DEFINE_LINUX_IOCTL_SET(i2c, I2C);
 DEFINE_LINUX_IOCTL_SET(socket, SOCKET);
 DEFINE_LINUX_IOCTL_SET(sound, SOUND);
-DEFINE_LINUX_IOCTL_SET(termio, TERMIO);
+//DEFINE_LINUX_IOCTL_SET(termio, TERMIO);
 DEFINE_LINUX_IOCTL_SET(private, PRIVATE);
 DEFINE_LINUX_IOCTL_SET(drm, DRM);
 DEFINE_LINUX_IOCTL_SET(dmabuf, DMABUF);
@@ -133,15 +130,8 @@ static struct linux_ioctl_handler linux_ioctls[] = {
 	    .high = LINUX_IOCTL_TERMIO_MAX },
 };
 
-#ifdef __i386__
-static TAILQ_HEAD(, linux_ioctl_handler_element) linux_ioctl_handlers =
-    TAILQ_HEAD_INITIALIZER(linux_ioctl_handlers);
-static struct sx linux_ioctl_sx;
-SX_SYSINIT(linux_ioctl, &linux_ioctl_sx, "Linux ioctl handlers");
-#else
 extern TAILQ_HEAD(, linux_ioctl_handler_element) linux_ioctl_handlers;
 extern struct sx linux_ioctl_sx;
-#endif
 #ifdef COMPAT_LINUX32
 static TAILQ_HEAD(, linux_ioctl_handler_element) linux32_ioctl_handlers =
     TAILQ_HEAD_INITIALIZER(linux32_ioctl_handlers);
@@ -163,18 +153,6 @@ struct linux_hd_big_geometry {
 	uint8_t		sectors;
 	uint32_t	cylinders;
 	uint32_t	start;
-};
-
-struct linux_i2c_msg {
-	uint16_t	addr;
-	uint16_t	flags;
-	uint16_t	len;
-	l_uintptr_t	buf;
-};
-
-struct linux_i2c_rdwr_data {
-	l_uintptr_t	msgs;
-	l_uint		nmsgs;
 };
 
 static int
@@ -429,7 +407,7 @@ bsd_to_linux_termios(struct termios *bios, struct linux_termios *lios)
 		lios->c_oflag |= LINUX_XTABS;
 
 	lios->c_cflag = bsd_to_linux_speed(bios->c_ispeed, sptab);
-	lios->c_cflag |= (bios->c_cflag & CSIZE) >> 4;
+	lios->c_cflag |= (bios->c_cflag & CSIZE) / (CSIZE / LINUX_CSIZE);
 	if (bios->c_cflag & CSTOPB)
 		lios->c_cflag |= LINUX_CSTOPB;
 	if (bios->c_cflag & CREAD)
@@ -502,6 +480,10 @@ bsd_to_linux_termios(struct termios *bios, struct linux_termios *lios)
 			lios->c_cc[i] = LINUX_POSIX_VDISABLE;
 	}
 	lios->c_line = 0;
+#ifdef __powerpc__
+	lios->c_ispeed = bios->c_ispeed;
+	lios->c_ospeed = bios->c_ospeed;
+#endif
 }
 
 static void
@@ -555,7 +537,7 @@ linux_to_bsd_termios(struct linux_termios *lios, struct termios *bios)
 	if (lios->c_oflag & LINUX_XTABS)
 		bios->c_oflag |= TAB3;
 
-	bios->c_cflag = (lios->c_cflag & LINUX_CSIZE) << 4;
+	bios->c_cflag = (lios->c_cflag & LINUX_CSIZE) * (CSIZE / LINUX_CSIZE);
 	if (lios->c_cflag & LINUX_CSTOPB)
 		bios->c_cflag |= CSTOPB;
 	if (lios->c_cflag & LINUX_CREAD)
@@ -673,7 +655,7 @@ linux_to_bsd_termio(struct linux_termio *lio, struct termios *bios)
 	linux_to_bsd_termios(&lios, bios);
 }
 
-static int
+int
 linux_ioctl_termio(struct thread *td, struct linux_ioctl_args *args)
 {
 	struct termios bios;
@@ -3657,106 +3639,6 @@ linux_ioctl_nvme(struct thread *td, struct linux_ioctl_args *args)
 	return (sys_ioctl(td, (struct ioctl_args *)args));
 }
 #endif
-
-static int
-linux_ioctl_i2c(struct thread *td, struct linux_ioctl_args *args)
-{
-	struct linux_i2c_rdwr_data lrdwr;
-	struct linux_i2c_msg *lmsgs = NULL;
-	struct iic_rdwr_data rdwr;
-	struct iic_msg *msgs = NULL;
-	struct file *fp;
-	iic_linux_rdwr_t *linux_rdwr;
-	l_ulong funcs;
-	uint16_t lflags;
-	uint8_t addr;
-	int error;
-	l_uint i;
-
-	error = fget(td, args->fd, &cap_ioctl_rights, &fp);
-	if (error != 0)
-		return (error);
-
-	linux_rdwr = NULL;
-	if (fp->f_type == DTYPE_VNODE && fp->f_vnode != NULL &&
-	    fp->f_vnode->v_rdev != NULL)
-		linux_rdwr = (iic_linux_rdwr_t *)fp->f_vnode->v_rdev->si_drv2;
-
-	switch (args->cmd & 0xffff) {
-	case LINUX_I2C_RETRIES:
-	case LINUX_I2C_TIMEOUT:
-	case LINUX_I2C_PEC:
-		error = 0;
-		break;
-	case LINUX_I2C_TENBIT:
-		error = (args->arg == 0) ? 0 : ENOTSUP;
-		break;
-	case LINUX_I2C_FUNCS:
-		funcs = LINUX_I2C_FUNC_I2C | LINUX_I2C_FUNC_NOSTART;
-		error = copyout(&funcs, (void *)args->arg, sizeof(funcs));
-		break;
-	case LINUX_I2C_SLAVE:
-	case LINUX_I2C_SLAVE_FORCE:
-		if (args->arg > 0x7f) {
-			error = EINVAL;
-			break;
-		}
-		addr = (uint8_t)(args->arg << 1);
-		error = fo_ioctl(fp, I2CSADDR, (caddr_t)&addr, td->td_ucred, td);
-		break;
-	case LINUX_I2C_RDWR:
-		error = copyin((void *)args->arg, &lrdwr, sizeof(lrdwr));
-		if (error != 0)
-			break;
-		if (lrdwr.nmsgs > IIC_RDRW_MAX_MSGS) {
-			error = EINVAL;
-			break;
-		}
-		lmsgs = malloc(sizeof(*lmsgs) * lrdwr.nmsgs, M_TEMP, M_WAITOK);
-		msgs = malloc(sizeof(*msgs) * lrdwr.nmsgs, M_TEMP, M_WAITOK);
-		error = copyin((void *)(uintptr_t)lrdwr.msgs, lmsgs,
-		    sizeof(*lmsgs) * lrdwr.nmsgs);
-		if (error != 0)
-			break;
-		for (i = 0; i < lrdwr.nmsgs; i++) {
-			lflags = lmsgs[i].flags;
-			if (lmsgs[i].addr > 0x7f || (lflags & LINUX_I2C_M_TEN) != 0) {
-				error = ENOTSUP;
-				break;
-			}
-			if ((lflags & ~(LINUX_I2C_M_RD | LINUX_I2C_M_NOSTART)) != 0) {
-				error = ENOTSUP;
-				break;
-			}
-			msgs[i].slave = lmsgs[i].addr << 1;
-			msgs[i].flags = (lflags & LINUX_I2C_M_RD) ? IIC_M_RD : IIC_M_WR;
-			if ((lflags & LINUX_I2C_M_NOSTART) != 0)
-				msgs[i].flags |= IIC_M_NOSTART;
-			msgs[i].len = lmsgs[i].len;
-			msgs[i].buf = (uint8_t *)(uintptr_t)lmsgs[i].buf;
-		}
-		if (error == 0) {
-			if (linux_rdwr == NULL) {
-				error = ENOTTY;
-			} else {
-				rdwr.msgs = msgs;
-				rdwr.nmsgs = lrdwr.nmsgs;
-				error = linux_rdwr(fp, &rdwr, fp->f_flag, td);
-				if (error == 0)
-					td->td_retval[0] = lrdwr.nmsgs;
-			}
-		}
-		break;
-	case LINUX_I2C_SMBUS:
-	default:
-		error = ENOTSUP;
-		break;
-	}
-	free(msgs, M_TEMP);
-	free(lmsgs, M_TEMP);
-	fdrop(fp, td);
-	return (error);
-}
 
 static int
 linux_ioctl_hidraw(struct thread *td, struct linux_ioctl_args *args)

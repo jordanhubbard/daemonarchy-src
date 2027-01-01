@@ -1,5 +1,5 @@
-/*-
- * SPDX-License-Identifier: BSD-2-Clause
+/*
+ * SPDX-License-Identifier: ISC
  *
  * Copyright (c) 2019, 2020, 2025 Kevin Lo <kevlo@openbsd.org>
  *
@@ -374,7 +374,11 @@ struct rge_hw_mac_stats {
 #define RGE_MAC_R25B_RCODE_VER		0x0b99
 
 #define RGE_TYPE_R25D(sc)						\
-	((sc)->rge_type == MAC_R25D_1 || (sc)->rge_type == MAC_R25D_2)
+	((sc)->rge_type == MAC_R25D_1 || (sc)->rge_type == MAC_R25D_2 || \
+	 (sc)->rge_type == MAC_R25CP)
+
+#define RGE_TYPE_R25CP(sc)	((sc)->rge_type == MAC_R25CP)
+#define RGE_MAC_R25CP_RCODE_VER		0x0024
 
 #define RGE_TYPE_R26(sc)						\
 	((sc)->rge_type == MAC_R26_1 || (sc)->rge_type == MAC_R26_2)
@@ -385,8 +389,11 @@ struct rge_hw_mac_stats {
 #define RGE_JUMBO_MTU							\
 	(RGE_JUMBO_FRAMELEN - ETHER_HDR_LEN - ETHER_CRC_LEN - 		\
 	ETHER_VLAN_ENCAP_LEN)
+#define RGE_MIN_FRAMELEN	(ETHER_MIN_LEN - ETHER_CRC_LEN)
+#define RGE_MIN_PATCHLEN	47	/* "Vendor Magic" - OpenBSD */
 
 #define RGE_TXCFG_CONFIG	0x03000700
+#define RGE_TXCFG_CONFIG_8125CP	0x03000780
 #define RGE_RXCFG_CONFIG	0x41000700
 #define RGE_RXCFG_CONFIG_8125B	0x41000c00
 #define RGE_RXCFG_CONFIG_8125D	0x41200c00

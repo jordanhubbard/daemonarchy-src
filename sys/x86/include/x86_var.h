@@ -44,6 +44,8 @@ extern	u_int	amd_feature2;
 extern	u_int	amd_rascap;
 extern	u_int	amd_pminfo;
 extern	u_int	amd_extended_feature_extensions;
+extern	u_int	amd_extended_feature2;
+extern	u_int	amd_extended_feature2_ecx;
 extern	u_int	via_feature_rng;
 extern	u_int	via_feature_xcrypt;
 extern	u_int	cpu_clflush_line_size;
@@ -135,7 +137,6 @@ void	finishidentcpu(void);
 void	identify_cpu1(void);
 void	identify_cpu2(void);
 void	identify_cpu_ext_features(void);
-void	identify_cpu_fixup_bsp(void);
 void	identify_hypervisor(void);
 void	initializecpu(void);
 void	initializecpucache(void);
@@ -188,10 +189,6 @@ uint64_t rdtsc_ordered(void);
 
 int x86_msr_op(u_int msr, u_int op, uint64_t arg1, uint64_t *res);
 
-#if defined(__i386__) && defined(INVARIANTS)
-void	trap_check_kstack(void);
-#else
 #define	trap_check_kstack()
-#endif
 
 #endif

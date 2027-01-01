@@ -59,7 +59,7 @@
 
 #include <powerpc/powerpc/elf_common.c>
 
-static void exec_setregs_funcdesc(struct thread *td, struct image_params *imgp,
+static int exec_setregs_funcdesc(struct thread *td, struct image_params *imgp,
     uintptr_t stack);
 
 struct sysentvec elf64_freebsd_sysvec_v1_la48 = {
@@ -415,7 +415,7 @@ ppc64_elfv2_la52_header_match(const struct image_params *params,
 	    ppc64_la52_img_compat(params, fctl0));
 }
 
-static void  
+static int
 exec_setregs_funcdesc(struct thread *td, struct image_params *imgp,
     uintptr_t stack)
 {
@@ -434,11 +434,15 @@ exec_setregs_funcdesc(struct thread *td, struct image_params *imgp,
 	 * 2. Environment pointer (r11)
 	 */
 
-	(void)copyin((void *)imgp->entry_addr, entry_desc,
-	    sizeof(entry_desc));
+	if (copyin((void *)imgp->entry_addr, entry_desc,
+	    sizeof(entry_desc)) != 0)
+		return (ENOEXEC);
+
 	tf->srr0 = entry_desc[0] + imgp->reloc_base;
 	tf->fixreg[2] = entry_desc[1] + imgp->reloc_base;
 	tf->fixreg[11] = entry_desc[2] + imgp->reloc_base;
+
+	return (0);
 }
 
 void
@@ -453,7 +457,7 @@ elf64_dump_thread(struct thread *td, void *dst, size_t *off)
 	len = 0;
 	pcb = td->td_pcb;
 
-	if (pcb->pcb_flags & PCB_VEC) {
+	if (pcb->pcb_flags & PCB_VECREGS) {
 		if (dst != NULL) {
 			len += elf64_populate_note(NT_PPC_VMX,
 			    &pcb->pcb_vec, (char *)dst + len,
@@ -463,7 +467,8 @@ elf64_dump_thread(struct thread *td, void *dst, size_t *off)
 			    sizeof(pcb->pcb_vec), NULL);
 	}
 
-	if (pcb->pcb_flags & PCB_VSX) {
+	if ((cpu_features & PPC_FEATURE_HAS_VSX) &&
+	    (pcb->pcb_flags & PCB_FPREGS)) {
 		if (dst != NULL) {
 			/*
 			 * Doubleword 0 of VSR0-VSR31 overlap with FPR0-FPR31 and

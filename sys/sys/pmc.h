@@ -389,6 +389,7 @@ enum pmc_ops {
 #define	PMC_F_ATTACHED_TO_OWNER	0x00010000 /*attached to owner*/
 #define	PMC_F_NEEDS_LOGFILE	0x00020000 /*needs log file */
 #define	PMC_F_ATTACH_DONE	0x00040000 /*attached at least once */
+#define	PMC_F_MERGE_EVENT	0x00080000 /*merge pair placeholder */
 
 #define	PMC_CALLCHAIN_DEPTH_MAX	512
 
@@ -1265,6 +1266,8 @@ MALLOC_DECLARE(M_PMC);
 struct pmc_mdep *pmc_md_initialize(void);	/* MD init function */
 void	pmc_md_finalize(struct pmc_mdep *_md);	/* MD fini function */
 int	pmc_getrowdisp(int _ri);
+void	pmc_markrowdisp(int _ri, enum pmc_mode _mode);
+void	pmc_unmarkrowdisp(int _ri, enum pmc_mode _mode);
 int	pmc_process_interrupt_mp(int _ring, struct pmc *_pm,
     struct trapframe *_tf, struct pmc_multipart *mp);
 int	pmc_process_interrupt(int _ring, struct pmc *_pm,
@@ -1276,6 +1279,7 @@ int	pmc_save_user_callchain(uintptr_t *_cc, int _maxsamples,
 void	pmc_restore_cpu_binding(struct pmc_binding *pb);
 void	pmc_save_cpu_binding(struct pmc_binding *pb);
 void	pmc_select_cpu(int cpu);
+void	pmc_ast_load(struct thread *_td);
 struct pmc_mdep *pmc_mdep_alloc(int nclasses);
 void pmc_mdep_free(struct pmc_mdep *md);
 uint64_t pmc_rdtsc(void);

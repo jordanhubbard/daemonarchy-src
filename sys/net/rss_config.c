@@ -366,6 +366,10 @@ rss_getbucket(u_int hash)
  * NIC drivers can then iterate over the 128 slot RSS
  * indirection table and fetch which RSS bucket to
  * map it to.  This will typically be a CPU queue
+ *
+ * Note: a NIC's RX queue count is not guaranteed to be a power of
+ * two, so reduce the returned bucket to a queue with a modulo, not
+ * an AND mask, or some queues are starved.
  */
 u_int
 rss_get_indirection_to_bucket(u_int index)
@@ -398,6 +402,9 @@ rss_hash2cpuid(uint32_t hash_val, uint32_t hash_type)
 	case M_HASHTYPE_RSS_IPV6:
 	case M_HASHTYPE_RSS_TCP_IPV6:
 	case M_HASHTYPE_RSS_UDP_IPV6:
+	case M_HASHTYPE_RSS_IPV6_EX:
+	case M_HASHTYPE_RSS_TCP_IPV6_EX:
+	case M_HASHTYPE_RSS_UDP_IPV6_EX:
 		return (rss_getcpu(rss_getbucket(hash_val)));
 	default:
 		return (NETISR_CPUID_NONE);
@@ -419,6 +426,9 @@ rss_hash2bucket(uint32_t hash_val, uint32_t hash_type, uint32_t *bucket_id)
 	case M_HASHTYPE_RSS_IPV6:
 	case M_HASHTYPE_RSS_TCP_IPV6:
 	case M_HASHTYPE_RSS_UDP_IPV6:
+	case M_HASHTYPE_RSS_IPV6_EX:
+	case M_HASHTYPE_RSS_TCP_IPV6_EX:
+	case M_HASHTYPE_RSS_UDP_IPV6_EX:
 		*bucket_id = rss_getbucket(hash_val);
 		return (0);
 	default:

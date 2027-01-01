@@ -43,15 +43,12 @@
 #include <dev/pci/pcivar.h>
 #include <machine/atomic.h>
 #include <machine/bus.h>
-#if defined(__amd64__) || defined(__i386__)
+#if defined(__amd64__)
 #include <machine/clock.h>
 #include <machine/specialreg.h>
 #include <machine/md_var.h>
 #endif
 #include <sys/rman.h>
-
-#include <contrib/dev/acpica/include/acpi.h>
-#include <contrib/dev/acpica/include/accommon.h>
 
 #include <dev/acpica/acpivar.h>
 
@@ -150,7 +147,7 @@ static struct sysctl_ctx_list cpu_sysctl_ctx;
 static struct sysctl_oid *cpu_sysctl_tree;
 static int		 cpu_cx_generic;
 static int		 cpu_cx_lowest_lim;
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 static bool		 cppc_notify;
 #endif
 
@@ -166,6 +163,7 @@ static bool	acpi_cpu_enabled_in_madt(uint32_t acpi_id);
 static struct resource_list *acpi_cpu_get_rlist(device_t dev, device_t child);
 static device_t	acpi_cpu_add_child(device_t dev, u_int order, const char *name,
 		    int unit);
+static void	acpi_cpu_child_deleted(device_t dev, device_t child);
 static int	acpi_cpu_read_ivar(device_t dev, device_t child, int index,
 		    uintptr_t *result);
 static int	acpi_cpu_shutdown(device_t dev);
@@ -176,19 +174,18 @@ static int	acpi_cpu_cx_cst(struct acpi_cpu_softc *sc);
 static void	acpi_cpu_startup(void *arg);
 static void	acpi_cpu_startup_cx(struct acpi_cpu_softc *sc);
 static void	acpi_cpu_cx_list(struct acpi_cpu_softc *sc);
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 static void	acpi_cpu_idle(sbintime_t sbt);
 #endif
 static void	acpi_cpu_notify(ACPI_HANDLE h, UINT32 notify, void *context);
 static void	acpi_cpu_quirks(void);
-static void	acpi_cpu_quirks_piix4(void);
 static int	acpi_cpu_usage_sysctl(SYSCTL_HANDLER_ARGS);
 static int	acpi_cpu_usage_counters_sysctl(SYSCTL_HANDLER_ARGS);
 static int	acpi_cpu_duration_counters_sysctl(SYSCTL_HANDLER_ARGS);
 static int	acpi_cpu_set_cx_lowest(struct acpi_cpu_softc *sc);
 static int	acpi_cpu_cx_lowest_sysctl(SYSCTL_HANDLER_ARGS);
 static int	acpi_cpu_global_cx_lowest_sysctl(SYSCTL_HANDLER_ARGS);
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 static int	acpi_cpu_method_sysctl(SYSCTL_HANDLER_ARGS);
 #endif
 
@@ -203,6 +200,7 @@ static device_method_t acpi_cpu_methods[] = {
 
     /* Bus interface */
     DEVMETHOD(bus_add_child,	acpi_cpu_add_child),
+    DEVMETHOD(bus_child_deleted, acpi_cpu_child_deleted),
     DEVMETHOD(bus_read_ivar,	acpi_cpu_read_ivar),
     DEVMETHOD(bus_get_resource_list, acpi_cpu_get_rlist),
     DEVMETHOD(bus_get_resource,	bus_generic_rl_get_resource),
@@ -332,7 +330,6 @@ acpi_cpu_attach(device_t dev)
     cpu_id = device_get_unit(dev);
     cpu_softc[cpu_id] = sc;
     pcpu_data = pcpu_find(cpu_id);
-    pcpu_data->pc_device = dev;
     sc->cpu_pcpu = pcpu_data;
     cpu_smi_cmd = AcpiGbl_FADT.SmiCommand;
     cpu_cst_cnt = AcpiGbl_FADT.CstControl;
@@ -381,7 +378,7 @@ acpi_cpu_attach(device_t dev)
 	    SYSCTL_CHILDREN(acpi_sc->acpi_sysctl_tree), OID_AUTO, "cpu",
 	    CTLFLAG_RD | CTLFLAG_MPSAFE, 0, "node for CPU children");
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 	/* Add sysctl handler to control registering for CPPC notifications */
 	cppc_notify = 1;
 	SYSCTL_ADD_BOOL(&cpu_sysctl_ctx, SYSCTL_CHILDREN(cpu_sysctl_tree),
@@ -399,7 +396,7 @@ acpi_cpu_attach(device_t dev)
     sc->cpu_features = ACPI_CAP_SMP_SAME | ACPI_CAP_SMP_SAME_C3 |
       ACPI_CAP_C1_IO_HALT;
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
     /*
      * Ask for MWAIT modes if not disabled and interrupts work
      * reasonable with MWAIT.
@@ -526,7 +523,7 @@ enable_idle(struct acpi_cpu_softc *sc)
 	sc->cpu_disable_idle = FALSE;
 }
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 static int
 is_idle_disabled(struct acpi_cpu_softc *sc)
 {
@@ -641,9 +638,16 @@ acpi_cpu_get_rlist(device_t dev, device_t child)
     struct acpi_cpu_device *ad;
 
     ad = device_get_ivars(child);
-    if (ad == NULL)
-	return (NULL);
+    KASSERT(ad != NULL, ("Child %p was not added with BUS_ADD_CHILD()!",
+	child));
     return (&ad->ad_rl);
+}
+
+static void
+acpi_cpu_free_device(struct acpi_cpu_device *const ad)
+{
+    resource_list_free(&ad->ad_rl);
+    free(ad, M_DEVBUF);
 }
 
 static device_t
@@ -652,17 +656,24 @@ acpi_cpu_add_child(device_t dev, u_int order, const char *name, int unit)
     struct acpi_cpu_device *ad;
     device_t child;
 
-    if ((ad = malloc(sizeof(*ad), M_TEMP, M_NOWAIT | M_ZERO)) == NULL)
+    if ((ad = malloc(sizeof(*ad), M_DEVBUF, M_NOWAIT | M_ZERO)) == NULL)
 	return (NULL);
-
     resource_list_init(&ad->ad_rl);
-    
+
     child = device_add_child_ordered(dev, order, name, unit);
+
     if (child != NULL)
 	device_set_ivars(child, ad);
     else
-	free(ad, M_TEMP);
+	acpi_cpu_free_device(ad);
+
     return (child);
+}
+
+static void
+acpi_cpu_child_deleted(device_t dev, device_t child)
+{
+    acpi_cpu_free_device(device_get_ivars(child));
 }
 
 static int
@@ -678,7 +689,7 @@ acpi_cpu_read_ivar(device_t dev, device_t child, int index, uintptr_t *result)
     case CPU_IVAR_PCPU:
 	*result = (uintptr_t)sc->cpu_pcpu;
 	break;
-#if defined(__amd64__) || defined(__i386__)
+#if defined(__amd64__)
     case CPU_IVAR_NOMINAL_MHZ:
 	if (tsc_is_invariant) {
 	    *result = (uintptr_t)(atomic_load_acq_64(&tsc_freq) / 1000000);
@@ -809,7 +820,7 @@ acpi_cpu_generic_cx_probe(struct acpi_cpu_softc *sc)
     }
 }
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 static void
 acpi_cpu_cx_cst_mwait(struct acpi_cx *cx_ptr, uint64_t address, int accsize)
 {
@@ -847,7 +858,7 @@ acpi_cpu_cx_cst(struct acpi_cpu_softc *sc)
     ACPI_OBJECT	*pkg;
     uint32_t	 count;
     int		 i;
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
     uint64_t	 address;
     int		 vendor, class, accsize;
 #endif
@@ -905,7 +916,7 @@ acpi_cpu_cx_cst(struct acpi_cpu_softc *sc)
 	switch (cx_ptr->type) {
 	case ACPI_STATE_C1:
 	    acpi_cpu_cx_cst_free_plvlx(sc->cpu_dev, cx_ptr);
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 	    if (acpi_PkgFFH_IntelCpu(pkg, 0, &vendor, &class, &address,
 	      &accsize) == 0 &&
 		(vendor == CST_FFH_VENDOR_INTEL || vendor == CST_FFH_VENDOR_AMD)) {
@@ -959,7 +970,7 @@ acpi_cpu_cx_cst(struct acpi_cpu_softc *sc)
 	acpi_cpu_cx_cst_free_plvlx(sc->cpu_dev, cx_ptr);
 
 	/* Allocate the control register for C2 or C3. */
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 	if (acpi_PkgFFH_IntelCpu(pkg, 0, &vendor, &class, &address,
 	  &accsize) == 0 && vendor == CST_FFH_VENDOR_INTEL &&
 	  class == CST_FFH_INTEL_CL_MWAIT) {
@@ -1058,7 +1069,7 @@ acpi_cpu_startup(void *arg)
 	if ((sc = cpu_softc[i]) != NULL)
 	    enable_idle(sc);
     }
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
     cpu_idle_hook = acpi_cpu_idle;
 #endif
 }
@@ -1112,7 +1123,7 @@ acpi_cpu_startup_cx(struct acpi_cpu_softc *sc)
 	(void *)sc, 0, acpi_cpu_duration_counters_sysctl, "A",
 	"Cx sleep duration cumulative time");
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
     SYSCTL_ADD_PROC(&sc->cpu_sysctl_ctx,
         SYSCTL_CHILDREN(device_get_sysctl_tree(sc->cpu_dev)), OID_AUTO,
 	"cx_method", CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_MPSAFE,
@@ -1127,7 +1138,7 @@ acpi_cpu_startup_cx(struct acpi_cpu_softc *sc)
     }
 }
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 /*
  * Idle the CPU in the lowest state possible.  This function is called with
  * interrupts disabled.  Note that once it re-enables interrupts, a task
@@ -1352,68 +1363,6 @@ acpi_cpu_quirks(void)
 	ACPI_DEBUG_PRINT((ACPI_DB_INFO,
 	    "acpi_cpu: SMP, using flush cache mode for C3\n"));
     }
-
-    /* Look for various quirks of the PIIX4 part. */
-    acpi_cpu_quirks_piix4();
-}
-
-static void
-acpi_cpu_quirks_piix4(void)
-{
-#ifdef __i386__
-    device_t acpi_dev;
-    uint32_t val;
-    ACPI_STATUS status;
-
-    acpi_dev = pci_find_device(PCI_VENDOR_INTEL, PCI_DEVICE_82371AB_3);
-    if (acpi_dev != NULL) {
-	switch (pci_get_revid(acpi_dev)) {
-	/*
-	 * Disable C3 support for all PIIX4 chipsets.  Some of these parts
-	 * do not report the BMIDE status to the BM status register and
-	 * others have a livelock bug if Type-F DMA is enabled.  Linux
-	 * works around the BMIDE bug by reading the BM status directly
-	 * but we take the simpler approach of disabling C3 for these
-	 * parts.
-	 *
-	 * See erratum #18 ("C3 Power State/BMIDE and Type-F DMA
-	 * Livelock") from the January 2002 PIIX4 specification update.
-	 * Applies to all PIIX4 models.
-	 *
-	 * Also, make sure that all interrupts cause a "Stop Break"
-	 * event to exit from C2 state.
-	 * Also, BRLD_EN_BM (ACPI_BITREG_BUS_MASTER_RLD in ACPI-speak)
-	 * should be set to zero, otherwise it causes C2 to short-sleep.
-	 * PIIX4 doesn't properly support C3 and bus master activity
-	 * need not break out of C2.
-	 */
-	case PCI_REVISION_A_STEP:
-	case PCI_REVISION_B_STEP:
-	case PCI_REVISION_4E:
-	case PCI_REVISION_4M:
-	    cpu_quirks |= CPU_QUIRK_NO_C3;
-	    ACPI_DEBUG_PRINT((ACPI_DB_INFO,
-		"acpi_cpu: working around PIIX4 bug, disabling C3\n"));
-
-	    val = pci_read_config(acpi_dev, PIIX4_DEVACTB_REG, 4);
-	    if ((val & PIIX4_STOP_BREAK_MASK) != PIIX4_STOP_BREAK_MASK) {
-		ACPI_DEBUG_PRINT((ACPI_DB_INFO,
-		    "acpi_cpu: PIIX4: enabling IRQs to generate Stop Break\n"));
-	    	val |= PIIX4_STOP_BREAK_MASK;
-		pci_write_config(acpi_dev, PIIX4_DEVACTB_REG, val, 4);
-	    }
-	    status = AcpiReadBitRegister(ACPI_BITREG_BUS_MASTER_RLD, &val);
-	    if (ACPI_SUCCESS(status) && val != 0) {
-		ACPI_DEBUG_PRINT((ACPI_DB_INFO,
-		    "acpi_cpu: PIIX4: reset BRLD_EN_BM\n"));
-		AcpiWriteBitRegister(ACPI_BITREG_BUS_MASTER_RLD, 0);
-	    }
-	    break;
-	default:
-	    break;
-	}
-    }
-#endif
 }
 
 static int
@@ -1487,7 +1436,7 @@ acpi_cpu_duration_counters_sysctl(SYSCTL_HANDLER_ARGS)
 }
 
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 static int
 acpi_cpu_method_sysctl(SYSCTL_HANDLER_ARGS)
 {

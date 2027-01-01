@@ -77,11 +77,18 @@ static const struct pkgsign_impl {
 		.pi_name = "eddsa",
 		.pi_ops = &pkgsign_ecc,
 	},
+#if OPENSSL_VERSION_NUMBER >= 0x30500000L
+	{
+		.pi_name = "mldsa",
+		.pi_ops = &pkgsign_mldsa,
+	},
+#endif
 };
 
 typedef enum {
 	HASH_UNKNOWN,
 	HASH_SHA256,
+	HASH_SHA512,
 } hash_t;
 
 struct fingerprint {
@@ -97,7 +104,10 @@ static const char *rootdir = NULL;
 
 STAILQ_HEAD(fingerprint_list, fingerprint);
 
-static int debug;
+static int debug = 0;
+static bool force = false;
+static bool quiet = false;
+static int rootd = -1;
 
 static int
 pkgsign_new(const char *name, struct pkgsign_ctx **ctx)
@@ -233,7 +243,7 @@ cleanup:
 }
 
 static int
-install_pkg_static(const char *path, const char *pkgpath, bool force)
+install_pkg_static(const char *path, const char *pkgpath)
 {
 	const char *argv[16];
 	int argc = 0;
@@ -259,6 +269,8 @@ install_pkg_static(const char *path, const char *pkgpath, bool force)
 	}
 	if (force)
 		argv[argc++] = "-f";
+	if (quiet)
+		argv[argc++] = "-q";
 	argv[argc++] = pkgpath;
 	argv[argc] = NULL;
 
@@ -413,6 +425,8 @@ parse_fingerprint(ucl_object_t *obj)
 
 	if (strcasecmp(function, "sha256") == 0)
 		fct = HASH_SHA256;
+	else if (strcasecmp(function, "sha512") == 0)
+		fct = HASH_SHA512;
 
 	if (fct == HASH_UNKNOWN) {
 		warnx("Unsupported hashing function: %s", function);
@@ -551,13 +565,14 @@ parse_sigtype(char **bufp, size_t *bufszp)
 		goto dflt;
 
 	buf += sizeof(PKGSIGN_MARKER) - 1;
-	endp = strchr(buf, '$');
+	bufsz -= sizeof(PKGSIGN_MARKER) - 1;
+	endp = memchr(buf, '$', bufsz);
 	if (endp == NULL)
 		goto dflt;
 
 	sigtype = strndup(buf, endp - buf);
+	*bufszp -= (endp + 1) - *bufp;
 	*bufp = endp + 1;
-	*bufszp -= *bufp - buf;
 
 	return (sigtype);
 dflt:
@@ -731,6 +746,13 @@ verify_pubsignature(int fd_pkg, int fd_sig, struct repository *r)
 		}
 
 		datasz = strlen(data);
+	} else if (strcmp(pk->sigtype, "mldsa") == 0) {
+		if ((data = sha512_fd(fd_pkg)) == NULL) {
+			warnx("Error creating SHA512 hash for package");
+			goto cleanup;
+		}
+
+		datasz = strlen(data);
 	} else {
 		if ((data = pkg_read_fd(fd_pkg, &datasz)) == NULL) {
 			warnx("Failed to read package data");
@@ -763,6 +785,24 @@ cleanup:
 	return (ret);
 }
 
+/*
+ * Compare a fingerprint against the certificate digest of the same type.
+ */
+static bool
+fingerprint_match(const struct fingerprint *f, const char *sha256,
+    const char *sha512)
+{
+
+	switch (f->type) {
+	case HASH_SHA256:
+		return (strcasecmp(f->hash, sha256) == 0);
+	case HASH_SHA512:
+		return (strcasecmp(f->hash, sha512) == 0);
+	default:
+		return (false);
+	}
+}
+
 static bool
 verify_signature(int fd_pkg, int fd_sig, struct repository *r)
 {
@@ -774,9 +814,9 @@ verify_signature(int fd_pkg, int fd_sig, struct repository *r)
 	int trusted_count, revoked_count;
 	const char *fingerprints;
 	char path[MAXPATHLEN];
-	char *hash;
+	char *sha256, *sha512;
 
-	hash = NULL;
+	sha256 = sha512 = NULL;
 	sc = NULL;
 	sctx = NULL;
 	trusted = revoked = NULL;
@@ -821,13 +861,21 @@ verify_signature(int fd_pkg, int fd_sig, struct repository *r)
 	/* Explicitly mark as non-trusted until proven otherwise. */
 	sc->trusted = false;
 
-	/* Parse signature and pubkey out of the certificate */
-	hash = sha256_buf(sc->cert, sc->certlen);
+	/*
+	 * Fingerprints may be either the SHA-256 or the SHA-512 digest of the
+	 * certificate, as with pkg(8).
+	 */
+	sha256 = sha256_buf(sc->cert, sc->certlen);
+	sha512 = sha512_buf(sc->cert, sc->certlen);
+	if (sha256 == NULL || sha512 == NULL) {
+		warnx("Error hashing certificate");
+		goto cleanup;
+	}
 
 	/* Check if this hash is revoked */
 	if (revoked != NULL) {
 		STAILQ_FOREACH(fingerprint, revoked, next) {
-			if (strcasecmp(fingerprint->hash, hash) == 0) {
+			if (fingerprint_match(fingerprint, sha256, sha512)) {
 				fprintf(stderr, "The package was signed with "
 				    "revoked certificate %s\n",
 				    fingerprint->name);
@@ -837,7 +885,7 @@ verify_signature(int fd_pkg, int fd_sig, struct repository *r)
 	}
 
 	STAILQ_FOREACH(fingerprint, trusted, next) {
-		if (strcasecmp(fingerprint->hash, hash) == 0) {
+		if (fingerprint_match(fingerprint, sha256, sha512)) {
 			sc->trusted = true;
 			sc->name = strdup(fingerprint->name);
 			break;
@@ -851,7 +899,7 @@ verify_signature(int fd_pkg, int fd_sig, struct repository *r)
 	}
 
 	if (pkgsign_new(sc->type, &sctx) != 0) {
-		fprintf(stderr, "Failed to fetch 'rsa' signer\n");
+		fprintf(stderr, "Failed to fetch '%s' signer\n", sc->type);
 		goto cleanup;
 	}
 
@@ -866,7 +914,8 @@ verify_signature(int fd_pkg, int fd_sig, struct repository *r)
 	ret = true;
 
 cleanup:
-	free(hash);
+	free(sha256);
+	free(sha512);
 	if (trusted)
 		free_fingerprint_list(trusted);
 	if (revoked)
@@ -882,7 +931,7 @@ cleanup:
 }
 
 static int
-bootstrap_pkg(bool force, const char *fetchOpts, struct repository *repo)
+bootstrap_pkg(const char *fetchOpts, struct repository *repo)
 {
 	int fd_pkg, fd_sig;
 	int ret;
@@ -946,7 +995,7 @@ bootstrap_pkg(bool force, const char *fetchOpts, struct repository *repo)
 	}
 
 	if ((ret = extract_pkg_static(fd_pkg, pkgstatic, MAXPATHLEN)) == 0)
-		ret = install_pkg_static(pkgstatic, tmppkg, force);
+		ret = install_pkg_static(pkgstatic, tmppkg);
 
 	goto cleanup;
 
@@ -1006,7 +1055,7 @@ pkg_query_yes_no(void)
 }
 
 static int
-bootstrap_pkg_local(const char *pkgpath, bool force)
+bootstrap_pkg_local(const char *pkgpath)
 {
 	char path[MAXPATHLEN];
 	char pkgstatic[MAXPATHLEN];
@@ -1016,7 +1065,8 @@ bootstrap_pkg_local(const char *pkgpath, bool force)
 	fd_sig = -1;
 	ret = -1;
 
-	fd_pkg = open(pkgpath, O_RDONLY | O_CLOEXEC);
+	fd_pkg = openat(rootdir ? rootd : AT_FDCWD, pkgpath,
+	    O_RDONLY | O_CLOEXEC);
 	if (fd_pkg == -1)
 		err(EXIT_FAILURE, "Unable to open %s", pkgpath);
 
@@ -1030,7 +1080,8 @@ bootstrap_pkg_local(const char *pkgpath, bool force)
 
 			snprintf(path, sizeof(path), "%s.sig", pkgpath);
 
-			fd_sig = open(path, O_RDONLY | O_CLOEXEC);
+			fd_sig = openat(rootdir ? rootd : AT_FDCWD, path,
+			    O_RDONLY | O_CLOEXEC);
 			if (fd_sig == -1) {
 				fprintf(stderr, "Signature for pkg not "
 				    "available.\n");
@@ -1044,7 +1095,8 @@ bootstrap_pkg_local(const char *pkgpath, bool force)
 
 			snprintf(path, sizeof(path), "%s.pubkeysig", pkgpath);
 
-			fd_sig = open(path, O_RDONLY | O_CLOEXEC);
+			fd_sig = openat(rootdir ? rootd : AT_FDCWD, path,
+			    O_RDONLY | O_CLOEXEC);
 			if (fd_sig == -1) {
 				fprintf(stderr, "Signature for pkg not "
 				    "available.\n");
@@ -1062,12 +1114,14 @@ bootstrap_pkg_local(const char *pkgpath, bool force)
 	}
 
 	if ((ret = extract_pkg_static(fd_pkg, pkgstatic, MAXPATHLEN)) == 0)
-		ret = install_pkg_static(pkgstatic, pkgpath, force);
+		ret = install_pkg_static(pkgstatic, pkgpath);
 
 cleanup:
 	close(fd_pkg);
 	if (fd_sig != -1)
 		close(fd_sig);
+	if (rootdir)
+		close(rootd);
 
 	return (ret);
 }
@@ -1116,16 +1170,16 @@ main(int argc, char *argv[])
 	char pathbuf[MAXPATHLEN], *pkgpath = pathbuf, *arg;
 	struct repositories *repositories;
 	const char *fetchOpts, *localbase, **pkgargv, *posarg, *repo_name;
-	int ch, jid, pkgargc, pkgargn, rootd;
-	bool activation_test, add_pkg, bootstrap_only, force, yes;
+	int ch, jid, pkgargc, pkgargn;
+	bool activation_test, add_pkg, bootstrap_only, need_bootstrap, yes;
 
 	activation_test = false;
 	add_pkg = false;
 	bootstrap_only = false;
 	fetchOpts = "";
-	force = false;
 	posarg = NULL;
 	repo_name = NULL;
+	need_bootstrap = false;
 	yes = false;
 
 	static const struct option longopts[] = {
@@ -1239,10 +1293,12 @@ main(int argc, char *argv[])
 		if (bootstrap_only || add_pkg) {
 			static const struct option sub_longopts[] = {
 				{ "force",	no_argument,	NULL,	'f' },
+				{ "quiet",	no_argument,	NULL,	'q' },
+				{ "repository",	required_argument, NULL, 'r' },
 				{ "yes",	no_argument,	NULL,	'y' },
 				{ NULL,		0,		NULL,	0   },
 			};
-			while ((ch = getopt_long(argc, argv, "+:fr:y",
+			while ((ch = getopt_long(argc, argv, "+:fqr:y",
 			    sub_longopts, NULL)) != -1) {
 				switch (ch) {
 				case 'f':
@@ -1250,6 +1306,9 @@ main(int argc, char *argv[])
 					break;
 				case 'r':
 					repo_name = optarg;
+					break;
+				case 'q':
+					quiet = true;
 					break;
 				case 'y':
 					yes = true;
@@ -1310,32 +1369,62 @@ main(int argc, char *argv[])
 		}
 	}
 
-	rootd = open(rootdir ? rootdir : "/",
-	    O_DIRECTORY | O_SEARCH | O_CLOEXEC);
-	if (rootd < 0)
-		err(1, "%s", rootdir ? rootdir : "/");
+	/*
+	 * Open our rootdir.
+	 */
+	if (rootdir) {
+		rootd = open(rootdir, O_DIRECTORY | O_SEARCH | O_CLOEXEC);
+		if (rootd < 0)
+			err(EXIT_FAILURE, "Invalid rootdir");
+	}
 
-	if ((bootstrap_only && force) ||
-	    faccessat(rootd, pkgpath + 1, X_OK, 0) == -1) {
+	/*
+	 * Decide whether boostrapping is needed.
+	 */
+	if (bootstrap_only && force) {
+		need_bootstrap = true;
+	} else {
+		/*
+		 * We don't normally bootstrap rootdir environments; we
+		 * just pass the rootdir option on to pkg(8) which
+		 * operates directly on the target environment.  However,
+		 * we still offer the user the option to explicitly
+		 * bootstrap such an environment.
+		 */
+		if (rootdir == NULL || bootstrap_only || add_pkg) {
+			need_bootstrap = rootdir ?
+			    faccessat(rootd, pkgpath + 1, X_OK, 0) != 0 :
+			    access(pkgpath, X_OK) != 0;
+		}
+	}
+
+	/*
+	 * To allow 'pkg -N' to be used as a reliable test for whether
+	 * a system is configured to use pkg, don't bootstrap pkg
+	 * when that option is passed.
+	 */
+	if (activation_test && need_bootstrap)
+		errx(EXIT_FAILURE, "pkg is not installed");
+
+	if (need_bootstrap) {
 		struct repository *repo;
 		int ret = 0;
-		/*
-		 * To allow 'pkg -N' to be used as a reliable test for whether
-		 * a system is configured to use pkg, don't bootstrap pkg
-		 * when that option is passed.
-		 */
-		if (activation_test)
-			errx(EXIT_FAILURE, "pkg is not installed");
 
 		config_init(repo_name);
 
 		if (add_pkg) {
+			/*
+			 * pkg(8) treats the package path as relative to
+			 * the rootdir, so we must do so as well.
+			 */
 			assert(posarg != NULL);
-			if (access(posarg, R_OK) == -1) {
+			if (rootdir ?
+			    faccessat(rootd, posarg, R_OK, 0) != 0 :
+			    access(posarg, R_OK) != 0) {
 				fprintf(stderr, "No such file: %s\n", posarg);
 				exit(EXIT_FAILURE);
 			}
-			if (bootstrap_pkg_local(posarg, force) != 0)
+			if (bootstrap_pkg_local(posarg) != 0)
 				exit(EXIT_FAILURE);
 			exit(EXIT_SUCCESS);
 		}
@@ -1358,7 +1447,7 @@ main(int argc, char *argv[])
 		}
 		repositories = config_get_repositories();
 		STAILQ_FOREACH(repo, repositories, next) {
-			if ((ret = bootstrap_pkg(force, fetchOpts, repo)) == 0)
+			if ((ret = bootstrap_pkg(fetchOpts, repo)) == 0)
 				break;
 		}
 		if (ret != 0)
@@ -1368,17 +1457,13 @@ main(int argc, char *argv[])
 		if (bootstrap_only)
 			exit(EXIT_SUCCESS);
 	} else if (bootstrap_only) {
-		printf("pkg already bootstrapped at %s%s\n",
-		    rootdir ? rootdir : "", pkgpath);
+		if (!quiet) {
+			printf("pkg already bootstrapped at %s%s\n",
+			    rootdir ? rootdir : "", pkgpath);
+		}
 		exit(EXIT_SUCCESS);
 	}
 
-	if (rootdir) {
-		if (fchdir(rootd) != 0)
-			err(1, "%s", rootdir);
-		while (*pkgpath == '/')
-			pkgpath++;
-	}
 	execv(pkgpath, __DECONST(char **, pkgargv));
 
 	/* NOT REACHED */

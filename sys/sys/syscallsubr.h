@@ -169,6 +169,7 @@ int	kern_cap_ioctls_get(struct thread *td, int fd, u_long *dstcmds,
 int	kern_cap_ioctls_limit(struct thread *td, int fd, u_long *cmds,
 	    size_t ncmds);
 int	kern_cap_rights_limit(struct thread *td, int fd, cap_rights_t *rights);
+int	kern_chaltroot(struct thread *td, const char *path);
 int	kern_chdir(struct thread *td, const char *path, enum uio_seg pathseg);
 int	kern_chflagsat(struct thread *td, int fd, const char *path,
 	    enum uio_seg pathseg, u_long flags, int atflag);
@@ -670,6 +671,8 @@ int	user_ppoll(struct thread *td, struct pollfd *fds, u_int nfds,
 	    const struct timespec *uts, const sigset_t *uset);
 int	user_preadv(struct thread *td, int fd, struct iovec *iovp,
 	    u_int iovcnt, off_t offset, copyinuio_t *copyinuio_f);
+int	user_procctl(struct thread *td, enum idtype idtype, id_t id, int com,
+	    void *data);
 int	user_pselect(struct thread *td, int nd, fd_set *in, fd_set *ou,
 	    fd_set *ex, const struct timespec *uts, const sigset_t *sm);
 int	user_pwritev(struct thread *td, int fd, struct iovec *iovp,

@@ -920,6 +920,7 @@ bridge_clone_destroy_cb(struct epoch_context *ctx)
 
 	sc = __containerof(ctx, struct bridge_softc, sc_epoch_ctx);
 
+	BSTP_LOCK_DESTROY(&sc->sc_stp);
 	BRIDGE_LOCK_DESTROY(sc);
 	free(sc, M_DEVBUF);
 }
@@ -1253,6 +1254,8 @@ bridge_delete_member(struct bridge_softc *sc, struct bridge_iflist *bif,
 
 	if (bif->bif_flags & IFBIF_STP)
 		bstp_disable(&bif->bif_stp);
+	/* Notifications may still need the member's bridge pointer. */
+	bstp_destroy(&bif->bif_stp);
 
 	ifs->if_bridge = NULL;
 	CK_LIST_REMOVE(bif, bif_next);
@@ -1313,8 +1316,6 @@ bridge_delete_member(struct bridge_softc *sc, struct bridge_iflist *bif,
 		/* Re-enable any interface capabilities */
 		bridge_set_ifcap(sc, bif, bif->bif_savedcaps);
 	}
-	bstp_destroy(&bif->bif_stp);	/* prepare to free */
-
 	NET_EPOCH_CALL(bridge_delete_member_cb, &bif->bif_epoch_ctx);
 }
 
@@ -1515,11 +1516,11 @@ bridge_ioctl_add(struct bridge_softc *sc, void *arg)
 		EVENTHANDLER_INVOKE(iflladdr_event, sc->sc_ifp);
 	}
 
+	bstp_create(&sc->sc_stp, &bif->bif_stp, bif->bif_ifp);
 	ifs->if_bridge = bif;
 	ifs->if_bridge_output = bridge_output;
 	ifs->if_bridge_input = bridge_input;
 	ifs->if_bridge_linkstate = bridge_linkstate;
-	bstp_create(&sc->sc_stp, &bif->bif_stp, bif->bif_ifp);
 	/*
 	 * XXX: XLOCK HERE!?!
 	 *
@@ -2860,7 +2861,7 @@ bridge_input(struct ifnet *ifp, struct mbuf *m)
 
 	/*
 	 * If this frame has a VLAN tag and the receiving interface has a
-	 * vlan(4) trunk, then it is is destined for vlan(4), not for us.
+	 * vlan(4) trunk, then it is destined for vlan(4), not for us.
 	 * This means if vlan(4) and bridge(4) are configured on the same
 	 * interface, vlan(4) is preferred, which is what users typically
 	 * expect.
@@ -2873,21 +2874,25 @@ bridge_input(struct ifnet *ifp, struct mbuf *m)
 		sc = bif->bif_sc;
 
 	if (sc == NULL) {
+		struct bridge_rtnode *brt;
+
 		/*
 		 * This packet originated from the bridge itself, so it must
 		 * have been transmitted by netmap.  Derive the "source"
-		 * interface from the source address and drop the packet if the
+		 * member from the source address and drop the packet if the
 		 * source address isn't known.
 		 */
 		KASSERT((m->m_flags & M_BRIDGE_INJECT) != 0,
 		    ("%s: ifnet %p missing a bridge softc", __func__, ifp));
 		sc = if_getsoftc(ifp);
-		ifp = bridge_rtlookup(sc, eh->ether_shost, vlan);
-		if (ifp == NULL) {
+		brt = bridge_rtnode_lookup(sc, eh->ether_shost, vlan);
+		if (brt == NULL) {
 			if_inc_counter(sc->sc_ifp, IFCOUNTER_IERRORS, 1);
 			m_freem(m);
 			return (NULL);
 		}
+		bif = brt->brt_dst;
+		ifp = bif->bif_ifp;
 		m->m_pkthdr.rcvif = ifp;
 	}
 	bifp = sc->sc_ifp;

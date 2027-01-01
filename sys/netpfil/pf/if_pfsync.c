@@ -272,9 +272,9 @@ struct pfsync_softc {
 
 	/* Bulk update info */
 	struct mtx		sc_bulk_mtx;
-	uint32_t		sc_ureq_sent;
+	uint64_t		sc_ureq_sent;
 	int			sc_bulk_tries;
-	uint32_t		sc_ureq_received;
+	uint64_t		sc_ureq_received;
 	int			sc_bulk_hashid;
 	uint64_t		sc_bulk_stateid;
 	uint32_t		sc_bulk_creatorid;
@@ -543,6 +543,7 @@ pfsync_state_import(union pfsync_state_union *sp, int flags, int msg_version)
 	uint8_t			 rt = 0;
 	sa_family_t		 wire_af, stack_af;
 	u_int8_t		 wire_proto, stack_proto;
+	uint8_t			 timeout, direction;
 
 	PF_RULES_RASSERT();
 
@@ -659,6 +660,8 @@ pfsync_state_import(union pfsync_state_union *sp, int flags, int msg_version)
 		}
 		wire_af = stack_af = sp->pfs_1301.af;
 		wire_proto = stack_proto = sp->pfs_1301.proto;
+		timeout = sp->pfs_1301.timeout;
+		direction = sp->pfs_1301.direction;
 	break;
 	case PFSYNC_MSG_VERSION_1400:
 		/*
@@ -683,6 +686,8 @@ pfsync_state_import(union pfsync_state_union *sp, int flags, int msg_version)
 		}
 		wire_af = stack_af = sp->pfs_1400.af;
 		wire_proto = stack_proto = sp->pfs_1400.proto;
+		timeout = sp->pfs_1301.timeout;
+		direction = sp->pfs_1301.direction;
 	break;
 	case PFSYNC_MSG_VERSION_1500:
 		/*
@@ -704,7 +709,20 @@ pfsync_state_import(union pfsync_state_union *sp, int flags, int msg_version)
 		stack_af = sp->pfs_1500.stack_af;
 		wire_proto = sp->pfs_1500.wire_proto;
 		stack_proto = sp->pfs_1500.stack_proto;
+		timeout = sp->pfs_1500.timeout;
+		direction = sp->pfs_1500.direction;
 	break;
+	}
+
+	/* Check for invalid values. */
+	if (timeout >= PFTM_MAX ||
+	    sp->pfs_1301.src.state > PF_TCPS_PROXY_DST ||
+	    sp->pfs_1301.dst.state > PF_TCPS_PROXY_DST ||
+	    direction > PF_OUT ||
+	    (stack_af != AF_INET && stack_af != AF_INET6) ||
+	    (wire_af != AF_INET && wire_af != AF_INET6) ||
+	    (rt != 0 && rt_af != AF_INET && rt_af != AF_INET6)) {
+		goto cleanup;
 	}
 
 	if ((r->max_states &&
@@ -1131,6 +1149,7 @@ pfsync6_input(struct mbuf **mp, int *offp __unused, int proto __unused)
 		rv = (*pfsync_acts[subh.action])(m, offset, count, flags, subh.action);
 		if (rv == -1) {
 			PF_RULES_RUNLOCK();
+			m_freem(m);
 			return (IPPROTO_DONE);
 		}
 
@@ -1193,8 +1212,6 @@ pfsync_in_ins(struct mbuf *m, int offset, int count, int flags, int action)
 {
 	union pfsync_state_union sp;
 	int i, total_len, msg_version, msg_len;
-	u_int8_t timeout, direction;
-	sa_family_t af;
 
 	switch (action) {
 		case PFSYNC_ACT_INS_1301:
@@ -1223,32 +1240,6 @@ pfsync_in_ins(struct mbuf *m, int offset, int count, int flags, int action)
 
 	for (i = 0; i < count; i++) {
 		m_copydata(m, offset + msg_len * i, msg_len, &sp);
-
-		switch (msg_version) {
-			case PFSYNC_MSG_VERSION_1301:
-			case PFSYNC_MSG_VERSION_1400:
-				af = sp.pfs_1301.af;
-				timeout = sp.pfs_1301.timeout;
-				direction = sp.pfs_1301.direction;
-			break;
-			case PFSYNC_MSG_VERSION_1500:
-				af = sp.pfs_1500.wire_af;
-				timeout = sp.pfs_1500.timeout;
-				direction = sp.pfs_1500.direction;
-			break;
-		}
-
-		/* Check for invalid values. */
-		if (timeout >= PFTM_MAX ||
-		    sp.pfs_1301.src.state > PF_TCPS_PROXY_DST ||
-		    sp.pfs_1301.dst.state > PF_TCPS_PROXY_DST ||
-		    direction > PF_OUT ||
-		    (af != AF_INET && af != AF_INET6)) {
-			if (V_pf_status.debug >= PF_DEBUG_MISC)
-				printf("%s: invalid value\n", __func__);
-			V_pfsyncstats.pfsyncs_badval++;
-			continue;
-		}
 
 		if (pfsync_state_import(&sp, flags, msg_version) != 0)
 			V_pfsyncstats.pfsyncs_badact++;
@@ -1369,18 +1360,6 @@ pfsync_in_upd(struct mbuf *m, int offset, int count, int flags, int action)
 			case PFSYNC_MSG_VERSION_1500:
 				timeout = sp.pfs_1500.timeout;
 			break;
-		}
-
-		/* check for invalid values */
-		if (timeout >= PFTM_MAX ||
-		    sp.pfs_1301.src.state > PF_TCPS_PROXY_DST ||
-		    sp.pfs_1301.dst.state > PF_TCPS_PROXY_DST) {
-			if (V_pf_status.debug >= PF_DEBUG_MISC) {
-				printf("pfsync_input: PFSYNC_ACT_UPD: "
-				    "invalid value\n");
-			}
-			V_pfsyncstats.pfsyncs_badval++;
-			continue;
 		}
 
 		st = pf_find_state_byid(sp.pfs_1301.id, sp.pfs_1301.creatorid);
@@ -1619,8 +1598,8 @@ pfsync_in_bus(struct mbuf *m, int offset, int count, int flags, int action)
 		break;
 
 	case PFSYNC_BUS_END:
-		if (time_uptime - ntohl(bus.endtime) >=
-		    sc->sc_ureq_sent) {
+		if (pf_get_uptime() >= sc->sc_ureq_sent +
+		    (uint64_t)ntohl(bus.endtime) * 1000) {
 			/* that's it, we're happy */
 			sc->sc_ureq_sent = 0;
 			sc->sc_bulk_tries = 0;
@@ -2671,7 +2650,7 @@ pfsync_bulk_start(void)
 
 	PFSYNC_BLOCK(sc);
 
-	sc->sc_ureq_received = time_uptime;
+	sc->sc_ureq_received = pf_get_uptime();
 	sc->sc_bulk_hashid = 0;
 	sc->sc_bulk_stateid = 0;
 	pfsync_bulk_status(PFSYNC_BUS_START);
@@ -2714,7 +2693,8 @@ pfsync_bulk_update(void *arg)
 		for (; s; s = LIST_NEXT(s, entry)) {
 			if (s->sync_state == PFSYNC_S_NONE &&
 			    s->timeout < PFTM_MAX &&
-			    s->pfsync_time <= sc->sc_ureq_received) {
+			    (uint64_t)s->pfsync_time * 1000 <=
+			    sc->sc_ureq_received) {
 				if (pfsync_update_state_req(s)) {
 					/* We've filled a packet. */
 					sc->sc_bulk_hashid = i;
@@ -2753,7 +2733,7 @@ pfsync_bulk_status(u_int8_t status)
 	V_pfsyncstats.pfsyncs_oacts[PFSYNC_ACT_BUS]++;
 
 	r.bus.creatorid = V_pf_status.hostid;
-	r.bus.endtime = htonl(time_uptime - sc->sc_ureq_received);
+	r.bus.endtime = htonl((pf_get_uptime() - sc->sc_ureq_received) / 1000);
 	r.bus.status = status;
 
 	pfsync_send_plus(&r, sizeof(r));
@@ -3292,7 +3272,7 @@ pfsync_kstatus_to_softc(struct pfsync_kstatus *status, struct pfsync_softc *sc)
 	pfsync_request_update(0, 0);
 	PFSYNC_BUCKET_UNLOCK(&sc->sc_buckets[0]);
 	PFSYNC_BLOCK(sc);
-	sc->sc_ureq_sent = time_uptime;
+	sc->sc_ureq_sent = pf_get_uptime();
 	callout_reset(&sc->sc_bulkfail_tmo, 5 * hz, pfsync_bulk_fail, sc);
 	PFSYNC_BUNLOCK(sc);
 	return (0);

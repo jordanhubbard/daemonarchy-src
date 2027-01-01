@@ -675,7 +675,8 @@ nvme_ctrlr_notify_ns_recovered(struct nvme_controller *ctrlr)
 	device_t *children;
 	int n_children;
 
-	if (device_get_children(ctrlr->dev, &children, &n_children) != 0)
+	if (ctrlr->is_detaching ||
+	    device_get_children(ctrlr->dev, &children, &n_children) != 0)
 		return;
 
 	/*
@@ -806,11 +807,9 @@ nvme_ctrlr_construct_and_submit_aer(struct nvme_controller *ctrlr,
 	struct nvme_request *req;
 
 	/*
-	 * We're racing the reset thread, so let that process submit this again.
-	 * XXX does this really solve that race? And is that race even possible
-	 * since we only reset when we've no theard from the card in a long
-	 * time. Why would we get an AER in the middle of that just before we
-	 * kick off the reset?
+	 * An AER task can finish while a reset is in progress.  The reset
+	 * submits all of the AERs again once it is done, so don't submit
+	 * this one now.
 	 */
 	if (ctrlr->is_resetting)
 		return;
@@ -834,8 +833,6 @@ static void
 nvme_ctrlr_configure_aer(struct nvme_controller *ctrlr)
 {
 	struct nvme_completion_poll_status	status;
-	struct nvme_async_event_request		*aer;
-	uint32_t				i;
 
 	if (ctrlr->quirks & QUIRK_APPLE_NO_ASYNC_EVENT) {
 		ctrlr->num_aers = 0;
@@ -867,11 +864,15 @@ nvme_ctrlr_configure_aer(struct nvme_controller *ctrlr)
 
 	/* aerl is a zero-based value, so we need to add 1 here. */
 	ctrlr->num_aers = min(NVME_MAX_ASYNC_EVENTS, (ctrlr->cdata.aerl+1));
+}
 
-	for (i = 0; i < ctrlr->num_aers; i++) {
-		aer = &ctrlr->aer[i];
-		nvme_ctrlr_construct_and_submit_aer(ctrlr, aer);
-	}
+static void
+nvme_ctrlr_submit_aers(struct nvme_controller *ctrlr)
+{
+	uint32_t i;
+
+	for (i = 0; i < ctrlr->num_aers; i++)
+		nvme_ctrlr_construct_and_submit_aer(ctrlr, &ctrlr->aer[i]);
 }
 
 static void
@@ -915,6 +916,13 @@ out:
 	free(data, M_NVME);
 }
 
+static bool
+nvme_ctrlr_timestamp_enabled(struct nvme_controller *ctrlr)
+{
+	return (nvme_timestamp_enable &&
+	    NVMEV(NVME_CTRLR_DATA_ONCS_TIMESTAMP, ctrlr->cdata.oncs) != 0);
+}
+
 /* XXX revisit the ordering if the clock ever comes up earlier. */
 static void
 nvme_ctrlr_set_timestamp(struct nvme_controller *ctrlr)
@@ -953,7 +961,7 @@ nvme_ctrlr_timestamp_mountroot(void *arg)
 static void
 nvme_ctrlr_configure_timestamp(struct nvme_controller *ctrlr)
 {
-	if (NVMEV(NVME_CTRLR_DATA_ONCS_TIMESTAMP, ctrlr->cdata.oncs) == 0)
+	if (!nvme_ctrlr_timestamp_enabled(ctrlr))
 		return;
 
 	/* The mountroot handler registered at attach does the initial set. */
@@ -1265,6 +1273,9 @@ nvme_ctrlr_start(void *ctrlr_arg, bool resetting)
 	}
 
 	nvme_ctrlr_configure_aer(ctrlr);
+	/* After a reset, the AERs are submitted once it is complete. */
+	if (!resetting)
+		nvme_ctrlr_submit_aers(ctrlr);
 	nvme_ctrlr_configure_apst(ctrlr);
 	nvme_ctrlr_configure_arbitration(ctrlr);
 	nvme_ctrlr_configure_int_coalescing(ctrlr);
@@ -1310,8 +1321,7 @@ nvme_ctrlr_start_config_hook(void *arg)
 			nvme_printf(ctrlr,
 			    "ignoring Apple-internal namespaces above NSID 1\n");
 
-		if (!root_mounted() &&
-		    NVMEV(NVME_CTRLR_DATA_ONCS_TIMESTAMP, ctrlr->cdata.oncs) != 0)
+		if (!root_mounted() && nvme_ctrlr_timestamp_enabled(ctrlr))
 			ctrlr->timestamp_tag = EVENTHANDLER_REGISTER(mountroot,
 			    nvme_ctrlr_timestamp_mountroot, ctrlr,
 			    EVENTHANDLER_PRI_ANY);
@@ -1348,6 +1358,11 @@ nvme_ctrlr_reset_task(void *arg, int pending)
 	}
 
 	atomic_cmpset_32(&ctrlr->is_resetting, 1, 0);
+	/*
+	 * Submit AER requests now that reset is complete and they will work.
+	 */
+	if (status == 0 && ctrlr->is_initialized && !ctrlr->is_failed)
+		nvme_ctrlr_submit_aers(ctrlr);
 }
 
 static void
@@ -1380,11 +1395,10 @@ nvme_ctrlr_aer_task(void *arg, int pending)
 
 	if (!is_log_page_id_valid(aer->log_page_id)) {
 		/*
-		 * Repost another asynchronous event request to replace the one
-		 * that just completed.
+		 * We don't fetch this log page, so pass the event on without
+		 * it.  The AER is submitted again at out.
 		 */
 		nvme_notify_async(ctrlr, &aer->cpl, aer->log_page_id, NULL, 0);
-		nvme_ctrlr_construct_and_submit_aer(ctrlr, aer);
 		goto out;
 	}
 
@@ -1394,19 +1408,20 @@ nvme_ctrlr_aer_task(void *arg, int pending)
 
 	aer->log_page_size = 0;
 	len = nvme_ctrlr_get_log_page_size(aer->ctrlr, aer->log_page_id);
-	nvme_ctrlr_cmd_get_log_page(aer->ctrlr, aer->log_page_id,
+	if (nvme_ctrlr_cmd_get_log_page(aer->ctrlr, aer->log_page_id,
 	    NVME_GLOBAL_NAMESPACE_TAG, aer->log_page_buffer, len,
-	    nvme_ctrlr_aer_done, aer);
-	mtx_lock(&aer->mtx);
-	while (aer->log_page_size == 0)
-		mtx_sleep(aer, &aer->mtx, PRIBIO, "nvme_pt", 0);
-	mtx_unlock(&aer->mtx);
+	    nvme_ctrlr_aer_done, aer) == 0) {
+		mtx_lock(&aer->mtx);
+		while (aer->log_page_size == 0)
+			mtx_sleep(aer, &aer->mtx, PRIBIO, "nvme_pt", 0);
+		mtx_unlock(&aer->mtx);
+	} else
+		aer->log_page_size = (uint32_t)-1;
 
 	if (aer->log_page_size == (uint32_t)-1) {
 		/*
-		 * If the log page fetch for some reason completed with an
-		 * error, don't pass log page data to the consumers.  In
-		 * practice, this case should never happen.
+		 * If the log page fetch could not be sent or completed with
+		 * an error, don't pass log page data to the consumers.
 		 */
 		nvme_notify_async(aer->ctrlr, &aer->cpl, aer->log_page_id,
 		    NULL, 0);
@@ -1467,7 +1482,8 @@ nvme_ctrlr_aer_task(void *arg, int pending)
 		int n_children;
 		struct nvme_ns_list *nsl;
 
-		if (device_get_children(aer->ctrlr->dev, &children, &n_children) != 0) {
+		if (ctrlr->is_detaching || device_get_children(aer->ctrlr->dev,
+		    &children, &n_children) != 0) {
 			children = NULL;
 			n_children = 0;
 		}
@@ -1930,6 +1946,23 @@ nvme_ctrlr_construct(struct nvme_controller *ctrlr, device_t dev)
 		return (ENXIO);
 
 	/*
+	 * In single-vector mode the bus front end has allocated ctrlr->res.
+	 * Install the shared handler only now that the admin queue it polls
+	 * exists: an earlier interrupt finds a zeroed adminq that passes every
+	 * check on the completion path and dereferences its NULL cpl.
+	 */
+	if (ctrlr->res != NULL) {
+		status = bus_setup_intr(dev, ctrlr->res,
+		    INTR_TYPE_MISC | INTR_MPSAFE, NULL,
+		    nvme_ctrlr_shared_handler, ctrlr, &ctrlr->tag);
+		if (status != 0) {
+			nvme_printf(ctrlr,
+			    "unable to setup shared interrupt\n");
+			return (status);
+		}
+	}
+
+	/*
 	 * Create 2 threads for the taskqueue. The reset thread will block when
 	 * it detects that the controller has failed until all I/O has been
 	 * failed up the stack. The second thread is used for AER events, which
@@ -2019,6 +2052,15 @@ nvme_ctrlr_destruct(struct nvme_controller *ctrlr, device_t dev)
 		}
 		nvme_ctrlr_hmb_free(ctrlr);
 	}
+
+	/*
+	 * The commands above need the shared handler to complete, but it has
+	 * to be gone before the queues it polls are freed.
+	 */
+	if (ctrlr->tag != NULL) {
+		bus_teardown_intr(ctrlr->dev, ctrlr->res, ctrlr->tag);
+		ctrlr->tag = NULL;
+	}
 	if (ctrlr->ioq != NULL) {
 		for (i = 0; i < ctrlr->num_io_queues; i++)
 			nvme_io_qpair_destroy(&ctrlr->ioq[i]);
@@ -2049,9 +2091,6 @@ noadminq:
 		}
 	}
 
-	if (ctrlr->tag)
-		bus_teardown_intr(ctrlr->dev, ctrlr->res, ctrlr->tag);
-
 	if (ctrlr->res)
 		bus_release_resource(ctrlr->dev, SYS_RES_IRQ,
 		    rman_get_rid(ctrlr->res), ctrlr->res);
@@ -2079,28 +2118,42 @@ nores:
 void
 nvme_ctrlr_shutdown(struct nvme_controller *ctrlr)
 {
+	sbintime_t	deadline;
 	uint32_t	cc;
 	uint32_t	csts;
-	int		timeout;
 
 	cc = nvme_mmio_read_4(ctrlr, cc);
 	cc &= ~NVMEM(NVME_CC_REG_SHN);
 	cc |= NVMEF(NVME_CC_REG_SHN, NVME_SHN_NORMAL);
 	nvme_mmio_write_4(ctrlr, cc, cc);
 
-	timeout = ticks + (ctrlr->cdata.rtd3e == 0 ? 5 * hz :
-	    ((uint64_t)ctrlr->cdata.rtd3e * hz + 999999) / 1000000);
+	/*
+	 * RTD3E is the controller's typical shutdown latency, not a limit,
+	 * and a controller can take longer than it reports.  Use a timeout
+	 * of at least 5 seconds, or RTD3E if that is longer.
+	 */
+	deadline = getsbinuptime() +
+	    ustosbt(MAX(ctrlr->cdata.rtd3e, 5 * 1000 * 1000));
 	while (1) {
 		csts = nvme_mmio_read_4(ctrlr, csts);
 		if (csts == NVME_GONE)		/* Hot unplug. */
 			break;
 		if (NVME_CSTS_GET_SHST(csts) == NVME_SHST_COMPLETE)
 			break;
-		if (timeout - ticks < 0) {
+		if (getsbinuptime() > deadline) {
 			nvme_printf(ctrlr, "shutdown timeout\n");
 			break;
 		}
-		pause("nvmeshut", 1);
+		pause_sbt("nvmeshut", SBT_1MS, 0, C_PREL(1));
+
+		/*
+		 * The clock doesn't advance before the clocks start at boot, or
+		 * while the scheduler is stopped after a panic, and pause_sbt()
+		 * then only spins.  Move the deadline back by the time spent
+		 * instead, so that the loop still ends.
+		 */
+		if ((cold && curthread == &thread0) || SCHEDULER_STOPPED())
+			deadline -= SBT_1MS;
 	}
 }
 
@@ -2201,6 +2254,8 @@ nvme_ctrlr_resume(struct nvme_controller *ctrlr)
 	 */
 	nvme_ctrlr_start(ctrlr, true);
 	(void)atomic_cmpset_32(&ctrlr->is_resetting, 1, 0);
+	if (ctrlr->is_initialized && !ctrlr->is_failed)
+		nvme_ctrlr_submit_aers(ctrlr);
 
 	return (0);
 fail:

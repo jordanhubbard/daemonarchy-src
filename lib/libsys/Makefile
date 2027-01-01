@@ -27,21 +27,36 @@ INCS=	libsys.h _libsys.h
 
 CFLAGS+=-DLIBSYS
 
-CFLAGS+=-I${LIBSYS_SRCTOP}/include -I${LIBC_SRCTOP}/include
+CFLAGS+=-I${LIBSYS_SRCTOP} -I${LIBC_SRCTOP}/include
 CFLAGS+=-I${LIBSYS_SRCTOP}/${LIBC_ARCH}
-CFLAGS+=-I${LIBC_SRCTOP}/${LIBC_ARCH}
 
 .PATH: ${LIBC_SRCTOP}/string
-SRCS+=	memcpy.c memset.c strlcpy.c
+SRCS+=	\
+	fls.c \
+	flsl.c \
+	flsll.c \
+	memcmp.c \
+	memcpy.c \
+	memset.c \
+	stpcpy.c \
+	strlcpy.c \
+	strlen.c
 
 CLEANFILES+=tags
 INSTALL_PIC_ARCHIVE=
 #XXX? BUILD_NOSSP_PIC_ARCHIVE=
 PRECIOUSLIB=
 
-# Use a more efficient TLS model for libc since we can reasonably assume that
+# Use a more efficient TLS model for libsys since we can reasonably assume that
 # it will be loaded during program startup.
 CFLAGS+= -ftls-model=initial-exec
+
+CFLAGS+= -nostdlib -ffreestanding
+LDFLAGS+= -nostdlib
+LDFLAGS+=-Wl,-znodelete
+
+# *_chk helpers live in libc, and libsys must not depend on libc.
+FORTIFY_SOURCE=	0
 
 #
 # Link with static libcompiler_rt.a.
@@ -76,5 +91,8 @@ SRCS+=_umtx_op_err.c
 
 VERSION_DEF=${LIBC_SRCTOP}/Versions.def
 SYMBOL_MAPS=${SYM_MAPS}
+
+HAS_TESTS=
+SUBDIR.${MK_TESTS}+= tests
 
 .include <bsd.lib.mk>

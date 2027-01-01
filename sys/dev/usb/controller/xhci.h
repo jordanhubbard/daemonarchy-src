@@ -104,6 +104,10 @@ struct xhci_slot_ctx {
 #define	XHCI_SCTX_3_DEV_ADDR_GET(x)		((x) & 0xFF)
 #define	XHCI_SCTX_3_SLOT_STATE_SET(x)		(((x) & 0x1F) << 27)
 #define	XHCI_SCTX_3_SLOT_STATE_GET(x)		(((x) >> 27) & 0x1F)
+#define	XHCI_SCTX_3_SLOT_STATE_ENABLED		0	/* or disabled */
+#define	XHCI_SCTX_3_SLOT_STATE_DEFAULT		1
+#define	XHCI_SCTX_3_SLOT_STATE_ADDRESSED	2
+#define	XHCI_SCTX_3_SLOT_STATE_CONFIGURED	3
 	volatile uint32_t	dwSctx4;
 	volatile uint32_t	dwSctx5;
 	volatile uint32_t	dwSctx6;
@@ -466,7 +470,7 @@ struct xhci_hw_softc {
 	struct usb_page		ctx_pg;
 	struct usb_page		scratch_pg[XHCI_MAX_SCRATCHPADS];
 
-	struct xhci_hw_dev	devs[XHCI_MAX_DEVICES + 1];
+	struct xhci_hw_dev	*devs[XHCI_MAX_DEVICES + 1];
 };
 
 struct xhci_config_desc {
@@ -507,6 +511,7 @@ typedef int (xhci_port_route_t)(device_t, uint32_t, uint32_t);
 enum xhci_quirks {
 	XHCI_QUIRK_DISABLE_PORT_PED			= 0x00000001,
 	XHCI_QUIRK_DMA_32B				= 0x00000002,
+	XHCI_QUIRK_DMA_36B				= 0x00000004,
 };
 
 #define XHCI_INIT_DMA		0x01
@@ -584,6 +589,8 @@ struct xhci_softc {
 	uint8_t			sc_conf;
 	/* step status stage of all control transfers */
 	uint8_t			sc_ctlstep;
+	/* MSI or MSI-X in use: the controller clears IMAN.IP itself */
+	uint8_t			sc_msi;
 	/* root HUB port event bitmap, max 256 ports */
 	uint8_t			sc_hub_idata[32];
 

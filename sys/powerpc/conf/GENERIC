@@ -147,7 +147,6 @@ device		uart_z8530
 # FireWire support
 device		firewire	# FireWire bus code
 device		sbp		# SCSI over FireWire (Requires scbus and da)
-device		fwe		# Ethernet over FireWire (non-standard!)
 
 # PCI Ethernet NICs that use the common MII bus controller code.
 device		miibus		# MII bus support
@@ -195,9 +194,6 @@ device		axe		# ASIX Electronics USB Ethernet
 device		cdce		# Generic USB over Ethernet
 device		cue		# CATC USB Ethernet
 device		kue		# Kawasaki LSI USB Ethernet
-
-# Wireless NIC cards
-options 	IEEE80211_SUPPORT_MESH
 
 # Misc
 device		iicbus		# I2C bus code

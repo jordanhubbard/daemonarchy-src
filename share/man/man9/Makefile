@@ -938,7 +938,6 @@ MLINKS+=cpu_machdep.9 cpu_copy_thread.9 \
 	cpu_machdep.9 cpu_fork_kthread_handler.9 \
 	cpu_machdep.9 cpu_idle.9 \
 	cpu_machdep.9 cpu_idle_wakeup.9 \
-	cpu_machdep.9 cpu_procctl.9 \
 	cpu_machdep.9 cpu_ptrace.9 \
 	cpu_machdep.9 cpu_set_syscall_retval.9 \
 	cpu_machdep.9 cpu_set_upcall.9 \
@@ -1363,6 +1362,7 @@ MLINKS+=iflibdi.9 iflib_add_int_delay_sysctl.9 \
 	iflibdi.9 iflib_init_failed.9 \
 	iflibdi.9 iflib_link_intr_deferred.9 \
 	iflibdi.9 iflib_link_state_change.9 \
+	iflibdi.9 iflib_quiesce.9 \
 	iflibdi.9 iflib_request_reset.9 \
 	iflibdi.9 iflib_request_reset_if_up.9 \
 	iflibdi.9 iflib_rx_intr_deferred.9 \
@@ -2449,6 +2449,7 @@ MLINKS+=vmem.9 vmem_add.9 \
 	vmem.9 vmem_create.9 \
 	vmem.9 vmem_destroy.9 \
 	vmem.9 vmem_free.9 \
+	vmem.9 vmem_init.9 \
 	vmem.9 vmem_xalloc.9 \
 	vmem.9 vmem_xfree.9
 MLINKS+=vm_map_lock.9 vm_map_lock_downgrade.9 \

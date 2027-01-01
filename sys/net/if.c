@@ -273,6 +273,9 @@ static void	if_input_default(struct ifnet *, struct mbuf *);
 static int	if_requestencap_default(struct ifnet *, struct if_encap_req *);
 static int	if_setflag(struct ifnet *, int, int, int *, int);
 static int	if_transmit_default(struct ifnet *ifp, struct mbuf *m);
+static int	if_addmulti_flags(struct ifnet *ifp, struct sockaddr *sa,
+		    int flags, struct ifmultiaddr **retifma);
+static int	if_delmulti_flags(struct ifnet *, struct sockaddr *, int);
 static int	if_delmulti_locked(struct ifnet *, struct ifmultiaddr *, int);
 static void	do_link_state_change(void *, int);
 static int	if_getgroup(struct ifgroupreq *, struct ifnet *);
@@ -968,6 +971,10 @@ if_purgeaddrs(struct ifnet *ifp)
 			if (ifa->ifa_addr->sa_family != AF_LINK)
 				break;
 		}
+		if (ifa != NULL && !ifa_try_ref(ifa)) {
+			NET_EPOCH_EXIT(et);
+			continue;
+		}
 		NET_EPOCH_EXIT(et);
 
 		if (ifa == NULL)
@@ -979,21 +986,23 @@ if_purgeaddrs(struct ifnet *ifp)
 
 			bzero(&ifr, sizeof(ifr));
 			ifr.ifr_addr = *ifa->ifa_addr;
-			if (in_control(NULL, SIOCDIFADDR, (caddr_t)&ifr, ifp,
-			    NULL) == 0)
-				continue;
+			/* The address may already have been removed. */
+			(void)in_control(NULL, SIOCDIFADDR, &ifr, ifp, NULL);
+			ifa_free(ifa);
+			continue;
 		}
 #endif /* INET */
 #ifdef INET6
 		if (ifa->ifa_addr->sa_family == AF_INET6) {
 			in6_purgeifaddr((struct in6_ifaddr *)ifa);
-			/* ifp_addrhead is already updated */
+			ifa_free(ifa);
 			continue;
 		}
 #endif /* INET6 */
 		IF_ADDR_WLOCK(ifp);
 		CK_STAILQ_REMOVE(&ifp->if_addrhead, ifa, ifaddr, ifa_link);
 		IF_ADDR_WUNLOCK(ifp);
+		ifa_free(ifa);	/* if_addrhead */
 		ifa_free(ifa);
 	}
 }
@@ -1010,8 +1019,8 @@ if_purgemaddrs(struct ifnet *ifp)
 	IF_ADDR_WLOCK(ifp);
 	while (!CK_STAILQ_EMPTY(&ifp->if_multiaddrs)) {
 		ifma = CK_STAILQ_FIRST(&ifp->if_multiaddrs);
-		CK_STAILQ_REMOVE(&ifp->if_multiaddrs, ifma, ifmultiaddr, ifma_link);
-		if_delmulti_locked(ifp, ifma, 1);
+		if_unlinkmulti(ifp, ifma);
+		if_delmulti_locked(ifp, ifma, IFMA_F_DETACH);
 	}
 	IF_ADDR_WUNLOCK(ifp);
 }
@@ -1327,30 +1336,23 @@ if_vmove_reclaim(struct thread *td, char *ifname, int jid)
 int
 if_addgroup(struct ifnet *ifp, const char *groupname)
 {
-	struct ifg_list		*ifgl;
-	struct ifg_group	*ifg = NULL;
 	struct ifg_member	*ifgm;
-	int 			 new = 0;
+	struct ifg_group	*ifg = NULL;
+	bool 			 new = false;
 
 	if (groupname[0] && groupname[strlen(groupname) - 1] >= '0' &&
 	    groupname[strlen(groupname) - 1] <= '9')
 		return (EINVAL);
 
 	IFNET_WLOCK();
-	CK_STAILQ_FOREACH(ifgl, &ifp->if_groups, ifgl_next)
-		if (!strcmp(ifgl->ifgl_group->ifg_group, groupname)) {
+	CK_STAILQ_FOREACH(ifgm, &ifp->if_groups, ifgm_if_next)
+		if (!strcmp(ifgm->ifgm_group->ifg_group, groupname)) {
 			IFNET_WUNLOCK();
 			return (EEXIST);
 		}
 
-	if ((ifgl = malloc(sizeof(*ifgl), M_TEMP, M_NOWAIT)) == NULL) {
-	    	IFNET_WUNLOCK();
-		return (ENOMEM);
-	}
-
 	if ((ifgm = malloc(sizeof(*ifgm), M_TEMP, M_NOWAIT)) == NULL) {
-		free(ifgl, M_TEMP);
-		IFNET_WUNLOCK();
+	    	IFNET_WUNLOCK();
 		return (ENOMEM);
 	}
 
@@ -1360,24 +1362,21 @@ if_addgroup(struct ifnet *ifp, const char *groupname)
 
 	if (ifg == NULL) {
 		if ((ifg = malloc(sizeof(*ifg), M_TEMP, M_NOWAIT)) == NULL) {
-			free(ifgl, M_TEMP);
 			free(ifgm, M_TEMP);
 			IFNET_WUNLOCK();
 			return (ENOMEM);
 		}
 		strlcpy(ifg->ifg_group, groupname, sizeof(ifg->ifg_group));
-		ifg->ifg_refcnt = 0;
 		CK_STAILQ_INIT(&ifg->ifg_members);
 		CK_STAILQ_INSERT_TAIL(&V_ifg_head, ifg, ifg_next);
-		new = 1;
+		new = true;
 	}
 
-	ifg->ifg_refcnt++;
-	ifgl->ifgl_group = ifg;
+	ifgm->ifgm_group = ifg;
 	ifgm->ifgm_ifp = ifp;
 
-	CK_STAILQ_INSERT_TAIL(&ifg->ifg_members, ifgm, ifgm_next);
-	CK_STAILQ_INSERT_TAIL(&ifp->if_groups, ifgl, ifgl_next);
+	CK_STAILQ_INSERT_TAIL(&ifg->ifg_members, ifgm, ifgm_group_next);
+	CK_STAILQ_INSERT_TAIL(&ifp->if_groups, ifgm, ifgm_if_next);
 	IFNET_WUNLOCK();
 
 	if (new)
@@ -1387,46 +1386,43 @@ if_addgroup(struct ifnet *ifp, const char *groupname)
 	return (0);
 }
 
+static void
+ifg_member_free(epoch_context_t ctx)
+{
+	struct ifg_member *ifgm;
+
+	ifgm = __containerof(ctx, struct ifg_member, ifgm_epoch_ctx);
+	/* Callbacks for earlier removals may outlive the group. */
+	if (ifgm->ifgm_last)
+		free(ifgm->ifgm_group, M_TEMP);
+	free(ifgm, M_TEMP);
+}
+
 /*
  * Helper function to remove a group out of an interface.  Expects the global
  * ifnet lock to be write-locked, and drops it before returning.
  */
 static void
-_if_delgroup_locked(struct ifnet *ifp, struct ifg_list *ifgl,
+_if_delgroup_locked(struct ifnet *ifp, struct ifg_member *ifgm,
     const char *groupname)
 {
-	struct ifg_member *ifgm;
-	bool freeifgl;
+	struct ifg_group *ifg;
 
 	IFNET_WLOCK_ASSERT();
 
-	CK_STAILQ_REMOVE(&ifp->if_groups, ifgl, ifg_list, ifgl_next);
+	ifg = ifgm->ifgm_group;
+	CK_STAILQ_REMOVE(&ifp->if_groups, ifgm, ifg_member, ifgm_if_next);
+	CK_STAILQ_REMOVE(&ifg->ifg_members, ifgm, ifg_member, ifgm_group_next);
 
-	CK_STAILQ_FOREACH(ifgm, &ifgl->ifgl_group->ifg_members, ifgm_next) {
-		if (ifgm->ifgm_ifp == ifp) {
-			CK_STAILQ_REMOVE(&ifgl->ifgl_group->ifg_members, ifgm,
-			    ifg_member, ifgm_next);
-			break;
-		}
-	}
-
-	if (--ifgl->ifgl_group->ifg_refcnt == 0) {
-		CK_STAILQ_REMOVE(&V_ifg_head, ifgl->ifgl_group, ifg_group,
-		    ifg_next);
-		freeifgl = true;
-	} else {
-		freeifgl = false;
-	}
+	ifgm->ifgm_last = CK_STAILQ_EMPTY(&ifg->ifg_members);
+	if (ifgm->ifgm_last)
+		CK_STAILQ_REMOVE(&V_ifg_head, ifg, ifg_group, ifg_next);
 	IFNET_WUNLOCK();
 
-	NET_EPOCH_WAIT();
 	EVENTHANDLER_INVOKE(group_change_event, groupname);
-	if (freeifgl) {
-		EVENTHANDLER_INVOKE(group_detach_event, ifgl->ifgl_group);
-		free(ifgl->ifgl_group, M_TEMP);
-	}
-	free(ifgm, M_TEMP);
-	free(ifgl, M_TEMP);
+	if (ifgm->ifgm_last)
+		EVENTHANDLER_INVOKE(group_detach_event, ifg);
+	NET_EPOCH_CALL(ifg_member_free, &ifgm->ifgm_epoch_ctx);
 }
 
 /*
@@ -1435,18 +1431,18 @@ _if_delgroup_locked(struct ifnet *ifp, struct ifg_list *ifgl,
 int
 if_delgroup(struct ifnet *ifp, const char *groupname)
 {
-	struct ifg_list *ifgl;
+	struct ifg_member *ifgm;
 
 	IFNET_WLOCK();
-	CK_STAILQ_FOREACH(ifgl, &ifp->if_groups, ifgl_next)
-		if (strcmp(ifgl->ifgl_group->ifg_group, groupname) == 0)
+	CK_STAILQ_FOREACH(ifgm, &ifp->if_groups, ifgm_if_next)
+		if (strcmp(ifgm->ifgm_group->ifg_group, groupname) == 0)
 			break;
-	if (ifgl == NULL) {
+	if (ifgm == NULL) {
 		IFNET_WUNLOCK();
 		return (ENOENT);
 	}
 
-	_if_delgroup_locked(ifp, ifgl, groupname);
+	_if_delgroup_locked(ifp, ifgm, groupname);
 
 	return (0);
 }
@@ -1457,13 +1453,13 @@ if_delgroup(struct ifnet *ifp, const char *groupname)
 static void
 if_delgroups(struct ifnet *ifp)
 {
-	struct ifg_list *ifgl;
+	struct ifg_member *ifgm;
 	char groupname[IFNAMSIZ];
 
 	IFNET_WLOCK();
-	while ((ifgl = CK_STAILQ_FIRST(&ifp->if_groups)) != NULL) {
-		strlcpy(groupname, ifgl->ifgl_group->ifg_group, IFNAMSIZ);
-		_if_delgroup_locked(ifp, ifgl, groupname);
+	while ((ifgm = CK_STAILQ_FIRST(&ifp->if_groups)) != NULL) {
+		strlcpy(groupname, ifgm->ifgm_group->ifg_group, IFNAMSIZ);
+		_if_delgroup_locked(ifp, ifgm, groupname);
 		IFNET_WLOCK();
 	}
 	IFNET_WUNLOCK();
@@ -1476,19 +1472,20 @@ if_delgroups(struct ifnet *ifp)
 int
 if_foreach_group(struct ifnet *ifp, if_foreach_group_cb_t cb, void *cb_arg)
 {
-	struct ifg_list *ifgl;
+	struct epoch_tracker et;
+	struct ifg_member *ifgm;
 	int error;
 
 	MPASS(cb);
 
 	error = 0;
-	IFNET_RLOCK();
-	CK_STAILQ_FOREACH(ifgl, &ifp->if_groups, ifgl_next) {
-		error = cb(ifgl->ifgl_group, cb_arg);
+	NET_EPOCH_ENTER(et);
+	CK_STAILQ_FOREACH(ifgm, &ifp->if_groups, ifgm_if_next) {
+		error = cb(ifgm->ifgm_group, cb_arg);
 		if (error != 0)
 			break;
 	}
-	IFNET_RUNLOCK();
+	NET_EPOCH_EXIT(et);
 
 	return (error);
 }
@@ -1499,25 +1496,25 @@ if_foreach_group(struct ifnet *ifp, if_foreach_group_cb_t cb, void *cb_arg)
 static int
 if_getgroup(struct ifgroupreq *ifgr, struct ifnet *ifp)
 {
-	struct ifg_list *ifgl;
+	struct ifg_member *ifgm;
 	struct ifg_req ifgrq, *ifgp;
 	int len, error;
 
 	IFNET_RLOCK();
 	if (ifgr->ifgr_len == 0) {
-		CK_STAILQ_FOREACH(ifgl, &ifp->if_groups, ifgl_next)
+		CK_STAILQ_FOREACH(ifgm, &ifp->if_groups, ifgm_if_next)
 			ifgr->ifgr_len += sizeof(struct ifg_req);
 		error = 0;
 	} else {
 		len = ifgr->ifgr_len;
 		ifgp = ifgr->ifgr_groups;
-		CK_STAILQ_FOREACH(ifgl, &ifp->if_groups, ifgl_next) {
+		CK_STAILQ_FOREACH(ifgm, &ifp->if_groups, ifgm_if_next) {
 			if (len < sizeof(ifgrq)) {
 				error = EINVAL;
 				break;
 			}
 			bzero(&ifgrq, sizeof ifgrq);
-			strlcpy(ifgrq.ifgrq_group, ifgl->ifgl_group->ifg_group,
+			strlcpy(ifgrq.ifgrq_group, ifgm->ifgm_group->ifg_group,
 			    sizeof(ifgrq.ifgrq_group));
 			if ((error = copyout(&ifgrq, ifgp, sizeof(struct ifg_req))))
 				break;
@@ -1551,7 +1548,7 @@ if_getgroupmembers(struct ifgroupreq *ifgr)
 	}
 
 	if (ifgr->ifgr_len == 0) {
-		CK_STAILQ_FOREACH(ifgm, &ifg->ifg_members, ifgm_next)
+		CK_STAILQ_FOREACH(ifgm, &ifg->ifg_members, ifgm_group_next)
 			ifgr->ifgr_len += sizeof(ifgrq);
 		IFNET_RUNLOCK();
 		return (0);
@@ -1559,7 +1556,7 @@ if_getgroupmembers(struct ifgroupreq *ifgr)
 
 	len = ifgr->ifgr_len;
 	ifgp = ifgr->ifgr_groups;
-	CK_STAILQ_FOREACH(ifgm, &ifg->ifg_members, ifgm_next) {
+	CK_STAILQ_FOREACH(ifgm, &ifg->ifg_members, ifgm_group_next) {
 		if (len < sizeof(ifgrq)) {
 			IFNET_RUNLOCK();
 			return (EINVAL);
@@ -1714,22 +1711,6 @@ ifa_free(struct ifaddr *ifa)
 
 	if (refcount_release(&ifa->ifa_refcnt))
 		NET_EPOCH_CALL(ifa_destroy, &ifa->ifa_epoch_ctx);
-}
-
-/*
- * XXX: Because sockaddr_dl has deeper structure than the sockaddr
- * structs used to represent other address families, it is necessary
- * to perform a different comparison.
- */
-static bool
-sa_dl_equal(const struct sockaddr *a, const struct sockaddr *b)
-{
-	const struct sockaddr_dl *sdl1 = (const struct sockaddr_dl *)a;
-	const struct sockaddr_dl *sdl2 = (const struct sockaddr_dl *)b;
-
-	return (sdl1->sdl_len == sdl2->sdl_len &&
-	    bcmp(sdl1->sdl_data + sdl1->sdl_nlen,
-	    sdl2->sdl_data + sdl2->sdl_nlen, sdl1->sdl_alen) == 0);
 }
 
 /*
@@ -2888,26 +2869,11 @@ ifhwioctl(u_long cmd, struct ifnet *ifp, caddr_t data, struct thread *td)
 			return (EINVAL);
 
 		if (cmd == SIOCADDMULTI) {
-			struct epoch_tracker et;
-			struct ifmultiaddr *ifma;
-
-			/*
-			 * Userland is only permitted to join groups once
-			 * via the if_addmulti() KPI, because it cannot hold
-			 * struct ifmultiaddr * between calls. It may also
-			 * lose a race while we check if the membership
-			 * already exists.
-			 */
-			NET_EPOCH_ENTER(et);
-			ifma = if_findmulti(ifp, (struct sockaddr *)&sa_dl);
-			NET_EPOCH_EXIT(et);
-			if (ifma != NULL)
-				error = EADDRINUSE;
-			else
-				error = if_addmulti(ifp,
-				    (struct sockaddr *)&sa_dl, &ifma);
+			error = if_addmulti_flags(ifp,
+			    (struct sockaddr *)&sa_dl, IFMA_F_USER, NULL);
 		} else {
-			error = if_delmulti(ifp, (struct sockaddr *)&sa_dl);
+			error = if_delmulti_flags(ifp,
+			    (struct sockaddr *)&sa_dl, IFMA_F_USER);
 		}
 		if (error == 0)
 			getmicrotime(&ifp->if_lastchange);
@@ -3486,6 +3452,18 @@ if_allmulti(struct ifnet *ifp, int onswitch)
 	    onswitch));
 }
 
+static bool
+sa_dl_equal(const struct sockaddr *a, const struct sockaddr *b)
+{
+	const struct sockaddr_dl *sdl1 = (const struct sockaddr_dl *)a;
+	const struct sockaddr_dl *sdl2 = (const struct sockaddr_dl *)b;
+
+	return (sdl1->sdl_len == sdl2->sdl_len &&
+	    sdl1->sdl_alen == sdl2->sdl_alen &&
+	    bcmp(sdl1->sdl_data + sdl1->sdl_nlen,
+	    sdl2->sdl_data + sdl2->sdl_nlen, sdl1->sdl_alen) == 0);
+}
+
 struct ifmultiaddr *
 if_findmulti(struct ifnet *ifp, const struct sockaddr *sa)
 {
@@ -3494,7 +3472,8 @@ if_findmulti(struct ifnet *ifp, const struct sockaddr *sa)
 	IF_ADDR_LOCK_ASSERT(ifp);
 
 	CK_STAILQ_FOREACH(ifma, &ifp->if_multiaddrs, ifma_link) {
-		if (sa->sa_family == AF_LINK) {
+		if (sa->sa_family == AF_LINK &&
+		    ifma->ifma_addr->sa_family == AF_LINK) {
 			if (sa_dl_equal(ifma->ifma_addr, sa))
 				break;
 		} else {
@@ -3616,8 +3595,8 @@ if_freemulti(struct ifmultiaddr *ifma)
  * 'retifma' will be used to return a pointer to the resulting multicast
  * address reference, if desired.
  */
-int
-if_addmulti(struct ifnet *ifp, struct sockaddr *sa,
+static int
+if_addmulti_flags(struct ifnet *ifp, struct sockaddr *sa, int flags,
     struct ifmultiaddr **retifma)
 {
 	struct ifmultiaddr *ifma, *ll_ifma;
@@ -3638,6 +3617,10 @@ if_addmulti(struct ifnet *ifp, struct sockaddr *sa,
 	IF_ADDR_WLOCK(ifp);
 	ifma = if_findmulti(ifp, sa);
 	if (ifma != NULL) {
+		if ((flags & IFMA_F_USER) != 0) {
+			error = EADDRINUSE;
+			goto unlock_out;
+		}
 		ifma->ifma_refcount++;
 		if (retifma != NULL)
 			*retifma = ifma;
@@ -3694,6 +3677,7 @@ if_addmulti(struct ifnet *ifp, struct sockaddr *sa,
 			ll_ifma->ifma_flags |= IFMA_F_ENQUEUED;
 			CK_STAILQ_INSERT_HEAD(&ifp->if_multiaddrs, ll_ifma,
 			    ifma_link);
+			rt_newmaddrmsg(RTM_NEWMADDR, ifp, ll_ifma);
 		} else
 			ll_ifma->ifma_refcount++;
 		ifma->ifma_llifma = ll_ifma;
@@ -3704,7 +3688,7 @@ if_addmulti(struct ifnet *ifp, struct sockaddr *sa,
 	 * referenced link layer address.  Add the primary address to the
 	 * ifnet address list.
 	 */
-	ifma->ifma_flags |= IFMA_F_ENQUEUED;
+	ifma->ifma_flags |= IFMA_F_ENQUEUED | flags;
 	CK_STAILQ_INSERT_HEAD(&ifp->if_multiaddrs, ifma, ifma_link);
 
 	if (retifma != NULL)
@@ -3714,7 +3698,7 @@ if_addmulti(struct ifnet *ifp, struct sockaddr *sa,
 	 * Must generate the message while holding the lock so that 'ifma'
 	 * pointer is still valid.
 	 */
-	rt_newmaddrmsg(RTM_NEWMADDR, ifma);
+	rt_newmaddrmsg(RTM_NEWMADDR, ifp, ifma);
 	IF_ADDR_WUNLOCK(ifp);
 
 	/*
@@ -3742,6 +3726,13 @@ unlock_out:
 	return (error);
 }
 
+int
+if_addmulti(struct ifnet *ifp, struct sockaddr *sa,
+    struct ifmultiaddr **retifma)
+{
+	return (if_addmulti_flags(ifp, sa, 0, retifma));
+}
+
 static void
 if_siocaddmulti(void *arg, int pending)
 {
@@ -3757,6 +3748,19 @@ if_siocaddmulti(void *arg, int pending)
 	CURVNET_RESTORE();
 }
 
+void
+if_unlinkmulti(struct ifnet *ifp, struct ifmultiaddr *ifma)
+{
+	IF_ADDR_WLOCK_ASSERT(ifp);
+
+	if ((ifma->ifma_flags & IFMA_F_ENQUEUED) != 0) {
+		rt_newmaddrmsg(RTM_DELMADDR, ifp, ifma);
+		CK_STAILQ_REMOVE(&ifp->if_multiaddrs, ifma, ifmultiaddr,
+		    ifma_link);
+		ifma->ifma_flags &= ~IFMA_F_ENQUEUED;
+	}
+}
+
 /*
  * Delete a multicast group membership by network-layer group address.
  *
@@ -3766,19 +3770,26 @@ if_siocaddmulti(void *arg, int pending)
  * duration of the call.
  * Network-layer protocol domains must use if_delmulti_ifma().
  */
-int
-if_delmulti(struct ifnet *ifp, struct sockaddr *sa)
+static int
+if_delmulti_flags(struct ifnet *ifp, struct sockaddr *sa, int flags)
 {
 	struct ifmultiaddr *ifma;
 	int lastref;
 
-	KASSERT(ifp, ("%s: NULL ifp", __func__));
-
 	IF_ADDR_WLOCK(ifp);
 	lastref = 0;
 	ifma = if_findmulti(ifp, sa);
-	if (ifma != NULL)
-		lastref = if_delmulti_locked(ifp, ifma, 0);
+	if (ifma != NULL) {
+		/* Users can only delete user-assigned addresses. */
+		if ((flags & IFMA_F_USER) != 0) {
+			if ((ifma->ifma_flags & IFMA_F_USER) == 0) {
+				IF_ADDR_WUNLOCK(ifp);
+				return (EOPNOTSUPP);
+			}
+			ifma->ifma_flags &= ~IFMA_F_USER;
+		}
+		lastref = if_delmulti_locked(ifp, ifma, flags);
+	}
 	IF_ADDR_WUNLOCK(ifp);
 
 	if (ifma == NULL)
@@ -3791,26 +3802,10 @@ if_delmulti(struct ifnet *ifp, struct sockaddr *sa)
 	return (0);
 }
 
-/*
- * Delete all multicast group membership for an interface.
- * Should be used to quickly flush all multicast filters.
- */
-void
-if_delallmulti(struct ifnet *ifp)
+int
+if_delmulti(struct ifnet *ifp, struct sockaddr *sa)
 {
-	struct ifmultiaddr *ifma;
-	struct ifmultiaddr *next;
-
-	IF_ADDR_WLOCK(ifp);
-	CK_STAILQ_FOREACH_SAFE(ifma, &ifp->if_multiaddrs, ifma_link, next)
-		if_delmulti_locked(ifp, ifma, 0);
-	IF_ADDR_WUNLOCK(ifp);
-}
-
-void
-if_delmulti_ifma(struct ifmultiaddr *ifma)
-{
-	if_delmulti_ifma_flags(ifma, 0);
+	return (if_delmulti_flags(ifp, sa, 0));
 }
 
 /*
@@ -3819,35 +3814,19 @@ if_delmulti_ifma(struct ifmultiaddr *ifma)
  *
  * It is safe to call this routine if the ifp disappeared.
  */
-void
+static void
 if_delmulti_ifma_flags(struct ifmultiaddr *ifma, int flags)
 {
 	struct ifnet *ifp;
 	int lastref;
-	MCDPRINTF("%s freeing ifma: %p\n", __func__, ifma);
+
 #ifdef INET
 	IN_MULTI_LIST_UNLOCK_ASSERT();
-#endif
-	ifp = ifma->ifma_ifp;
-#ifdef DIAGNOSTIC
-	if (ifp == NULL) {
-		printf("%s: ifma_ifp seems to be detached\n", __func__);
-	} else {
-		struct epoch_tracker et;
-		struct ifnet *oifp;
-
-		NET_EPOCH_ENTER(et);
-		CK_STAILQ_FOREACH(oifp, &V_ifnet, if_link)
-			if (ifp == oifp)
-				break;
-		NET_EPOCH_EXIT(et);
-		if (ifp != oifp)
-			ifp = NULL;
-	}
 #endif
 	/*
 	 * If and only if the ifnet instance exists: Acquire the address lock.
 	 */
+	ifp = ifma->ifma_ifp;
 	if (ifp != NULL)
 		IF_ADDR_WLOCK(ifp);
 
@@ -3866,6 +3845,18 @@ if_delmulti_ifma_flags(struct ifmultiaddr *ifma, int flags)
 	}
 }
 
+void
+if_detachmulti(struct ifmultiaddr *ifma)
+{
+	if_delmulti_ifma_flags(ifma, IFMA_F_DETACH);
+}
+
+void
+if_delmulti_ifma(struct ifmultiaddr *ifma)
+{
+	if_delmulti_ifma_flags(ifma, 0);
+}
+
 /*
  * Perform deletion of network-layer and/or link-layer multicast address.
  *
@@ -3874,11 +3865,11 @@ if_delmulti_ifma_flags(struct ifmultiaddr *ifma, int flags)
  * hardware hash filter should be reprogrammed.
  */
 static int
-if_delmulti_locked(struct ifnet *ifp, struct ifmultiaddr *ifma, int detaching)
+if_delmulti_locked(struct ifnet *ifp, struct ifmultiaddr *ifma, int flags)
 {
 	struct ifmultiaddr *ll_ifma;
 
-	if (ifp != NULL && ifma->ifma_ifp != NULL) {
+	if (ifma->ifma_ifp != NULL) {
 		KASSERT(ifma->ifma_ifp == ifp,
 		    ("%s: inconsistent ifp %p", __func__, ifp));
 		IF_ADDR_WLOCK_ASSERT(ifp);
@@ -3894,27 +3885,21 @@ if_delmulti_locked(struct ifnet *ifp, struct ifmultiaddr *ifma, int detaching)
 	 * routing socket announcement must happen before the ifnet
 	 * instance is detached from the system.
 	 */
-	if (detaching) {
-#ifdef DIAGNOSTIC
-		printf("%s: detaching ifnet instance %p\n", __func__, ifp);
-#endif
+	if ((flags & IFMA_F_DETACH) != 0) {
 		/*
 		 * ifp may already be nulled out if we are being reentered
 		 * to delete the ll_ifma.
 		 */
-		if (ifp != NULL) {
-			rt_newmaddrmsg(RTM_DELMADDR, ifma);
+		if (ifp != NULL)
 			ifma->ifma_ifp = NULL;
-		}
 	}
 
 	if (--ifma->ifma_refcount > 0)
 		return 0;
 
-	if (ifp != NULL && detaching == 0 && (ifma->ifma_flags & IFMA_F_ENQUEUED)) {
-		CK_STAILQ_REMOVE(&ifp->if_multiaddrs, ifma, ifmultiaddr, ifma_link);
-		ifma->ifma_flags &= ~IFMA_F_ENQUEUED;
-	}
+	if (ifp != NULL)
+		if_unlinkmulti(ifp, ifma);
+
 	/*
 	 * If this ifma is a network-layer ifma, a link-layer ifma may
 	 * have been associated with it. Release it first if so.
@@ -3923,16 +3908,9 @@ if_delmulti_locked(struct ifnet *ifp, struct ifmultiaddr *ifma, int detaching)
 	if (ll_ifma != NULL) {
 		KASSERT(ifma->ifma_lladdr != NULL,
 		    ("%s: llifma w/o lladdr", __func__));
-		if (detaching)
-			ll_ifma->ifma_ifp = NULL;	/* XXX */
 		if (--ll_ifma->ifma_refcount == 0) {
-			if (ifp != NULL) {
-				if (ll_ifma->ifma_flags & IFMA_F_ENQUEUED) {
-					CK_STAILQ_REMOVE(&ifp->if_multiaddrs, ll_ifma, ifmultiaddr,
-						ifma_link);
-					ll_ifma->ifma_flags &= ~IFMA_F_ENQUEUED;
-				}
-			}
+			if (ifp != NULL)
+				if_unlinkmulti(ifp, ll_ifma);
 			if_freemulti(ll_ifma);
 		}
 	}

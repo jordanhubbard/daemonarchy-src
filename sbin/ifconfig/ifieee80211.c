@@ -126,6 +126,7 @@
 #define	IEEE80211_NODE_VHT	0x100000	/* VHT enabled */
 #define	IEEE80211_NODE_LDPC	0x200000	/* LDPC enabled */
 #define	IEEE80211_NODE_UAPSD	0x400000	/* UAPSD enabled */
+#define	IEEE80211_NODE_MFP	0x800000	/* MFP enabled */
 #endif
 
 /* XXX should also figure out where to put these for k/u-space sharing. */
@@ -2695,6 +2696,8 @@ getflags(int flags)
 		*cp++ = 'U';
 	if (flags & IEEE80211_NODE_LDPC)
 		*cp++ = 'L';
+	if (flags & IEEE80211_NODE_MFP)
+		*cp++ = 'F';
 	*cp = '\0';
 	return flagstring;
 }
@@ -3968,12 +3971,12 @@ printies(if_ctx *ctx, const u_int8_t *vp, int ielen, unsigned int maxcols)
 }
 
 static void
-printmimo(const struct ieee80211_mimo_info *mi)
+printmimo(const struct ieee80211req_mimo_info *mi)
 {
 	int i;
 	int r = 0;
 
-	for (i = 0; i < IEEE80211_MAX_CHAINS; i++) {
+	for (i = 0; i < IEEE80211_IOCTL_MAX_CHAINS; i++) {
 		if (mi->ch[i].rssi[0] != 0) {
 			r = 1;
 			break;
@@ -5267,6 +5270,20 @@ ieee80211_status(if_ctx *ctx)
 			break;
 		default:
 			LINE_CHECK("authmode UNKNOWN (0x%x)", val);
+			break;
+		}
+	}
+
+	if (get80211val(ctx, IEEE80211_IOC_MFP, &val) != -1) {
+		switch (val) {
+		case IEEE80211_MFP_DISABLED:
+			LINE_CHECK("mfp DISABLED");
+			break;
+		case IEEE80211_MFP_OPTIONAL:
+			LINE_CHECK("mfp OPTIONAL");
+			break;
+		case IEEE80211_MFP_REQUIRED:
+			LINE_CHECK("mfp REQUIRED");
 			break;
 		}
 	}

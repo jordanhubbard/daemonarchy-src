@@ -36,8 +36,6 @@
 #include <sys/module.h>
 #include <sys/power.h>
 
-#include <contrib/dev/acpica/include/acpi.h>
-
 #include <dev/acpica/acpivar.h>
 
 #define _COMPONENT	ACPI_OEM
@@ -62,6 +60,22 @@ ACPI_MODULE_NAME("Panasonic")
 /* Field definitions */
 #define	HKEY_LCD_BRIGHTNESS_BITS	4
 #define	HKEY_LCD_BRIGHTNESS_DIV		((1 << HKEY_LCD_BRIGHTNESS_BITS) - 1)
+
+/* HINF event codes, Fn+F1 through Fn+F10; bit 7 set on press */
+enum hkey_event {
+	HKEY_EVENT_LCD_BRIGHTNESS_DOWN = 1,
+	HKEY_EVENT_LCD_BRIGHTNESS_UP,
+	HKEY_EVENT_DISPLAY_SWITCH,
+	HKEY_EVENT_SOUND_MUTE,
+	HKEY_EVENT_VOLUME_DOWN,
+	HKEY_EVENT_VOLUME_UP,
+	HKEY_EVENT_SUSPEND,
+	HKEY_EVENT_CPU_BOOST,
+	HKEY_EVENT_BATTERY,
+	HKEY_EVENT_HIBERNATE,
+};
+#define	HKEY_EVENT_PRESSED	0x80
+#define	HKEY_EVENT_CODE		0x7f
 
 struct acpi_panasonic_softc {
 	device_t	dev;
@@ -338,18 +352,18 @@ acpi_panasonic_sset(ACPI_HANDLE h, UINT64 index, UINT64 val)
 }
 
 static int
-hkey_lcd_brightness_max(ACPI_HANDLE h, int op, UINT32 *val)
+hkey_lcd_brightness_limit(ACPI_HANDLE h, int op, UINT32 *val, int reg_ac,
+    int reg_dc)
 {
 	int reg;
 
 	ACPI_SERIAL_ASSERT(panasonic);
 	reg = (power_profile_get_state() == POWER_PROFILE_PERFORMANCE) ?
-	    HKEY_REG_LCD_BRIGHTNESS_MAX_AC : HKEY_REG_LCD_BRIGHTNESS_MAX_DC;
+	    reg_ac : reg_dc;
 
 	switch (op) {
 	case HKEY_SET:
 		return (EPERM);
-		break;
 	case HKEY_GET:
 		*val = acpi_panasonic_sinf(h, reg);
 		break;
@@ -359,24 +373,19 @@ hkey_lcd_brightness_max(ACPI_HANDLE h, int op, UINT32 *val)
 }
 
 static int
+hkey_lcd_brightness_max(ACPI_HANDLE h, int op, UINT32 *val)
+{
+
+	return (hkey_lcd_brightness_limit(h, op, val,
+	    HKEY_REG_LCD_BRIGHTNESS_MAX_AC, HKEY_REG_LCD_BRIGHTNESS_MAX_DC));
+}
+
+static int
 hkey_lcd_brightness_min(ACPI_HANDLE h, int op, UINT32 *val)
 {
-	int reg;
 
-	ACPI_SERIAL_ASSERT(panasonic);
-	reg = (power_profile_get_state() == POWER_PROFILE_PERFORMANCE) ?
-	    HKEY_REG_LCD_BRIGHTNESS_MIN_AC : HKEY_REG_LCD_BRIGHTNESS_MIN_DC;
-
-	switch (op) {
-	case HKEY_SET:
-		return (EPERM);
-		break;
-	case HKEY_GET:
-		*val = acpi_panasonic_sinf(h, reg);
-		break;
-	}
-
-	return (0);
+	return (hkey_lcd_brightness_limit(h, op, val,
+	    HKEY_REG_LCD_BRIGHTNESS_MIN_AC, HKEY_REG_LCD_BRIGHTNESS_MIN_DC));
 }
 
 static int
@@ -447,10 +456,11 @@ acpi_panasonic_hkey_event(struct acpi_panasonic_softc *sc, ACPI_HANDLE h,
 	val = res->Integer.Value;
 #ifdef ACPI_PANASONIC_DEBUG
 	device_printf(sc->dev, "%s button Fn+F%d\n",
-		      (val & 0x80) ? "Pressed" : "Released",
-		      (int)(val & 0x7f));
+		      (val & HKEY_EVENT_PRESSED) ? "Pressed" : "Released",
+		      (int)(val & HKEY_EVENT_CODE));
 #endif
-	if ((val & 0x7f) > 0 && (val & 0x7f) < 11) {
+	if ((val & HKEY_EVENT_CODE) >= HKEY_EVENT_LCD_BRIGHTNESS_DOWN &&
+	    (val & HKEY_EVENT_CODE) <= HKEY_EVENT_HIBERNATE) {
 		*arg = val;
 		status = 0;
 	}
@@ -472,32 +482,22 @@ acpi_panasonic_hkey_action(struct acpi_panasonic_softc *sc, ACPI_HANDLE h,
 
 	ACPI_SERIAL_ASSERT(panasonic);
 	switch (key) {
-	case 1:
-		/* Decrease LCD brightness. */
+	case HKEY_EVENT_LCD_BRIGHTNESS_DOWN:
+	case HKEY_EVENT_LCD_BRIGHTNESS_UP:
 		hkey_lcd_brightness_max(h, HKEY_GET, &max);
 		hkey_lcd_brightness_min(h, HKEY_GET, &min);
 		hkey_lcd_brightness(h, HKEY_GET, &arg);
-		arg -= max / HKEY_LCD_BRIGHTNESS_DIV;
+		if (key == HKEY_EVENT_LCD_BRIGHTNESS_DOWN)
+			arg -= max / HKEY_LCD_BRIGHTNESS_DIV;
+		else
+			arg += max / HKEY_LCD_BRIGHTNESS_DIV;
 		if (arg < min)
 			arg = min;
 		else if (arg > max)
 			arg = max;
 		hkey_lcd_brightness(h, HKEY_SET, &arg);
 		break;
-	case 2:
-		/* Increase LCD brightness. */
-		hkey_lcd_brightness_max(h, HKEY_GET, &max);
-		hkey_lcd_brightness_min(h, HKEY_GET, &min);
-		hkey_lcd_brightness(h, HKEY_GET, &arg);
-		arg += max / HKEY_LCD_BRIGHTNESS_DIV;
-		if (arg < min)
-			arg = min;
-		else if (arg > max)
-			arg = max;
-		hkey_lcd_brightness(h, HKEY_SET, &arg);
-		break;
-	case 4:
-		/* Toggle sound mute. */
+	case HKEY_EVENT_SOUND_MUTE:
 		hkey_sound_mute(h, HKEY_GET, &arg);
 		if (arg)
 			arg = 0;
@@ -505,9 +505,8 @@ acpi_panasonic_hkey_action(struct acpi_panasonic_softc *sc, ACPI_HANDLE h,
 			arg = 1;
 		hkey_sound_mute(h, HKEY_SET, &arg);
 		break;
-	case 7:
-		/* Suspend. */
-		acpi_event_sleep_button_sleep(acpi_sc);
+	case HKEY_EVENT_SUSPEND:
+		acpi_event_sleep_button_press(acpi_sc);
 		break;
 	}
 }

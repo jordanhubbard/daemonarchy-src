@@ -103,7 +103,7 @@ SET_DECLARE(linux_ioctl_handler_set, struct linux_ioctl_handler);
 static int	linux_copyout_strings(struct image_params *imgp,
 		    uintptr_t *stack_base);
 static void     linux_sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask);
-static void	linux_exec_setregs(struct thread *td,
+static int	linux_exec_setregs(struct thread *td,
 				   struct image_params *imgp, uintptr_t stack);
 static void	linux_exec_sysvec_init(void *param);
 static int	linux_on_exec_vmspace(struct proc *p,
@@ -567,7 +567,7 @@ linux32_set_fork_retval(struct thread *td)
  * Clear registers on exec
  * XXX copied from ia32_signal.c.
  */
-static void
+static int
 linux_exec_setregs(struct thread *td, struct image_params *imgp,
     uintptr_t stack)
 {
@@ -614,6 +614,7 @@ linux_exec_setregs(struct thread *td, struct image_params *imgp,
 
 	/* Linux processes start with PKRU denying unallocated keys. */
 	linux_pkru_exec_init(td);
+	return (0);
 }
 
 /*
@@ -817,6 +818,7 @@ struct sysentvec elf_linux_sysvec = {
 	.sv_hwcap2	= NULL,
 	.sv_hwcap3	= NULL,
 	.sv_hwcap4	= NULL,
+	.sv_onexec_old	= linux_on_exec_old,
 	.sv_onexec	= linux_on_exec_vmspace,
 	.sv_onexit	= linux_on_exit,
 	.sv_ontdexit	= linux_thread_dtor,

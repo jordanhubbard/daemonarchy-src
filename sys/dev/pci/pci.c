@@ -60,7 +60,7 @@
 #include <sys/rman.h>
 #include <machine/resource.h>
 
-#if defined(__i386__) || defined(__amd64__) || defined(__powerpc__)
+#if defined(__amd64__) || defined(__powerpc__)
 #include <machine/intr_machdep.h>
 #endif
 
@@ -399,7 +399,7 @@ static int pci_honor_msi_blacklist = 1;
 SYSCTL_INT(_hw_pci, OID_AUTO, honor_msi_blacklist, CTLFLAG_RDTUN,
     &pci_honor_msi_blacklist, 1, "Honor chipset blacklist for MSI/MSI-X");
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 static int pci_usb_takeover = 1;
 #else
 static int pci_usb_takeover = 0;
@@ -426,7 +426,7 @@ SYSCTL_INT(_hw_pci, OID_AUTO, enable_ari, CTLFLAG_RDTUN, &pci_enable_ari,
  * Some x86 firmware only enables PCIe hotplug if we claim to support aspm,
  * however enabling it breaks some arm64 firmware as it powers off devices.
  */
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 int pci_enable_aspm = 1;
 #else
 int pci_enable_aspm = 0;
@@ -904,7 +904,7 @@ pci_read_cap(device_t pcib, pcicfgregs *cfg)
 {
 #define	REG(n, w)	PCIB_READ_CONFIG(pcib, cfg->bus, cfg->slot, cfg->func, n, w)
 #define	WREG(n, v, w)	PCIB_WRITE_CONFIG(pcib, cfg->bus, cfg->slot, cfg->func, n, v, w)
-#if defined(__i386__) || defined(__amd64__) || defined(__powerpc__)
+#if defined(__amd64__) || defined(__powerpc__)
 	uint64_t addr;
 #endif
 	uint32_t val;
@@ -950,7 +950,7 @@ pci_read_cap(device_t pcib, pcicfgregs *cfg)
 			if ((val & 0xe000) == PCIM_HTCAP_SLAVE)
 				cfg->ht.ht_slave = ptr;
 
-#if defined(__i386__) || defined(__amd64__) || defined(__powerpc__)
+#if defined(__amd64__) || defined(__powerpc__)
 			switch (val & PCIM_HTCMD_CAP_MASK) {
 			case PCIM_HTCAP_MSI_MAPPING:
 				if (!(val & PCIM_HTCMD_MSI_FIXED)) {
@@ -7049,6 +7049,20 @@ pci_cfg_save(device_t dev, struct pci_devinfo *dinfo, int setstate)
 	int ps;
 
 	/*
+	 * A device that reads back all ones isn't responding: it is gone, or
+	 * it has stopped working.  Keep the copy saved while it worked, which
+	 * is what restoring it after a reset needs.  Saving all ones would
+	 * give it an ID no driver matches, and restoring all ones would set
+	 * bits such as Initiate FLR in the PCI-express Device Control register.
+	 */
+	if (pci_read_config(dev, PCIR_VENDOR, 2) == PCIV_INVALID) {
+		if (bootverbose)
+			pci_printf(&dinfo->cfg,
+			    "not responding, keeping saved config state\n");
+		return;
+	}
+
+	/*
 	 * Some drivers apparently write to these registers w/o updating our
 	 * cached copy.  No harm happens if we update the copy, so do so here
 	 * so we can restore them.  The COMMAND register is modified by the
@@ -7481,11 +7495,25 @@ pci_power_reset(device_t dev)
  * cause Conventional Hot reset of the device in the slot.
  * Alternative, for PCIe, could be the secondary bus reset initiatied
  * on the upstream switch PCIR_BRIDGECTL_1, bit 6.
+ *
+ * This returns once the device below the port may be sent configuration
+ * requests, but the device may not be ready to respond to them yet.
  */
 int
 pcie_link_reset(device_t port, int pcie_location)
 {
 	uint16_t v;
+	int ms;
+	bool wait_link;
+
+	/*
+	 * If the port reports whether the link is up, and the link was up
+	 * before the reset, wait for it to come back up.
+	 */
+	wait_link = (pci_read_config(port, pcie_location + PCIER_LINK_CAP, 4) &
+	    PCIEM_LINK_CAP_DL_ACTIVE) != 0 &&
+	    (pci_read_config(port, pcie_location + PCIER_LINK_STA, 2) &
+	    PCIEM_LINK_STA_DL_ACTIVE) != 0;
 
 	v = pci_read_config(port, pcie_location + PCIER_LINK_CTL, 2);
 	v |= PCIEM_LINK_CTL_LINK_DIS;
@@ -7494,6 +7522,20 @@ pcie_link_reset(device_t port, int pcie_location)
 	v &= ~PCIEM_LINK_CTL_LINK_DIS;
 	v |= PCIEM_LINK_CTL_RETRAIN_LINK;
 	pci_write_config(port, pcie_location + PCIER_LINK_CTL, v, 2);
+	for (ms = 0; wait_link; ms += PCI_RESET_POLL_MS) {
+		v = pci_read_config(port, pcie_location + PCIER_LINK_STA, 2);
+		if ((v & PCIEM_LINK_STA_DL_ACTIVE) != 0)
+			break;
+		if (ms >= 1000)
+			return (ETIMEDOUT);
+		pause_sbt("pcier3", mstosbt(PCI_RESET_POLL_MS), 0, 0);
+	}
+
+	/*
+	 * The device below the port need not respond to configuration
+	 * requests until 100 ms after the link comes up, or after the reset
+	 * if the port can't report when the link is up.
+	 */
 	pause_sbt("pcier2", mstosbt(100), 0, 0); /* 100 ms */
 	v = pci_read_config(port, pcie_location + PCIER_LINK_STA, 2);
 	return ((v & PCIEM_LINK_STA_TRAINING) != 0 ? ETIMEDOUT : 0);

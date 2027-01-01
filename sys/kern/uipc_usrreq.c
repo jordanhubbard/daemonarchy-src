@@ -1034,6 +1034,7 @@ uipc_reset_kernel_mbuf(struct mbuf *m, struct mchain *mc)
 	m->m_pkthdr.csum_flags = 0;
 	m->m_pkthdr.fibnum = 0;
 	m->m_pkthdr.rsstype = 0;
+	m->m_pkthdr.rssflags = 0;
 
 	mc_init_m(mc, m);
 	MPASS(m->m_pkthdr.len == mc->mc_len);
@@ -1465,6 +1466,7 @@ restart:
 	SOCK_RECVBUF_LOCK(so);
 	UIPC_STREAM_SBCHECK(sb);
 	while (sb->sb_acc < sb->sb_lowat &&
+	    (sb->sb_acc < uio->uio_resid || sb->sb_acc == 0) &&
 	    (sb->sb_ctl == 0 || controlp == NULL)) {
 		if (so->so_error) {
 			error = so->so_error;
@@ -1475,6 +1477,8 @@ restart:
 			return (error);
 		}
 		if (sb->sb_state & SBS_CANTRCVMORE) {
+			if (sb->sb_acc > 0)
+				break;
 			SOCK_RECVBUF_UNLOCK(so);
 			SOCK_IO_RECV_UNLOCK(so);
 			return (0);
@@ -2252,7 +2256,12 @@ uipc_peek_dgram(struct socket *so, struct mbuf *m, struct sockaddr **psa,
 	ssize_t len = 0;
 	int error;
 
+	/*
+	 * STAILQ_REMOVE_HEAD() left m_nextpkt pointing at the next datagram,
+	 * which may be freed before unp_scan_socket() follows the link.
+	 */
 	so->so_rcv.uxdg_peeked = m;
+	m->m_nextpkt = NULL;
 	so->so_rcv.uxdg_cc += m->m_pkthdr.len;
 	so->so_rcv.uxdg_ctl += m->m_pkthdr.ctllen;
 	so->so_rcv.uxdg_mbcnt += m->m_pkthdr.memlen;
@@ -4023,7 +4032,7 @@ unp_internalize(struct mbuf *control, struct mchain *mc, struct thread *td,
 	int i, j, error, *fdp, oldfds;
 	u_int newlen;
 
-	MPASS(control->m_next == NULL); /* COMPAT_OLDSOCK may violate */
+	MPASS(control->m_next == NULL);
 	UNP_LINK_UNLOCK_ASSERT();
 
 	p = td->td_proc;
@@ -4434,8 +4443,11 @@ unp_gc_scan(struct unpcb *unp, void (*op)(struct filedescent **, int))
 		/*
 		 * Mark all sockets in our accept queue.
 		 */
-		TAILQ_FOREACH(soa, &so->sol_comp, so_list)
+		TAILQ_FOREACH(soa, &so->sol_comp, so_list) {
+			SOCK_LOCK(soa);
 			unp_scan_socket(soa, op);
+			SOCK_UNLOCK(soa);
+		}
 	} else {
 		/*
 		 * Mark all sockets we reference with RIGHTS.

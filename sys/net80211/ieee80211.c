@@ -397,6 +397,8 @@ ieee80211_ifdetach(struct ieee80211com *ic)
 	}
 	ieee80211_waitfor_parent(ic);
 
+	callout_drain(&ic->ic_inact);
+
 	ieee80211_sysctl_detach(ic);
 	ieee80211_dfs_detach(ic);
 	ieee80211_regdomain_detach(ic);
@@ -574,6 +576,7 @@ ieee80211_vap_setup(struct ieee80211com *ic, struct ieee80211vap *vap,
 
 	vap->iv_opmode = opmode;
 	vap->iv_caps |= ieee80211_opcap[opmode];
+	vap->iv_mfp_cfg = IEEE80211_MFP_PROTMODE_DISABLED;
 	IEEE80211_ADDR_COPY(vap->iv_myaddr, ic->ic_macaddr);
 	switch (opmode) {
 	case IEEE80211_M_WDS:

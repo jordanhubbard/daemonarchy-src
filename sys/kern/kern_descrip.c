@@ -1373,6 +1373,8 @@ fsetown(pid_t pgid, struct sigio **sigiop)
 	if (ret == 0)
 		*sigiop = sigio;
 	SIGIO_UNLOCK();
+	if (ret != 0)
+		sigiofree(sigio);
 	if (osigio != NULL)
 		sigiofree(osigio);
 	return (ret);
@@ -4584,6 +4586,21 @@ pwd_set_rootvnode(void)
 	pwd_drop(oldpwd);
 }
 
+bool
+pwd_check_rootvnode_set(void)
+{
+	struct pwd *pwd;
+	bool ret;
+
+	if (rootvnode == NULL)
+		return (false);
+
+	pwd = pwd_hold(curthread);
+	ret = pwd->pwd_rdir != NULL;
+	pwd_drop(pwd);
+	return (ret);
+}
+
 /*
  * Scan all active processes and prisons to see if any of them have a current
  * or root directory of `olddp'. If so, replace them with the new mount point.
@@ -4873,9 +4890,7 @@ nextproc:
 SYSCTL_PROC(_kern, KERN_FILE, file, CTLTYPE_OPAQUE|CTLFLAG_RD|CTLFLAG_MPSAFE,
     0, 0, sysctl_kern_file, "S,xfile", "Entire file table");
 
-#ifdef KINFO_FILE_SIZE
 CTASSERT(sizeof(struct kinfo_file) == KINFO_FILE_SIZE);
-#endif
 
 static int
 xlate_fflags(int fflags)
@@ -5207,9 +5222,7 @@ sysctl_kern_proc_filedesc(SYSCTL_HANDLER_ARGS)
 }
 
 #ifdef COMPAT_FREEBSD7
-#ifdef KINFO_OFILE_SIZE
 CTASSERT(sizeof(struct kinfo_ofile) == KINFO_OFILE_SIZE);
-#endif
 
 static void
 kinfo_to_okinfo(struct kinfo_file *kif, struct kinfo_ofile *okif)

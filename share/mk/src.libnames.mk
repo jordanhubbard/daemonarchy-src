@@ -136,6 +136,7 @@ _LIBRARIES=	\
 		cap_pwd \
 		cap_sysctl \
 		cap_syslog \
+		cmb \
 		com_err \
 		compiler_rt \
 		crypt \
@@ -342,6 +343,15 @@ _DP_cap_pwd=	nv
 _DP_cap_sysctl=	nv
 _DP_cap_syslog=	nv
 _DP_casper=	nv
+_DP_cmb=
+.if ${MK_OPENSSL} != "no"
+_DP_cmb+=	crypto
+.endif
+.if (!empty(CMB_DEBUG) && ${CMB_DEBUG} != 0 && ${CMB_DEBUG} != "false") || \
+    !empty(CFLAGS:M-DCMB_DEBUG*:N-DCMB_DEBUG=0:N-DCMB_DEBUG=false) || \
+    !empty(CFLAGS.cmb.c:M-DCMB_DEBUG*:N-DCMB_DEBUG=0:N-DCMB_DEBUG=false)
+_DP_cmb+=	termcapw
+.endif
 # See comment by _DP_archive above
 .if ${.MAKE.OS} == "FreeBSD" || !defined(BOOTSTRAPPING)
 .if ${MK_OPENSSL} != "no"
@@ -412,7 +422,7 @@ _DP_pam+=	ypclnt
 _DP_pfctl=	nv
 _DP_pjdlog=	util
 _DP_proc=	cxxrt
-.if ${MK_CTF} != "no"
+.if ${MK_DTRACE} != "no"
 _DP_proc+=	ctf
 .endif
 _DP_proc+=	elf procstat rtld_db util z

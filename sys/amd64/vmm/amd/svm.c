@@ -1161,7 +1161,7 @@ clear_nmi_blocking(struct svm_vcpu *vcpu)
 	KASSERT(!error, ("%s: error %d setting intr_shadow", __func__, error));
 }
 
-#define	EFER_MBZ_BITS	0xFFFFFFFFFFFF0200UL
+#define	EFER_MBZ_BITS	0xFFFFFFFFFFDF0200UL
 
 static int
 svm_write_efer(struct svm_softc *sc, struct svm_vcpu *vcpu, uint64_t newval,
@@ -1221,6 +1221,11 @@ svm_write_efer(struct svm_softc *sc, struct svm_vcpu *vcpu, uint64_t newval,
 
 	if (newval & EFER_TCE) {
 		if (!vm_cpuid_capability(vcpu->vcpu, VCC_TCE))
+			goto gpf;
+	}
+
+	if (newval & EFER_AIBRSE) {
+		if (!vm_cpuid_capability(vcpu->vcpu, VCC_AUTOIBRS))
 			goto gpf;
 	}
 
@@ -1996,10 +2001,13 @@ svm_pmap_activate(struct svm_vcpu *vcpu, pmap_t pmap)
 	if (vcpu->asid.gen != asid[cpu].gen) {
 		alloc_asid = true;	/* (c) and (d) */
 	} else if (vcpu->eptgen != eptgen) {
-		if (flush_by_asid())
-			ctrl->tlb_ctrl = VMCB_TLB_FLUSH_GUEST;	/* (b1) */
-		else
-			alloc_asid = true;			/* (b2) */
+		/*
+		 * flush-by-asid doesn't reliably evict cached NPT walk
+		 * state for addresses with no prior translation (e.g.
+		 * bhyve UEFI bootrom execute faults); force a new ASID
+		 * instead, as in the asidgen-mismatch case above.
+		 */
+		alloc_asid = true;
 	} else {
 		/*
 		 * This is the common case (a).

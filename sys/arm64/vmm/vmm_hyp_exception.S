@@ -61,7 +61,7 @@
 	stp	x0,  x1,  [sp, #(0  * 8)]
 .endm
 
-.macro	restore_host_registers
+.macro	load_host_registers
 	/* TODO: Only restore callee saved registers */
 	ldp	x0,  x1,  [sp, #(0  * 8)]
 	ldp	x2,  x3,  [sp, #(2  * 8)]
@@ -79,6 +79,10 @@
 	ldp	x26, x27, [sp, #(26 * 8)]
 	ldp	x28, x29, [sp, #(28 * 8)]
 	ldr	x30,      [sp, #(30 * 8)]
+.endm
+
+.macro	restore_host_registers
+	load_host_registers
 	add	sp, sp, #(32 * 8)
 .endm
 
@@ -109,6 +113,10 @@
 	/* Restore the saved x0 & x1 and save them */
 	ldp	x2,  x3,  [sp], #(2 * 8)
 	stp	x2,  x3,  [x0, #(HYPCTX_GPR_X0 + (0 * 8))]
+
+	/* Save guest tpidr_el1 in hypctx */
+	mrs	x2, tpidr_el1
+	str	x2, [x0, #HYPCTX_TPIDR_EL1]
 .endm
 
 .macro	restore_guest_registers
@@ -172,17 +180,44 @@ hyp_vectors:
 	vempty			/* FIQ 32-bit EL1 */
 	vempty			/* Error 32-bit EL1 */
 
-.macro do_world_switch_to_host
-	save_guest_registers
-	restore_host_registers
 
+.macro finalise_world_switch_to_host
 	/* Restore host VTTBR */
 	mov	x9, #VTTBR_HOST
 	msr	vttbr_el2, x9
 
+	/* Restore host TPIDR_EL1 */
+	ldr	x9, [sp, #(18 * 8)] /* Saved host pcpup (from x18) */
+	msr	tpidr_el1, x9
+
 #ifdef VMM_VHE
-	msr	vbar_el1, x1
+	/* Restore the previously saved vbar */
+	ldr x9, [sp, #(31 * 8)]
+	msr vbar_el1, x9
 #endif
+
+	isb
+	restore_host_registers
+.endm
+
+.macro do_world_switch_to_host
+	save_guest_registers
+	finalise_world_switch_to_host
+.endm
+
+/* World switch for sync exceptions from EL1, with the special handler call */
+.macro do_sync_world_switch_to_host
+	save_guest_registers
+	/* Load-in host register state but keep the stack frame */
+	load_host_registers
+
+	mrs	x0,	tpidr_el2
+	bl	VMM_HYP_FUNC(handle_sync_exit)
+
+	/* Store x0 in the stack slot that x0 will be restored from */
+	str	x0, [sp, #0]
+
+	finalise_world_switch_to_host
 .endm
 
 
@@ -212,8 +247,30 @@ hyp_vectors:
 #endif /* !VMM_VHE */
 .endm
 
+.macro try_fixup_sync_excp fault, fixup
+	stp	x0, x1, [sp, #-16]!
+
+	/* Check if we faulted on the fault address */
+	mrs	x0, elr_el2
+	adrp	x1, \fault
+	add	x1, x1, :lo12:\fault
+	cmp	x0, x1
+	b.ne	.Lno_fixup\@
+
+	/* Redirect ERET to the fixup */
+	adrp	x0, \fixup
+	add	x0, x0, :lo12:\fixup
+	msr	elr_el2, x0
+
+	ldp	x0, x1, [sp], #16
+	ERET
+
+.Lno_fixup\@:
+	ldp	x0, x1, [sp], #16
+.endm
 
 LENTRY(handle_el2_el2h_sync)
+	try_fixup_sync_excp VMM_HYP_FUNC(at_fault), VMM_HYP_FUNC(at_fixup)
 	handle_el2_excp #EXCP_TYPE_EL2_SYNC
 LEND(handle_el2_el2h_sync)
 
@@ -257,8 +314,7 @@ LENTRY(handle_el2_el1_sync64)
 1:
 #endif
 	/* Guest exception taken to EL2 */
-	do_world_switch_to_host
-	mov	x0, #EXCP_TYPE_EL1_SYNC
+	do_sync_world_switch_to_host
 	ret
 LEND(handle_el2_el1_sync64)
 
@@ -270,12 +326,12 @@ LEND(handle_el2_el1_sync64)
 LENTRY(handle_el2_el1_irq64)
 	do_world_switch_to_host
 	str	x9, [sp, #-16]!
-	mrs	x9, id_aa64pfr2_el1
+	mrs	x9, ID_AA64PFR2_EL1_REG
 	tst	x9, #ID_AA64PFR2_GCIE_MASK
 	beq	1f
 	mrs	x9, ICC_IDR0_EL1
 	tst	x9, #ICC_IDR0_GCIE_LEGACY_MASK
-	beq	3f
+	beq	2f
 1:
 	mrs	x9, ich_misr_el2
 	cmp	x9, xzr
@@ -310,18 +366,28 @@ LEND(handle_el2_el1_error64)
  * x0 - hypctx address
  */
 ENTRY(VMM_HYP_FUNC(do_call_guest))
-#ifdef VMM_VHE
-	mrs	x1, vbar_el1
-	adrp	x2, hyp_vectors
-	add	x2, x2, :lo12:hyp_vectors
-	msr	vbar_el1, x2
-	isb
-#endif
-
 	/* Save hypctx address */
 	msr	tpidr_el2, x0
 
 	save_host_registers
+
+	/* Load in guest TPIDR_EL1 */
+	ldr	x10, [x0, #HYPCTX_TPIDR_EL1]
+
+#ifdef VMM_VHE
+	/* Store VBAR in a free stack slot */
+	mrs	x9, vbar_el1
+	str	x9, [sp, #(31 * 8)]
+
+	/* Set hyp_vectors as the new vbar */
+	adrp	x9, hyp_vectors
+	add	x9, x9, :lo12:hyp_vectors
+	msr	vbar_el1, x9
+	isb
+#endif
+
+	/* Now that we have private EL2 vectors, set TPIDR */
+	msr	tpidr_el1, x10
 	restore_guest_registers
 
 	/* Enter guest */

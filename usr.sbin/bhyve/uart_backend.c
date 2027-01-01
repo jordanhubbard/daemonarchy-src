@@ -39,6 +39,7 @@
 #include <assert.h>
 #include <capsicum_helpers.h>
 #include <err.h>
+#include <errno.h>
 #include <netdb.h>
 #include <pthread.h>
 #include <stdbool.h>
@@ -196,11 +197,20 @@ void
 uart_rxfifo_drain(struct uart_softc *sc, bool loopback)
 {
 	uint8_t ch;
-	int len;
+	int error, len;
 
 	if (loopback) {
 		if (ttyread(&sc->tty, &ch) == 0 && sc->tty.is_socket)
 			uart_tcp_disconnect(sc);
+	} else if (!rxfifo_available(sc)) {
+		/*
+		 * The FIFO is full, disable the read event until
+		 * uart_rxfifo_getchar() re-enables it.
+		 */
+		if (sc->tty.opened) {
+			error = mevent_disable(sc->mev);
+			assert(error == 0);
+		}
 	} else {
 		while (rxfifo_available(sc)) {
 			len = ttyread(&sc->tty, &ch);
@@ -222,8 +232,9 @@ uart_rxfifo_putchar(struct uart_softc *sc, uint8_t ch, bool loopback)
 	if (loopback) {
 		return (rxfifo_putchar(sc, ch));
 	} else if (sc->tty.opened) {
-		/* write returning -1 means disconnected. */
-		if (ttywrite(&sc->tty, ch) == -1 && sc->tty.is_socket)
+		/* write returning -1 and errno != EAGAIN means disconnected. */
+		if (ttywrite(&sc->tty, ch) == -1 && sc->tty.is_socket &&
+		    errno != EAGAIN)
 			uart_tcp_disconnect(sc);
 		return (0);
 	} else {
@@ -346,6 +357,7 @@ uart_tcp_disconnect(struct uart_softc *sc)
 static int
 uart_stdio_backend(struct uart_softc *sc)
 {
+	int flags;
 #ifndef WITHOUT_CAPSICUM
 	cap_rights_t rights;
 	cap_ioctl_t cmds[] = { TIOCGETA, TIOCSETA, TIOCGWINSZ };
@@ -358,9 +370,11 @@ uart_stdio_backend(struct uart_softc *sc)
 	sc->tty.wfd = STDOUT_FILENO;
 	sc->tty.opened = true;
 
-	if (fcntl(sc->tty.rfd, F_SETFL, O_NONBLOCK) != 0)
+	flags = fcntl(sc->tty.rfd, F_GETFL);
+	if (fcntl(sc->tty.rfd, F_SETFL, flags | O_NONBLOCK) != 0)
 		return (-1);
-	if (fcntl(sc->tty.wfd, F_SETFL, O_NONBLOCK) != 0)
+	flags = fcntl(sc->tty.wfd, F_GETFL);
+	if (fcntl(sc->tty.wfd, F_SETFL, flags | O_NONBLOCK) != 0)
 		return (-1);
 
 #ifndef WITHOUT_CAPSICUM
@@ -439,6 +453,10 @@ uart_tcp_backend(struct uart_softc *sc, const char *path,
 
 	bind_fd = socket(domain, SOCK_STREAM, 0);
 	if (bind_fd < 0)
+		goto clean;
+
+	if (setsockopt(bind_fd, SOL_SOCKET, SO_NOSIGPIPE, &(int){1},
+	    sizeof(int)) != 0)
 		goto clean;
 
 	memset(&hints, 0, sizeof(hints));

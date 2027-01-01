@@ -89,7 +89,7 @@ SDT_PROBE_DEFINE1(cam, , xpt, release__boot, "int");
 _Static_assert(XPT_PRINT_LEN <= XPT_PRINT_MAXLEN, "XPT_PRINT_LEN is too large");
 
 /*
- * This sets a default for the the maximum number of high powered commands
+ * This sets a default for the maximum number of high powered commands
  * (e.g. start unit) that can be outstanding at a particular time.
  */
 #ifndef CAM_MAX_HIGHPOWER
@@ -160,7 +160,7 @@ typedef	int	xpt_busfunc_t (struct cam_eb *bus, void *arg);
 typedef	int	xpt_targetfunc_t (struct cam_et *target, void *arg);
 typedef	int	xpt_devicefunc_t (struct cam_ed *device, void *arg);
 typedef	int	xpt_periphfunc_t (struct cam_periph *periph, void *arg);
-typedef int	xpt_pdrvfunc_t (struct periph_driver **pdrv, void *arg);
+typedef int	xpt_pdrvfunc_t (struct periph_driver *pdrv, void *arg);
 
 /* Transport layer configuration information */
 static struct xpt_softc xsoftc;
@@ -304,9 +304,9 @@ static int		xptdevicetraverse(struct cam_et *target,
 static int		xptperiphtraverse(struct cam_ed *device,
 					  struct cam_periph *start_periph,
 					  xpt_periphfunc_t *tr_func, void *arg);
-static int		xptpdrvtraverse(struct periph_driver **start_pdrv,
+static int		xptpdrvtraverse(struct periph_driver *start_pdrv,
 					xpt_pdrvfunc_t *tr_func, void *arg);
-static int		xptpdperiphtraverse(struct periph_driver **pdrv,
+static int		xptpdperiphtraverse(struct periph_driver *pdrv,
 					    struct cam_periph *start_periph,
 					    xpt_periphfunc_t *tr_func,
 					    void *arg);
@@ -1843,14 +1843,24 @@ xptedtdevicefunc(struct cam_ed *device, void *arg)
 	 && (cdm->pos.cookie.device == device)
 	 && (cdm->pos.position_type & CAM_DEV_POS_PERIPH)
 	 && (cdm->pos.cookie.periph != NULL)) {
+		periph = (struct cam_periph *)cdm->pos.cookie.periph;
+		/*
+		 * camperiphfree() sets CAM_PERIPH_FREE and drops the
+		 * topology lock to call the destructor, and only then
+		 * removes the periph and bumps the generation.  A periph
+		 * in that window still passes the generation check, but
+		 * must not be referenced again.  Check the flag only
+		 * after the generation matches: otherwise the periph
+		 * may already be gone.
+		 */
 		if (cdm->pos.generations[CAM_PERIPH_GENERATION] !=
-		    device->generation) {
+		    device->generation ||
+		    (periph->flags & CAM_PERIPH_FREE) != 0) {
 			mtx_unlock(&bus->eb_mtx);
 			xpt_unlock_buses();
 			cdm->status = CAM_DEV_MATCH_LIST_CHANGED;
 			return(0);
 		}
-		periph = (struct cam_periph *)cdm->pos.cookie.periph;
 		periph->refcount++;
 	} else
 		periph = NULL;
@@ -1974,7 +1984,7 @@ xptedtmatch(struct ccb_dev_match *cdm)
 }
 
 static int
-xptplistpdrvfunc(struct periph_driver **pdrv, void *arg)
+xptplistpdrvfunc(struct periph_driver *pdrv, void *arg)
 {
 	struct cam_periph *periph;
 	struct ccb_dev_match *cdm;
@@ -1986,13 +1996,15 @@ xptplistpdrvfunc(struct periph_driver **pdrv, void *arg)
 	 && (cdm->pos.cookie.pdrv == pdrv)
 	 && (cdm->pos.position_type & CAM_DEV_POS_PERIPH)
 	 && (cdm->pos.cookie.periph != NULL)) {
+		periph = (struct cam_periph *)cdm->pos.cookie.periph;
+		/* See xptedtdevicefunc(). */
 		if (cdm->pos.generations[CAM_PERIPH_GENERATION] !=
-		    (*pdrv)->generation) {
+		    pdrv->generation ||
+		    (periph->flags & CAM_PERIPH_FREE) != 0) {
 			xpt_unlock_buses();
 			cdm->status = CAM_DEV_MATCH_LIST_CHANGED;
 			return(0);
 		}
-		periph = (struct cam_periph *)cdm->pos.cookie.periph;
 		periph->refcount++;
 	} else
 		periph = NULL;
@@ -2032,9 +2044,8 @@ xptplistperiphfunc(struct cam_periph *periph, void *arg)
 		 * user there are more devices to check.
 		 */
 		if (spaceleft < sizeof(struct dev_match_result)) {
-			struct periph_driver **pdrv;
+			struct periph_driver *pdrv;
 
-			pdrv = NULL;
 			bzero(&cdm->pos, sizeof(cdm->pos));
 			cdm->pos.position_type =
 				CAM_DEV_POS_PDRV | CAM_DEV_POS_PDPTR |
@@ -2045,16 +2056,12 @@ xptplistperiphfunc(struct cam_periph *periph, void *arg)
 			 * actually quite logical.  There are very few
 			 * peripheral drivers, and bloating every peripheral
 			 * structure with a pointer back to its parent
-			 * peripheral driver linker set entry would cost
-			 * more in the long run than doing this quick lookup.
+			 * peripheral driver would cost more in the long run
+			 * than doing this quick lookup.
 			 */
-			for (pdrv = periph_drivers; *pdrv != NULL; pdrv++) {
-				if (strcmp((*pdrv)->driver_name,
-				    periph->periph_name) == 0)
-					break;
-			}
+			pdrv = periphdriver_find(periph->periph_name);
 
-			if (*pdrv == NULL) {
+			if (pdrv == NULL) {
 				cdm->status = CAM_DEV_MATCH_ERROR;
 				return(0);
 			}
@@ -2067,7 +2074,7 @@ xptplistperiphfunc(struct cam_periph *periph, void *arg)
 			 */
 			cdm->pos.cookie.periph = periph;
 			cdm->pos.generations[CAM_PERIPH_GENERATION] =
-				(*pdrv)->generation;
+				pdrv->generation;
 			cdm->status = CAM_DEV_MATCH_MORE;
 			return(0);
 		}
@@ -2117,19 +2124,24 @@ xptperiphlistmatch(struct ccb_dev_match *cdm)
 	 * At this point in the edt traversal function, we check the bus
 	 * list generation to make sure that no buses have been added or
 	 * removed since the user last sent a XPT_DEV_MATCH ccb through.
-	 * For the peripheral driver list traversal function, however, we
-	 * don't have to worry about new peripheral driver types coming or
-	 * going; they're in a linker set, and therefore can't change
-	 * without a recompile.
+	 * The peripheral driver list can change too: a driver is added or
+	 * removed when its module is loaded or unloaded.  A stored cookie is
+	 * therefore only usable if that driver is still registered, which
+	 * xptpdrvtraverse() checks when it looks up the starting index.
 	 */
 
 	if ((cdm->pos.position_type & CAM_DEV_POS_PDPTR)
 	 && (cdm->pos.cookie.pdrv != NULL))
 		ret = xptpdrvtraverse(
-				(struct periph_driver **)cdm->pos.cookie.pdrv,
+				(struct periph_driver *)cdm->pos.cookie.pdrv,
 				xptplistpdrvfunc, cdm);
 	else
 		ret = xptpdrvtraverse(NULL, xptplistpdrvfunc, cdm);
+
+	if (ret == -1) {
+		cdm->status = CAM_DEV_MATCH_LIST_CHANGED;
+		return (0);
+	}
 
 	/*
 	 * If we get back 0, that means that we had to stop before fully
@@ -2305,24 +2317,28 @@ xptperiphtraverse(struct cam_ed *device, struct cam_periph *start_periph,
 }
 
 static int
-xptpdrvtraverse(struct periph_driver **start_pdrv,
+xptpdrvtraverse(struct periph_driver *start_pdrv,
 		xpt_pdrvfunc_t *tr_func, void *arg)
 {
-	struct periph_driver **pdrv;
-	int retval;
+	struct periph_driver *pdrv;
+	int i, retval;
 
 	retval = 1;
 
 	/*
-	 * We don't traverse the peripheral driver list like we do the
-	 * other lists, because it is a linker set, and therefore cannot be
-	 * changed during runtime.  If the peripheral driver list is ever
-	 * re-done to be something other than a linker set (i.e. it can
-	 * change while the system is running), the list traversal should
-	 * be modified to work like the other traversal functions.
+	 * periphdriver_register() replaces the array and frees the old one,
+	 * so fetch each entry afresh instead of walking a pointer into it.
+	 * A driver unregistered during the walk shifts the entries above it
+	 * down one slot and so hides the next one; for a device listing that
+	 * is harmless.  Return -1 if start_pdrv is no longer registered.
 	 */
-	for (pdrv = (start_pdrv ? start_pdrv : periph_drivers);
-	     *pdrv != NULL; pdrv++) {
+	i = 0;
+	if (start_pdrv != NULL) {
+		i = periphdriver_index(start_pdrv);
+		if (i < 0)
+			return (-1);
+	}
+	for (; (pdrv = periphdriver_get(i)) != NULL; i++) {
 		retval = tr_func(pdrv, arg);
 
 		if (retval == 0)
@@ -2333,7 +2349,7 @@ xptpdrvtraverse(struct periph_driver **start_pdrv,
 }
 
 static int
-xptpdperiphtraverse(struct periph_driver **pdrv,
+xptpdperiphtraverse(struct periph_driver *pdrv,
 		    struct cam_periph *start_periph,
 		    xpt_periphfunc_t *tr_func, void *arg)
 {
@@ -2346,7 +2362,7 @@ xptpdperiphtraverse(struct periph_driver **pdrv,
 		periph = start_periph;
 	else {
 		xpt_lock_buses();
-		periph = TAILQ_FIRST(&(*pdrv)->units);
+		periph = TAILQ_FIRST(&pdrv->units);
 		while (periph != NULL && (periph->flags & CAM_PERIPH_FREE) != 0)
 			periph = TAILQ_NEXT(periph, unit_links);
 		if (periph == NULL) {

@@ -63,6 +63,7 @@
 #include <sys/priv.h>
 #include <sys/proc.h>
 #include <sys/procctl.h>
+#include <sys/procctlvar.h>
 #include <sys/ptrace.h>
 #include <sys/reboot.h>
 #include <sys/resource.h>
@@ -629,6 +630,7 @@ freebsd32_setitimer(struct thread *td, struct freebsd32_setitimer_args *uap)
 	error = kern_setitimer(td, uap->which, itvp, &oitv);
 	if (error || uap->oitv == NULL)
 		return (error);
+	bzero(&i32, sizeof(i32));
 	TV_CP(oitv, i32, it_interval);
 	TV_CP(oitv, i32, it_value);
 	return (copyout(&i32, uap->oitv, sizeof(i32)));
@@ -644,6 +646,7 @@ freebsd32_getitimer(struct thread *td, struct freebsd32_getitimer_args *uap)
 	error = kern_getitimer(td, uap->which, &itv);
 	if (error || uap->itv == NULL)
 		return (error);
+	bzero(&i32, sizeof(i32));
 	TV_CP(itv, i32, it_interval);
 	TV_CP(itv, i32, it_value);
 	return (copyout(&i32, uap->itv, sizeof(i32)));
@@ -949,6 +952,7 @@ freebsd32_gettimeofday(struct thread *td,
 
 	if (uap->tp) {
 		microtime(&atv);
+		bzero(&atv32, sizeof(atv32));
 		CP(atv, atv32, tv_sec);
 		CP(atv, atv32, tv_usec);
 		error = copyout(&atv32, uap->tp, sizeof (atv32));
@@ -1646,14 +1650,6 @@ freebsd32_recvmsg(struct thread *td, struct freebsd32_recvmsg_args *uap)
 	return (error);
 }
 
-#ifdef COMPAT_43
-int
-ofreebsd32_recvmsg(struct thread *td, struct ofreebsd32_recvmsg_args *uap)
-{
-	return (ENOSYS);
-}
-#endif
-
 /*
  * Copy-in the array of control messages constructed using alignment
  * and padding suitable for a 32-bit environment and construct an
@@ -1806,15 +1802,6 @@ out:
 		free(to, M_SONAME);
 	return (error);
 }
-
-#ifdef COMPAT_43
-int
-ofreebsd32_sendmsg(struct thread *td, struct ofreebsd32_sendmsg_args *uap)
-{
-	return (ENOSYS);
-}
-#endif
-
 
 int
 freebsd32_settimeofday(struct thread *td,
@@ -1991,6 +1978,7 @@ freebsd32_adjtime(struct thread *td, struct freebsd32_adjtime_args *uap)
 		deltap = NULL;
 	error = kern_adjtime(td, deltap, &olddelta);
 	if (uap->olddelta && error == 0) {
+		bzero(&tv32, sizeof(tv32));
 		CP(olddelta, tv32, tv_sec);
 		CP(olddelta, tv32, tv_usec);
 		error = copyout(&tv32, uap->olddelta, sizeof(tv32));
@@ -3068,6 +3056,7 @@ freebsd32_user_clock_nanosleep(struct thread *td, clockid_t clock_id,
 
 	error = kern_clock_nanosleep(td, clock_id, flags, &rqt, &rmt);
 	if (error == EINTR && ua_rmtp != NULL && (flags & TIMER_ABSTIME) == 0) {
+		bzero(&rmt32, sizeof(rmt32));
 		CP(rmt, rmt32, tv_sec);
 		CP(rmt, rmt32, tv_nsec);
 
@@ -3088,6 +3077,7 @@ freebsd32_clock_gettime(struct thread *td,
 
 	error = kern_clock_gettime(td, uap->clock_id, &ats);
 	if (error == 0) {
+		bzero(&ats32, sizeof(ats32));
 		CP(ats, ats32, tv_sec);
 		CP(ats, ats32, tv_nsec);
 		error = copyout(&ats32, uap->tp, sizeof(ats32));
@@ -3124,6 +3114,7 @@ freebsd32_clock_getres(struct thread *td,
 		return (0);
 	error = kern_clock_getres(td, uap->clock_id, &ts);
 	if (error == 0) {
+		bzero(&ts32, sizeof(ts32));
 		CP(ts, ts32, tv_sec);
 		CP(ts, ts32, tv_nsec);
 		error = copyout(&ts32, uap->tp, sizeof(ts32));
@@ -3173,6 +3164,7 @@ freebsd32_ktimer_settime(struct thread *td,
 	ovalp = uap->ovalue != NULL ? &oval : NULL;
 	error = kern_ktimer_settime(td, uap->timerid, uap->flags, &val, ovalp);
 	if (error == 0 && uap->ovalue != NULL) {
+		bzero(&oval32, sizeof(oval32));
 		ITS_CP(oval, oval32);
 		error = copyout(&oval32, uap->ovalue, sizeof(oval32));
 	}
@@ -3189,6 +3181,7 @@ freebsd32_ktimer_gettime(struct thread *td,
 
 	error = kern_ktimer_gettime(td, uap->timerid, &val);
 	if (error == 0) {
+		bzero(&val32, sizeof(val32));
 		ITS_CP(val, val32);
 		error = copyout(&val32, uap->value, sizeof(val32));
 	}
@@ -3205,6 +3198,7 @@ freebsd32_timerfd_gettime(struct thread *td,
 
 	error = kern_timerfd_gettime(td, uap->fd, &curr_value);
 	if (error == 0) {
+		bzero(&curr_value32, sizeof(curr_value32));
 		CP(curr_value, curr_value32, it_value.tv_sec);
 		CP(curr_value, curr_value32, it_value.tv_nsec);
 		CP(curr_value, curr_value32, it_interval.tv_sec);
@@ -3238,6 +3232,7 @@ freebsd32_timerfd_settime(struct thread *td,
 		error = kern_timerfd_settime(td, uap->fd, uap->flags,
 		    &new_value, &old_value);
 		if (error == 0) {
+			bzero(&old_value32, sizeof(old_value32));
 			CP(old_value, old_value32, it_value.tv_sec);
 			CP(old_value, old_value32, it_value.tv_nsec);
 			CP(old_value, old_value32, it_interval.tv_sec);
@@ -3457,9 +3452,11 @@ copyin32_set(const void *u, void *k, size_t size)
 		return (rv);
 
 	p = (int *)kb->__bits;
-	/* Loop through swapping words.
-	 * `size' is in bytes, we need bits. */
-	for (int i = 0; i < __bitset_words(size * 8); i++) {
+	/*
+	 * Swap the halves of every 64-bit word the copy reached, even partly:
+	 * a 32-bit word at the end still belongs in the second half.
+	 */
+	for (int i = 0; i < howmany(size, sizeof(long)); i++) {
 		int tmp = p[0];
 		p[0] = p[1];
 		p[1] = tmp;
@@ -3478,18 +3475,21 @@ copyout32_set(const void *k, void *u, size_t size)
 	const struct bitset *kb = k;
 	struct bitset *ub = u;
 	const int *kp = (const int *)kb->__bits;
-	int *up = (int *)ub->__bits;
-	int rv;
+	char *up = (char *)ub->__bits;
+	size_t len;
+	int error;
 
-	for (int i = 0; i < __bitset_words(CPU_SETSIZE); i++) {
-		/* `size' is in bytes, we need bits. */
-		for (int i = 0; i < __bitset_words(size * 8); i++) {
-			rv = suword32(up, kp[1]);
-			if (rv == 0)
-				rv = suword32(up + 1, kp[0]);
-			if (rv != 0)
-				return (EFAULT);
-		}
+	/*
+	 * The 32-bit set is an array of 32-bit words, and each 64-bit word
+	 * here holds two of them, the first one in its second half.  Copy
+	 * them one at a time and stop at the size, which doesn't have to be
+	 * a multiple of 8.
+	 */
+	for (size_t i = 0; i * sizeof(int) < size; i++) {
+		len = MIN(size - i * sizeof(int), sizeof(int));
+		error = copyout(kp + (i ^ 1), up + i * sizeof(int), len);
+		if (error != 0)
+			return (error);
 	}
 	return (0);
 #else
@@ -3858,6 +3858,7 @@ int
 convert_sigevent32(struct sigevent32 *sig32, struct sigevent *sig)
 {
 
+	memset(sig, 0, sizeof(*sig));
 	CP(*sig32, *sig, sigev_notify);
 	switch (sig->sigev_notify) {
 	case SIGEV_NONE:
@@ -3867,7 +3868,12 @@ convert_sigevent32(struct sigevent32 *sig32, struct sigevent *sig)
 		/* FALLTHROUGH */
 	case SIGEV_SIGNAL:
 		CP(*sig32, *sig, sigev_signo);
-		PTRIN_CP(*sig32, *sig, sigev_value.sival_ptr);
+		/*
+		 * si_value reaches a 32-bit process through sival_int, which
+		 * is the high word of the union on big endian; copy the value
+		 * there, as siginfo_to_siginfo32() and freebsd32_sigqueue() do.
+		 */
+		CP(*sig32, *sig, sigev_value.sival_int);
 		break;
 	case SIGEV_KEVENT:
 		CP(*sig32, *sig, sigev_notify_kqueue);
@@ -3881,113 +3887,27 @@ convert_sigevent32(struct sigevent32 *sig32, struct sigevent *sig)
 }
 
 int
+freebsd32_procctl_copyin_reap_getpids(struct thread *td, union procctl_x *x,
+    void *data)
+{
+	struct procctl_reaper_pids32 rp;
+	int error;
+
+	error = copyin(data, &rp, sizeof(rp));
+	if (error != 0)
+		return (error);
+	CP(rp, x->rp, rp_count);
+	PTRIN_CP(rp, x->rp, rp_pids);
+	return (0);
+}
+
+int
 freebsd32_procctl(struct thread *td, struct freebsd32_procctl_args *uap)
 {
-	void *data;
-	union {
-		struct procctl_reaper_status rs;
-		struct procctl_reaper_pids rp;
-		struct procctl_reaper_kill rk;
-	} x;
-	union {
-		struct procctl_reaper_pids32 rp;
-	} x32;
-	int error, error1, flags, signum;
+	id_t id;
 
-	if (uap->com >= PROC_PROCCTL_MD_MIN)
-		return (cpu_procctl(td, uap->idtype, PAIR32TO64(id_t, uap->id),
-		    uap->com, PTRIN(uap->data)));
-
-	bzero(&x, sizeof(x));
-	switch (uap->com) {
-	case PROC_ASLR_CTL:
-	case PROC_PROTMAX_CTL:
-	case PROC_SPROTECT:
-	case PROC_STACKGAP_CTL:
-	case PROC_TRACE_CTL:
-	case PROC_TRAPCAP_CTL:
-	case PROC_NO_NEW_PRIVS_CTL:
-	case PROC_WXMAP_CTL:
-	case PROC_LOGSIGEXIT_CTL:
-		error = copyin(PTRIN(uap->data), &flags, sizeof(flags));
-		if (error != 0)
-			return (error);
-		data = &flags;
-		break;
-	case PROC_REAP_ACQUIRE:
-	case PROC_REAP_RELEASE:
-		if (uap->data != NULL)
-			return (EINVAL);
-		data = NULL;
-		break;
-	case PROC_REAP_STATUS:
-		data = &x.rs;
-		break;
-	case PROC_REAP_GETPIDS:
-		error = copyin(uap->data, &x32.rp, sizeof(x32.rp));
-		if (error != 0)
-			return (error);
-		CP(x32.rp, x.rp, rp_count);
-		PTRIN_CP(x32.rp, x.rp, rp_pids);
-		data = &x.rp;
-		break;
-	case PROC_REAP_KILL:
-		error = copyin(uap->data, &x.rk, sizeof(x.rk));
-		if (error != 0)
-			return (error);
-		data = &x.rk;
-		break;
-	case PROC_ASLR_STATUS:
-	case PROC_PROTMAX_STATUS:
-	case PROC_STACKGAP_STATUS:
-	case PROC_TRACE_STATUS:
-	case PROC_TRAPCAP_STATUS:
-	case PROC_NO_NEW_PRIVS_STATUS:
-	case PROC_WXMAP_STATUS:
-	case PROC_LOGSIGEXIT_STATUS:
-		data = &flags;
-		break;
-	case PROC_PDEATHSIG_CTL:
-		error = copyin(uap->data, &signum, sizeof(signum));
-		if (error != 0)
-			return (error);
-		data = &signum;
-		break;
-	case PROC_PDEATHSIG_STATUS:
-		data = &signum;
-		break;
-	default:
-		return (EINVAL);
-	}
-	error = kern_procctl(td, uap->idtype, PAIR32TO64(id_t, uap->id),
-	    uap->com, data);
-	switch (uap->com) {
-	case PROC_REAP_STATUS:
-		if (error == 0)
-			error = copyout(&x.rs, uap->data, sizeof(x.rs));
-		break;
-	case PROC_REAP_KILL:
-		error1 = copyout(&x.rk, uap->data, sizeof(x.rk));
-		if (error == 0)
-			error = error1;
-		break;
-	case PROC_ASLR_STATUS:
-	case PROC_PROTMAX_STATUS:
-	case PROC_STACKGAP_STATUS:
-	case PROC_TRACE_STATUS:
-	case PROC_TRAPCAP_STATUS:
-	case PROC_NO_NEW_PRIVS_STATUS:
-	case PROC_WXMAP_STATUS:
-	case PROC_LOGSIGEXIT_STATUS:
-		if (error == 0)
-			error = copyout(&flags, uap->data, sizeof(flags));
-		break;
-	case PROC_PDEATHSIG_STATUS:
-		if (error == 0)
-			error = copyout(&signum, uap->data, sizeof(signum));
-		break;
-	}
-	return (error);
+	id = PAIR32TO64(id_t, uap->id);
+	return (user_procctl(td, uap->idtype, id, uap->com, uap->data));
 }
 
 int
@@ -4057,6 +3977,7 @@ freebsd32_sched_rr_get_interval(struct thread *td,
 
 	error = kern_sched_rr_get_interval(td, uap->pid, &ts);
 	if (error == 0) {
+		bzero(&ts32, sizeof(ts32));
 		CP(ts, ts32, tv_sec);
 		CP(ts, ts32, tv_nsec);
 		error = copyout(&ts32, uap->interval, sizeof(ts32));

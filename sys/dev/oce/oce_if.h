@@ -208,17 +208,21 @@ extern int mp_ncpus;			/* system's total active cpu cores */
 #define BSWAP_64(x)			((BSWAP_32(x) << 32) | \
 					BSWAP_32((x) >> 32))
 
-#define for_all_wq_queues(sc, wq, i) 	\
-		for (i = 0, wq = sc->wq[0]; i < sc->nwqs; i++, wq = sc->wq[i])
-#define for_all_rq_queues(sc, rq, i) 	\
-		for (i = 0, rq = sc->rq[0]; i < sc->nrqs; i++, rq = sc->rq[i])
-#define for_all_rss_queues(sc, rq, i) 	\
-		for (i = 0, rq = sc->rq[i + 1]; i < (sc->nrqs - 1); \
-		     i++, rq = sc->rq[i + 1])
-#define for_all_evnt_queues(sc, eq, i) 	\
-		for (i = 0, eq = sc->eq[0]; i < sc->neqs; i++, eq = sc->eq[i])
-#define for_all_cq_queues(sc, cq, i) 	\
-		for (i = 0, cq = sc->cq[0]; i < sc->ncqs; i++, cq = sc->cq[i])
+#define for_all_wq_queues(sc, wq_, i)	\
+	for ((i) = 0; (i) < (sc)->nwqs &&	\
+	    ((wq_) = (sc)->wq[(i)], 1); (i)++)
+#define for_all_rq_queues(sc, rq_, i)	\
+	for ((i) = 0; (i) < (sc)->nrqs &&	\
+	    ((rq_) = (sc)->rq[(i)], 1); (i)++)
+#define for_all_rss_queues(sc, rq_, i)	\
+	for ((i) = 0; (i) < (sc)->nrqs - 1 &&	\
+	    ((rq_) = (sc)->rq[(i) + 1], 1); (i)++)
+#define for_all_evnt_queues(sc, eq_, i)	\
+	for ((i) = 0; (i) < (sc)->neqs &&	\
+	    ((eq_) = (sc)->eq[(i)], 1); (i)++)
+#define for_all_cq_queues(sc, cq_, i)	\
+	for ((i) = 0; (i) < (sc)->ncqs &&	\
+	    ((cq_) = (sc)->cq[(i)], 1); (i)++)
 
 /* Flash specific */
 #define IOCTL_COOKIE			"SERVERENGINES CORP"
@@ -951,6 +955,17 @@ void oce_dma_map_addr(void *arg, bus_dma_segment_t * segs, int nseg, int error);
 void oce_destroy_ring_buffer(POCE_SOFTC sc, oce_ring_buffer_t *ring);
 oce_ring_buffer_t *oce_create_ring_buffer(POCE_SOFTC sc,
 					  uint32_t q_len, uint32_t num_entries);
+
+/* Sync before reading the rest of a valid entry. */
+static inline bool
+oce_cqe_valid(struct oce_cq *cq, uint32_t valid)
+{
+	if (valid == 0)
+		return (false);
+	oce_dma_sync(&cq->ring->dma, BUS_DMASYNC_POSTREAD);
+	return (true);
+}
+
 /************************************************************
  * oce_hw_xxx functions
  ************************************************************/

@@ -54,6 +54,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 #include <atf-c.h>
 
@@ -482,10 +483,16 @@ ATF_TC_BODY(ptrace__parent_sees_exit_after_unrelated_debugger, tc)
 
 /*
  * Make sure that we can collect the exit status of an orphaned process.
+ * If the parent is also the reaper of the child, its exit leaves its own
+ * pid as the real parent of the traced child, stale once it is reaped.
+ * With attach_late, the parent exits before the attach.  The child, which
+ * stays with the zombie of its reaper parent, is then put on the orphan
+ * list of the zombie, which must not keep it once it is reaped.
  */
-ATF_TC_WITHOUT_HEAD(ptrace__parent_exits_before_child);
-ATF_TC_BODY(ptrace__parent_exits_before_child, tc)
+static void
+parent_exits_before_child(bool parent_reaper, bool attach_late)
 {
+	siginfo_t si;
 	ssize_t n;
 	int cpipe1[2], cpipe2[2], gcpipe[2], status;
 	pid_t child, gchild;
@@ -498,6 +505,9 @@ ATF_TC_BODY(ptrace__parent_exits_before_child, tc)
 
 	ATF_REQUIRE((child = fork()) != -1);
 	if (child == 0) {
+		if (parent_reaper)
+			CHILD_REQUIRE_EQ(procctl(P_PID, getpid(),
+			    PROC_REAP_ACQUIRE, NULL), 0);
 		CHILD_REQUIRE((gchild = fork()) != -1);
 		if (gchild == 0) {
 			status = 1;
@@ -517,11 +527,17 @@ ATF_TC_BODY(ptrace__parent_exits_before_child, tc)
 	REQUIRE_EQ(read(cpipe1[0], &gchild, sizeof(gchild)),
 	    (ssize_t)sizeof(gchild));
 
-	REQUIRE_EQ(ptrace(PT_ATTACH, gchild, NULL, 0), 0);
+	if (!attach_late)
+		REQUIRE_EQ(ptrace(PT_ATTACH, gchild, NULL, 0), 0);
 
 	status = 0;
 	REQUIRE_EQ(write(cpipe2[1], &status, sizeof(status)),
 	    (ssize_t)sizeof(status));
+	if (attach_late) {
+		/* Leave the zombie of the parent in place. */
+		REQUIRE_EQ(waitid(P_PID, child, &si, WEXITED | WNOWAIT), 0);
+		REQUIRE_EQ(ptrace(PT_ATTACH, gchild, NULL, 0), 0);
+	}
 	REQUIRE_EQ(waitpid(child, &status, 0), child);
 	ATF_REQUIRE(WIFEXITED(status));
 	REQUIRE_EQ(WEXITSTATUS(status), 0);
@@ -535,6 +551,8 @@ ATF_TC_BODY(ptrace__parent_exits_before_child, tc)
 	REQUIRE_EQ(waitpid(gchild, &status, 0), gchild);
 	ATF_REQUIRE(WIFEXITED(status));
 	REQUIRE_EQ(WEXITSTATUS(status), 0);
+	/* Reported is not enough, the zombie must be gone. */
+	ATF_REQUIRE_ERRNO(ESRCH, kill(gchild, 0) == -1);
 
 	REQUIRE_EQ(close(cpipe1[0]), 0);
 	REQUIRE_EQ(close(cpipe1[1]), 0);
@@ -542,6 +560,197 @@ ATF_TC_BODY(ptrace__parent_exits_before_child, tc)
 	REQUIRE_EQ(close(cpipe2[1]), 0);
 	REQUIRE_EQ(close(gcpipe[0]), 0);
 	REQUIRE_EQ(close(gcpipe[1]), 0);
+}
+
+ATF_TC_WITHOUT_HEAD(ptrace__parent_exits_before_child);
+ATF_TC_BODY(ptrace__parent_exits_before_child, tc)
+{
+	parent_exits_before_child(false, false);
+}
+
+ATF_TC_WITHOUT_HEAD(ptrace__parent_reaper_exits_before_child);
+ATF_TC_BODY(ptrace__parent_reaper_exits_before_child, tc)
+{
+	parent_exits_before_child(true, false);
+}
+
+ATF_TC_WITHOUT_HEAD(ptrace__parent_reaper_exits_before_attach);
+ATF_TC_BODY(ptrace__parent_reaper_exits_before_attach, tc)
+{
+	parent_exits_before_child(true, true);
+}
+
+/*
+ * The parent of the traced child is a reaper, and so is the process above
+ * it, which exits first and stays a zombie.  Reaping the parent hands the
+ * child over to the zombie reaper.  Once that is reaped too, the child
+ * must go on to the test process, the next reaper up.
+ */
+ATF_TC_WITHOUT_HEAD(ptrace__reaper_exits_before_subreaper);
+ATF_TC_BODY(ptrace__reaper_exits_before_subreaper, tc)
+{
+	siginfo_t si;
+	ssize_t n;
+	int cpipe1[2], cpipe2[2], gcpipe[2], mpipe[2], status;
+	pid_t child, gchild, middle, reaper;
+
+	REQUIRE_EQ(pipe(cpipe1), 0);
+	REQUIRE_EQ(pipe(cpipe2), 0);
+	REQUIRE_EQ(pipe(gcpipe), 0);
+	REQUIRE_EQ(pipe(mpipe), 0);
+
+	REQUIRE_EQ(procctl(P_PID, getpid(), PROC_REAP_ACQUIRE, NULL), 0);
+
+	/*
+	 * The reaper exits right after forking the middle process, which
+	 * stays with it.  The child is the parent of gchild, and is reaped
+	 * by the middle process.
+	 */
+	ATF_REQUIRE((reaper = fork()) != -1);
+	if (reaper == 0) {
+		CHILD_REQUIRE_EQ(procctl(P_PID, getpid(), PROC_REAP_ACQUIRE,
+		    NULL), 0);
+		CHILD_REQUIRE((middle = fork()) != -1);
+		if (middle != 0)
+			_exit(0);
+
+		CHILD_REQUIRE((child = fork()) != -1);
+		if (child == 0) {
+			CHILD_REQUIRE_EQ(procctl(P_PID, getpid(),
+			    PROC_REAP_ACQUIRE, NULL), 0);
+			CHILD_REQUIRE((gchild = fork()) != -1);
+			if (gchild == 0) {
+				status = 1;
+				do {
+					n = read(gcpipe[0], &status,
+					    sizeof(status));
+				} while (n == -1 && errno == EINTR);
+				_exit(status);
+			}
+
+			CHILD_REQUIRE_EQ(write(cpipe1[1], &gchild,
+			    sizeof(gchild)), (ssize_t)sizeof(gchild));
+			CHILD_REQUIRE_EQ(read(cpipe2[0], &status,
+			    sizeof(status)), (ssize_t)sizeof(status));
+			_exit(status);
+		}
+
+		CHILD_REQUIRE_EQ(waitpid(child, &status, 0), child);
+		CHILD_REQUIRE(WIFEXITED(status));
+		CHILD_REQUIRE_EQ(WEXITSTATUS(status), 0);
+		middle = getpid();
+		CHILD_REQUIRE_EQ(write(mpipe[1], &middle, sizeof(middle)),
+		    (ssize_t)sizeof(middle));
+		_exit(0);
+	}
+
+	REQUIRE_EQ(read(cpipe1[0], &gchild, sizeof(gchild)),
+	    (ssize_t)sizeof(gchild));
+	REQUIRE_EQ(ptrace(PT_ATTACH, gchild, NULL, 0), 0);
+
+	/* Let the child exit and be reaped while the reaper is a zombie. */
+	REQUIRE_EQ(waitid(P_PID, reaper, &si, WEXITED | WNOWAIT), 0);
+	status = 0;
+	REQUIRE_EQ(write(cpipe2[1], &status, sizeof(status)),
+	    (ssize_t)sizeof(status));
+	REQUIRE_EQ(read(mpipe[0], &middle, sizeof(middle)),
+	    (ssize_t)sizeof(middle));
+
+	REQUIRE_EQ(waitpid(reaper, &status, 0), reaper);
+	ATF_REQUIRE(WIFEXITED(status));
+	REQUIRE_EQ(WEXITSTATUS(status), 0);
+
+	status = 0;
+	REQUIRE_EQ(write(gcpipe[1], &status, sizeof(status)),
+	    (ssize_t)sizeof(status));
+	REQUIRE_EQ(waitpid(gchild, &status, 0), gchild);
+	ATF_REQUIRE(WIFSTOPPED(status));
+	REQUIRE_EQ(ptrace(PT_DETACH, gchild, (caddr_t)1, 0), 0);
+	REQUIRE_EQ(waitpid(gchild, &status, 0), gchild);
+	ATF_REQUIRE(WIFEXITED(status));
+	REQUIRE_EQ(WEXITSTATUS(status), 0);
+	/* Reported is not enough, the zombie must be gone. */
+	ATF_REQUIRE_ERRNO(ESRCH, kill(gchild, 0) == -1);
+
+	/* Reaping the reaper made us the parent of the middle process. */
+	REQUIRE_EQ(waitpid(middle, &status, 0), middle);
+	ATF_REQUIRE(WIFEXITED(status));
+	REQUIRE_EQ(WEXITSTATUS(status), 0);
+
+	REQUIRE_EQ(close(cpipe1[0]), 0);
+	REQUIRE_EQ(close(cpipe1[1]), 0);
+	REQUIRE_EQ(close(cpipe2[0]), 0);
+	REQUIRE_EQ(close(cpipe2[1]), 0);
+	REQUIRE_EQ(close(gcpipe[0]), 0);
+	REQUIRE_EQ(close(gcpipe[1]), 0);
+	REQUIRE_EQ(close(mpipe[0]), 0);
+	REQUIRE_EQ(close(mpipe[1]), 0);
+}
+
+/*
+ * The child of a reaper stays with its zombie until the reaper is reaped.
+ * The zombie cannot trace the child, so PT_TRACE_ME must fail.  The
+ * result is checked before the reaper is reaped, and the child exits
+ * right after the request: a kernel which lets it succeed fails the test
+ * instead of reaping a reaper with a traced child.
+ */
+ATF_TC_WITHOUT_HEAD(ptrace__parent_reaper_exits_before_trace_me);
+ATF_TC_BODY(ptrace__parent_reaper_exits_before_trace_me, tc)
+{
+	siginfo_t si;
+	int cpipe1[2], cpipe2[2], error, status;
+	pid_t child, reaper;
+
+	REQUIRE_EQ(pipe(cpipe1), 0);
+	REQUIRE_EQ(pipe(cpipe2), 0);
+
+	REQUIRE_EQ(procctl(P_PID, getpid(), PROC_REAP_ACQUIRE, NULL), 0);
+
+	ATF_REQUIRE((reaper = fork()) != -1);
+	if (reaper == 0) {
+		CHILD_REQUIRE_EQ(procctl(P_PID, getpid(), PROC_REAP_ACQUIRE,
+		    NULL), 0);
+		CHILD_REQUIRE((child = fork()) != -1);
+		if (child == 0) {
+			CHILD_REQUIRE_EQ(read(cpipe2[0], &status,
+			    sizeof(status)), (ssize_t)sizeof(status));
+			error = ptrace(PT_TRACE_ME, 0, NULL, 0) == 0 ? 0 :
+			    errno;
+			CHILD_REQUIRE_EQ(write(cpipe1[1], &error,
+			    sizeof(error)), (ssize_t)sizeof(error));
+			_exit(status);
+		}
+
+		CHILD_REQUIRE_EQ(write(cpipe1[1], &child, sizeof(child)),
+		    (ssize_t)sizeof(child));
+		_exit(0);
+	}
+
+	REQUIRE_EQ(read(cpipe1[0], &child, sizeof(child)),
+	    (ssize_t)sizeof(child));
+
+	/* Leave the zombie of the reaper in place. */
+	REQUIRE_EQ(waitid(P_PID, reaper, &si, WEXITED | WNOWAIT), 0);
+	status = 0;
+	REQUIRE_EQ(write(cpipe2[1], &status, sizeof(status)),
+	    (ssize_t)sizeof(status));
+	REQUIRE_EQ(read(cpipe1[0], &error, sizeof(error)),
+	    (ssize_t)sizeof(error));
+	REQUIRE_EQ(error, EPERM);
+
+	REQUIRE_EQ(waitpid(reaper, &status, 0), reaper);
+	ATF_REQUIRE(WIFEXITED(status));
+	REQUIRE_EQ(WEXITSTATUS(status), 0);
+
+	/* Reaping the reaper made us the parent of the child. */
+	REQUIRE_EQ(waitpid(child, &status, 0), child);
+	ATF_REQUIRE(WIFEXITED(status));
+	REQUIRE_EQ(WEXITSTATUS(status), 0);
+
+	REQUIRE_EQ(close(cpipe1[0]), 0);
+	REQUIRE_EQ(close(cpipe1[1]), 0);
+	REQUIRE_EQ(close(cpipe2[0]), 0);
+	REQUIRE_EQ(close(cpipe2[1]), 0);
 }
 
 /*
@@ -4321,8 +4530,8 @@ ATF_TC_BODY(ptrace__procdesc_wait_child, tc)
 }
 
 /*
- * Ensure that traced processes created with pdfork(2) are not visible
- * after returning to parent - waitid(P_ALL).
+ * Ensure that traced processes created with pdfork(PD_NOWAITPID) are not
+ * visible after returning to parent - waitid(P_ALL).
  */
 ATF_TC_WITHOUT_HEAD(ptrace__procdesc_reparent_wait_child);
 ATF_TC_BODY(ptrace__procdesc_reparent_wait_child, tc)
@@ -4330,7 +4539,7 @@ ATF_TC_BODY(ptrace__procdesc_reparent_wait_child, tc)
 	pid_t traced, debuger, wpid;
 	int pd, status;
 
-	traced = pdfork(&pd, 0);
+	traced = pdfork(&pd, PD_NOWAITPID);
 	ATF_REQUIRE(traced >= 0);
 	if (traced == 0) {
 		raise(SIGSTOP);
@@ -4338,8 +4547,11 @@ ATF_TC_BODY(ptrace__procdesc_reparent_wait_child, tc)
 	}
 	ATF_REQUIRE(pd >= 0);
 
-	/* Wait until the child process has stopped before fork()ing again. */
-	REQUIRE_EQ(traced, waitpid(traced, &status, WSTOPPED));
+	/*
+	 * Wait until the child process has stopped before fork()ing again.
+	 * The child is invisible to waitpid(2), use its process descriptor.
+	 */
+	REQUIRE_EQ(pdwait(pd, &status, WSTOPPED, NULL, NULL), 0);
 	debuger = fork();
 	ATF_REQUIRE(debuger >= 0);
 	if (debuger == 0) {
@@ -4367,12 +4579,73 @@ ATF_TC_BODY(ptrace__procdesc_reparent_wait_child, tc)
 	REQUIRE_EQ(WEXITSTATUS(status), 0);
 
 	/*
-	 * We have a child but it has a process descriptori
-	 * so we should not be able to collect it process.
+	 * We have a child, but it was created with PD_NOWAITPID,
+	 * so we should not be able to collect it.
 	 */
 	wpid = wait(&status);
 	REQUIRE_EQ(wpid, -1);
 	REQUIRE_EQ(errno, ECHILD);
+
+	REQUIRE_EQ(close(pd), 0);
+}
+
+/*
+ * Ensure that a traced process created by pdfork(2) without PD_NOWAITPID
+ * goes back to its parent after the debugger collected its exit status,
+ * and that the parent can still collect the status - waitid(P_ALL).
+ */
+ATF_TC_WITHOUT_HEAD(ptrace__procdesc_reparent_wait_child_waitable);
+ATF_TC_BODY(ptrace__procdesc_reparent_wait_child_waitable, tc)
+{
+	pid_t traced, debuger, wpid;
+	int pd, status;
+
+	traced = pdfork(&pd, 0);
+	ATF_REQUIRE(traced >= 0);
+	if (traced == 0) {
+		raise(SIGSTOP);
+		exit(0);
+	}
+	ATF_REQUIRE(pd >= 0);
+
+	/* Wait until the child process has stopped before fork()ing again. */
+	REQUIRE_EQ(traced, waitpid(traced, &status, WSTOPPED));
+	debuger = fork();
+	ATF_REQUIRE(debuger >= 0);
+	if (debuger == 0) {
+		/* The traced process is reparented to debuger. */
+		REQUIRE_EQ(ptrace(PT_ATTACH, traced, 0, 0), 0);
+		wpid = waitpid(traced, &status, 0);
+		REQUIRE_EQ(wpid, traced);
+		ATF_REQUIRE(WIFSTOPPED(status));
+		REQUIRE_EQ(WSTOPSIG(status), SIGSTOP);
+
+		/*
+		 * Allow process to die.  Collecting its exit status
+		 * hands it back to the original process.
+		 */
+		REQUIRE_EQ(ptrace(PT_CONTINUE, traced, (caddr_t)1, 0), 0);
+		wpid = waitpid(traced, &status, 0);
+		REQUIRE_EQ(wpid, traced);
+		ATF_REQUIRE(WIFEXITED(status));
+		REQUIRE_EQ(WEXITSTATUS(status), 0);
+
+		REQUIRE_EQ(close(pd), 0);
+		exit(0);
+	}
+
+	wpid = waitpid(debuger, &status, 0);
+	REQUIRE_EQ(wpid, debuger);
+	REQUIRE_EQ(WEXITSTATUS(status), 0);
+
+	/*
+	 * The child was created without PD_NOWAITPID, and the debugger
+	 * must not have taken its exit status away from us.
+	 */
+	wpid = wait(&status);
+	REQUIRE_EQ(wpid, traced);
+	ATF_REQUIRE(WIFEXITED(status));
+	REQUIRE_EQ(WEXITSTATUS(status), 0);
 
 	REQUIRE_EQ(close(pd), 0);
 }
@@ -4688,6 +4961,154 @@ ATF_TC_BODY(ptrace__PT_SC_REMOTE_execve, tc)
 	REQUIRE_EQ(WEXITSTATUS(status), 0);
 }
 
+static void
+sc_remote_signals_handler(int sig __unused)
+{
+}
+
+struct sc_remote_signals_arg {
+	pid_t	pid;
+	bool	blocked;
+};
+
+/*
+ * Wait for the traced process to block in the remote read(2), then interrupt
+ * it with SIGUSR2.
+ */
+static void *
+sc_remote_signals_thread(void *arg)
+{
+	struct sc_remote_signals_arg *sa;
+	struct kinfo_proc kp;
+	size_t len;
+	int mib[4];
+
+	sa = arg;
+	mib[0] = CTL_KERN;
+	mib[1] = KERN_PROC;
+	mib[2] = KERN_PROC_PID;
+	mib[3] = sa->pid;
+	for (int i = 0; i < 1000; i++) {
+		len = sizeof(kp);
+		if (sysctl(mib, nitems(mib), &kp, &len, NULL, 0) != 0)
+			break;
+		/*
+		 * The wait message is set before the thread switches out, so
+		 * also make sure that it is no longer running.
+		 */
+		if (strcmp(kp.ki_wmesg, "piperd") == 0 && kp.ki_stat != SRUN) {
+			sa->blocked = true;
+			break;
+		}
+		usleep(5000);
+	}
+
+	/* Send the signal regardless, so that the remote read can finish. */
+	(void)kill(sa->pid, SIGUSR2);
+	return (NULL);
+}
+
+/*
+ * Signals sent to a process while one of its threads is executing a remote
+ * syscall must not be consumed or cause a nested stop.  Instead they should be
+ * reported to the debugger after the remote syscall finishes.  A signal which
+ * arrives while the remote syscall is sleeping should interrupt the sleep.
+ */
+ATF_TC_WITHOUT_HEAD(ptrace__PT_SC_REMOTE_signals);
+ATF_TC_BODY(ptrace__PT_SC_REMOTE_signals, tc)
+{
+	struct ptrace_sc_remote pscr;
+	struct sc_remote_signals_arg sa;
+	struct sigaction act;
+	pthread_t thread;
+	syscallarg_t args[3];
+	pid_t fpid, wpid;
+	int fd[2], status;
+	char c;
+	bool usr1, usr2;
+
+	ATF_REQUIRE(pipe(fd) == 0);
+
+	ATF_REQUIRE((fpid = fork()) != -1);
+	if (fpid == 0) {
+		/*
+		 * Catch the signals without SA_RESTART so that the interrupted
+		 * read fails with EINTR.  The debugger discards them, so the
+		 * handler never runs.
+		 */
+		memset(&act, 0, sizeof(act));
+		act.sa_handler = sc_remote_signals_handler;
+		sigemptyset(&act.sa_mask);
+		CHILD_REQUIRE(sigaction(SIGUSR1, &act, NULL) == 0);
+		CHILD_REQUIRE(sigaction(SIGUSR2, &act, NULL) == 0);
+
+		trace_me();
+		_exit(0);
+	}
+
+	wpid = waitpid(fpid, &status, 0);
+	REQUIRE_EQ(wpid, fpid);
+	ATF_REQUIRE(WIFSTOPPED(status));
+	REQUIRE_EQ(WSTOPSIG(status), SIGSTOP);
+
+	/* This signal is pending when the remote syscall starts. */
+	ATF_REQUIRE(kill(fpid, SIGUSR1) == 0);
+
+	sa.pid = fpid;
+	sa.blocked = false;
+	ATF_REQUIRE(pthread_create(&thread, NULL, sc_remote_signals_thread,
+	    &sa) == 0);
+
+	/*
+	 * Read from the empty pipe.  We hold the write end open, so the read
+	 * blocks until SIGUSR2 interrupts it.
+	 */
+	args[0] = fd[0];
+	args[1] = (syscallarg_t)&c;
+	args[2] = sizeof(c);
+	pscr.pscr_syscall = SYS_read;
+	pscr.pscr_nargs = nitems(args);
+	pscr.pscr_args = args;
+	pt_sc_remote(fpid, &pscr, EINTR, 0);
+
+	ATF_REQUIRE(pthread_join(thread, NULL) == 0);
+	ATF_REQUIRE_MSG(sa.blocked, "remote read did not block");
+
+	/*
+	 * Both signals should now be reported, in either order.  Discard them
+	 * so that the child exits normally.
+	 */
+	usr1 = usr2 = false;
+	ATF_REQUIRE(ptrace(PT_CONTINUE, fpid, (caddr_t)1, 0) != -1);
+	for (int i = 0; i < 2; i++) {
+		wpid = waitpid(fpid, &status, 0);
+		REQUIRE_EQ(wpid, fpid);
+		ATF_REQUIRE(WIFSTOPPED(status));
+		switch (WSTOPSIG(status)) {
+		case SIGUSR1:
+			ATF_REQUIRE(!usr1);
+			usr1 = true;
+			break;
+		case SIGUSR2:
+			ATF_REQUIRE(!usr2);
+			usr2 = true;
+			break;
+		default:
+			atf_tc_fail("unexpected stop signal %d",
+			    WSTOPSIG(status));
+		}
+		ATF_REQUIRE(ptrace(PT_CONTINUE, fpid, (caddr_t)1, 0) != -1);
+	}
+
+	wpid = waitpid(fpid, &status, 0);
+	REQUIRE_EQ(wpid, fpid);
+	ATF_REQUIRE(WIFEXITED(status));
+	REQUIRE_EQ(WEXITSTATUS(status), 0);
+
+	ATF_REQUIRE(close(fd[0]) == 0);
+	ATF_REQUIRE(close(fd[1]) == 0);
+}
+
 /*
  * Ensure that procctl(PROC_REAP_KILL) won't block forever waiting for a target
  * process that stopped to report its status to a debugger.
@@ -4903,6 +5324,10 @@ ATF_TP_ADD_TCS(tp)
 	ATF_TP_ADD_TC(tp, ptrace__parent_sees_exit_after_child_debugger);
 	ATF_TP_ADD_TC(tp, ptrace__parent_sees_exit_after_unrelated_debugger);
 	ATF_TP_ADD_TC(tp, ptrace__parent_exits_before_child);
+	ATF_TP_ADD_TC(tp, ptrace__parent_reaper_exits_before_child);
+	ATF_TP_ADD_TC(tp, ptrace__parent_reaper_exits_before_attach);
+	ATF_TP_ADD_TC(tp, ptrace__reaper_exits_before_subreaper);
+	ATF_TP_ADD_TC(tp, ptrace__parent_reaper_exits_before_trace_me);
 	ATF_TP_ADD_TC(tp, ptrace__follow_fork_both_attached);
 	ATF_TP_ADD_TC(tp, ptrace__follow_fork_child_detached);
 	ATF_TP_ADD_TC(tp, ptrace__follow_fork_parent_detached);
@@ -4962,12 +5387,14 @@ ATF_TP_ADD_TCS(tp)
 	ATF_TP_ADD_TC(tp, ptrace__proc_reparent);
 	ATF_TP_ADD_TC(tp, ptrace__procdesc_wait_child);
 	ATF_TP_ADD_TC(tp, ptrace__procdesc_reparent_wait_child);
+	ATF_TP_ADD_TC(tp, ptrace__procdesc_reparent_wait_child_waitable);
 	ATF_TP_ADD_TC(tp, ptrace__PT_SC_REMOTE_getpid);
 	ATF_TP_ADD_TC(tp, ptrace__PT_SC_REMOTE_syscall_validation);
 	ATF_TP_ADD_TC(tp, ptrace__PT_SC_REMOTE_exit);
 	ATF_TP_ADD_TC(tp, ptrace__PT_SC_REMOTE_exit_child);
 	ATF_TP_ADD_TC(tp, ptrace__PT_SC_REMOTE_exit_sigkill);
 	ATF_TP_ADD_TC(tp, ptrace__PT_SC_REMOTE_execve);
+	ATF_TP_ADD_TC(tp, ptrace__PT_SC_REMOTE_signals);
 	ATF_TP_ADD_TC(tp, ptrace__reap_kill_stopped);
 	ATF_TP_ADD_TC(tp, ptrace__PT_ATTACH_no_EINTR);
 	ATF_TP_ADD_TC(tp, ptrace__PT_DETACH_continued);

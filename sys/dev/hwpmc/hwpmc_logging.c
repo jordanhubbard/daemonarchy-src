@@ -60,7 +60,7 @@
 #include <sys/vnode.h>
 #include <sys/syslog.h>
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 #include <machine/clock.h>
 #endif
 
@@ -721,7 +721,7 @@ pmclog_configure_log(struct pmc_mdep *md, struct pmc_owner *po, int logfd)
 	    sizeof(struct pmclog_initialize));
 	PMCLOG_EMIT32(PMC_VERSION);
 	PMCLOG_EMIT32(md->pmd_cputype);
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 	PMCLOG_EMIT64(tsc_freq);
 #else
 	/* other architectures will need to fill this in */
@@ -757,7 +757,7 @@ pmclog_configure_log(struct pmc_mdep *md, struct pmc_owner *po, int logfd)
 int
 pmclog_deconfigure_log(struct pmc_owner *po)
 {
-	int error;
+	int error, i;
 	struct pmclog_buffer *lb;
 	struct pmc_binding pb;
 
@@ -784,7 +784,7 @@ pmclog_deconfigure_log(struct pmc_owner *po)
 		pmc_plb_rele(lb);
 	}
 	pmc_save_cpu_binding(&pb);
-	for (int i = 0; i < mp_ncpus; i++) {
+	CPU_FOREACH(i) {
 		pmc_select_cpu(i);
 		/* return the 'current' buffer to the global pool */
 		if ((lb = po->po_curbuf[curcpu]) != NULL) {
@@ -863,12 +863,13 @@ static void
 pmclog_schedule_all(struct pmc_owner *po)
 {
 	struct pmc_binding pb;
+	int i;
 
 	/*
 	 * Schedule the current buffer if any and not empty.
 	 */
 	pmc_save_cpu_binding(&pb);
-	for (int i = 0; i < mp_ncpus; i++) {
+	CPU_FOREACH(i) {
 		pmc_select_cpu(i);
 		pmclog_schedule_one_cond(po);
 	}

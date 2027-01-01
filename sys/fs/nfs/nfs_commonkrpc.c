@@ -607,7 +607,6 @@ newnfs_disconnect(struct nfsmount *nmp, struct nfssockreq *nrp)
 		mtx_unlock(&nrp->nr_mtx);
 		CURVNET_SET_QUIET(CRED_TO_VNET(nrp->nr_cred));
 		rpc_gss_secpurge_call(client);
-		CURVNET_RESTORE();
 		CLNT_CLOSE(client);
 		CLNT_RELEASE(client);
 		if (nmp != NULL && nmp->nm_aconnect > 0) {
@@ -619,6 +618,7 @@ newnfs_disconnect(struct nfsmount *nmp, struct nfssockreq *nrp)
 				}
 			}
 		}
+		CURVNET_RESTORE();
 	} else {
 		mtx_unlock(&nrp->nr_mtx);
 	}
@@ -1169,6 +1169,14 @@ tryagain:
 		if (nd->nd_repstat >= 10000)
 			NFSCL_DEBUG(1, "proc=%d reps=%d\n", (int)nd->nd_procnum,
 			    (int)nd->nd_repstat);
+		/*
+		 * Replace a status that is neither an errno nor an NFS error,
+		 * so that it cannot be mistaken for an internal error value.
+		 */
+		if ((nd->nd_repstat > ELAST &&
+		    nd->nd_repstat < NFSERR_BADHANDLE) ||
+		    nd->nd_repstat > NFSERR_MAXERRVAL)
+			nd->nd_repstat = NFSERR_IO;
 
 		/*
 		 * Get rid of the tag, return count and SEQUENCE result for

@@ -1254,7 +1254,7 @@ svc_run_internal(SVCGROUP *grp, bool_t ismaster)
 				PROC_LOCK(p);
 				if (P_SHOULDSTOP(p) ||
 				    (p->p_flag & P_TOTAL_STOP) != 0) {
-					thread_suspend_check(0);
+					thread_suspend_check(TSC_BOUNDARY);
 					PROC_UNLOCK(p);
 					mtx_lock(&grp->sg_lock);
 				} else {
@@ -1327,6 +1327,11 @@ svc_run_internal(SVCGROUP *grp, bool_t ismaster)
 			mtx_unlock(&st->st_lock);
 			sz = (long)rqstp->rq_size;
 			svc_executereq(rqstp);
+			if (SIGPENDING(curthread)) {
+				PROC_LOCK(curproc);
+				signotify(curthread);
+				PROC_UNLOCK(curproc);
+			}
 			svc_change_space_used(pool, -sz);
 			mtx_lock(&st->st_lock);
 		}

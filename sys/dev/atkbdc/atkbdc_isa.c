@@ -100,9 +100,7 @@ atkbdc_isa_probe(device_t dev)
 	rman_res_t	count;
 	int		error;
 	int		rid;
-#if defined(__i386__) || defined(__amd64__)
-	bus_space_tag_t	tag;
-	bus_space_handle_t ioh1;
+#if defined(__amd64__)
 	volatile int	i;
 	register_t	flags;
 #endif
@@ -147,7 +145,7 @@ atkbdc_isa_probe(device_t dev)
 		return ENXIO;
 	}
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 	/*
 	 * Check if we really have AT keyboard controller. Poll status
 	 * register until we get "all clear" indication. If no such
@@ -156,11 +154,9 @@ atkbdc_isa_probe(device_t dev)
 	 * on the fact that reading from non-existing in/out port returns
 	 * 0xff on i386. May or may not be true on other platforms.
 	 */
-	tag = rman_get_bustag(port0);
-	ioh1 = rman_get_bushandle(port1);
 	flags = intr_disable();
 	for (i = 0; i != 65535; i++) {
-		if ((bus_space_read_1(tag, ioh1, 0) & 0x2) == 0)
+		if ((bus_read_1(port1, 0) & 0x2) == 0)
 			break;
 	}
 	intr_restore(flags);

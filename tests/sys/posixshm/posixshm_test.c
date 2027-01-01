@@ -37,6 +37,7 @@
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <sys/sysctl.h>
+#include <sys/uio.h>
 #include <sys/wait.h>
 
 #ifdef __amd64__
@@ -1233,6 +1234,156 @@ ATF_TC_BODY(mmap_prot, tc)
 	    "close failed; errno=%d", errno);
 }
 
+/*
+ * The following tests do I/O between an object and its own mapping, with
+ * the user buffer mapping the object page that is written or read.  The
+ * object is mapped before its pages are populated, and the pages touched
+ * before the I/O are kept away from the tested pages, so that neither
+ * mmap(2) nor the fault-around prefaults the buffer, and the copy faults
+ * on it.  The fault must not wait for the busy of the object page held by
+ * the I/O itself, otherwise the test hangs.
+ */
+#define	MAPPED_IO_NPAGES	16
+
+/*
+ * Create an object of MAPPED_IO_NPAGES pages, map it with mflags, and
+ * populate the pages listed in pidx with a pattern, which is also stored
+ * into *expectedp.  For a private mapping, COW the last page to create the
+ * shadow object.  A fault for read on another page is then resolved in the
+ * object below the shadow, and busies the object page, while a busy page
+ * of the top object is mapped for read without busying it.
+ */
+static char *
+mapped_io_setup(int mflags, const size_t *pidx, size_t npidx, int *fdp,
+    char **expectedp)
+{
+	char *expected, *p;
+	size_t i, len, off, ps;
+	int fd;
+
+	ps = getpagesize();
+	len = MAPPED_IO_NPAGES * ps;
+	fd = shm_open(SHM_ANON, O_RDWR, 0600);
+	ATF_REQUIRE_MSG(fd >= 0, "shm_open failed; errno=%d", errno);
+	ATF_REQUIRE_MSG(ftruncate(fd, len) == 0,
+	    "ftruncate failed; errno=%d", errno);
+	p = mmap(NULL, len, PROT_READ | PROT_WRITE, mflags, fd, 0);
+	ATF_REQUIRE_MSG(p != MAP_FAILED, "mmap failed; errno=%d", errno);
+
+	expected = calloc(1, len);
+	ATF_REQUIRE(expected != NULL);
+	for (i = 0; i < npidx; i++) {
+		for (off = pidx[i] * ps; off < (pidx[i] + 1) * ps; off++)
+			expected[off] = (char)(off % 251);
+		ATF_REQUIRE_MSG(pwrite(fd, expected + pidx[i] * ps, ps,
+		    pidx[i] * ps) == (ssize_t)ps,
+		    "pwrite failed; errno=%d", errno);
+	}
+	if ((mflags & MAP_PRIVATE) != 0)
+		p[len - 1] = 1;
+
+	*fdp = fd;
+	*expectedp = expected;
+	return (p);
+}
+
+static void
+mapped_io_finish(int fd, char *p, char *expected)
+{
+	char *buf;
+	size_t len;
+
+	len = MAPPED_IO_NPAGES * getpagesize();
+	buf = malloc(len);
+	ATF_REQUIRE(buf != NULL);
+	ATF_REQUIRE_MSG(pread(fd, buf, len, 0) == (ssize_t)len,
+	    "pread failed; errno=%d", errno);
+	ATF_CHECK_MSG(memcmp(buf, expected, len) == 0,
+	    "unexpected object contents");
+	free(buf);
+	free(expected);
+	ATF_REQUIRE(munmap(p, len) == 0);
+	ATF_REQUIRE(close(fd) == 0);
+}
+
+ATF_TC_WITHOUT_HEAD(write_from_own_private_mapping);
+ATF_TC_BODY(write_from_own_private_mapping, tc)
+{
+	const size_t pidx[] = { 0, 8, 9 };
+	char *expected, *p;
+	size_t ps;
+	int fd;
+
+	ps = getpagesize();
+	p = mapped_io_setup(MAP_PRIVATE, pidx, nitems(pidx), &fd, &expected);
+
+	/* The source is in the destination page. */
+	ATF_REQUIRE_MSG(pwrite(fd, p + 100, 200, 1000) == 200,
+	    "pwrite failed; errno=%d", errno);
+	memcpy(expected + 1000, expected + 100, 200);
+
+	/* The source spans two pages, the second one is the destination. */
+	ATF_REQUIRE_MSG(pwrite(fd, p + 9 * ps - 100, 300, 9 * ps + 1000) ==
+	    300, "pwrite failed; errno=%d", errno);
+	memcpy(expected + 9 * ps + 1000, expected + 9 * ps - 100, 300);
+
+	mapped_io_finish(fd, p, expected);
+}
+
+ATF_TC_WITHOUT_HEAD(writev_from_own_private_mapping);
+ATF_TC_BODY(writev_from_own_private_mapping, tc)
+{
+	const size_t pidx[] = { 0, 8 };
+	struct iovec iov[2];
+	char *expected, *p;
+	size_t ps;
+	int fd;
+
+	ps = getpagesize();
+	p = mapped_io_setup(MAP_PRIVATE, pidx, nitems(pidx), &fd, &expected);
+
+	/*
+	 * Fault in the first source page, so that the copy from the first
+	 * iovec succeeds, and the copy from the second iovec, which is in
+	 * the destination page, faults after that progress.
+	 */
+	(void)*(volatile char *)p;
+	iov[0].iov_base = p + 100;
+	iov[0].iov_len = 100;
+	iov[1].iov_base = p + 8 * ps + 200;
+	iov[1].iov_len = 200;
+	ATF_REQUIRE_MSG(pwritev(fd, iov, nitems(iov), 8 * ps + 1000) == 300,
+	    "pwritev failed; errno=%d", errno);
+	memcpy(expected + 8 * ps + 1000, expected + 100, 100);
+	memcpy(expected + 8 * ps + 1100, expected + 8 * ps + 200, 200);
+
+	mapped_io_finish(fd, p, expected);
+}
+
+ATF_TC_WITHOUT_HEAD(read_into_own_shared_mapping);
+ATF_TC_BODY(read_into_own_shared_mapping, tc)
+{
+	const size_t pidx[] = { 0, 8, 9 };
+	char *expected, *p;
+	size_t ps;
+	int fd;
+
+	ps = getpagesize();
+	p = mapped_io_setup(MAP_SHARED, pidx, nitems(pidx), &fd, &expected);
+
+	/* The destination is in the source page. */
+	ATF_REQUIRE_MSG(pread(fd, p + 1000, 200, 100) == 200,
+	    "pread failed; errno=%d", errno);
+	memcpy(expected + 1000, expected + 100, 200);
+
+	/* The destination spans two pages, the second one is the source. */
+	ATF_REQUIRE_MSG(pread(fd, p + 9 * ps - 100, 300, 9 * ps + 1000) ==
+	    300, "pread failed; errno=%d", errno);
+	memcpy(expected + 9 * ps - 100, expected + 9 * ps + 1000, 300);
+
+	mapped_io_finish(fd, p, expected);
+}
+
 static int
 shm_open_large(int psind, int policy, size_t sz)
 {
@@ -1631,15 +1782,16 @@ ATF_TC_BODY(largepage_mlock, tc)
 		ATF_REQUIRE_MSG(addr != MAP_FAILED,
 		    "mmap(%zu bytes) failed; error=%d", ps[i], errno);
 
-		ATF_REQUIRE(mlock(addr, ps[0]) != 0);
-		ATF_REQUIRE_MSG(errno == EINVAL,
-		    "unexpected error %d from mlock(%zu bytes)", errno, ps[i]);
-		ATF_REQUIRE(mlock(addr, ps[i] - ps[0]) != 0);
-		ATF_REQUIRE_MSG(errno == EINVAL,
-		    "unexpected error %d from mlock(%zu bytes)", errno, ps[i]);
+		ATF_REQUIRE_ERRNO(EINVAL, mlock(addr, ps[0]) != 0);
+		ATF_REQUIRE_ERRNO(EINVAL, munlock(addr, ps[0]) != 0);
+		ATF_REQUIRE_ERRNO(EINVAL, mlock(addr, ps[i] - ps[0]) != 0);
+		ATF_REQUIRE_ERRNO(EINVAL, munlock(addr, ps[i] - ps[0]) != 0);
 
 		ATF_REQUIRE_MSG(mlock(addr, ps[i]) == 0,
 		    "mlock failed; error=%d", errno);
+
+		ATF_REQUIRE_ERRNO(EINVAL, munlock(addr, ps[0]) != 0);
+		ATF_REQUIRE_ERRNO(EINVAL, munlock(addr, ps[i] - ps[0]) != 0);
 
 		ATF_REQUIRE(munmap(addr, ps[i]) == 0);
 
@@ -1656,6 +1808,11 @@ ATF_TC_BODY(largepage_mlock, tc)
 
 /*
  * Test handling of the RO->RW transition for an mlocked largepage mapping.
+ *
+ * Reading every base page first may leave read-only TLB entries.  On amd64,
+ * a page fault invalidates the faulting TLB entry, but other architectures
+ * may require the kernel to invalidate the entries when it upgrades the
+ * mapping in place.
  */
 ATF_TC(largepage_mprotect_wired);
 ATF_TC_HEAD(largepage_mprotect_wired, tc)
@@ -1667,6 +1824,7 @@ ATF_TC_BODY(largepage_mprotect_wired, tc)
 {
 	struct rlimit rl;
 	char *addr;
+	volatile char *p;
 	size_t ps[MAXPAGESIZES], sz;
 	u_long max_wired, wired;
 	int fd, error, pscnt;
@@ -1702,6 +1860,10 @@ ATF_TC_BODY(largepage_mprotect_wired, tc)
 
 		ATF_REQUIRE_MSG(mlock(addr, ps[i]) == 0,
 		    "mlock failed; error=%d", errno);
+
+		p = addr;
+		for (size_t off = 0; off < ps[i]; off += ps[0])
+			ATF_REQUIRE(p[off] == 0);
 
 		ATF_REQUIRE_MSG(mprotect(addr, ps[i],
 		    PROT_READ | PROT_WRITE) == 0,
@@ -1840,6 +2002,48 @@ ATF_TC_BODY(largepage_mprotect, tc)
 
 		ATF_REQUIRE(munmap(addr, ps[i]) == 0);
 		ATF_REQUIRE(munmap(addr1, ps[i]) == 0);
+		ATF_REQUIRE(close(fd) == 0);
+	}
+}
+
+/*
+ * Revoke and then restore write access to a mapped large page, reading every
+ * base page while it is read-only.  The reads may leave read-only TLB
+ * entries.  On amd64, a page fault invalidates the faulting TLB entry, but
+ * other architectures may require the kernel to invalidate the entries when
+ * it re-enters the mapping for the writes that follow.
+ */
+ATF_TC_WITHOUT_HEAD(largepage_mprotect_upgrade);
+ATF_TC_BODY(largepage_mprotect_upgrade, tc)
+{
+	char *addr;
+	volatile char *p;
+	size_t ps[MAXPAGESIZES];
+	int fd, pscnt;
+
+	pscnt = pagesizes(ps, true);
+	for (int i = 1; i < pscnt; i++) {
+		fd = shm_open_large(i, SHM_LARGEPAGE_ALLOC_DEFAULT, ps[i]);
+
+		addr = mmap(NULL, ps[i], PROT_READ | PROT_WRITE, MAP_SHARED, fd,
+		    0);
+		ATF_REQUIRE_MSG(addr != MAP_FAILED,
+		    "mmap(%zu bytes) failed; error=%d", ps[i], errno);
+
+		p = addr;
+		for (size_t off = 0; off < ps[i]; off += ps[0])
+			p[off] = 1;
+		largepage_protect(addr, ps[i], PROT_READ, 0);
+		for (size_t off = 0; off < ps[i]; off += ps[0])
+			ATF_REQUIRE(p[off] == 1);
+		largepage_protect(addr, ps[i], PROT_READ | PROT_WRITE, 0);
+		for (size_t off = 0; off < ps[i]; off += ps[0])
+			p[off] = 2;
+		for (size_t off = 0; off < ps[i]; off += ps[0])
+			ATF_REQUIRE_MSG(p[off] == 2,
+			    "byte at offset %zu is %d", off, p[off]);
+
+		ATF_REQUIRE(munmap(addr, ps[i]) == 0);
 		ATF_REQUIRE(close(fd) == 0);
 	}
 }
@@ -2375,6 +2579,9 @@ ATF_TP_ADD_TCS(tp)
 	ATF_TP_ADD_TC(tp, fspacectl);
 	ATF_TP_ADD_TC(tp, accounting);
 	ATF_TP_ADD_TC(tp, mmap_prot);
+	ATF_TP_ADD_TC(tp, write_from_own_private_mapping);
+	ATF_TP_ADD_TC(tp, writev_from_own_private_mapping);
+	ATF_TP_ADD_TC(tp, read_into_own_shared_mapping);
 	ATF_TP_ADD_TC(tp, largepage_basic);
 	ATF_TP_ADD_TC(tp, largepage_config);
 	ATF_TP_ADD_TC(tp, largepage_fspacectl);
@@ -2384,6 +2591,7 @@ ATF_TP_ADD_TCS(tp)
 	ATF_TP_ADD_TC(tp, largepage_mlock);
 	ATF_TP_ADD_TC(tp, largepage_msync);
 	ATF_TP_ADD_TC(tp, largepage_mprotect);
+	ATF_TP_ADD_TC(tp, largepage_mprotect_upgrade);
 	ATF_TP_ADD_TC(tp, largepage_mprotect_wired);
 	ATF_TP_ADD_TC(tp, largepage_minherit);
 	ATF_TP_ADD_TC(tp, largepage_pipe);

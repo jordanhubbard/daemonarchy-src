@@ -180,8 +180,6 @@ device		ida			# Compaq Smart RAID
 device		mfi			# LSI MegaRAID SAS
 device		mlx			# Mylex DAC960 family
 device		mrsas			# LSI/Avago MegaRAID SAS/SATA, 6Gb/s and 12Gb/s
-#XXX pointer/int warnings
-#device		pst			# Promise Supertrak SX6000
 
 # NVM Express (NVMe) support
 device		nvme			# base NVMe driver
@@ -292,7 +290,6 @@ device		xl			# 3Com 3c90x (``Boomerang'', ``Cyclone'')
 # Wireless NIC cards
 device		wlan			# 802.11 support
 options 	IEEE80211_DEBUG		# enable debug msgs
-options 	IEEE80211_SUPPORT_MESH	# enable 802.11s draft support
 device		wlan_wep		# 802.11 WEP support
 device		wlan_tkip		# 802.11 TKIP support
 device		wlan_ccmp		# 802.11 CCMP support

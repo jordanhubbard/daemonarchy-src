@@ -618,6 +618,10 @@ int invlpgb_works;
 SYSCTL_INT(_vm_pmap, OID_AUTO, invlpgb_works, CTLFLAG_RD, &invlpgb_works, 0,
     "Is the invlpgb instruction available?");
 int invlpgb_maxcnt;
+int invlpgb_tlbsync2;
+SYSCTL_INT(_vm_pmap, OID_AUTO, invlpgb_tlbsync2,
+    CTLFLAG_RDTUN | CTLFLAG_NOFETCH, &invlpgb_tlbsync2, 0,
+    "Issue TLBSYNC twice (AMD erratum 1718)");
 int pmap_pcid_invlpg_workaround = 0;
 SYSCTL_INT(_vm_pmap, OID_AUTO, pcid_invlpg_workaround,
     CTLFLAG_RDTUN | CTLFLAG_NOFETCH,
@@ -3530,11 +3534,7 @@ pmap_update_pde(pmap_t pmap, vm_offset_t va, pd_entry_t *pde, pd_entry_t newpde)
 	cpuid = PCPU_GET(cpuid);
 	other_cpus = all_cpus;
 	CPU_CLR(cpuid, &other_cpus);
-	if (pmap == kernel_pmap || pmap_type_guest(pmap))
-		active = all_cpus;
-	else {
-		active = pmap->pm_active;
-	}
+	active = pmap_type_guest(pmap) ? all_cpus : pmap->pm_active;
 	if (CPU_OVERLAP(&active, &other_cpus)) {
 		act.store = cpuid;
 		act.invalidate = active;
@@ -3974,8 +3974,8 @@ pmap_qenter(void *va, vm_page_t *ma, int count)
 		pte++;
 	}
 	if (__predict_false((oldpte & X86_PG_V) != 0))
-		pmap_invalidate_range(kernel_pmap, sva, sva + count *
-		    PAGE_SIZE);
+		pmap_invalidate_range(kernel_pmap, sva,
+		    sva + ptoa((vm_offset_t)count));
 }
 
 /*
@@ -5717,6 +5717,7 @@ pmap_pv_demote_pde(pmap_t pmap, vm_offset_t va, vm_paddr_t pa,
 	pv_entry_t pv;
 	vm_offset_t va_last;
 	vm_page_t m;
+	uint64_t map;
 	int bit, field;
 
 	PMAP_LOCK_ASSERT(pmap, MA_OWNED);
@@ -5743,9 +5744,10 @@ pmap_pv_demote_pde(pmap_t pmap, vm_offset_t va, vm_paddr_t pa,
 		pc = TAILQ_FIRST(&pmap->pm_pvchunk);
 		KASSERT(!pc_is_full(pc), ("pmap_pv_demote_pde: missing spare"));
 		for (field = 0; field < _NPCM; field++) {
-			while (pc->pc_map[field]) {
-				bit = bsfq(pc->pc_map[field]);
-				pc->pc_map[field] &= ~(1ul << bit);
+			map = pc->pc_map[field];
+			while (map != 0) {
+				bit = bsfq(map);
+				map &= map - 1;
 				pv = &pc->pc_pventry[field * 64 + bit];
 				va += PAGE_SIZE;
 				pv->pv_va = va;
@@ -5754,9 +5756,12 @@ pmap_pv_demote_pde(pmap_t pmap, vm_offset_t va, vm_paddr_t pa,
 			    ("pmap_pv_demote_pde: page %p is not managed", m));
 				TAILQ_INSERT_TAIL(&m->md.pv_list, pv, pv_next);
 				m->md.pv_gen++;
-				if (va == va_last)
+				if (va == va_last) {
+					pc->pc_map[field] = map;
 					goto out;
+				}
 			}
+			pc->pc_map[field] = 0;
 		}
 		TAILQ_REMOVE(&pmap->pm_pvchunk, pc, pc_list);
 		TAILQ_INSERT_TAIL(&pmap->pm_pvchunk, pc, pc_list);

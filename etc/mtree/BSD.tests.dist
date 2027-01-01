@@ -421,6 +421,8 @@
                 ..
             ..
         ..
+        libcmb
+        ..
         libcrypt
         ..
         libdevdctl
@@ -430,6 +432,8 @@
         libexecinfo
         ..
         libkvm
+        ..
+        liblutok
         ..
         libmd
         ..
@@ -446,6 +450,8 @@
         librt
         ..
         libsbuf
+        ..
+        libsys
         ..
         libsysdecode
         ..
@@ -567,6 +573,8 @@
         ..
         cam
             ctl
+                nvmft
+                ..
             ..
         ..
         capsicum
@@ -832,9 +840,13 @@
         fs
             cd9660
             ..
+            ext2fs
+            ..
             fdescfs
             ..
             fusefs
+            ..
+            msdosfs
             ..
             pjdfstest
             ..
@@ -1304,6 +1316,8 @@
     ..
     usr.sbin
         bhyve
+        ..
+        bsdconfig
         ..
         certctl
         ..

@@ -63,6 +63,8 @@
 	(IFNET_IS_UP_RUNNING((_vap)->iv_ifp) && \
 	 (_vap)->iv_roaming == IEEE80211_ROAMING_AUTO)
 
+MALLOC_DEFINE(M_80211_IOCTL, "80211ioctl", "802.11 ioctl related buffers");
+
 static const uint8_t zerobssid[IEEE80211_ADDR_LEN];
 static struct ieee80211_channel *findchannel(struct ieee80211com *,
 		int ieee, int mode);
@@ -399,6 +401,62 @@ get_sta_space(void *arg, struct ieee80211_node *ni)
 	req->space += sta_space(ni, &ielen);
 }
 
+static int8_t
+ieee80211_ioctl_cap_noise(net80211_nf_t nf)
+{
+	/*
+	 * For now return the normal value; when nf_t becomes a larger
+	 * type we can cap it at int8_t bounds.
+	 */
+	return nf;
+}
+
+static int8_t
+ieee80211_ioctl_cap_rssi(net80211_rssi_t rssi)
+{
+	/*
+	 * For now return the normal value; when rssi_t becomes a larger
+	 * type we can cap it at int8_t bounds.
+	 */
+	return rssi;
+}
+
+/**
+ * @brief Convert between the driver side MIMO/EVM info and ioctl info.
+ *
+ * The ioctl ABI changes slower than the net80211 / kernel ABI.
+ * Copy only enough fields out to satisfy the current ioctl ABI.
+ *
+ * @param mi	driver/net80211 input struct ieee80211_mimo_info
+ * @param imi	ioctl output struct ieee80211req_mimo_info
+ */
+static void
+ieee80211_ioctl_convert_mimo(const struct ieee80211_node *ni,
+    const struct ieee80211_mimo_info *mi,
+    struct ieee80211req_mimo_info *imi)
+{
+	int i, j;
+
+	memset(imi, '\0', sizeof(*imi));
+
+	/* Copy out the EVM array */
+	for (i = 0; i < MIN(IEEE80211_IOCTL_MAX_EVM_DWORDS,
+	    IEEE80211_MAX_EVM_DWORDS); i++)
+		imi->evm[i] = mi->evm[i];
+
+	/* Copy out the per chain (noise, rssi) array */
+	for (i = 0; i < MIN(IEEE80211_IOCTL_MAX_CHAINS,
+	    IEEE80211_MAX_CHAINS); i++) {
+		for (j = 0; j < MIN(IEEE80211_IOCTL_MAX_CHAIN_PRISEC,
+		    IEEE80211_MAX_CHAIN_PRISEC); j++) {
+			imi->ch[i].rssi[j] =
+			    ieee80211_ioctl_cap_rssi(mi->ch[i].rssi[j]);
+			imi->ch[i].noise[j] =
+			    ieee80211_ioctl_cap_noise(mi->ch[i].noise[j]);
+		}
+	}
+}
+
 static void
 get_sta_info(void *arg, struct ieee80211_node *ni)
 {
@@ -406,9 +464,11 @@ get_sta_info(void *arg, struct ieee80211_node *ni)
 	struct ieee80211_node_txrate tr;
 	struct ieee80211vap *vap = ni->ni_vap;
 	struct ieee80211req_sta_info *si;
+	struct ieee80211_mimo_info *mi;
 	net80211_rssi_t rssi;
 	size_t ielen, len;
 	uint8_t *cp;
+	int8_t noise;
 
 	if (vap->iv_opmode == IEEE80211_M_HOSTAP &&
 	    ni->ni_associd == 0)	/* only associated stations */
@@ -418,6 +478,12 @@ get_sta_info(void *arg, struct ieee80211_node *ni)
 	len = sta_space(ni, &ielen);
 	if (len > req->space)
 		return;
+
+	mi = IEEE80211_MALLOC(sizeof(struct ieee80211_mimo_info),
+	    M_80211_IOCTL, IEEE80211_M_NOWAIT | IEEE80211_M_ZERO);
+	if (mi == NULL)
+		return;
+
 	si = req->si;
 	si->isi_len = len;
 	si->isi_ie_off = sizeof(struct ieee80211req_sta_info);
@@ -426,9 +492,11 @@ get_sta_info(void *arg, struct ieee80211_node *ni)
 	si->isi_flags = ni->ni_chan->ic_flags;
 	si->isi_state = ni->ni_flags;
 	si->isi_authmode = ni->ni_authmode;
-	vap->iv_ic->ic_node_getsignal(ni, &rssi, &si->isi_noise);
-	si->isi_rssi = rssi;
-	vap->iv_ic->ic_node_getmimoinfo(ni, &si->isi_mimo);
+	vap->iv_ic->ic_node_getsignal(ni, &rssi, &noise);
+	si->isi_noise = ieee80211_ioctl_cap_noise(noise);
+	si->isi_rssi = ieee80211_ioctl_cap_rssi(rssi);
+	vap->iv_ic->ic_node_getmimoinfo(ni, mi);
+	ieee80211_ioctl_convert_mimo(ni, mi, &si->isi_mimo);
 	si->isi_capinfo = ni->ni_capinfo;
 	si->isi_erp = ni->ni_erp;
 	IEEE80211_ADDR_COPY(si->isi_macaddr, ni->ni_macaddr);
@@ -479,6 +547,8 @@ get_sta_info(void *arg, struct ieee80211_node *ni)
 
 	req->si = (struct ieee80211req_sta_info *)(((uint8_t *)si) + len);
 	req->space -= len;
+
+	IEEE80211_FREE(mi, M_80211_IOCTL);
 }
 
 static int
@@ -1200,6 +1270,19 @@ ieee80211_ioctl_get80211(struct ieee80211vap *vap, u_long cmd,
 		if (vap->iv_flags_ext & IEEE80211_FEXT_UAPSD)
 			ireq->i_val = 1;
 		break;
+	case IEEE80211_IOC_MFP:
+		switch (vap->iv_mfp_cfg) {
+		case IEEE80211_MFP_PROTMODE_DISABLED:
+			ireq->i_val = IEEE80211_MFP_DISABLED;
+			break;
+		case IEEE80211_MFP_PROTMODE_OPTIONAL:
+			ireq->i_val = IEEE80211_MFP_OPTIONAL;
+			break;
+		case IEEE80211_MFP_PROTMODE_REQUIRED:
+			ireq->i_val = IEEE80211_MFP_REQUIRED;
+			break;
+	}
+	break;
 	case IEEE80211_IOC_VHTCONF:
 		ireq->i_val = vap->iv_vht_flags & IEEE80211_FVHT_MASK;
 		break;
@@ -3612,6 +3695,29 @@ skip:
 			vap->iv_flags_ext |= IEEE80211_FEXT_UAPSD;
 		else
 			return EINVAL;
+		break;
+	case IEEE80211_IOC_MFP:
+		/*
+		 * Always allow setting to DISABLED so the ioctl layer
+		 * (eg supplicant/hostapd can always do an MFP call
+		 * for DISABLED without checking for driver support.)
+		 */
+		if ((ireq->i_val != IEEE80211_MFP_DISABLED) &&
+		    ((vap->iv_ic->ic_caps & IEEE80211_C_MFP) == 0))
+			return EOPNOTSUPP;
+		switch (ireq->i_val) {
+		case IEEE80211_MFP_DISABLED:
+			vap->iv_mfp_cfg = IEEE80211_MFP_PROTMODE_DISABLED;
+			break;
+		case IEEE80211_MFP_OPTIONAL:
+			vap->iv_mfp_cfg = IEEE80211_MFP_PROTMODE_OPTIONAL;
+			break;
+		case IEEE80211_MFP_REQUIRED:
+			vap->iv_mfp_cfg = IEEE80211_MFP_PROTMODE_REQUIRED;
+			break;
+		default:
+			return EINVAL;
+		}
 		break;
 
 	/* VHT */

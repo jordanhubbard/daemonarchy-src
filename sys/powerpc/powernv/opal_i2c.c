@@ -37,8 +37,8 @@
 #include <sys/mbuf.h>
 #include <sys/malloc.h>
 #include <sys/module.h>
-#include <sys/mutex.h>
 #include <sys/rman.h>
+#include <sys/sx.h>
 #include <machine/bus.h>
 
 #include <vm/vm.h>
@@ -60,7 +60,7 @@ struct opal_i2c_softc
 	device_t dev;
 	device_t iicbus;
 	uint32_t opal_id;
-	struct mtx sc_mtx;
+	struct sx sc_lock;
 };
 
 /* OPAL I2C request */
@@ -99,11 +99,10 @@ static device_method_t opal_i2c_methods[] = {
 	DEVMETHOD_END
 };
 
-#define	I2C_LOCK(_sc)		mtx_lock(&(_sc)->sc_mtx)
-#define	I2C_UNLOCK(_sc)		mtx_unlock(&(_sc)->sc_mtx)
+#define	I2C_LOCK(_sc)		sx_xlock(&(_sc)->sc_lock)
+#define	I2C_UNLOCK(_sc)		sx_xunlock(&(_sc)->sc_lock)
 #define	I2C_LOCK_INIT(_sc) \
-	mtx_init(&_sc->sc_mtx, device_get_nameunit(_sc->dev), \
-	    "i2c", MTX_DEF)
+	sx_init(&(_sc)->sc_lock, device_get_nameunit((_sc)->dev))
 
 static driver_t opal_i2c_driver = {
 	"iichb",
@@ -159,6 +158,28 @@ opal_get_async_rc(struct opal_msg msg)
 }
 
 static int
+opal_i2c_error(int rc)
+{
+
+	switch (rc) {
+	case OPAL_SUCCESS:
+		return (IIC_NOERR);
+	case OPAL_I2C_NACK_RCVD:
+		return (IIC_ENOACK);
+	case OPAL_I2C_TIMEOUT:
+		return (IIC_ETIMEOUT);
+	case OPAL_BUSY:
+	case OPAL_I2C_ARBT_LOST:
+		return (IIC_EBUSBSY);
+	case OPAL_PARAMETER:
+	case OPAL_I2C_INVALID_CMD:
+		return (IIC_ENOTSUPP);
+	default:
+		return (IIC_EBUSERR);
+	}
+}
+
+static int
 i2c_opal_send_request(uint32_t bus_id, struct opal_i2c_request *req)
 {
 	struct opal_msg msg;
@@ -187,28 +208,75 @@ out:
 	return (rc);
 }
 
+static bool
+opal_i2c_crosses_page(const struct iic_msg *msg)
+{
+
+	return (msg->len != 0 && trunc_page((vm_offset_t)msg->buf) !=
+	    trunc_page((vm_offset_t)msg->buf + msg->len - 1));
+}
+
 static int
 opal_i2c_transfer(device_t dev, struct iic_msg *msgs, uint32_t nmsgs)
 {
 	struct opal_i2c_softc *sc;
+	uint8_t *bounce, *buf;
+	size_t len;
 	int i, err = 0;
-	struct opal_i2c_request req;
+	/*
+	 * Firmware reads the request from a physical address, so it has to
+	 * stay within one page: the pages of a kernel stack aren't physically
+	 * contiguous.
+	 */
+	struct opal_i2c_request req __aligned(32);
+
+	_Static_assert(sizeof(req) <= 32,
+	    "struct opal_i2c_request may cross a page");
 
 	sc = device_get_softc(dev);
 
 	memset(&req, 0, sizeof(req));
 
+	/*
+	 * Firmware gets one physical address for the data of a message, so
+	 * data that crosses a page boundary goes through a physically
+	 * contiguous buffer.
+	 */
+	len = 0;
+	for (i = 0; i < nmsgs; i++)
+		if (opal_i2c_crosses_page(&msgs[i]))
+			len = MAX(len, msgs[i].len);
+	bounce = NULL;
+	if (len != 0) {
+		bounce = contigmalloc(len, M_DEVBUF, M_WAITOK, 0,
+		    ~(vm_paddr_t)0, PAGE_SIZE, 0);
+		if (bounce == NULL)
+			return (IIC_ERESOURCE);
+	}
+
 	I2C_LOCK(sc);
 	for (i = 0; i < nmsgs; i++) {
+		buf = msgs[i].buf;
+		if (opal_i2c_crosses_page(&msgs[i])) {
+			buf = bounce;
+			if ((msgs[i].flags & IIC_M_RD) == 0)
+				memcpy(buf, msgs[i].buf, msgs[i].len);
+		}
 		req.type = (msgs[i].flags & IIC_M_RD) ?
 		    OPAL_I2C_RAW_READ : OPAL_I2C_RAW_WRITE;
 		req.addr = htobe16(msgs[i].slave >> 1);
 		req.size = htobe32(msgs[i].len);
-		req.buffer_pa = htobe64(pmap_kextract((uint64_t)msgs[i].buf));
+		req.buffer_pa = htobe64(pmap_kextract((uint64_t)buf));
 
-		err = i2c_opal_send_request(sc->opal_id, &req);
+		err = opal_i2c_error(i2c_opal_send_request(sc->opal_id, &req));
+		if (err == 0 && buf != msgs[i].buf &&
+		    (msgs[i].flags & IIC_M_RD) != 0)
+			memcpy(msgs[i].buf, buf, msgs[i].len);
+		if (err != 0)
+			break;
 	}
 	I2C_UNLOCK(sc);
+	free(bounce, M_DEVBUF);
 
 	return (err);
 }

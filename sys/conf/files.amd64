@@ -81,8 +81,7 @@ amd64/amd64/kexec_support.c	standard
 amd64/amd64/kexec_tramp.S	standard
 amd64/amd64/locore.S		standard	no-obj
 amd64/amd64/xen-locore.S	optional	xenhvm \
-	compile-with "${NORMAL_S} -g0" \
-	no-ctfconvert
+	compile-with "${NORMAL_S} -g0"
 amd64/amd64/machdep.c		standard
 amd64/amd64/mem.c		optional	mem
 amd64/amd64/minidump_machdep.c	standard
@@ -112,6 +111,7 @@ crypto/openssl/amd64/sha512-x86_64.S	optional ossl
 crypto/openssl/amd64/ossl_aes_gcm_avx512.c	optional ossl
 crypto/openssl/ossl_aes_gcm.c	optional ossl
 dev/amdgpio/amdgpio.c		optional	amdgpio
+dev/apex/apex.c			optional	apex pci
 dev/apple_bce/apple_bce.c	optional	apple_bce pci
 dev/apple_bce/apple_bce_mailbox.c	optional	apple_bce pci
 dev/apple_bce/apple_bce_queue.c	optional	apple_bce pci
@@ -140,6 +140,14 @@ dev/enic/vnic_intr.c		optional	enic
 dev/enic/vnic_rq.c		optional	enic
 dev/enic/vnic_wq.c		optional	enic
 dev/ftgpio/ftgpio.c		optional	ftgpio superio
+dev/gasket/gasket_chardev.c	optional	gasket
+dev/gasket/gasket_coherent.c	optional	gasket
+dev/gasket/gasket_core.c	optional	gasket
+dev/gasket/gasket_dma.c		optional	gasket
+dev/gasket/gasket_mmap.c	optional	gasket
+dev/gasket/gasket_page_table.c	optional	gasket
+dev/gasket/gasket_ptbl_alloc.c	optional	gasket
+dev/gasket/gasket_if.m		optional	gasket
 dev/hyperv/vmbus/amd64/hyperv_machdep.c		optional	hyperv
 dev/hyperv/vmbus/amd64/vmbus_vector.S		optional	hyperv
 dev/hyperv/vmbus/hyperv_mmu.c			optional	hyperv
@@ -223,6 +231,7 @@ ice_ddp.fw			optional ice_ddp	\
 	clean		"ice_ddp.fw"
 dev/intel/hfsts.c	optional	hfsts pci
 dev/intel/hfsts_isa.c	optional	hfsts isa pci
+dev/intel/intel_cpu_cstate.c	optional	intel_cpu_cstate
 dev/ioat/ioat.c			optional	ioat pci
 dev/ioat/ioat_test.c		optional	ioat pci
 dev/ixl/if_ixl.c		optional	ixl pci \
@@ -448,13 +457,13 @@ contrib/openzfs/module/icp/asm-x86_64/modes/aesni-gcm-avx2-vaes.S	optional zfs c
 zfs-sha256-x86_64.o		optional	zfs			\
 	dependency "$S/contrib/openzfs/module/icp/asm-x86_64/sha2/sha256-x86_64.S" \
 	compile-with	"${CC} -c ${ZFS_ASM_CFLAGS} -o ${.TARGET} ${WERROR} $S/contrib/openzfs/module/icp/asm-x86_64/sha2/sha256-x86_64.S" \
-	no-implicit-rule \
+	no-ctfconvert no-implicit-rule \
 	clean "zfs-sha256-x86_64.o"
 
 zfs-sha512-x86_64.o		optional	zfs			\
 	dependency "$S/contrib/openzfs/module/icp/asm-x86_64/sha2/sha512-x86_64.S" \
 	compile-with	"${CC} -c ${ZFS_ASM_CFLAGS} -o ${.TARGET} ${WERROR} $S/contrib/openzfs/module/icp/asm-x86_64/sha2/sha512-x86_64.S" \
-	no-implicit-rule \
+	no-ctfconvert no-implicit-rule \
 	clean "zfs-sha512-x86_64.o"
 
 # zfs checksums / zcommon

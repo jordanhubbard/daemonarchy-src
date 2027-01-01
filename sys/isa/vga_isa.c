@@ -49,11 +49,8 @@
 #include <vm/pmap.h>
 
 #include <machine/md_var.h>
-#if defined(__amd64__) || defined(__i386__)
+#ifdef __amd64__
 #include <contrib/dev/acpica/include/acpi.h>
-#endif
-#ifdef __i386__
-#include <machine/pc/bios.h>
 #endif
 
 #include <dev/fb/fbreg.h>
@@ -146,12 +143,9 @@ vga_resume(device_t dev)
 static bool
 isavga_skip(void)
 {
-#if defined(__amd64__) || defined(__i386__)
-	uint16_t flags;
-	int ignore;
-#endif
 #ifdef __amd64__
-	int probe;
+	uint16_t flags;
+	int ignore, probe;
 #endif
 
 	if (resource_disabled(VGA_DRIVER_NAME, 0)) {
@@ -172,8 +166,6 @@ isavga_skip(void)
 		dbt_event("isavga: UEFI boot, not probing legacy VGA");
 		return (true);
 	}
-#endif
-#if defined(__amd64__) || defined(__i386__)
 	if (!acpi_get_fadt_bootflags(&flags))
 		return (false);
 	dbt_event("isavga: FADT boot flags 0x%04x", flags);

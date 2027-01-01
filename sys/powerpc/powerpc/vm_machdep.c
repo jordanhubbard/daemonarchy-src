@@ -80,6 +80,7 @@
 #include <sys/kernel.h>
 #include <sys/mbuf.h>
 #include <sys/procctl.h>
+#include <sys/procctlvar.h>
 #include <sys/sysctl.h>
 #include <sys/sysent.h>
 #include <sys/unistd.h>
@@ -90,6 +91,7 @@
 #include <machine/frame.h>
 #include <machine/md_var.h>
 #include <machine/pcb.h>
+#include <machine/psl.h>
 #include <machine/reg.h>
 
 #include <dev/ofw/openfirm.h>
@@ -145,6 +147,14 @@ cpu_fork(struct thread *td1, struct proc *p2, struct thread *td2, int flags)
 	tf->fixreg[FIRSTARG] = 0;
 	tf->fixreg[FIRSTARG + 1] = 0;
 	tf->cr &= ~0x10000000;
+
+#ifdef AIM
+	/*
+	 * Clear single stepping for the child to avoid a trap on the first
+	 * instruction in the child.
+	 */
+	tf->srr1 &= ~PSL_SE;
+#endif
 
 	cf = (struct callframe *)tf - 1;
 	memset(cf, 0, sizeof(struct callframe));
@@ -220,10 +230,13 @@ cpu_exec_vmspace_reuse(struct proc *p __unused, vm_map_t map __unused)
 }
 
 #ifdef __powerpc64__
-static void
-cpu_procctl_la_ctl(struct proc *p, int val)
+static int
+cpu_procctl_la_ctl(struct thread *td, struct proc *p, void *data)
 {
+	int error, val;
 
+	error = 0;
+	val = *(int *)data;
 	switch (val) {
 	case PROC_LA_CTL_LA48_ON_EXEC:
 		p->p_md.md_flags |= P_MD_LA48;
@@ -236,13 +249,17 @@ cpu_procctl_la_ctl(struct proc *p, int val)
 	case PROC_LA_CTL_DEFAULT_ON_EXEC:
 		p->p_md.md_flags &= ~(P_MD_LA48 | P_MD_LA52);
 		break;
+	default:
+		error = EINVAL;
+		break;
 	}
+	return (error);
 }
 
-static void
-cpu_procctl_la_status(struct proc *p, int *val)
+static int
+cpu_procctl_la_status(struct thread *td, struct proc *p, void *data)
 {
-	int res;
+	int res, *val;
 
 	if ((p->p_md.md_flags & P_MD_LA48) != 0)
 		res = PROC_LA_CTL_LA48_ON_EXEC;
@@ -254,55 +271,32 @@ cpu_procctl_la_status(struct proc *p, int *val)
 		res |= PROC_LA_STATUS_LA48;
 	else
 		res |= PROC_LA_STATUS_LA52;
+	val = data;
 	*val = res;
+	return (0);
 }
 #endif
 
-int
-cpu_procctl(struct thread *td, int idtype, id_t id, int com, void *data)
-{
+const struct procctl_cmd_info procctl_md_cmds_info[] = {
 #ifdef __powerpc64__
-	struct proc *p;
-	int error, val;
-
-	switch (com) {
-	case PROC_LA_CTL:
-	case PROC_LA_STATUS:
-		if (idtype != P_PID) {
-			error = EINVAL;
-			break;
-		}
-		if (com == PROC_LA_CTL) {
-			error = copyin(data, &val, sizeof(val));
-			if (error != 0)
-				break;
-			if (val != PROC_LA_CTL_LA48_ON_EXEC &&
-			    val != PROC_LA_CTL_LA52_ON_EXEC &&
-			    val != PROC_LA_CTL_DEFAULT_ON_EXEC) {
-				error = EINVAL;
-				break;
-			}
-		}
-		error = pget(id, PGET_CANSEE | PGET_NOTWEXIT | PGET_NOTID, &p);
-		if (error != 0)
-			break;
-		if (com == PROC_LA_CTL)
-			cpu_procctl_la_ctl(p, val);
-		else
-			cpu_procctl_la_status(p, &val);
-		PROC_UNLOCK(p);
-		if (com == PROC_LA_STATUS)
-			error = copyout(&val, data, sizeof(val));
-		break;
-	default:
-		error = EINVAL;
-		break;
-	}
-	return (error);
-#else
-	return (EINVAL);
+	[PROC_LA_CTL - PROC_PROCCTL_MD_MIN] = {
+		.lock_tree = PCTL_UNLOCKED,
+		.one_proc = true,
+		.need_candebug = true,
+		.cap_enabled = true,
+		.copyin_sz = sizeof(int),
+		.exec = cpu_procctl_la_ctl,
+	},
+	[PROC_LA_STATUS - PROC_PROCCTL_MD_MIN] = {
+		.lock_tree = PCTL_UNLOCKED,
+		.one_proc = true,
+		.cap_enabled = true,
+		.copyout_sz = sizeof(int),
+		.exec = cpu_procctl_la_status,
+	},
 #endif
-}
+};
+const int procctl_md_cmds_info_nitems = nitems(procctl_md_cmds_info);
 
 void
 cpu_sync_core(void)

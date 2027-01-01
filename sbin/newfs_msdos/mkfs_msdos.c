@@ -252,7 +252,7 @@ mkfs_msdos(const char *fname, const char *dtype, const struct msdos_options *op)
     time_t now;
     u_int fat, bss, rds, cls, dir, lsn, x, x1, x2;
     u_int extra_res, alignment, alignto, saved_x, attempts=0;
-    bool set_res, set_spf, set_spc;
+    bool set_res, set_spf;
     int fd, fd1, rv;
     struct msdos_options o = *op;
     ssize_t chunksize;
@@ -509,17 +509,14 @@ mkfs_msdos(const char *fname, const char *dtype, const struct msdos_options *op)
     alignment = 0;
     set_res = (bpb.bpbResSectors == 0);
     set_spf = (bpb.bpbBigFATsecs == 0);
-    set_spc = (bpb.bpbSecPerClust == 0);
     saved_x = x;
 
     /*
-     * Attempt to align the root directory to cluster if o.align is set.
-     * This is done by padding with reserved blocks. Note that this can
-     * cause other factors to change, which can in turn change the alignment.
-     * This should take at most 2 iterations, as increasing the reserved
-     * amount may cause the FAT size to decrease by 1, requiring another
-     * bpbFATs reserved blocks. If bpbSecPerClust changes, it will
-     * be half of its previous size, and thus will not throw off alignment.
+     * Align the data area to the cluster size by padding with reserved
+     * sectors, unless their number is given.  This takes at most 2
+     * iterations.  The first one sets the cluster size and the FAT size,
+     * and the second one only adds the padding.  It must not select a
+     * smaller cluster size, for which the FAT is too small.
      */
     do {
 	x = saved_x;
@@ -535,7 +532,7 @@ mkfs_msdos(const char *fname, const char *dtype, const struct msdos_options *op)
 	    bpb.bpbRootDirEnts = DEFRDE;
 	rds = howmany(bpb.bpbRootDirEnts,
 	    bpb.bpbBytesPerSec / sizeof(struct de));
-	if (set_spc) {
+	if (bpb.bpbSecPerClust == 0) {
 	    for (bpb.bpbSecPerClust = howmany(fat == 16 ? DEFBLK16 :
 		    DEFBLK, bpb.bpbBytesPerSec);
 		bpb.bpbSecPerClust < MAXSPC && (bpb.bpbResSectors +
@@ -564,20 +561,9 @@ mkfs_msdos(const char *fname, const char *dtype, const struct msdos_options *op)
 	    fat / BPN * bpb.bpbFATs);
 	x2 = howmany((RESFTE + MIN(x, maxcls(fat))) * (fat / BPN),
 	    bpb.bpbBytesPerSec * NPB);
-	if (set_spf) {
-	    if (bpb.bpbBigFATsecs == 0)
-		bpb.bpbBigFATsecs = x2;
-	    x1 = bpb.bpbResSectors + rds +
-		bpb.bpbBigFATsecs * bpb.bpbFATs;
-	    /* Include the reserved FAT entries for the actual data area. */
-	    x = (bpb.bpbHugeSectors - x1) / bpb.bpbSecPerClust;
-	    x2 = howmany((RESFTE + MIN(x, maxcls(fat))) * (fat / BPN),
-		bpb.bpbBytesPerSec * NPB);
-	    if (bpb.bpbBigFATsecs < x2) {
-		bpb.bpbBigFATsecs = x2;
-		x1 = bpb.bpbResSectors + rds +
-		    bpb.bpbBigFATsecs * bpb.bpbFATs;
-	    }
+	if (set_spf && bpb.bpbBigFATsecs == 0) {
+	    bpb.bpbBigFATsecs = x2;
+	    x1 += (bpb.bpbBigFATsecs - 1) * bpb.bpbFATs;
 	}
 	if (set_res) {
 	    alignto = bpb.bpbSecPerClust;
@@ -595,13 +581,11 @@ mkfs_msdos(const char *fname, const char *dtype, const struct msdos_options *op)
 	warnx("warning: Alignment failed.");
 
     cls = (bpb.bpbHugeSectors - x1) / bpb.bpbSecPerClust;
-    x2 = howmany((RESFTE + MIN(cls, maxcls(fat))) * (fat / BPN),
-	bpb.bpbBytesPerSec * NPB);
     x = (u_int64_t)bpb.bpbBigFATsecs * bpb.bpbBytesPerSec * NPB / (fat / BPN) -
 	RESFTE;
     if (cls > x) {
 	cls = x;
-	bpb.bpbHugeSectors = x1 + cls * bpb.bpbSecPerClust;
+	bpb.bpbHugeSectors = x1 + (cls + 1) * bpb.bpbSecPerClust - 1;
     }
     if (bpb.bpbBigFATsecs < x2)
 	warnx("warning: sectors/FAT limits file system to %u clusters",

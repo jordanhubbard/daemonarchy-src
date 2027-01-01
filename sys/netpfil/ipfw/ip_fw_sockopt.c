@@ -1553,14 +1553,25 @@ ipfw_check_opcode(ipfw_insn **pcmd, int *plen, struct rule_check_info *ci)
 
 	case O_SKIPTO:
 	case O_CALLRETURN:
-	case O_SETMARK:
 		if (cmdlen != F_INSN_SIZE(ipfw_insn_u32))
 			return (BAD_SIZE);
 		/* O_CALLRETURN + F_NOT means 'return' opcode. */
-		if (cmd->opcode != O_CALLRETURN || (cmd->len & F_NOT) == 0) {
-			if (CHECK_TARG(insntoc(cmd, u32)->d[0], ci))
-				goto bad_targ;
+		if (cmd->opcode == O_CALLRETURN && (cmd->len & F_NOT) != 0)
+			return (CHECK_ACTION);
+		if (CHECK_TARG(insntoc(cmd, u32)->d[0], ci))
+			goto bad_targ;
+		if (insntoc(cmd, u32)->d[0] > IPFW_DEFAULT_RULE) {
+			printf("ipfw: opcode %d: invalid rule number %u\n",
+			    cmd->opcode, insntoc(cmd, u32)->d[0]);
+			return (FAILED);
 		}
+		return (CHECK_ACTION);
+
+	case O_SETMARK:
+		if (cmdlen != F_INSN_SIZE(ipfw_insn_u32))
+			return (BAD_SIZE);
+		if (CHECK_TARG(insntoc(cmd, u32)->d[0], ci))
+			goto bad_targ;
 		return (CHECK_ACTION);
 
 	case O_CHECK_STATE:
@@ -1876,13 +1887,13 @@ mark_rule_objects(struct ip_fw_chain *ch, struct ip_fw *rule,
  * Request: [ ipfw_cfg_lheader ] + IPFW_CFG_GET_* flags
  *   size = ipfw_cfg_lheader.size
  * Reply: [ ipfw_cfg_lheader 
- *   [ ipfw_obj_ctlv(IPFW_TLV_TBL_LIST) ipfw_obj_ntlv x N ] (optional)
+ *   [ ipfw_obj_ctlv(IPFW_TLV_TBLNAME_LIST) ipfw_obj_ntlv x N ] (optional)
  *   [ ipfw_obj_ctlv(IPFW_TLV_RULE_LIST)
  *     ipfw_obj_tlv(IPFW_TLV_RULE_ENT) [ ip_fw_bcounter (optional) ip_fw_rule ]
  *   ] (optional)
- *   [ ipfw_obj_ctlv(IPFW_TLV_STATE_LIST) ipfw_obj_dyntlv x N ] (optional)
+ *   [ ipfw_obj_ctlv(IPFW_TLV_DYNSTATE_LIST) ipfw_obj_dyntlv x N ] (optional)
  * ]
- * * NOTE IPFW_TLV_STATE_LIST has the single valid field: objsize.
+ * * NOTE IPFW_TLV_DYNSTATE_LIST has the single valid field: objsize.
  * The rest (size, count) are set to zero and needs to be ignored.
  *
  * Returns 0 on success.
@@ -2313,19 +2324,19 @@ free:
  * Request:
  * [
  *   ip_fw3_opheader
- *   [ ipfw_obj_ctlv(IPFW_TLV_TBL_LIST) ipfw_obj_ntlv x N ] (optional *1)
+ *   [ ipfw_obj_ctlv(IPFW_TLV_TBLNAME_LIST) ipfw_obj_ntlv x N ] (optional *1)
  *   [ ipfw_obj_ctlv(IPFW_TLV_RULE_LIST) ip_fw x N ] (*2) (*3)
  * ]
  * Reply:
  * [
  *   ip_fw3_opheader
- *   [ ipfw_obj_ctlv(IPFW_TLV_TBL_LIST) ipfw_obj_ntlv x N ] (optional)
+ *   [ ipfw_obj_ctlv(IPFW_TLV_TBLNAME_LIST) ipfw_obj_ntlv x N ] (optional)
  *   [ ipfw_obj_ctlv(IPFW_TLV_RULE_LIST) ip_fw x N ]
  * ]
  *
  * Rules in reply are modified to store their actual ruleset number.
  *
- * (*1) TLVs inside IPFW_TLV_TBL_LIST needs to be sorted ascending
+ * (*1) TLVs inside IPFW_TLV_TBLNAME_LIST needs to be sorted ascending
  * according to their idx field and there has to be no duplicates.
  * (*2) Numbered rules inside IPFW_TLV_RULE_LIST needs to be sorted ascending.
  * (*3) Each ip_fw structure needs to be aligned to u64 boundary.

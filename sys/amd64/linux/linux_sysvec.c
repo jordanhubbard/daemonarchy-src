@@ -106,7 +106,7 @@ static void	linux_vdso_deinstall(const void *param);
 static void	linux_vdso_reloc(char *mapping, Elf_Addr offset);
 static void	linux_set_syscall_retval(struct thread *td, int error);
 static int	linux_fetch_syscall_args(struct thread *td);
-static void	linux_exec_setregs(struct thread *td, struct image_params *imgp,
+static int	linux_exec_setregs(struct thread *td, struct image_params *imgp,
 		    uintptr_t stack);
 static void	linux_exec_sysvec_init(void *param);
 static int	linux_on_exec_vmspace(struct proc *p,
@@ -232,7 +232,7 @@ linux64_arch_copyout_auxargs(struct image_params *imgp, Elf_Auxinfo **pos)
 /*
  * Reset registers to default values on exec.
  */
-static void
+static int
 linux_exec_setregs(struct thread *td, struct image_params *imgp,
     uintptr_t stack)
 {
@@ -276,6 +276,7 @@ linux_exec_setregs(struct thread *td, struct image_params *imgp,
 
 	/* Linux processes start with PKRU denying unallocated keys. */
 	linux_pkru_exec_init(td);
+	return (0);
 }
 
 static int
@@ -717,6 +718,7 @@ struct sysentvec elf_linux_sysvec = {
 	.sv_hwcap2	= NULL,
 	.sv_hwcap3	= NULL,
 	.sv_hwcap4	= NULL,
+	.sv_onexec_old	= linux_on_exec_old,
 	.sv_onexec	= linux_on_exec_vmspace,
 	.sv_onexit	= linux_on_exit,
 	.sv_ontdexit	= linux_thread_dtor,

@@ -91,7 +91,7 @@ typedef struct if_rxd_info {
 	uint32_t iri_csum_data;		/* m_pkthdr csum data */
 	uint32_t iri_flags;		/* see IFLIB_IRI_VALID_FLAGS */
 	uint8_t	 iri_nfrags;		/* number of fragments in packet */
-	uint8_t	 iri_rsstype;		/* RSS hash type */
+	enum m_hashtype iri_rsstype:4;	/* RSS hash type */
 	uint8_t	 iri_pad;		/* any padding in the received data */
 } *if_rxd_info_t;
 
@@ -455,6 +455,9 @@ void iflib_set_mac(if_ctx_t ctx, uint8_t mac[ETHER_ADDR_LEN]);
 void iflib_request_reset(if_ctx_t ctx);
 /* Defer a reset, but discard it if the interface is administratively down. */
 void iflib_request_reset_if_up(if_ctx_t ctx);
+
+/* Quiesce a registered datapath while holding the context lock exclusively. */
+int iflib_quiesce(if_ctx_t ctx);
 
 /* Report an error from the otherwise void ifdi_init method while it runs. */
 void iflib_init_failed(if_ctx_t ctx);

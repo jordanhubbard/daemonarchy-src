@@ -84,7 +84,7 @@ extern uintptr_t dpcpu_off[];
 #define	DPCPU_DEFINE(t, n)	\
     struct _hack; t DPCPU_NAME(n) __section(DPCPU_SETNAME) __used
 #if defined(KLD_MODULE) && (defined(__aarch64__) || defined(__riscv) \
-		|| defined(__powerpc64__) || defined(__i386__))
+		|| defined(__powerpc64__))
 /*
  * On some architectures the compiler will use PC-relative load to
  * find the address of DPCPU data with the static keyword. We then
@@ -185,10 +185,10 @@ struct pcpu {
 	STAILQ_ENTRY(pcpu) pc_allcpu;
 	struct lock_list_entry *pc_spinlocks;
 	long		pc_cp_time[CPUSTATES];	/* statclock ticks */
-	struct _device	*pc_device;		/* CPU device handle */
+	void		*pc_unused0;		/* Unused, padding */
 	void		*pc_netisr;		/* netisr SWI cookie */
 	int8_t		pc_vfs_freevnodes;	/* freevnodes counter */
-	char		pc_unused1[3];		/* unused pad */
+	char		pc_unused1[3];		/* Unused, padding */
 	int		pc_domain;		/* Memory domain. */
 	struct rm_queue	pc_rm_queue;		/* rmlock list of trackers */
 	uintptr_t	pc_dynamic;		/* Dynamic per-cpu data area */

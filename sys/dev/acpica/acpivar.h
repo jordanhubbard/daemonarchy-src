@@ -31,8 +31,8 @@
 
 #ifdef _KERNEL
 
-#include "acpi_if.h"
-#include "bus_if.h"
+#include "opt_acpi.h"
+
 #include <sys/_eventhandler.h>
 #ifdef INTRNG
 #include <sys/intr.h>
@@ -47,6 +47,19 @@
 
 #include <machine/bus.h>
 #include <machine/resource.h>
+
+#include <contrib/dev/acpica/include/acpi.h>
+#ifdef ACPI_DEBUG_OUTPUT
+/*
+ * A lot of our implementation files use the internal ACPICA tracing facility
+ * for convenience (ACPI_FUNCTION_TRACE(), return_VOID, return_*(), etc.).  We
+ * may want to fix that at some point to avoid too much pollution.
+ */
+#include <contrib/dev/acpica/include/accommon.h>
+#endif
+
+#include "acpi_if.h"
+#include "bus_if.h"
 
 struct acpi_softc {
     device_t		acpi_dev;
@@ -231,7 +244,7 @@ extern int	acpi_quirks;
 #define ACPI_Q_CLEAR_PME_ON_DETACH	(1 << 4)
 #define ACPI_Q_DELAY_BEFORE_EJECT_RESCAN	(1 << 5)
 
-#if defined(__amd64__) || defined(__i386__)
+#if defined(__amd64__)
 /*
  * Certain Intel BIOSes have buggy AML that specify an IRQ that is
  * edge-sensitive and active-lo.  Normally, edge-sensitive IRQs should
@@ -438,9 +451,9 @@ ACPI_STATUS	acpi_parse_resources(device_t dev, ACPI_HANDLE handle,
 		    struct acpi_parse_resource_set *set, void *arg);
 
 /* ACPI event handling */
-UINT32		acpi_event_power_button_sleep(struct acpi_softc *sc);
+UINT32		acpi_event_power_button_press(struct acpi_softc *sc);
 UINT32		acpi_event_power_button_wake(struct acpi_softc *sc);
-UINT32		acpi_event_sleep_button_sleep(struct acpi_softc *sc);
+UINT32		acpi_event_sleep_button_press(struct acpi_softc *sc);
 UINT32		acpi_event_sleep_button_wake(struct acpi_softc *sc);
 
 #define ACPI_EVENT_PRI_FIRST      0
@@ -634,5 +647,11 @@ device_t	acpi_iort_get_iwb_dev(int iwb_id);
 int	acpi_iort_lookup_pci_id(device_t bus, device_t child, uintptr_t *devid);
 int	acpi_iort_alloc_msi(device_t bus, device_t child, int *count);
 #endif
+
+int acpi_get_pld_info(struct sbuf *sb, uint8_t *pldbuf, size_t len);
+size_t acpi_add_pld_sysctl(ACPI_HANDLE ah, struct sysctl_ctx_list *ctx,
+			   struct sysctl_oid_list *tree, uint8_t *port_pld);
+ACPI_STATUS acpi_find_child_by_adr(ACPI_HANDLE pah, ACPI_HANDLE *cah, ACPI_INTEGER adr);
+
 #endif /* _KERNEL */
 #endif /* !_ACPIVAR_H_ */

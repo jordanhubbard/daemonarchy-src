@@ -195,7 +195,7 @@ _hwrm_send_message(struct bnxt_softc *softc, void *msg, uint32_t msg_len)
 
 	if (BNXT_NO_FW_ACCESS(softc) &&
 	    (req->req_type != HWRM_FUNC_RESET && req->req_type != HWRM_VER_GET))
-		return -EINVAL;
+		return (EINVAL);
 
 	if ((softc->flags & BNXT_FLAG_SHORT_CMD) ||
 	    msg_len > BNXT_HWRM_MAX_REQ_LEN) {
@@ -1814,9 +1814,6 @@ int
 bnxt_hwrm_vnic_set_hds(struct bnxt_softc *softc, struct bnxt_vnic_info *vnic)
 {
 	struct hwrm_vnic_plcmodes_cfg_input req = {0};
-
-	if (!BNXT_CHIP_P5_PLUS(softc))
-		return 0;
 
 	bnxt_hwrm_cmd_hdr_init(softc, &req, HWRM_VNIC_PLCMODES_CFG);
 

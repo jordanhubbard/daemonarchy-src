@@ -259,8 +259,10 @@ _Static_assert(sizeof(struct vnode) <= 448, "vnode size crosses 448 bytes");
 #define	VIRF_NAMEDDIR	0x0020	/* Named attribute directory */
 #define	VIRF_NAMEDATTR	0x0040	/* Named attribute */
 #define	VIRF_INOTIFY	0x0080	/* This vnode is being watched */
-#define	VIRF_INOTIFY_PARENT 0x0100 /* A parent of this vnode may be being
-				      watched */
+#define	VIRF_INOTIFY_PARENT 0x0100 /* A parent of this vnode may be watched */
+#define	VIRF_INOTIFY_LOWER  0x0200 /* A lower vnode may be watched */
+#define	VIRF_INOTIFY_FLAGS	\
+	(VIRF_INOTIFY | VIRF_INOTIFY_PARENT | VIRF_INOTIFY_LOWER)
 
 #define	V2_KNOTE	0x0001	/* Has knlist */
 
@@ -873,7 +875,7 @@ int	vfs_cache_root(struct mount *mp, int flags, struct vnode **vpp);
 void	vfs_timestamp(struct timespec *);
 void	vfs_write_resume(struct mount *mp, int flags);
 int	vfs_write_suspend(struct mount *mp, int flags);
-int	vfs_write_suspend_umnt(struct mount *mp);
+int	vfs_write_suspend_umnt(struct mount *mp, int flags);
 struct vnode *vnlru_alloc_marker(void);
 void	vnlru_free_marker(struct vnode *);
 void	vnlru_free_vfsops(int, struct vfsops *, struct vnode *);
@@ -920,7 +922,7 @@ int	vop_ebadf(struct vop_generic_args *ap);
 int	vop_einval(struct vop_generic_args *ap);
 int	vop_enoent(struct vop_generic_args *ap);
 int	vop_enotty(struct vop_generic_args *ap);
-int	vop_eagain(struct vop_generic_args *ap);
+int	vop_efailedinsmr(struct vop_generic_args *ap);
 int	vop_null(struct vop_generic_args *ap);
 int	vop_panic(struct vop_generic_args *ap);
 int	dead_poll(struct vop_poll_args *ap);
@@ -1058,7 +1060,7 @@ void	vop_rename_fail(struct vop_rename_args *ap);
 	vop_readdir_post_assert(ap, ret);				\
 	if ((ret) == 0) {						\
 		VFS_KNOTE_LOCKED((ap)->a_vp, NOTE_READ);		\
-		INOTIFY((ap)->a_vp, IN_ACCESS);				\
+		INOTIFY_VOP((ap)->a_vp, IN_ACCESS);				\
 	}								\
 } while (0)
 
@@ -1081,7 +1083,7 @@ void	vop_rename_fail(struct vop_rename_args *ap);
 	if (noffset > ooffset) {					\
 		VFS_KNOTE_LOCKED((ap)->a_vp, NOTE_WRITE |		\
 		    (noffset > osize ? NOTE_EXTEND : 0));		\
-		INOTIFY((ap)->a_vp, IN_MODIFY);				\
+		INOTIFY_VOP((ap)->a_vp, IN_MODIFY);			\
 	}
 
 #define VOP_LOCK(vp, flags) VOP_LOCK1(vp, flags, __FILE__, __LINE__)
@@ -1162,7 +1164,7 @@ extern struct vop_vector default_vnodeops;
 #define VOP_EINVAL	((void*)(uintptr_t)vop_einval)
 #define VOP_ENOENT	((void*)(uintptr_t)vop_enoent)
 #define VOP_EOPNOTSUPP	((void*)(uintptr_t)vop_eopnotsupp)
-#define VOP_EAGAIN	((void*)(uintptr_t)vop_eagain)
+#define VOP_EFAILEDINSMR ((void*)(uintptr_t)vop_efailedinsmr)
 
 /* fifo_vnops.c */
 int	fifo_printinfo(struct vnode *);

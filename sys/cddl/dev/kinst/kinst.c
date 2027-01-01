@@ -143,7 +143,7 @@ kinst_excluded(const char *name)
 	 * When DTrace is built into the kernel we need to exclude the kinst
 	 * functions from instrumentation.
 	 */
-#ifndef _KLD_MODULE
+#ifndef KLD_MODULE
 	if (strncmp(name, "kinst_", strlen("kinst_")) == 0)
 		return (true);
 #endif
@@ -182,6 +182,14 @@ static int
 kinst_linker_file_cb(linker_file_t lf, void *arg)
 {
 	dtrace_kinst_probedesc_t *pd;
+
+	if (strcmp(lf->filename, "dtrace") == 0 ||
+	    strcmp(lf->filename, "dtrace.ko") == 0)
+		return (0);
+
+	for (int i = 0; i < lf->ndeps; i++)
+		if (strncmp(lf->deps[i]->filename, "dtrace", 6) == 0)
+			return (0);
 
 	pd = arg;
 	if (pd->kpd_mod[0] != '\0' && strcmp(pd->kpd_mod, lf->filename) != 0)

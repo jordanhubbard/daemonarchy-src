@@ -71,6 +71,7 @@
 #include <netinet/in.h>
 
 #include <fs/nfs/nfsport.h>
+#include <fs/nfs/nfsv4_errstr.h>
 #include <fs/nfsclient/nfsnode.h>
 #include <fs/nfsclient/nfsmount.h>
 #include <fs/nfsclient/nfs.h>
@@ -405,7 +406,7 @@ nfs_statfs(struct mount *mp, struct statfs *sbp)
 		bcopy(mp->mnt_stat.f_mntfromname, sbp->f_mntfromname, MNAMELEN);
 	    }
 	    strncpy(&sbp->f_fstypename[0], mp->mnt_vfc->vfc_name, MFSNAMELEN);
-	} else if (NFS_ISV4(vp)) {
+	} else {
 		error = nfscl_maperr(td, error, (uid_t)0, (gid_t)0);
 	}
 	vput(vp);
@@ -810,6 +811,17 @@ static const char *nfs_opts[] = { "from", "nfs_args",
     "syskrb5", "rdma", "nowritereduce", NULL };
 
 /*
+ * The options parsed as strings.  nfs_mount() checks them with
+ * vfs_getopts() first, so that vfs_getopt() returns a nul-terminated
+ * string for each.
+ */
+static const char *nfs_stropts[] = { "from", "readdirsize", "wsize",
+    "rsize", "retrans", "actimeo", "acregmin", "acregmax", "acdirmin",
+    "acdirmax", "readahead", "timeo", "timeout", "sec", "principal",
+    "gssname", "dirpath", "minorversion", "nametimeo", "negnametimeo",
+    "wcommitsize", "tlscertname", "nconnect", "rdma", NULL };
+
+/*
  * Parse the "from" mountarg, passed by the generic mount(8) program
  * or the mountroot code.  This is used when rerooting into NFS.
  *
@@ -951,6 +963,7 @@ nfs_mount(struct mount *mp)
 	char *hst;
 	u_char nfh[NFSX_FHMAX], krbname[100], *dirpath, srvkrbname[100];
 	char *cp, *opt, *name, *secname, *tlscertname;
+	const char **sop;
 	int nametimeo = NFS_DEFAULT_NAMETIMEO;
 	int negnametimeo = NFS_DEFAULT_NEGNAMETIMEO;
 	int minvers = -1;
@@ -970,6 +983,14 @@ nfs_mount(struct mount *mp)
 		error = EINVAL;
 		goto out;
 	}
+	for (sop = nfs_stropts; *sop != NULL; sop++) {
+		(void)vfs_getopts(mp->mnt_optnew, *sop, &error);
+		if (error == EINVAL) {
+			vfs_mount_error(mp, "illegal %s", *sop);
+			goto out;
+		}
+	}
+	error = 0;
 
 	td = curthread;
 	if ((mp->mnt_flag & (MNT_ROOTFS | MNT_UPDATE)) == MNT_ROOTFS &&
@@ -1635,6 +1656,7 @@ mountnfs(struct nfs_args *argp, struct mount *mp, struct sockaddr *nam,
 	uint32_t lease;
 	bool tryminvers;
 	char *fakefh;
+	const char *errstr;
 	static u_int64_t clval = 0;
 #ifdef KERN_TLS
 	u_int maxlen;
@@ -1798,6 +1820,29 @@ mountnfs(struct nfs_args *argp, struct mount *mp, struct sockaddr *nam,
 	if ((error = newnfs_connect(nmp, &nmp->nm_sockreq, cred, td, 0, false,
 	    &nmp->nm_sockreq.nr_client)))
 		goto bad;
+
+	/* For RDMA do a Null RPC set to be interruptible. */
+	if (NFSHASRDMA(nmp)) {
+		int set, nullret;
+
+		if ((nmp->nm_flag & NFSMNT_INT) == 0) {
+			set = 1;
+			CLNT_CONTROL(nmp->nm_sockreq.nr_client,
+			    CLSET_INTERRUPTIBLE, &set);
+		}
+		nullret = nfsrpc_nullnovp(nmp, cred, td);
+		if ((nmp->nm_flag & NFSMNT_INT) == 0) {
+			set = 0;
+			CLNT_CONTROL(nmp->nm_sockreq.nr_client,
+			    CLSET_INTERRUPTIBLE, &set);
+		}
+		if (nullret != 0) {
+			printf("RDMA Null RPC=%d\n", nullret);
+			error = nullret;
+			goto bad;
+		}
+	}
+
 	/* For NFSv4, get the clientid now. */
 	if ((argp->flags & NFSMNT_NFSV4) != 0) {
 		NFSCL_DEBUG(3, "at getcl\n");
@@ -1948,6 +1993,10 @@ mountnfs(struct nfs_args *argp, struct mount *mp, struct sockaddr *nam,
 	error = EIO;
 
 bad:
+	errstr = nfsv4_geterrstr(error);
+	if (errstr != NULL)
+		vfs_mount_error(mp, "%s", errstr);
+	error = nfscl_maperr(td, error, (uid_t)0, (gid_t)0);
 	if (clp != NULL)
 		nfscl_clientrelease(clp);
 	newnfs_disconnect(NULL, &nmp->nm_sockreq);

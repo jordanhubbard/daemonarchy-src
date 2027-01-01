@@ -199,6 +199,13 @@ fake_shutdown(EFI_SIMPLE_NETWORK *self)
 }
 
 static EFI_STATUS EFIAPI
+fake_stop(EFI_SIMPLE_NETWORK *self)
+{
+	(void)self;
+	return (EFI_SUCCESS);
+}
+
+static EFI_STATUS EFIAPI
 fake_close(EFI_HANDLE handle, EFI_GUID *guid, EFI_HANDLE agent,
     EFI_HANDLE controller)
 {
@@ -251,6 +258,7 @@ reset(void)
 	protocol.GetStatus = fake_status;
 	protocol.Receive = fake_receive;
 	protocol.Shutdown = fake_shutdown;
+	protocol.Stop = fake_stop;
 	services.Stall = fake_stall;
 	services.CloseProtocol = fake_close;
 	nif.nif_driver = &efinetif;

@@ -213,7 +213,7 @@ no_size_declines(void)
 	tftp_cache_alloc = platform_alloc;
 	tftp_cache_free = platform_free;
 	open_file(50000, 1428, false);
-	assert(tftp_preload(&of) == -1);
+	assert(tftp_preload(&of) == 0);	/* declines, uncached */
 	assert(platform_allocs == 0 && h->tftp_cache == NULL);
 	elf_pattern();	/* uncached: correct data, restarts on backward seeks */
 	assert(requests > 0);
