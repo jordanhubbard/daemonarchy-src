@@ -240,6 +240,11 @@ wg_basic_netmap_body()
 	atf_check -s exit:2 -o ignore jexec wgtest1 ping -c 1 -t 2 $tunnel4
 	atf_check -s exit:2 -o ignore jexec wgtest2 ping -c 1 -t 2 $tunnel3
 
+	# Send a packet using IP version 7, which should be dropped.
+	atf_check -s exit:0 \
+	    jexec wgtest1 $(atf_get_srcdir)/bpf_write $wg1 inet \
+	    7f00000000000000000000000000000000000000000000
+
 	# Make sure that the bridge is still functional.
 	atf_check -s exit:0 -o ignore jexec wgtest1 ping -c 1 $tunnel2
 	atf_check -s exit:0 -o ignore jexec wgtest2 ping -c 1 $tunnel1
@@ -618,6 +623,164 @@ wg_allowedip_incremental_stealing_cleanup()
 	vnet_cleanup
 }
 
+atf_test_case "wg_endpoint_change" "cleanup"
+wg_endpoint_change_head()
+{
+	atf_set descr 'Changing a peer endpoint selects a new source address'
+	atf_set require.user root
+	atf_set require.kmods if_wg
+}
+
+wg_endpoint_change_body()
+{
+	local epair1 epair2 pri1 pri2 pub1 pub2 wg1 wg2
+	local tunnel1 tunnel2
+
+	pri1=$(wg genkey)
+	pri2=$(wg genkey)
+
+	tunnel1=169.254.0.1
+	tunnel2=169.254.0.2
+
+	vnet_init
+
+	epair1=$(vnet_mkepair)
+	epair2=$(vnet_mkepair)
+
+	vnet_mkjail wgtest1 ${epair1}a ${epair2}a
+	vnet_mkjail wgtest2 ${epair1}b ${epair2}b
+
+	ifconfig -j wgtest1 ${epair1}a 192.168.2.1/24 up
+	ifconfig -j wgtest2 ${epair1}b 192.168.2.2/24 up
+	ifconfig -j wgtest1 ${epair2}a 192.168.3.1/24 up
+	ifconfig -j wgtest2 ${epair2}b 192.168.3.2/24 up
+	ifconfig -j wgtest1 ${epair2}a inet6 2001:db8:3::1/64 no_dad
+	ifconfig -j wgtest2 ${epair2}b inet6 2001:db8:3::2/64 no_dad
+
+	wg1=$(ifconfig -j wgtest1 wg create)
+	echo "$pri1" | jexec wgtest1 wg set $wg1 listen-port 12345 \
+	    private-key /dev/stdin
+	pub1=$(jexec wgtest1 wg show $wg1 public-key)
+	wg2=$(ifconfig -j wgtest2 wg create)
+	echo "$pri2" | jexec wgtest2 wg set $wg2 listen-port 12345 \
+	    private-key /dev/stdin
+	pub2=$(jexec wgtest2 wg show $wg2 public-key)
+
+	atf_check -s exit:0 \
+	    jexec wgtest1 wg set $wg1 peer "$pub2" \
+	    endpoint 192.168.2.2:12345 allowed-ips ${tunnel2}/32
+	atf_check -s exit:0 \
+	    ifconfig -j wgtest1 $wg1 inet ${tunnel1}/24 up
+	atf_check -s exit:0 \
+	    jexec wgtest2 wg set $wg2 peer "$pub1" \
+	    allowed-ips ${tunnel1}/32
+	atf_check -s exit:0 \
+	    ifconfig -j wgtest2 $wg2 inet ${tunnel2}/24 up
+
+	# Generous timeout since the handshake takes some time.
+	atf_check -s exit:0 -o ignore jexec wgtest1 ping -c 1 -t 5 $tunnel2
+	atf_check -s exit:0 -o match:"192\.168\.2\.1:12345$" \
+	    jexec wgtest2 wg show $wg2 endpoints
+
+	# The second jail learns the first jail's endpoint from the source
+	# address of the packets it receives.
+	atf_check -s exit:0 \
+	    jexec wgtest1 wg set $wg1 peer "$pub2" endpoint 192.168.3.2:12345
+	atf_check -s exit:0 -o ignore jexec wgtest1 ping -c 1 -t 5 $tunnel2
+	atf_check -s exit:0 -o match:"192\.168\.3\.1:12345$" \
+	    jexec wgtest2 wg show $wg2 endpoints
+
+	# Changing the address family shouldn't lose any packets.
+	atf_check -s exit:0 \
+	    jexec wgtest1 wg set $wg1 peer "$pub2" \
+	    endpoint "[2001:db8:3::2]:12345"
+	atf_check -s exit:0 -o ignore jexec wgtest1 ping -c 1 -t 5 $tunnel2
+	atf_check -s exit:0 -o match:"\[2001:db8:3::1\]:12345$" \
+	    jexec wgtest2 wg show $wg2 endpoints
+}
+
+wg_endpoint_change_cleanup()
+{
+	vnet_cleanup
+}
+
+# Create an interface for the BPF tests, with a peer that doesn't exist.
+wg_bpf_setup()
+{
+	local pri1 pub2
+
+	pri1=$(wg genkey)
+	pub2=$(wg genkey | wg pubkey)
+
+	vnet_init
+	vnet_mkjail wgtest1
+	ifconfig -j wgtest1 lo0 inet 127.0.0.1/8 up
+
+	wg1=$(ifconfig -j wgtest1 wg create)
+	echo "$pri1" | jexec wgtest1 wg set $wg1 listen-port 12345 \
+	    private-key /dev/stdin
+	atf_check -s exit:0 \
+	    jexec wgtest1 wg set $wg1 peer "$pub2" \
+	    endpoint 127.0.0.1:12346 allowed-ips 169.254.0.2/32
+	atf_check -s exit:0 \
+	    ifconfig -j wgtest1 $wg1 inet 169.254.0.1/24 up
+
+	# An ICMP echo request from 169.254.0.1 to 169.254.0.2, generated using
+	# scapy (see bpf_write.c):
+	#	IP(src="169.254.0.1", dst="169.254.0.2", id=0)/ICMP()
+	packet=4500001c00000000400126e2a9fe0001a9fe00020800f7ff00000000
+}
+
+atf_test_case "wg_bpf_feedback" "cleanup"
+wg_bpf_feedback_head()
+{
+	atf_set descr 'Write to a wg(4) interface using bpf(4) with feedback enabled'
+	atf_set require.user root
+	atf_set require.kmods if_wg
+}
+
+wg_bpf_feedback_body()
+{
+	local packet wg1
+
+	wg_bpf_setup
+
+	atf_check -s exit:0 \
+	    jexec wgtest1 $(atf_get_srcdir)/bpf_write -f $wg1 inet $packet
+	atf_check -s exit:0 -o match:'"received-errors": *0,' \
+	    jexec wgtest1 netstat -I $wg1 --libxo json
+}
+
+wg_bpf_feedback_cleanup()
+{
+	vnet_cleanup
+}
+
+atf_test_case "wg_bpf_af_mismatch" "cleanup"
+wg_bpf_af_mismatch_head()
+{
+	atf_set descr 'Write to a wg(4) interface using bpf(4) with the wrong address family'
+	atf_set require.user root
+	atf_set require.kmods if_wg
+}
+
+wg_bpf_af_mismatch_body()
+{
+	local packet wg1
+
+	wg_bpf_setup
+
+	atf_check -s exit:0 \
+	    jexec wgtest1 $(atf_get_srcdir)/bpf_write $wg1 inet $packet
+	atf_check -s exit:1 -e match:"Address family not supported" \
+	    jexec wgtest1 $(atf_get_srcdir)/bpf_write $wg1 inet6 $packet
+}
+
+wg_bpf_af_mismatch_cleanup()
+{
+	vnet_cleanup
+}
+
 atf_init_test_cases()
 {
 	atf_add_test_case "wg_basic"
@@ -629,4 +792,7 @@ atf_init_test_cases()
 	atf_add_test_case "wg_allowedip_incremental"
 	atf_add_test_case "wg_allowedip_incremental_inet6"
 	atf_add_test_case "wg_allowedip_incremental_stealing"
+	atf_add_test_case "wg_endpoint_change"
+	atf_add_test_case "wg_bpf_feedback"
+	atf_add_test_case "wg_bpf_af_mismatch"
 }

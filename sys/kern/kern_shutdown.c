@@ -1252,6 +1252,22 @@ dumper_create(const struct dumperinfo *di_template, const char *devname,
 	if (dip == NULL)
 		return (EINVAL);
 
+	/*
+	 * dump_check_bounds() divides by the block size.  We align on the
+	 * blocksize using roundup2().
+	 */
+	if (di_template->blocksize == 0 || !powerof2(di_template->blocksize))
+		return (EINVAL);
+
+	/*
+	 * dump_write_headers(), in absence of a specific routine to dump
+	 * headers, emits one header before and after the dump, and reserves
+	 * only a single block for each.
+	 */
+	if (di_template->dumper_hdr == NULL &&
+	    di_template->blocksize < sizeof(struct kerneldumpheader))
+		return (EOPNOTSUPP);
+
 	/* Allocate a new dumper */
 	newdi = malloc(sizeof(*newdi) + strlen(devname) + 1, M_DUMPER,
 	    M_WAITOK | M_ZERO);
@@ -1564,18 +1580,14 @@ kerneldumpcomp_write_cb(void *base, size_t length, off_t offset, void *arg)
 static int
 dump_write_headers(struct dumperinfo *di, struct kerneldumpheader *kdh)
 {
+	const size_t hdrsz = sizeof(*kdh);
 #ifdef EKCD
 	struct kerneldumpcrypto *kdc;
 #endif
 	void *buf;
-	size_t hdrsz;
 	uint64_t extent;
 	uint32_t keysize;
 	int error;
-
-	hdrsz = sizeof(*kdh);
-	if (hdrsz > di->blocksize)
-		return (ENOMEM);
 
 #ifdef EKCD
 	kdc = di->kdcrypto;
@@ -1593,11 +1605,12 @@ dump_write_headers(struct dumperinfo *di, struct kerneldumpheader *kdh)
 
 	if (hdrsz == di->blocksize)
 		buf = kdh;
-	else {
+	else if (hdrsz < di->blocksize) {
 		buf = di->blockbuf;
 		memset(buf, 0, di->blocksize);
 		memcpy(buf, kdh, hdrsz);
-	}
+	} else
+		return (EOPNOTSUPP);
 
 	extent = dtoh64(kdh->dumpextent);
 #ifdef EKCD
@@ -1618,12 +1631,6 @@ dump_write_headers(struct dumperinfo *di, struct kerneldumpheader *kdh)
 		    di->blocksize, di->blocksize);
 	return (error);
 }
-
-/*
- * Don't touch the first SIZEOF_METADATA bytes on the dump device.  This is to
- * protect us from metadata and metadata from us.
- */
-#define	SIZEOF_METADATA		(64 * 1024)
 
 /*
  * Do some preliminary setup for a kernel dump: initialize state for encryption,
@@ -1671,11 +1678,11 @@ dump_start(struct dumperinfo *di, struct kerneldumpheader *kdh)
 #endif
 
 	if (di->dumper_start != NULL) {
-		error = di->dumper_start(di, key, keysize);
+		error = di->dumper_start(di, kdh, key, keysize);
 	} else {
 		dumpextent = dtoh64(kdh->dumpextent);
-		span = SIZEOF_METADATA + dumpextent + 2 * di->blocksize +
-		    keysize;
+		span = KERNELDUMP_METADATA_SIZE + dumpextent +
+		    2 * di->blocksize + keysize;
 		if (di->mediasize < span) {
 			if (di->kdcomp == NULL)
 				return (E2BIG);

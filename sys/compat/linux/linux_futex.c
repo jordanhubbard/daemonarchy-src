@@ -417,7 +417,7 @@ linux_futex_lock_pi(struct thread *td, bool try, struct linux_futex_args *args)
 		 * with ll/sc atomic.
 		 */
 		if (owner == FUTEX_UNOWNED) {
-			error = thread_check_susp(td, true);
+			error = thread_suspend_check_transient(td, TSC_SLEEPQ);
 			if (error != 0)
 				break;
 			continue;
@@ -428,7 +428,7 @@ linux_futex_lock_pi(struct thread *td, bool try, struct linux_futex_args *args)
 		 * to the pending signal with suspension check result.
 		 */
 		if (error == 0) {
-			error = thread_check_susp(td, true);
+			error = thread_suspend_check_transient(td, TSC_SLEEPQ);
 			if (error != 0)
 				break;
 		}
@@ -454,7 +454,8 @@ linux_futex_lock_pi(struct thread *td, bool try, struct linux_futex_args *args)
 			}
 			if (rv == 1) {
 				if (error == 0) {
-					error = thread_check_susp(td, true);
+					error = thread_suspend_check_transient(
+					    td, TSC_SLEEPQ);
 					if (error != 0)
 						break;
 				}
@@ -521,7 +522,7 @@ linux_futex_lock_pi(struct thread *td, bool try, struct linux_futex_args *args)
 		}
 		if (rv == 1) {
 			umtxq_unbusy_unlocked(&uq->uq_key);
-			error = thread_check_susp(td, true);
+			error = thread_suspend_check_transient(td, TSC_SLEEPQ);
 			if (error != 0)
 				break;
 
@@ -554,7 +555,7 @@ linux_futex_lock_pi(struct thread *td, bool try, struct linux_futex_args *args)
 		if (error != 0)
 			continue;
 
-		error = thread_check_susp(td, false);
+		error = thread_suspend_check_transient(td, TSC_NOSUSPEND);
 		if (error != 0)
 			break;
 	}
@@ -612,7 +613,7 @@ linux_futex_unlock_pi(struct thread *td, bool rb, struct linux_futex_args *args)
 again:
 	error = casueword32(args->uaddr, owner, &old, new_owner);
 	if (error == 1) {
-		error = thread_check_susp(td, false);
+		error = thread_suspend_check_transient(td, TSC_NOSUSPEND);
 		if (error == 0)
 			goto again;
 	}
@@ -645,24 +646,22 @@ linux_futex_wakeop(struct thread *td, struct linux_futex_args *args)
 	}
 	umtxq_busy_unlocked(&key);
 	error = futex_atomic_op(td, args->val3, args->uaddr2, &op_ret);
-	umtxq_lock(&key);
+	umtxq_lock_pair(&key, &key2);
 	umtxq_unbusy(&key);
 	if (error != 0)
 		goto out;
 	ret = umtxq_signal_mask(&key, args->val, args->val3);
 	if (op_ret > 0) {
 		nrwake = (int)(unsigned long)args->ts;
-		umtxq_lock(&key2);
 		count = umtxq_count(&key2);
 		if (count > 0)
 			ret += umtxq_signal_mask(&key2, nrwake, args->val3);
 		else
 			ret += umtxq_signal_mask(&key, nrwake, args->val3);
-		umtxq_unlock(&key2);
 	}
 	td->td_retval[0] = ret;
 out:
-	umtxq_unlock(&key);
+	umtxq_unlock_pair(&key, &key2);
 	umtx_key_release(&key2);
 	umtx_key_release(&key);
 	return (error);
@@ -706,14 +705,16 @@ linux_futex_requeue(struct thread *td, struct linux_futex_args *args)
 		error = EFAULT;
 	else if (args->val3_compare == true && uval != args->val3)
 		error = EWOULDBLOCK;
-	umtxq_lock(&key);
-	umtxq_unbusy(&key);
-	if (error == 0) {
-		umtxq_lock(&key2);
-		td->td_retval[0] = umtxq_requeue(&key, nrwake, &key2, nrrequeue);
-		umtxq_unlock(&key2);
+
+	if (error != 0) {
+		umtxq_unbusy_unlocked(&key);
+	} else {
+		umtxq_lock_pair(&key, &key2);
+		umtxq_unbusy(&key);
+		td->td_retval[0] = umtxq_requeue(&key, nrwake, &key2,
+		    nrrequeue);
+		umtxq_unlock_pair(&key, &key2);
 	}
-	umtxq_unlock(&key);
 	umtx_key_release(&key2);
 	umtx_key_release(&key);
 	return (error);
@@ -747,7 +748,7 @@ linux_futex_wait(struct thread *td, struct linux_futex_args *args)
 	int error;
 
 	if (args->val3 == 0)
-		error = EINVAL;
+		return (EINVAL);
 
 	uq = td->td_umtxq;
 	error = futex_key_get(args->uaddr, TYPE_FUTEX, GET_SHARED(args),
@@ -837,7 +838,7 @@ linux_sys_futex(struct thread *td, struct linux_sys_futex_args *args)
 	return (linux_futex(td, &fargs));
 }
 
-#if defined(__i386__) || (defined(__amd64__) && defined(COMPAT_LINUX32))
+#if defined(__amd64__) && defined(COMPAT_LINUX32)
 int
 linux_sys_futex_time64(struct thread *td,
     struct linux_sys_futex_time64_args *args)
@@ -972,7 +973,8 @@ retry:
 		if (error == -1)
 			return (EFAULT);
 		if (error == 1) {
-			error = thread_check_susp(td, false);
+			error = thread_suspend_check_transient(curthread,
+			    TSC_NOSUSPEND);
 			if (error != 0)
 				return (error);
 			goto retry;

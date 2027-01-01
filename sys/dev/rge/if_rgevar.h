@@ -1,5 +1,5 @@
-/*-
- * SPDX-License-Identifier: BSD-2-Clause
+/*
+ * SPDX-License-Identifier: ISC
  *
  * Copyright (c) 2019, 2020, 2025 Kevin Lo <kevlo@openbsd.org>
  *
@@ -34,7 +34,8 @@ enum rge_mac_type {
 	MAC_R25D_2,
 	MAC_R26_1,
 	MAC_R26_2,
-	MAC_R27
+	MAC_R27,
+	MAC_R25CP
 };
 
 struct rge_drv_stats {
@@ -83,6 +84,7 @@ struct rge_drv_stats {
 	uint64_t		tx_offload_tcp_csum_set;
 	uint64_t		tx_offload_udp_csum_set;
 	uint64_t		tx_offload_vlan_tag_set;
+	uint64_t		tx_pad_err_nobufs;
 
 	uint64_t		rx_ether_csum_err;
 	uint64_t		rx_desc_jumbo_frag;

@@ -587,9 +587,6 @@ vm_page_startup(vm_offset_t vaddr)
 	void *mapped;
 	u_long witness_size;
 #endif
-#if defined(__i386__) && defined(VM_PHYSSEG_DENSE)
-	long ii;
-#endif
 	int pool;
 #ifdef VM_FREEPOOL_LAZYINIT
 	int lazyinit;
@@ -632,10 +629,6 @@ vm_page_startup(vm_offset_t vaddr)
 	 *
 	 * The amd64 port needs this to indicate which direct map pages
 	 * need to be dumped, via calls to dump_add_page()/dump_drop_page().
-	 *
-	 * However, i386 still needs this workspace internally within the
-	 * minidump code.  In theory, they are not needed on i386, but are
-	 * included should the sf_buf code decide to use them.
 	 */
 	last_pa = 0;
 	vm_page_dump_pages = 0;
@@ -791,14 +784,6 @@ vm_page_startup(vm_offset_t vaddr)
 	 * Initialize the page structures and add every available page to the
 	 * physical memory allocator's free lists.
 	 */
-#if defined(__i386__) && defined(VM_PHYSSEG_DENSE)
-	for (ii = 0; ii < vm_page_array_size; ii++) {
-		m = &vm_page_array[ii];
-		vm_page_init_page(m, (first_page + ii) << PAGE_SHIFT, 0,
-		    VM_FREEPOOL_DEFAULT);
-		m->flags = PG_FICTITIOUS;
-	}
-#endif
 	vm_cnt.v_page_count = 0;
 	for (segind = 0; segind < vm_phys_nsegs; segind++) {
 		seg = &vm_phys_segs[segind];
@@ -1058,7 +1043,12 @@ vm_page_sunbusy(vm_page_t m)
 		KASSERT(x != VPB_FREED,
 		    ("vm_page_sunbusy: Unlocking freed page."));
 		if (VPB_SHARERS(x) > 1) {
-			if (atomic_fcmpset_int(&m->busy_lock, &x,
+			/*
+			 * This sharer may have modified the page, and the
+			 * next thread to busy the page exclusively must see
+			 * those changes.
+			 */
+			if (atomic_fcmpset_rel_int(&m->busy_lock, &x,
 			    x - VPB_ONE_SHARER))
 				break;
 			continue;
@@ -1855,7 +1845,8 @@ vm_page_busy_release(vm_page_t m)
 		if (x == VPB_FREED)
 			break;
 		if ((x & VPB_BIT_SHARED) != 0 && VPB_SHARERS(x) > 1) {
-			if (atomic_fcmpset_int(&m->busy_lock, &x,
+			/* Release, as in vm_page_sunbusy(). */
+			if (atomic_fcmpset_rel_int(&m->busy_lock, &x,
 			    x - VPB_ONE_SHARER))
 				break;
 			continue;
@@ -4328,6 +4319,7 @@ static void
 vm_page_unwire_managed(vm_page_t m, uint8_t nqueue, bool noreuse)
 {
 	u_int old;
+	bool queued;
 
 	KASSERT(nqueue < PQ_COUNT,
 	    ("vm_page_unwire: invalid queue %u request for page %p",
@@ -4340,6 +4332,7 @@ vm_page_unwire_managed(vm_page_t m, uint8_t nqueue, bool noreuse)
 	 * Use a release store when updating the reference count to
 	 * synchronize with vm_page_free_prep().
 	 */
+	queued = false;
 	old = atomic_load_int(&m->ref_count);
 	do {
 		u_int count;
@@ -4353,10 +4346,12 @@ vm_page_unwire_managed(vm_page_t m, uint8_t nqueue, bool noreuse)
 			 * The page has at least one other wiring reference.  An
 			 * earlier iteration of this loop may have called
 			 * vm_page_release_toq() and cleared PGA_DEQUEUE, so
-			 * re-set it if necessary.
+			 * re-set it.
 			 */
-			if ((vm_page_astate_load(m).flags & PGA_DEQUEUE) == 0)
+			if (queued) {
 				vm_page_aflag_set(m, PGA_DEQUEUE);
+				queued = false;
+			}
 		} else if (count == VPRC_OBJREF + 1) {
 			/*
 			 * This is the last wiring.  Clear PGA_DEQUEUE and
@@ -4366,7 +4361,11 @@ vm_page_unwire_managed(vm_page_t m, uint8_t nqueue, bool noreuse)
 			 * clear leftover queue state.
 			 */
 			vm_page_release_toq(m, nqueue, noreuse);
+			queued = true;
 		} else if (count == 1) {
+			/*
+			 * We're about to free the page, clear queue state.
+			 */
 			vm_page_aflag_clear(m, PGA_DEQUEUE);
 		}
 	} while (!atomic_fcmpset_rel_int(&m->ref_count, &old, old - 1));
@@ -5426,7 +5425,7 @@ vm_page_bits(int base, int size)
 	    ((vm_page_bits_t)1 << first_bit));
 }
 
-void
+static void
 vm_page_bits_set(vm_page_t m, vm_page_bits_t *bits, vm_page_bits_t set)
 {
 #if PAGE_SIZE == 32768
@@ -5541,6 +5540,8 @@ vm_page_set_valid_range(vm_page_t m, int base, int size)
 	 * Set valid bits inclusive of any overlap.
 	 */
 	pagebits = vm_page_bits(base, size);
+	/* See the release fence in vm_page_valid(). */
+	atomic_thread_fence_rel();
 	if (vm_page_xbusied(m))
 		m->valid |= pagebits;
 	else
@@ -5644,6 +5645,8 @@ vm_page_set_validclean(vm_page_t m, int base, int size)
 	 */
 	oldvalid = m->valid;
 	pagebits = vm_page_bits(base, size);
+	/* See the release fence in vm_page_valid(). */
+	atomic_thread_fence_rel();
 	if (vm_page_xbusied(m))
 		m->valid |= pagebits;
 	else
@@ -5878,6 +5881,19 @@ vm_page_valid(vm_page_t m)
 {
 
 	vm_page_assert_busied(m);
+
+	/*
+	 * Another processor may map a valid page without busying it.  So, we
+	 * must have a release here to ensure that the stores for initializing
+	 * the page are visible before the page is marked valid.  The other
+	 * processor does not need an acquire, because its store of the PTE is
+	 * control dependent on its load of the valid bits.
+	 *
+	 * The release must be a fence, because this processor may also map
+	 * the page.  A release fence orders the initializing stores before
+	 * all of this processor's later stores, including the store of a PTE.
+	 */
+	atomic_thread_fence_rel();
 	if (vm_page_xbusied(m))
 		m->valid = VM_PAGE_BITS_ALL;
 	else

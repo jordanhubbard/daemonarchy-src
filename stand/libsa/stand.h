@@ -201,6 +201,7 @@ char *devformat(struct devdesc *d);
 int devparse(struct devdesc **, const char *, const char **);
 int default_parsedev(struct devdesc **, const char *, const char **);
 int parse_uri(const char *, int *, char **, int *, const char **);
+bool net_get_endpoint(struct devdesc *, uint32_t *, uint16_t *);
 int devinit(void);
 void	dev_cleanup(void);
 
@@ -302,7 +303,7 @@ static __inline int tolower(int c)
 
 /* sbrk emulation */
 extern void	setheap(void *base, void *top);
-extern char	*sbrk(int incr);
+extern char	*sbrk(size_t incr);
 
 extern int	printf(const char *fmt, ...) __printflike(1, 2);
 extern int	asprintf(char **buf, const char *cfmt, ...) __printflike(2, 3);
@@ -535,6 +536,7 @@ extern void feature_iter(feature_iter_fn *, void *);
  * features table, just to simplify reasoning about these.
  */
 #define	FEATURE_EARLY_ACPI	0x0001
+#define	FEATURE_FW_SETUP	0x0002
 
 /* hexdump.c */
 void	hexdump(caddr_t region, size_t len);

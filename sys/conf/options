@@ -74,6 +74,7 @@ TSLOGSIZE	opt_global.h
 # Scheduler options
 SCHED_4BSD	opt_sched.h
 SCHED_ULE	opt_sched.h
+DEFAULT_SCHEDULER	opt_sched_shim.h
 SCHED_STATS	opt_sched.h
 PREEMPTION	opt_sched.h
 IPI_PREEMPTION	opt_sched.h
@@ -144,7 +145,6 @@ GEOM_SHSEC	opt_geom.h
 GEOM_STRIPE	opt_geom.h
 GEOM_UZIP	opt_geom.h
 GEOM_UZIP_DEBUG	opt_geom.h
-GEOM_VINUM	opt_geom.h
 GEOM_VIRSTOR	opt_geom.h
 GEOM_ZERO	opt_geom.h
 IFLIB		opt_iflib.h
@@ -722,7 +722,6 @@ IOMMU			opt_iommu.h
 
 # ISA support
 DEV_ISA			opt_isa.h
-ISAPNP			opt_dontuse.h
 
 # various 'device presence' options
 DEV_BPF			opt_bpf.h

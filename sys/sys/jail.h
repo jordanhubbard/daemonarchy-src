@@ -202,6 +202,8 @@ enum prison_state {
 #define	JAIL_PARAM_ALLOW_SETAUDIT	"allow.setaudit"
 #define	JAIL_PARAM_ALLOW_NOSETAUDIT	"allow.nosetaudit"
 #endif
+#define	JAIL_PARAM_ALLOW_MOUNT_ALL	"allow.mount.all"
+#define	JAIL_PARAM_ALLOW_MOUNT_NOALL	"allow.mount.noall"
 
 #ifndef _KERNEL
 
@@ -235,6 +237,7 @@ MALLOC_DECLARE(M_PRISON);
 #if defined(_KERNEL) || defined(_WANT_PRISON)
 
 #include <sys/osd.h>
+#include <sys/tree.h>
 
 #define	HOSTUUIDLEN	64
 #define	DEFAULT_HOSTUUID	"00000000-0000-0000-0000-000000000000"
@@ -274,6 +277,7 @@ typedef enum {
  */
 struct prison {
 	TAILQ_ENTRY(prison) pr_list;			/* (a) all prisons */
+	RB_ENTRY(prison) pr_jidlink;			/* (a) JID index */
 	int		 pr_id;				/* (c) prison id */
 	volatile u_int	 pr_ref;			/* (r) refcount */
 	volatile u_int	 pr_uref;			/* (r) user (alive) refcount */
@@ -366,6 +370,7 @@ struct prison_racct {
 #define	PR_ALLOW_ROUTING		0x00200000
 #define	PR_ALLOW_UNPRIV_PARENT_TAMPER	0x00400000
 #define	PR_ALLOW_SETAUDIT		0x00800000
+#define	PR_ALLOW_MOUNT_ANY		0x01000000
 
 /*
  * PR_ALLOW_PRISON0 are the allow flags that we apply by default to prison0,
@@ -380,7 +385,7 @@ struct prison_racct {
      PR_ALLOW_UNPRIV_DEBUG | PR_ALLOW_SUSER | PR_ALLOW_RESERVED_PORTS | \
      PR_ALLOW_KMEM_ACCESS | PR_ALLOW_NFSD | PR_ALLOW_EXTATTR | \
      PR_ALLOW_ADJTIME | PR_ALLOW_SETTIME | PR_ALLOW_ROUTING | \
-     PR_ALLOW_UNPRIV_PARENT_TAMPER | PR_ALLOW_SETAUDIT)
+     PR_ALLOW_UNPRIV_PARENT_TAMPER | PR_ALLOW_SETAUDIT | PR_ALLOW_MOUNT_ANY)
 
 #define	PR_ALLOW_PRISON0		\
     (PR_ALLOW_ALL_STATIC & ~(PR_ALLOW_UNPRIV_PARENT_TAMPER))

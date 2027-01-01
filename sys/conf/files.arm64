@@ -140,6 +140,7 @@ arm64/vmm/vmm_instruction_emul.c		optional vmm
 arm64/vmm/vmm_arm64.c				optional vmm
 arm64/vmm/vmm_reset.c				optional vmm
 arm64/vmm/vmm_handlers.c			optional vmm
+arm64/vmm/vmm_sys_regs.c			optional vmm
 arm64/vmm/vmm_call.S				optional vmm
 arm64/vmm/hyp_genassym.c			optional vmm		\
 	dependency  "offset.inc"					\
@@ -191,23 +192,23 @@ crypto/armv8/armv8_crypto.c			optional armv8crypto
 armv8_crypto_wrap.o				optional armv8crypto	\
 	dependency	"$S/crypto/armv8/armv8_crypto_wrap.c"		\
 	compile-with	"${CC} -c ${CFLAGS:C/^-O2$/-O3/:N-nostdinc:N-mgeneral-regs-only} -I$S/crypto/armv8 ${WERROR} ${NO_WCAST_QUAL} ${CFLAGS:M-march=*:S/^$/-march=armv8-a/}+crypto ${.IMPSRC}" \
-	no-implicit-rule						\
+	no-ctfconvert no-implicit-rule					\
 	clean		"armv8_crypto_wrap.o"
 aesv8-armx.o					optional armv8crypto | ossl	\
 	dependency	"$S/crypto/openssl/aarch64/aesv8-armx.S"		\
 	compile-with	"${CC} -c ${CFLAGS:C/^-O2$/-O3/:N-nostdinc:N-mgeneral-regs-only} -I$S/crypto/armv8 -I$S/crypto/openssl ${WERROR} ${NO_WCAST_QUAL} ${CFLAGS:M-march=*:S/^$/-march=armv8-a/}+crypto ${.IMPSRC}" \
-	no-implicit-rule						\
+	no-ctfconvert no-implicit-rule					\
 	clean		"aesv8-armx.o"
 ghashv8-armx.o					optional armv8crypto | ossl \
 	dependency	"$S/crypto/openssl/aarch64/ghashv8-armx.S"	\
 	compile-with	"${CC} -c ${CFLAGS:C/^-O2$/-O3/:N-nostdinc:N-mgeneral-regs-only} -I$S/crypto/armv8 -I$S/crypto/openssl ${WERROR} ${NO_WCAST_QUAL} ${CFLAGS:M-march=*:S/^$/-march=armv8-a/}+crypto ${.IMPSRC}" \
-	no-implicit-rule						\
+	no-ctfconvert no-implicit-rule					\
 	clean		"ghashv8-armx.o"
 
 aes-gcm-armv8_64.o				optional ossl		\
 	dependency	"$S/crypto/openssl/aarch64/aes-gcm-armv8_64.S" \
 	compile-with	"${CC} -c ${CFLAGS:N-nostdinc:N-mgeneral-regs-only} -I$S/crypto/openssl ${WERROR} ${NO_WCAST_QUAL} ${CFLAGS:M-march=*:S/^$/-march=armv8-a/}+crypto ${.IMPSRC}" \
-	no-implicit-rule						\
+	no-ctfconvert no-implicit-rule					\
 	clean		"aes-gcm-armv8_64.o"
 
 crypto/des/des_enc.c				optional netsmb
@@ -251,13 +252,13 @@ contrib/openzfs/module/icp/asm-aarch64/blake3/b3_aarch64_sse41.S	optional zfs co
 zfs-sha256-armv8.o	optional zfs \
 	dependency "$S/contrib/openzfs/module/icp/asm-aarch64/sha2/sha256-armv8.S" \
 	compile-with "${CC} -c ${ZFS_ASM_CFLAGS:N-mgeneral-regs-only} -o ${.TARGET} ${WERROR} $S/contrib/openzfs/module/icp/asm-aarch64/sha2/sha256-armv8.S" \
-	no-implicit-rule \
+	no-ctfconvert no-implicit-rule \
 	clean "zfs-sha256-armv8.o"
 
 zfs-sha512-armv8.o	optional zfs \
 	dependency "$S/contrib/openzfs/module/icp/asm-aarch64/sha2/sha512-armv8.S" \
 	compile-with "${CC} -c ${ZFS_ASM_CFLAGS:N-mgeneral-regs-only} -o ${.TARGET} ${WERROR} $S/contrib/openzfs/module/icp/asm-aarch64/sha2/sha512-armv8.S" \
-	no-implicit-rule \
+	no-ctfconvert no-implicit-rule \
 	clean "zfs-sha512-armv8.o"
 
 ##
@@ -282,7 +283,9 @@ dev/axgbe/xgbe-txrx.c				optional axa fdt
 dev/axgbe/xgbe_osdep.c				optional axa fdt
 dev/axgbe/xgbe-phy-v1.c				optional axa fdt
 
+dev/cpufreq/cpufreq_allwinner.c			optional cpufreq aw_sid nvmem fdt
 dev/cpufreq/cpufreq_dt.c			optional cpufreq fdt
+dev/cpufreq/cpufreq_dt_vendor_if.m			optional cpufreq fdt
 
 dev/dpaa2/dpaa2_bp.c				optional soc_nxp_ls dpaa2
 dev/dpaa2/dpaa2_buf.c				optional soc_nxp_ls dpaa2
@@ -479,6 +482,7 @@ dev/mbox/mbox_if.m				optional soc_brcm_bcm2837
 dev/mmc/host/dwmmc_altera.c			optional dwmmc dwmmc_altera fdt
 dev/mmc/host/dwmmc_hisi.c			optional dwmmc dwmmc_hisi fdt
 dev/mmc/host/dwmmc_rockchip.c			optional dwmmc rk_dwmmc fdt
+dev/mmc/host/mtk_msdc.c				optional mtk_msdc mmc fdt | mtk_msdc mmccam fdt
 
 dev/neta/if_mvneta_fdt.c			optional neta fdt
 dev/neta/if_mvneta.c				optional neta mdio mii fdt
@@ -563,7 +567,7 @@ arm/allwinner/a31_dmac.c			optional a31_dmac fdt
 arm/allwinner/a33_codec.c			optional fdt sound a33_codec
 arm/allwinner/a64/sun50i_a64_acodec.c		optional fdt sound a64_codec
 arm/allwinner/sunxi_dma_if.m			optional a31_dmac
-arm/allwinner/aw_cir.c				optional evdev aw_cir fdt
+arm/allwinner/aw_cir.c				optional aw_cir ir fdt
 arm/allwinner/aw_gpio.c				optional gpio aw_gpio fdt
 arm/allwinner/aw_i2s.c				optional fdt sound aw_i2s
 arm/allwinner/aw_mmc.c				optional mmc aw_mmc fdt | mmccam aw_mmc fdt
@@ -768,7 +772,7 @@ tegra210_xusb_fw.c				optional tegra210_xusb_fw	\
 tegra210_xusb.fwo				optional tegra210_xusb_fw	\
 	dependency	"tegra210_xusb.fw"					\
 	compile-with	"${NORMAL_FWO}"						\
-	no-implicit-rule							\
+	no-ctfconvert no-implicit-rule						\
 	clean		"tegra210_xusb.fwo"
 
 tegra210_xusb.fw				optional tegra210_xusb_fw	\

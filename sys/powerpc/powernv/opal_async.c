@@ -52,6 +52,7 @@ struct async_completion {
 };
 
 struct async_completion *completions;
+static int ntokens;
 
 /* Setup the token pool. */
 int
@@ -65,6 +66,7 @@ opal_init_async_tokens(int count)
 	    M_WAITOK | M_FIRSTFIT);
 	completions = malloc(count * sizeof(struct async_completion),
 	    M_DEVBUF, M_WAITOK | M_ZERO);
+	ntokens = count;
 
 	EVENTHANDLER_REGISTER(OPAL_ASYNC_COMP, opal_handle_async_completion,
 	    NULL, EVENTHANDLER_PRI_ANY);
@@ -97,15 +99,26 @@ opal_free_async_token(int token)
 int
 opal_wait_completion(void *buf, uint64_t size, int token)
 {
+	/*
+	 * Firmware writes the message to a physical address, so it has to stay
+	 * within one page.  The caller's buffer may cross one: it's usually on
+	 * a kernel stack, and the pages of one aren't physically contiguous.
+	 */
+	struct opal_msg msg __aligned(128);
 	int err;
+
+	_Static_assert(sizeof(msg) <= 128, "struct opal_msg may cross a page");
 
 	do {
 		err = opal_call(OPAL_CHECK_ASYNC_COMPLETION,
-		    vtophys(buf), size, token);
+		    vtophys(&msg), sizeof(msg), token);
+		if (err == OPAL_SUCCESS)
+			memcpy(buf, &msg, MIN(size, sizeof(msg)));
 		if (err == OPAL_BUSY) {
 			if (completions[token].completed) {
 				atomic_thread_fence_acq();
 				memcpy(buf, &completions[token].msg, size);
+				completions[token].completed = false;
 				return (OPAL_SUCCESS);
 			}
 		}
@@ -117,9 +130,15 @@ opal_wait_completion(void *buf, uint64_t size, int token)
 
 static void opal_handle_async_completion(void *arg, struct opal_msg *msg)
 {
-	int token;
+	uint64_t token;
 
-	token = msg->params[0];
+	/* OPAL messages are big-endian. */
+	token = be64toh(msg->params[0]);
+	if (token >= ntokens) {
+		printf("OPAL: async completion for bad token %ju\n",
+		    (uintmax_t)token);
+		return;
+	}
 	memcpy(&completions[token].msg, msg, sizeof(*msg));
 	atomic_thread_fence_rel();
 	completions[token].completed = true;

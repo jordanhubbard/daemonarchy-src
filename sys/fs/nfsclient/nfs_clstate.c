@@ -87,7 +87,6 @@ extern struct nfsstatsv1 nfsstatsv1;
 extern struct nfsreqhead nfsd_reqq;
 extern u_int32_t newnfs_false, newnfs_true;
 extern int nfscl_debuglevel;
-extern int nfscl_enablecallb;
 extern int nfs_numnfscbd;
 extern struct timeval nfsboottime;
 extern uint32_t nfs_exchangeboot;
@@ -444,13 +443,13 @@ nfscl_deleg(mount_t mp, struct nfsclclient *clp, u_int8_t *nfhp,
 	/*
 	 * Since a delegation might be added to the mount,
 	 * set NFSMNTP_DELEGISSUED now.  If a delegation already
-	 * exagain ists, setting this flag is harmless.
+	 * exists, setting this flag is harmless.
 	 */
 	NFSLOCKMNT(nmp);
 	nmp->nm_privflag |= NFSMNTP_DELEGISSUED;
 	NFSUNLOCKMNT(nmp);
 
-	/* Look for the correct deleg, based upon FH */
+	/* Look for the correct deleg, based upon FH. */
 	NFSLOCKCLSTATE();
 	tdp = nfscl_finddeleg(clp, nfhp, fhlen);
 	if (tdp == NULL) {
@@ -644,9 +643,9 @@ nfscl_getstateid(vnode_t vp, u_int8_t *nfhp, int fhlen, u_int32_t mode,
 					    nfsdl_list);
 					dp->nfsdl_timestamp = NFSD_MONOSEC +
 					    120;
-					dp->nfsdl_rwlock.nfslock_usecnt++;
-					*lckpp = (void *)&dp->nfsdl_rwlock;
 				}
+				dp->nfsdl_rwlock.nfslock_usecnt++;
+				*lckpp = (void *)&dp->nfsdl_rwlock;
 				NFSUNLOCKCLSTATE();
 				return (0);
 			}
@@ -1430,7 +1429,7 @@ nfscl_relbytelock(vnode_t vp, u_int64_t off, u_int64_t len,
 }
 
 /*
- * Release all lockowners marked in progess for this process and file.
+ * Release all lockowners marked in progress for this process and file.
  */
 void
 nfscl_releasealllocks(struct nfsclclient *clp, vnode_t vp, NFSPROC_T *p,
@@ -2379,7 +2378,7 @@ nfscl_recover(struct nfsclclient *clp, bool *retokp, struct ucred *cred,
 
 	/*
 	 * Now, try and get any delegations not yet reclaimed by cobbling
-	 * to-gether an appropriate open.
+	 * together an appropriate open.
 	 */
 	nowp = NULL;
 	dp = TAILQ_FIRST(&clp->nfsc_deleg);
@@ -2390,7 +2389,7 @@ nfscl_recover(struct nfsclclient *clp, bool *retokp, struct ucred *cred,
 		    nowp = malloc(
 			sizeof (struct nfsclowner), M_NFSCLOWNER, M_WAITOK);
 		    /*
-		     * Name must be as long an largest possible
+		     * Name must be as long as largest possible
 		     * NFSV4CL_LOCKNAMELEN. 12 for now.
 		     */
 		    NFSBCOPY("RECLAIMDELEG", nowp->nfsow_owner,
@@ -2905,7 +2904,9 @@ tryagain:
 				newnfs_copycred(&dp->nfsdl_cred, cred);
 				ret = nfscl_recalldeleg(clp, clp->nfsc_nmp, dp,
 				    NULL, cred, p, 1, &vp);
-				if (!ret) {
+				NFSLOCKCLSTATE();
+				if (ret == 0 &&
+				    dp->nfsdl_rwlock.nfslock_usecnt == 0) {
 				    nfscl_cleandeleg(dp);
 				    TAILQ_REMOVE(&clp->nfsc_deleg, dp,
 					nfsdl_list);
@@ -2914,7 +2915,6 @@ tryagain:
 				    clp->nfsc_delegcnt--;
 				    nfsstatsv1.cldelegates--;
 				}
-				NFSLOCKCLSTATE();
 				/*
 				 * The nfsc_lock must be released before doing
 				 * vrele(), since it might call nfs_inactive().
@@ -3622,6 +3622,7 @@ nfscl_docb(struct nfsrv_descript *nd, NFSPROC_T *p)
 	struct nfsclrecalllayout *recallp = NULL;
 	struct nfsclsession *tsep;
 
+	nfhp = NULL;
 	gotseq_ok = 0;
 	cachethis = 0;
 	nfsrvd_rephead(nd);
@@ -3643,7 +3644,7 @@ nfscl_docb(struct nfsrv_descript *nd, NFSPROC_T *p)
 		taglen = -1;
 		goto nfsmout;
 	}
-	(void) nfsm_strtom(nd, tag, taglen);
+	(void) nfsm_strtom(nd, tagstr, taglen);
 	if (taglen > NFSV4_SMALLSTR) {
 		free(tagstr, M_TEMP);
 	}
@@ -3663,6 +3664,7 @@ nfscl_docb(struct nfsrv_descript *nd, NFSPROC_T *p)
 	 * Loop around doing the sub ops.
 	 */
 	for (i = 0; i < numops; i++) {
+		nfhp = NULL;
 		NFSM_DISSECT(tl, u_int32_t *, NFSX_UNSIGNED);
 		NFSM_BUILD(repp, u_int32_t *, 2 * NFSX_UNSIGNED);
 		*repp++ = *tl;
@@ -3743,13 +3745,15 @@ nfscl_docb(struct nfsrv_descript *nd, NFSPROC_T *p)
 				vrele(vp);
 			if (mp != NULL)
 				vfs_unbusy(mp);
-			if (nfhp != NULL)
+			if (nfhp != NULL) {
 				free(nfhp, M_NFSFH);
+				nfhp = NULL;
+			}
 			if (!error)
 				(void) nfsv4_fillattr(nd, NULL, NULL, NULL, &va,
 				    NULL, 0, &rattrbits, NULL, p, 0, 0, 0, 0,
 				    (uint64_t)0, NULL, false, false, false, 0,
-				    NULL, false);
+				    NULL, false, false);
 			break;
 		case NFSV4OP_CBRECALL:
 			NFSCL_DEBUG(4, "cbrecall\n");
@@ -3773,12 +3777,13 @@ nfscl_docb(struct nfsrv_descript *nd, NFSPROC_T *p)
 					error = NFSERR_SERVERFAULT;
 				NFSUNLOCKCLSTATE();
 			}
-			if (nfhp != NULL)
+			if (nfhp != NULL) {
 				free(nfhp, M_NFSFH);
+				nfhp = NULL;
+			}
 			break;
 		case NFSV4OP_CBLAYOUTRECALL:
 			NFSCL_DEBUG(4, "cblayrec\n");
-			nfhp = NULL;
 			NFSM_DISSECT(tl, uint32_t *, 4 * NFSX_UNSIGNED);
 			laytype = fxdr_unsigned(int, *tl++);
 			iomode = fxdr_unsigned(uint32_t, *tl++);
@@ -3854,6 +3859,7 @@ nfscl_docb(struct nfsrv_descript *nd, NFSPROC_T *p)
 					NFSUNLOCKCLSTATE();
 				}
 				free(nfhp, M_NFSFH);
+				nfhp = NULL;
 			} else if (recalltype == NFSLAYOUTRETURN_FSID) {
 				NFSM_DISSECT(tl, uint32_t *, 2 * NFSX_HYPER);
 				filesid[0] = fxdr_hyper(tl); tl += 2;
@@ -4003,35 +4009,35 @@ nfscl_docb(struct nfsrv_descript *nd, NFSPROC_T *p)
 			break;
 		case NFSV4OP_CBRECALLANY:
 			NFSM_DISSECT(tl, uint32_t *, 2 * NFSX_UNSIGNED);
-			i = fxdr_unsigned(int, *tl++);
+			k = fxdr_unsigned(int, *tl++);
 			j = fxdr_unsigned(int, *tl);
-			if (i < 0 || j != 1)
+			if (k < 0 || j != 1)
 				error = NFSERR_BADXDR;
 			if (error == 0) {
 				NFSM_DISSECT(tl, uint32_t *, NFSX_UNSIGNED);
 				j = fxdr_unsigned(int, *tl);
-				if (i < 100)
-					i = 100;
-				else if (i > 100000)
-					i = 100000;
+				if (k < 100)
+					k = 100;
+				else if (k > 100000)
+					k = 100000;
 				NFSLOCKCLSTATE();
 				clp = nfscl_getclntsess(sessionid);
 				if (clp == NULL)
 					error = NFSERR_SERVERFAULT;
 				if (((j & NFSRCA4_RDATA_DLG) != 0 ||
 				    (j & NFSRCA4_WDATA_DLG) != 0) &&
-				    error == 0 && i <
+				    error == 0 && k <
 				    clp->nfsc_deleghighwater)
-					clp->nfsc_deleghighwater = i;
+					clp->nfsc_deleghighwater = k;
 				if (error == 0 &&
 				    ((!NFSHASFLEXFILE(clp->nfsc_nmp) &&
 				     (j & NFSRCA4_FILE_LAYOUT) != 0 &&
-				     i < clp->nfsc_layouthighwater) ||
+				     k < clp->nfsc_layouthighwater) ||
 				     (NFSHASFLEXFILE(clp->nfsc_nmp) &&
 				     (j & (NFSRCA4_FF_LAYOUT_READ |
 				     NFSRCA4_FF_LAYOUT_RW)) != 0 &&
-				     i < clp->nfsc_layouthighwater)))
-					clp->nfsc_layouthighwater = i;
+				     k < clp->nfsc_layouthighwater)))
+					clp->nfsc_layouthighwater = k;
 				NFSUNLOCKCLSTATE();
 			}
 			break;
@@ -4081,6 +4087,8 @@ nfscl_docb(struct nfsrv_descript *nd, NFSPROC_T *p)
 nfsmout:
 	if (recallp != NULL)
 		free(recallp, M_NFSLAYRECALL);
+	if (nfhp != NULL)
+		free(nfhp, M_NFSFH);
 	if (error) {
 		if (error == EBADRPC || error == NFSERR_BADXDR)
 			nd->nd_repstat = NFSERR_BADXDR;
@@ -5494,8 +5502,7 @@ nfscl_retoncloselayout(vnode_t vp, struct nfsclclient *clp, uint8_t *fhp,
 
 	*lypp = NULL;
 	if (vp->v_type != VREG || !NFSHASPNFS(VFSTONFS(vp->v_mount)) ||
-	    nfscl_enablecallb == 0 || nfs_numnfscbd == 0 ||
-	    (VTONFS(vp)->n_flag & NNOLAYOUT) != 0)
+	    nfs_numnfscbd == 0 || (VTONFS(vp)->n_flag & NNOLAYOUT) != 0)
 		return;
 	lyp = nfscl_findlayout(clp, fhp, fhlen);
 	if (lyp != NULL && (lyp->nfsly_flags & NFSLY_RETONCLOSE) != 0) {
@@ -5860,7 +5867,7 @@ nfscl_layoutrecall(int recalltype, struct nfscllayout *lyp, uint32_t iomode,
 
 		/*
 		 * Put any error return on all the file returns that will
-		 * preceed this one.
+		 * precede this one.
 		 */
 		if (rp->nfsrecly_recalltype == NFSLAYOUTRETURN_FILE &&
 		   stat != 0 && rp->nfsrecly_stat == 0) {

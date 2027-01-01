@@ -2369,7 +2369,7 @@ user_ctr_enable(const struct cpu_feat *feat __unused,
 	if (errata_status != ERRATA_NONE && PCPU_GET(cpuid) == 0 &&
 	    cpu_feat_has_erratum(errata_list, errata_count, 1542419)) {
 		/* Clear fields we will change */
-		user_cpu_desc.ctr &= ~(CTR_DIC_MASK | CTR_IminLine_WIDTH);
+		user_cpu_desc.ctr &= ~(CTR_DIC_MASK | CTR_IminLine_MASK);
 
 		/*
 		 * Set DIC to none so userspace will execute an 'ic ivau'
@@ -3431,12 +3431,14 @@ identify_cpu(u_int cpu)
 		if ((clidr & CLIDR_CTYPE_IO)) {
 			WRITE_SPECIALREG(csselr_el1,
 			    CSSELR_Level(i) | CSSELR_InD_IC);
+			isb();
 			desc->ccsidr[i][j++] =
 			    READ_SPECIALREG(ccsidr_el1);
 		}
 		if ((clidr & ~CLIDR_CTYPE_IO) == 0)
 			continue;
 		WRITE_SPECIALREG(csselr_el1, CSSELR_Level(i));
+		isb();
 		desc->ccsidr[i][j] = READ_SPECIALREG(ccsidr_el1);
 	}
 

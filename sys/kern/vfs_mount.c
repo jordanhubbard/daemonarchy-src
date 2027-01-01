@@ -36,12 +36,13 @@
  * SUCH DAMAGE.
  */
 
-#include <sys/param.h>
+#include <sys/systm.h>
+#include <sys/ckdint.h>
 #include <sys/conf.h>
-#include <sys/smp.h>
 #include <sys/devctl.h>
 #include <sys/eventhandler.h>
 #include <sys/fcntl.h>
+#include <sys/filedesc.h>
 #include <sys/jail.h>
 #include <sys/kernel.h>
 #include <sys/ktr.h>
@@ -53,15 +54,14 @@
 #include <sys/namei.h>
 #include <sys/priv.h>
 #include <sys/proc.h>
-#include <sys/filedesc.h>
 #include <sys/reboot.h>
 #include <sys/sbuf.h>
+#include <sys/smp.h>
 #include <sys/stdarg.h>
-#include <sys/syscallsubr.h>
-#include <sys/sysproto.h>
 #include <sys/sx.h>
+#include <sys/syscallsubr.h>
 #include <sys/sysctl.h>
-#include <sys/systm.h>
+#include <sys/sysproto.h>
 #include <sys/taskqueue.h>
 #include <sys/vnode.h>
 #include <vm/uma.h>
@@ -263,7 +263,7 @@ vfs_isopt_rw(const char *opt)
 static int
 vfs_equalopts(const char *opt1, const char *opt2)
 {
-	char *p;
+	const char *p;
 
 	/* "opt" vs. "opt" or "noopt" vs. "noopt" */
 	if (strcmp(opt1, opt2) == 0)
@@ -1153,8 +1153,9 @@ vfs_domount_first(
 	 * If the jail of the calling thread lacks permission for this type of
 	 * file system, or is trying to cover its own root, deny immediately.
 	 */
-	if (jailed(td->td_ucred) && (!prison_allow(td->td_ucred,
-	    vfsp->vfc_prison_flag) || vp == td->td_ucred->cr_prison->pr_root)) {
+	if (jailed(td->td_ucred) && (vp == td->td_ucred->cr_prison->pr_root ||
+	    (!prison_allow(td->td_ucred, vfsp->vfc_prison_flag) &&
+	    !prison_allow(td->td_ucred, PR_ALLOW_MOUNT_ANY)))) {
 		vput(vp);
 		vfs_unref_vfsconf(vfsp);
 		return (EPERM);
@@ -1377,15 +1378,6 @@ vfs_domount_update(
 	}
 
 	/*
-	 * We only allow the filesystem to be reloaded if it
-	 * is currently mounted read-only.
-	 */
-	flag = mp->mnt_flag;
-	if ((fsflags & MNT_RELOAD) != 0 && (flag & MNT_RDONLY) == 0) {
-		vput(vp);
-		return (EOPNOTSUPP);	/* Needs translation */
-	}
-	/*
 	 * Only privileged root, or (if MNT_USER is set) the user that
 	 * did the original mount is permitted to update it.
 	 */
@@ -1447,9 +1439,24 @@ vfs_domount_update(
 
 	mnt_union = 0;
 	MNT_ILOCK(mp);
-	if ((mp->mnt_kern_flag & MNTK_UNMOUNT) != 0) {
+	/*
+	 * VI_MOUNT does not exclude vfs_remount_ro(), which sets it on the
+	 * covered vnode.  MNT_UPDATE does.
+	 */
+	if ((mp->mnt_kern_flag & MNTK_UNMOUNT) != 0 ||
+	    (mp->mnt_flag & MNT_UPDATE) != 0) {
 		MNT_IUNLOCK(mp);
 		error = EBUSY;
+		goto end;
+	}
+	flag = mp->mnt_flag;
+	/*
+	 * We only allow the filesystem to be reloaded if it
+	 * is currently mounted read-only.
+	 */
+	if ((fsflags & MNT_RELOAD) != 0 && (flag & MNT_RDONLY) == 0) {
+		MNT_IUNLOCK(mp);
+		error = EOPNOTSUPP;	/* Needs translation */
 		goto end;
 	}
 	if (vfs_suser_failed) {
@@ -1574,8 +1581,7 @@ vfs_domount_update(
 
 	MNT_ILOCK(mp);
 	if (error == 0) {
-		mp->mnt_flag &= ~(MNT_UPDATE | MNT_RELOAD | MNT_FORCE |
-		    MNT_SNAPSHOT);
+		mp->mnt_flag &= ~(MNT_RELOAD | MNT_FORCE | MNT_SNAPSHOT);
 		mp->mnt_flag |= mnt_union;
 	} else {
 		/*
@@ -1597,12 +1603,10 @@ vfs_domount_update(
 	if (error != 0)
 		goto end;
 
-	mount_devctl_event("REMOUNT", mp, true);
 	if (mp->mnt_opt != NULL)
 		vfs_freeopts(mp->mnt_opt);
 	mp->mnt_opt = mp->mnt_optnew;
 	*optlist = NULL;
-	(void)VFS_STATFS(mp, &mp->mnt_stat);
 	/*
 	 * Prevent external consumers of mount options from reading
 	 * mnt_optnew.
@@ -1613,6 +1617,16 @@ vfs_domount_update(
 		vfs_allocate_syncvnode(mp);
 	else
 		vfs_deallocate_syncvnode(mp);
+
+	/*
+	 * MNT_UPDATE protects the mount options and the syncer vnode above.
+	 * Clear it before VFS_STATFS(), which could hang and block unmount.
+	 */
+	MNT_ILOCK(mp);
+	mp->mnt_flag &= ~MNT_UPDATE;
+	MNT_IUNLOCK(mp);
+	mount_devctl_event("REMOUNT", mp, true);
+	(void)VFS_STATFS(mp, &mp->mnt_stat);
 end:
 	vfs_op_exit(mp);
 	if (rootvp != NULL) {
@@ -2384,8 +2398,17 @@ dounmount(struct mount *mp, uint64_t flags, struct thread *td)
 
 	vfs_op_enter(mp);
 
-	vn_start_write(NULL, &mp, V_WAIT);
+	/*
+	 * Do vn_start_write() inline, and set MNTK_UNMOUNT in the same
+	 * interlock hold.  Otherwise, a VS_SKIP_UNMOUNT suspender could
+	 * miss MNTK_UNMOUNT and wait for our write reference, while we
+	 * wait for its busy to drain.
+	 */
 	MNT_ILOCK(mp);
+	while ((mp->mnt_kern_flag & MNTK_SUSPEND) != 0)
+		msleep(&mp->mnt_flag, MNT_MTX(mp), PRI_MAX_KERN, "suspfs", 0);
+	MNT_REF(mp);
+	mp->mnt_writeopcount++;
 	if ((mp->mnt_kern_flag & MNTK_UNMOUNT) != 0 ||
 	    (mp->mnt_flag & MNT_UPDATE) != 0 ||
 	    !TAILQ_EMPTY(&mp->mnt_uppers)) {
@@ -2690,25 +2713,31 @@ vfs_getopt_size(struct vfsoptlist *opts, const char *name, off_t *value)
 	iv = strtoq(opt_value, &vtp, 0);
 	if (vtp == opt_value || (vtp[0] != '\0' && vtp[1] != '\0'))
 		return (EINVAL);
-	if (iv < 0)
+	if (iv < 0 || iv == QUAD_MAX)
 		return (EINVAL);
 	switch (vtp[0]) {
 	case 't': case 'T':
-		iv *= 1024;
+		if (ckd_mul(&iv, iv, 1024))
+			return (EINVAL);
 		/* FALLTHROUGH */
 	case 'g': case 'G':
-		iv *= 1024;
+		if (ckd_mul(&iv, iv, 1024))
+			return (EINVAL);
 		/* FALLTHROUGH */
 	case 'm': case 'M':
-		iv *= 1024;
+		if (ckd_mul(&iv, iv, 1024))
+			return (EINVAL);
 		/* FALLTHROUGH */
 	case 'k': case 'K':
-		iv *= 1024;
+		if (ckd_mul(&iv, iv, 1024))
+			return (EINVAL);
 	case '\0':
 		break;
 	default:
 		return (EINVAL);
 	}
+	if (iv < 0 || iv > OFF_MAX)
+		return (EINVAL);
 	*value = iv;
 
 	return (0);
@@ -2895,6 +2924,52 @@ vfs_mountedfrom(struct mount *mp, const char *from)
 	bzero(mp->mnt_stat.f_mntfromname, sizeof mp->mnt_stat.f_mntfromname);
 	strlcpy(mp->mnt_stat.f_mntfromname, from,
 	    sizeof mp->mnt_stat.f_mntfromname);
+}
+
+/*
+ * Look up the disk device named by fspec and check that the caller may open
+ * it for reading, and for writing unless mp is read-only.  The vnode is
+ * returned locked and referenced.
+ */
+int
+vfs_mount_getdev(struct mount *mp, const char *fspec, struct vnode **devvpp)
+{
+	struct nameidata nd;
+	struct thread *td;
+	struct vnode *devvp;
+	accmode_t accmode;
+	int error;
+
+	if (fspec == NULL)
+		return (EINVAL);
+	NDINIT(&nd, LOOKUP, FOLLOW | LOCKLEAF, UIO_SYSSPACE, fspec);
+	error = namei(&nd);
+	if (error != 0)
+		return (error);
+	NDFREE_PNBUF(&nd);
+	devvp = nd.ni_vp;
+
+	if (!vn_isdisk_error(devvp, &error)) {
+		vput(devvp);
+		return (error);
+	}
+
+	/*
+	 * If mount by non-root, then verify that user has necessary
+	 * permissions on the device.
+	 */
+	td = curthread;
+	accmode = VREAD;
+	if ((mp->mnt_flag & MNT_RDONLY) == 0)
+		accmode |= VWRITE;
+	error = VOP_ACCESS(devvp, accmode, td->td_ucred, td);
+	if (error != 0)
+		error = priv_check(td, PRIV_VFS_MOUNT_PERM);
+	if (error != 0)
+		vput(devvp);
+	else
+		*devvpp = devvp;
+	return (error);
 }
 
 /*
@@ -3129,7 +3204,7 @@ mount_devctl_event(const char *type, struct mount *mp, bool donew)
 
 /*
  * Force remount specified mount point to read-only.  The argument
- * must be busied to avoid parallel unmount attempts.
+ * must be busied to keep a parallel unmount from completing.
  *
  * Intended use is to prevent further writes if some metadata
  * inconsistency is detected.  Note that the function still flushes
@@ -3147,29 +3222,36 @@ vfs_remount_ro(struct mount *mp)
 	vfs_op_enter(mp);
 	KASSERT(mp->mnt_lockref > 0,
 	    ("vfs_remount_ro: mp %p is not busied", mp));
-	KASSERT((mp->mnt_kern_flag & MNTK_UNMOUNT) == 0,
-	    ("vfs_remount_ro: mp %p is being unmounted (and busy?)", mp));
 
 	rootvp = NULL;
 	vp_covered = mp->mnt_vnodecovered;
-	error = vget(vp_covered, LK_EXCLUSIVE | LK_NOWAIT);
-	if (error != 0) {
-		vfs_op_exit(mp);
-		return (error);
-	}
-	VI_LOCK(vp_covered);
-	if ((vp_covered->v_iflag & VI_MOUNT) != 0) {
+	if (vp_covered != NULL) {
+		error = vget(vp_covered, LK_EXCLUSIVE | LK_NOWAIT);
+		if (error != 0) {
+			vfs_op_exit(mp);
+			return (error);
+		}
+		VI_LOCK(vp_covered);
+		if ((vp_covered->v_iflag & VI_MOUNT) != 0) {
+			VI_UNLOCK(vp_covered);
+			vput(vp_covered);
+			vfs_op_exit(mp);
+			return (EBUSY);
+		}
+		vp_covered->v_iflag |= VI_MOUNT;
 		VI_UNLOCK(vp_covered);
-		vput(vp_covered);
-		vfs_op_exit(mp);
-		return (EBUSY);
+		vn_seqc_write_begin(vp_covered);
 	}
-	vp_covered->v_iflag |= VI_MOUNT;
-	VI_UNLOCK(vp_covered);
-	vn_seqc_write_begin(vp_covered);
 
 	MNT_ILOCK(mp);
-	if ((mp->mnt_flag & MNT_RDONLY) != 0) {
+	/*
+	 * Busy does not keep dounmount() from setting MNTK_UNMOUNT and
+	 * waiting for the busy references to drain.  For the root mount,
+	 * no covered vnode lock excludes it either.  MNT_UPDATE excludes
+	 * vfs_domount_update().
+	 */
+	if ((mp->mnt_kern_flag & MNTK_UNMOUNT) != 0 ||
+	    (mp->mnt_flag & (MNT_RDONLY | MNT_UPDATE)) != 0) {
 		MNT_IUNLOCK(mp);
 		error = EBUSY;
 		goto out;
@@ -3190,28 +3272,33 @@ vfs_remount_ro(struct mount *mp)
 	error = VFS_MOUNT(mp);
 
 	if (error == 0) {
-		MNT_ILOCK(mp);
-		mp->mnt_flag &= ~(MNT_UPDATE | MNT_FORCE);
-		MNT_IUNLOCK(mp);
 		vfs_deallocate_syncvnode(mp);
 		if (mp->mnt_opt != NULL)
 			vfs_freeopts(mp->mnt_opt);
 		mp->mnt_opt = mp->mnt_optnew;
 	} else {
-		MNT_ILOCK(mp);
-		mp->mnt_flag &= ~(MNT_UPDATE | MNT_FORCE | MNT_RDONLY);
-		MNT_IUNLOCK(mp);
 		vfs_freeopts(mp->mnt_optnew);
 	}
 	mp->mnt_optnew = NULL;
 
+	/* Clear MNT_UPDATE last, as in vfs_domount_update(). */
+	MNT_ILOCK(mp);
+	mp->mnt_flag &= ~(MNT_UPDATE | MNT_FORCE);
+	if (error != 0)
+		mp->mnt_flag &= ~MNT_RDONLY;
+	MNT_IUNLOCK(mp);
+	if (error == 0)
+		(void)VFS_STATFS(mp, &mp->mnt_stat);
+
 out:
 	vfs_op_exit(mp);
-	VI_LOCK(vp_covered);
-	vp_covered->v_iflag &= ~VI_MOUNT;
-	VI_UNLOCK(vp_covered);
-	vput(vp_covered);
-	vn_seqc_write_end(vp_covered);
+	if (vp_covered != NULL) {
+		VI_LOCK(vp_covered);
+		vp_covered->v_iflag &= ~VI_MOUNT;
+		VI_UNLOCK(vp_covered);
+		vput(vp_covered);
+		vn_seqc_write_end(vp_covered);
+	}
 	if (rootvp != NULL) {
 		vn_seqc_write_end(rootvp);
 		vrele(rootvp);
@@ -3245,7 +3332,7 @@ suspend_all_fs(void)
 			vfs_unbusy(mp);
 			continue;
 		}
-		error = vfs_write_suspend(mp, 0);
+		error = vfs_write_suspend(mp, VS_SKIP_UNMOUNT);
 		if (error == 0) {
 			MNT_ILOCK(mp);
 			MPASS((mp->mnt_kern_flag & MNTK_SUSPEND_ALL) == 0);

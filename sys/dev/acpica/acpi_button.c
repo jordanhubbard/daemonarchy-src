@@ -34,9 +34,6 @@
 #include <sys/module.h>
 #include <sys/bus.h>
 
-#include <contrib/dev/acpica/include/acpi.h>
-#include <contrib/dev/acpica/include/accommon.h>
-
 #include <dev/acpica/acpivar.h>
 
 #ifdef EVDEV_SUPPORT
@@ -221,11 +218,11 @@ acpi_button_notify_sleep(void *arg)
     switch (sc->button_type) {
     case ACPI_POWER_BUTTON:
 	ACPI_VPRINT(sc->button_dev, acpi_sc, "power button pressed\n");
-	acpi_event_power_button_sleep(acpi_sc);
+	acpi_event_power_button_press(acpi_sc);
 	break;
     case ACPI_SLEEP_BUTTON:
 	ACPI_VPRINT(sc->button_dev, acpi_sc, "sleep button pressed\n");
-	acpi_event_sleep_button_sleep(acpi_sc);
+	acpi_event_sleep_button_press(acpi_sc);
 	break;
     default:
 	break;		/* unknown button type */

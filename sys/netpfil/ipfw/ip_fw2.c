@@ -1213,7 +1213,7 @@ static uint32_t
 jump_lookup_pos(struct ip_fw_chain *chain, struct ip_fw *f, uint32_t num,
     int tablearg, bool jump_backwards)
 {
-	int f_pos, i;
+	uint32_t f_pos, i;
 
 	/*
 	 * Make sure we do not jump backward.
@@ -1222,16 +1222,18 @@ jump_lookup_pos(struct ip_fw_chain *chain, struct ip_fw *f, uint32_t num,
 	if (!jump_backwards && i <= f->rulenum)
 		i = f->rulenum + 1;
 
+	/*
+	 * Table values are 32-bit and not range checked, so treat any
+	 * target past the last rule number as the last rule number.
+	 * This also keeps the skipto cache lookup in bounds.
+	 */
+	if (i > IPFW_DEFAULT_RULE)
+		i = IPFW_DEFAULT_RULE;
+
 	if (V_skipto_cache == 0)
 		f_pos = ipfw_find_rule(chain, i, 0);
-	else {
-		/*
-		 * Make sure we do not do out of bounds access.
-		 */
-		if (i >= IPFW_DEFAULT_RULE)
-			i = IPFW_DEFAULT_RULE - 1;
+	else
 		f_pos = chain->idxmap[i];
-	}
 
 	return (f_pos);
 }
@@ -1240,7 +1242,7 @@ static uint32_t
 jump(struct ip_fw_chain *chain, struct ip_fw *f, uint32_t num,
     int tablearg, bool jump_backwards)
 {
-	int f_pos;
+	uint32_t f_pos;
 
 	/* Can't use cache with IP_FW_TARG */
 	if (num == IP_FW_TARG)
@@ -2133,7 +2135,7 @@ do {									\
 					}
 					if (lookup_type == LOOKUP_DST_IP4)
 						break;
-					/* FALLTHOUGH */
+					/* FALLTHROUGH */
 				case LOOKUP_DST_IP6:
 					if (is_ipv6 == 0)
 						break;
@@ -2149,7 +2151,7 @@ do {									\
 					}
 					if (lookup_type == LOOKUP_SRC_IP4)
 						break;
-					/* FALLTHOUGH */
+					/* FALLTHROUGH */
 				case LOOKUP_SRC_IP6:
 					if (is_ipv6 == 0)
 						break;
@@ -2211,6 +2213,9 @@ do {									\
 					check_uidgid(insntod(cmd, u32),
 					    args, &ucred_lookup,
 					    &ucred_cache);
+					/* Skip packets without a socket */
+					if (ucred_cache == NULL)
+						break;
 					if (lookup_type == LOOKUP_UID)
 						key.u32 = ucred_cache->cr_uid;
 					else if (lookup_type == LOOKUP_JAIL)
@@ -2554,7 +2559,7 @@ do {									\
 				break;
 
 			case O_TCPMSS:
-				if (proto == IPPROTO_TCP &&
+				if (proto == IPPROTO_TCP && offset == 0 &&
 				    (args->f_id._flags & TH_SYN) != 0) {
 					struct tcphdr *tcp = ulp;
 					uint16_t mss, *p;
@@ -3164,9 +3169,11 @@ do {									\
 				 * Skip disabled rules, and re-enter
 				 * the inner loop with the correct
 				 * f_pos, f, l and cmd.
-				 * Also clear cmdlen and skip_or
+				 * Also clear cmdlen and skip_or.
+				 * Like skipto, the jump may land on the
+				 * default rule.
 				 */
-				MPASS(f_pos < chain->n_rules - 1);
+				MPASS(f_pos < chain->n_rules);
 				for (; f_pos < chain->n_rules - 1 &&
 				    (V_set_disable &
 				    (1 << chain->map[f_pos]->set)); f_pos++)
@@ -3631,10 +3638,12 @@ ipfw_init(void)
 }
 
 /*
- * Called for the removal of the last instance only on module unload.
+ * Global teardown on module unload.  kldunload runs the SYSUNINITs after
+ * MOD_UNLOAD, highest order first: this one at SI_ORDER_FIRST runs once
+ * vnet_ipfw_uninit() at SI_ORDER_SECOND is done with every vnet.
  */
 static void
-ipfw_destroy(void)
+ipfw_destroy(void *dummy __unused)
 {
 
 	ipfw_iface_destroy();
@@ -3642,6 +3651,8 @@ ipfw_destroy(void)
 	ipfw_destroy_obj_rewriter();
 	printf("IP firewall unloaded\n");
 }
+SYSUNINIT(ipfw_destroy, SI_SUB_PROTO_FIREWALL, SI_ORDER_FIRST, ipfw_destroy,
+    NULL);
 
 /*
  * Stuff that must be initialized for every instance
@@ -3746,9 +3757,10 @@ vnet_ipfw_uninit(const void *unused)
 
 	last = IS_DEFAULT_VNET(curvnet) ? 1 : 0;
 
-	IPFW_UH_WLOCK(chain);
+	/* Drain dyn_tick() before taking the lock: it takes it, too. */
+	ipfw_dyn_uninit(0);
 
-	ipfw_dyn_uninit(0);	/* run the callout_drain */
+	IPFW_UH_WLOCK(chain);
 
 	reap = NULL;
 	for (i = 0; i < chain->n_rules; i++)
@@ -3777,7 +3789,7 @@ ipfw_modevent(module_t mod, int type, void *unused)
 		ipfw_init();
 		break;
 	case MOD_UNLOAD:
-		ipfw_destroy();
+		/* ipfw_destroy() runs later, from its SYSUNINIT. */
 		break;
 	}
 

@@ -2410,11 +2410,9 @@ sysctl_kern_proc_sv_name(SYSCTL_HANDLER_ARGS)
 	return (sysctl_handle_string(oidp, sv_name, 0, req));
 }
 
-#ifdef KINFO_OVMENTRY_SIZE
-CTASSERT(sizeof(struct kinfo_ovmentry) == KINFO_OVMENTRY_SIZE);
-#endif
-
 #ifdef COMPAT_FREEBSD7
+CTASSERT(sizeof(struct kinfo_ovmentry) == KINFO_OVMENTRY_SIZE);
+
 static int
 sysctl_kern_proc_ovmmap(SYSCTL_HANDLER_ARGS)
 {
@@ -2560,9 +2558,7 @@ sysctl_kern_proc_ovmmap(SYSCTL_HANDLER_ARGS)
 }
 #endif	/* COMPAT_FREEBSD7 */
 
-#ifdef KINFO_VMENTRY_SIZE
 CTASSERT(sizeof(struct kinfo_vmentry) == KINFO_VMENTRY_SIZE);
-#endif
 
 void
 kern_proc_vmmap_resident(vm_map_t map, vm_map_entry_t entry,
@@ -3630,6 +3626,13 @@ again:
 			sx_xunlock(&allproc_lock);
 			_PHOLD(p);
 			thread_single_end(p, SINGLE_ALLPROC);
+			/*
+			 * Restart the periodic timers that expired while
+			 * the process was stopped.  This can drop the
+			 * process lock, so do it while the process is held.
+			 */
+			itimer_proc_continue(p);
+			kqtimer_proc_continue(p);
 			_PRELE(p);
 			PROC_UNLOCK(p);
 			sx_xlock(&allproc_lock);

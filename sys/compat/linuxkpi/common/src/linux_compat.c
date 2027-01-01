@@ -63,7 +63,7 @@
 #include <vm/vm_pager.h>
 #include <vm/vm_radix.h>
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 #include <machine/cputypes.h>
 #include <machine/md_var.h>
 #endif
@@ -102,7 +102,7 @@
 #include <linux/uuid.h>
 #include <linux/mod_devicetable.h>
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 #include <asm/cpu_device_id.h>
 #include <asm/cpufeature.h>
 #include <asm/smp.h>
@@ -1027,6 +1027,8 @@ linux_file_ioctl_sub(struct file *fp, struct linux_file *filp,
 			error = ENOTTY;
 		}
 	}
+	if (error == ENOIOCTL)
+		error = ENOTTY;
 	if (error == 0 && size > 0 && (cmd & IOC_OUT) != 0 && direct) {
 		void *xdata;
 		int error1;
@@ -2668,48 +2670,49 @@ unregister_inetaddr_notifier(struct notifier_block *nb)
 	return (0);
 }
 
-struct list_sort_thunk {
-	int (*cmp)(void *, struct list_head *, struct list_head *);
-	void *priv;
-};
-
-static inline int
-linux_le_cmp(const void *d1, const void *d2, void *priv)
-{
-	struct list_head *le1, *le2;
-	struct list_sort_thunk *thunk;
-
-	thunk = priv;
-	le1 = *(__DECONST(struct list_head **, d1));
-	le2 = *(__DECONST(struct list_head **, d2));
-	return ((thunk->cmp)(thunk->priv, le1, le2));
-}
-
+/*
+ * Sort a linked list using a stable sorting algorithm.
+ *
+ * Linux uses merge sort, which has relatively low algorithmic complexity
+ * and can be implemented efficiently on linked lists, but is quite
+ * complex.  We convert the list to an array, run insertion sort on the
+ * array, then convert the array back to a list.  This is slower than
+ * merge sort but easier to implement and good enough for short lists.
+ */
 void
 list_sort(void *priv, struct list_head *head, int (*cmp)(void *priv,
     struct list_head *a, struct list_head *b))
 {
-	struct list_sort_thunk thunk;
 	struct list_head **ar, *le;
-	size_t count, i;
+	size_t i, j, n;
 
-	count = 0;
+	/* count the list */
+	n = 0;
 	list_for_each(le, head)
-		count++;
-	ar = malloc(sizeof(struct list_head *) * count, M_KMALLOC, M_WAITOK);
+		n++;
+
+	/* create a temporary array with the same contents as the list */
+	ar = mallocarray(n, sizeof(*ar), M_KMALLOC, M_WAITOK);
 	i = 0;
 	list_for_each(le, head)
 		ar[i++] = le;
-	thunk.cmp = cmp;
-	thunk.priv = priv;
-	qsort_r(ar, count, sizeof(struct list_head *), linux_le_cmp, &thunk);
+
+	/* sort the array using insertion sort */
+	for (i = 1; i < n; i++) {
+		le = ar[i];
+		for (j = i; j > 0 && cmp(priv, ar[j - 1], le) > 0; j--)
+			ar[j] = ar[j - 1];
+		ar[j] = le;
+	}
+
+	/* convert the array back into a list */
 	INIT_LIST_HEAD(head);
-	for (i = 0; i < count; i++)
+	for (i = 0; i < n; i++)
 		list_add_tail(ar[i], head);
 	free(ar, M_KMALLOC);
 }
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 int
 linux_wbinvd_on_all_cpus(void)
 {
@@ -2895,7 +2898,7 @@ lkpi_devm_device_add_group(struct device *dev,
 	return (ret);
 }
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 bool linux_cpu_has_clflush;
 struct cpuinfo_x86 boot_cpu_data;
 struct cpuinfo_x86 *__cpu_data;
@@ -2939,7 +2942,7 @@ linux_compat_init(void *arg)
 	struct sysctl_oid *rootoid;
 	int i;
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 	static const uint32_t x86_vendors[X86_VENDOR_NUM] = {
 		[X86_VENDOR_INTEL] = CPU_VENDOR_INTEL,
 		[X86_VENDOR_CYRIX] = CPU_VENDOR_CYRIX,
@@ -3098,7 +3101,7 @@ linux_compat_uninit(void *arg)
 
 	free(static_single_cpu_mask_lcs, M_KMALLOC);
 	free(static_single_cpu_mask, M_KMALLOC);
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 	free(__cpu_data, M_KMALLOC);
 #endif
 
@@ -3106,7 +3109,7 @@ linux_compat_uninit(void *arg)
 }
 SYSUNINIT(linux_compat, SI_SUB_DRIVERS, SI_ORDER_SECOND, linux_compat_uninit, NULL);
 
-#if defined(__i386__) || defined(__amd64__)
+#if defined(__amd64__)
 const struct x86_cpu_id *
 linuxkpi_x86_match_cpu(const struct x86_cpu_id *match_array)
 {

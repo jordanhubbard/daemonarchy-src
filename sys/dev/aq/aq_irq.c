@@ -116,7 +116,6 @@ aq_update_hw_stats(struct aq_dev *aq_dev)
 #define	AQ_THERMAL_RECOVER_MC	90000	/* fallback when the limit is unreadable */
 #define	AQ_THERMAL_SETTLE_POLLS	5	/* ~5 s for the PHY reset to settle */
 #define	AQ_THERMAL_RETRY_SECS	60	/* minimum spacing between recoveries */
-#define	AQ_INIT_MAX_RETRIES	5	/* re-init attempts after a failed init */
 
 /* Temperature here is post-trip; the PHY is already dropping to low power. */
 static void
@@ -256,9 +255,9 @@ aq_thermal_poll(struct aq_dev *aq_dev)
 	}
 
 	/* Space attempts out: recovery costs a re-init and a renegotiation. */
-	if ((int)(ticks - aq_dev->thermal_retry_ticks) < 0)
+	if (time_uptime < aq_dev->thermal_retry_uptime)
 		return;
-	aq_dev->thermal_retry_ticks = ticks + AQ_THERMAL_RETRY_SECS * hz;
+	aq_dev->thermal_retry_uptime = time_uptime + AQ_THERMAL_RETRY_SECS;
 
 	device_printf(aq_dev->dev, "PHY cooled to %d C; restoring "
 	    "link\n", aq_dev->thermal_temp_mc / 1000);
@@ -401,23 +400,6 @@ aq_if_update_admin_status(if_ctx_t ctx)
 	/* A stopped interface must not be re-initialized behind the operator. */
 	if (!running)
 		return;
-
-	/* Re-arming while a reset is queued would re-init once too often. */
-	if (aq_dev->init_failed) {
-		if (aq_dev->reset_pending)
-			return;
-		if (aq_dev->init_retries < AQ_INIT_MAX_RETRIES) {
-			aq_dev->init_retries++;
-			aq_dev->reset_pending = true;
-			iflib_request_reset(ctx);
-		} else if (aq_dev->init_retries == AQ_INIT_MAX_RETRIES) {
-			aq_dev->init_retries++;
-			device_printf(aq_dev->dev, "initialization failed; "
-			    "giving up after %d retries, link held down\n",
-			    AQ_INIT_MAX_RETRIES);
-		}
-		return;
-	}
 
 	if (hw->fw_ops->get_phy_fault != NULL)
 		aq_thermal_poll(aq_dev);

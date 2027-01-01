@@ -832,6 +832,90 @@ ATF_TC_BODY(peek_rights, tc)
 }
 
 /*
+ * Read an integer net.local.<leaf> sysctl.
+ */
+static int
+netlocal(const char *leaf)
+{
+	char name[64];
+	size_t len;
+	int v;
+
+	snprintf(name, sizeof(name), "net.local.%s", leaf);
+	len = sizeof(v);
+	ATF_REQUIRE_MSG(sysctlbyname(name, &v, &len, NULL, 0) == 0,
+	    "sysctl %s failed: %s", name, strerror(errno));
+	return (v);
+}
+
+/*
+ * Make the garbage collector run, and wait until a pass that started after
+ * this call has completed.  net.local.taskcount counts the passes started.
+ */
+static void
+wait_for_gc(void)
+{
+	int fd, i, start;
+
+	start = netlocal("taskcount");
+	for (i = 0; i < 2000; i++) {
+		/* Closing a socket kicks the collector. */
+		fd = socket(AF_UNIX, SOCK_DGRAM, 0);
+		ATF_REQUIRE(fd >= 0);
+		ATF_REQUIRE(close(fd) == 0);
+		if (netlocal("taskcount") >= start + 2)
+			return;
+		usleep(2000);
+	}
+	atf_tc_fail("unix garbage collector did not run");
+}
+
+/*
+ * A socket that is reachable only from its own receive buffer is garbage.
+ * Collecting it must not take down a socket that is queued behind a peeked
+ * message in that buffer and is still reachable from elsewhere.
+ */
+ATF_TC_WITHOUT_HEAD(peek_gc);
+ATF_TC_BODY(peek_gc, tc)
+{
+	char buf[16];
+	ssize_t n;
+	int fd[2], live[2], vic[2], recycled, vicfd;
+
+	domainsocketpair(fd);
+	domainsocketpair(vic);
+	domainsocketpair(live);
+
+	/* Queue data on the victim, so that its loss is observable. */
+	ATF_REQUIRE(write(vic[1], "alive", 5) == 5);
+
+	/* Send fd[1] to itself, then the victim; peek; close the sender. */
+	sendfd(fd[0], fd[1]);
+	sendfd(fd[0], vic[0]);
+	ATF_REQUIRE(recv(fd[1], buf, sizeof(buf), MSG_PEEK) != -1);
+	close(fd[0]);
+
+	/* Keep the victim reachable through another socket. */
+	sendfd(live[1], vic[0]);
+	close(vic[0]);
+
+	/* Now fd[1] is reachable only from its own receive buffer. */
+	recycled = netlocal("recycled");
+	close(fd[1]);
+	wait_for_gc();
+	ATF_REQUIRE_MSG(netlocal("recycled") > recycled,
+	    "garbage collector reclaimed nothing");
+
+	recvfd(live[0], &vicfd, 0);
+	n = recv(vicfd, buf, sizeof(buf), MSG_DONTWAIT);
+	ATF_REQUIRE_MSG(n == 5 && memcmp(buf, "alive", 5) == 0,
+	    "reachable socket was garbage collected: recv returned %zd", n);
+	close(vicfd);
+	close(vic[1]);
+	closesocketpair(live);
+}
+
+/*
  * Send two files.  Then receive them.  Make sure they are returned in the
  * right order, and both get there.
  */
@@ -1665,6 +1749,52 @@ ATF_TC_BODY(listening_socket, tc)
 	close(s[1]);
 }
 
+/*
+ * A listening socket in transit has its accept queue scanned by the garbage
+ * collector.  The queued connection must still be there to accept.
+ */
+ATF_TC_WITHOUT_HEAD(listening_socket_queued);
+ATF_TC_BODY(listening_socket_queued, tc)
+{
+	struct sockaddr_un sun;
+	char c;
+	int as, cs, error, ls, s[2];
+
+	ls = socket(AF_UNIX, SOCK_STREAM, 0);
+	ATF_REQUIRE(ls != -1);
+
+	memset(&sun, 0, sizeof(sun));
+	sun.sun_len = sizeof(sun);
+	sun.sun_family = AF_UNIX;
+	snprintf(sun.sun_path, sizeof(sun.sun_path), "listen.sock");
+	error = bind(ls, (struct sockaddr *)&sun, sizeof(sun));
+	ATF_REQUIRE_MSG(error == 0, "bind failed: %s", strerror(errno));
+	error = listen(ls, 1);
+	ATF_REQUIRE_MSG(error == 0, "listen failed: %s", strerror(errno));
+
+	cs = socket(AF_UNIX, SOCK_STREAM, 0);
+	ATF_REQUIRE(cs != -1);
+	error = connect(cs, (struct sockaddr *)&sun, sizeof(sun));
+	ATF_REQUIRE_MSG(error == 0, "connect failed: %s", strerror(errno));
+
+	/* Leave the listening socket referenced only from s[1]'s buffer. */
+	domainsocketpair(s);
+	sendfd(s[0], ls);
+	close(ls);
+	wait_for_gc();
+
+	recvfd(s[1], &ls, 0);
+	as = accept(ls, NULL, NULL);
+	ATF_REQUIRE_MSG(as != -1, "accept failed: %s", strerror(errno));
+	ATF_REQUIRE(write(cs, "x", 1) == 1);
+	ATF_REQUIRE(read(as, &c, 1) == 1 && c == 'x');
+
+	close(as);
+	close(cs);
+	close(ls);
+	closesocketpair(s);
+}
+
 ATF_TP_ADD_TCS(tp)
 {
 
@@ -1681,6 +1811,7 @@ ATF_TP_ADD_TCS(tp)
 	ATF_TP_ADD_TC(tp, send_rejected_noinherit);
 	ATF_TP_ADD_TC(tp, peek);
 	ATF_TP_ADD_TC(tp, peek_rights);
+	ATF_TP_ADD_TC(tp, peek_gc);
 	ATF_TP_ADD_TC(tp, two_files);
 	ATF_TP_ADD_TC(tp, bundle);
 	ATF_TP_ADD_TC(tp, bundle_cancel);
@@ -1695,6 +1826,7 @@ ATF_TP_ADD_TCS(tp)
 	ATF_TP_ADD_TC(tp, cross_jail_dirfd);
 	ATF_TP_ADD_TC(tp, resolve_beneath_preserved);
 	ATF_TP_ADD_TC(tp, listening_socket);
+	ATF_TP_ADD_TC(tp, listening_socket_queued);
 
 	return (atf_no_error());
 }

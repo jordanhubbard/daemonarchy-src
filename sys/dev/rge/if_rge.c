@@ -1,5 +1,5 @@
-/*-
- * SPDX-License-Identifier: BSD-2-Clause
+/*
+ * SPDX-License-Identifier: ISC
  *
  * Copyright (c) 2019, 2020, 2023-2025 Kevin Lo <kevlo@openbsd.org>
  * Copyright (c) 2025 Adrian Chadd <adrian@FreeBSD.org>
@@ -21,6 +21,9 @@
 
 /*	$OpenBSD: if_rge.c,v 1.38 2025/09/19 00:41:14 kevlo Exp $	*/
 
+#include "opt_inet.h"
+#include "opt_platform.h"
+
 #include <sys/param.h>
 #include <sys/systm.h>
 #include <sys/sockio.h>
@@ -38,7 +41,11 @@
 #include <sys/kernel.h>
 
 #include <netinet/in.h>
+#include <netinet/ip.h>
+#include <netinet/ip6.h>
+#include <netinet/ip_var.h>
 #include <netinet/if_ether.h>
+#include <netinet/udp.h>
 
 #include <net/bpf.h>
 #include <net/ethernet.h>
@@ -53,11 +60,17 @@
 
 #include <machine/bus.h>
 #include <machine/resource.h>
+#include <machine/in_cksum.h>
 
 #include <dev/mii/mii.h>
 
 #include <dev/pci/pcivar.h>
 #include <dev/pci/pcireg.h>
+
+#ifdef FDT
+#include <dev/ofw/openfirm.h>
+#include <dev/ofw/ofw_bus.h>
+#endif
 
 #include "if_rge_vendor.h"
 #include "if_rgereg.h"
@@ -101,6 +114,7 @@ static int	rge_txeof(struct rge_queues *);
 static void	rge_iff_locked(struct rge_softc *);
 static void	rge_add_media_types(struct rge_softc *);
 static void	rge_tx_task(void *, int);
+static int	rge_tx_pad(struct rge_softc *, struct mbuf **);
 static void	rge_txq_flush_mbufs(struct rge_softc *sc);
 static void	rge_tick(void *);
 static void	rge_link_state(struct rge_softc *);
@@ -326,7 +340,7 @@ rge_attach(device_t dev)
 	error = bus_dma_tag_create(sc->sc_dmat,
 	    RGE_ALIGN, /* alignment */
 	    0, /* boundary */
-	    BUS_SPACE_MAXADDR_32BIT, BUS_SPACE_MAXADDR,
+	    BUS_SPACE_MAXADDR, BUS_SPACE_MAXADDR,
 	    NULL, NULL, /* filter (unused) */
 	    RGE_TX_LIST_SZ, /* maxsize */
 	    1, /* nsegments */
@@ -362,7 +376,7 @@ rge_attach(device_t dev)
 	error = bus_dma_tag_create(sc->sc_dmat,
 	    RGE_ALIGN, /* alignment */
 	    0, /* boundary */
-	    BUS_SPACE_MAXADDR_32BIT, BUS_SPACE_MAXADDR,
+	    BUS_SPACE_MAXADDR, BUS_SPACE_MAXADDR,
 	    NULL, NULL, /* filter (unused) */
 	    RGE_RX_LIST_SZ, /* maxsize */
 	    1, /* nsegments */
@@ -448,6 +462,10 @@ rge_attach(device_t dev)
 		sc->rge_type = MAC_R27;
 		device_printf(dev, "chip rev: RTL8127 (0x%08x)\n", hwrev);
 		break;
+	case 0x70800000:
+		sc->rge_type = MAC_R25CP;
+		device_printf(dev, "chip rev: RTL8125CP (0x%08x)\n", hwrev);
+		break;
 	default:
 		RGE_PRINT_ERROR(sc, "unknown version 0x%08x\n", hwrev);
 		goto fail;
@@ -476,6 +494,20 @@ rge_attach(device_t dev)
 	}
 
 	rge_get_macaddr(sc, eaddr.octet);
+#ifdef FDT
+	{
+		phandle_t node;
+		uint8_t fdtmac[ETHER_ADDR_LEN];
+
+		node = ofw_bus_get_node(dev);
+		if (node > 0 && OF_getprop(node, "local-mac-address", fdtmac,
+		    sizeof(fdtmac)) == sizeof(fdtmac) &&
+		    !ETHER_IS_MULTICAST(fdtmac) && !ETHER_IS_ZERO(fdtmac)) {
+			memcpy(eaddr.octet, fdtmac, sizeof(fdtmac));
+			rge_set_macaddr(sc, eaddr.octet);
+		}
+	}
+#endif
 	RGE_UNLOCK(sc);
 
 	if (!ETHER_IS_VALID(eaddr)) {
@@ -674,8 +706,19 @@ rge_intr_msi(void *arg)
 
 	mbufq_init(&rx_mq, RGE_RX_LIST_CNT);
 
-	if ((if_getdrvflags(sc->sc_ifp) & IFF_DRV_RUNNING) == 0)
+	if ((if_getdrvflags(sc->sc_ifp) & IFF_DRV_RUNNING) == 0) {
+		/*
+		 * RTL8125CP uses the v2 interrupt status block (0xd04/0xd14,
+		 * W1C); acknowledge both it and the legacy ISR so an early
+		 * interrupt cannot keep re-firing before init.
+		 */
+		if (RGE_TYPE_R25CP(sc)) {
+			RGE_WRITE_4(sc, 0xd04, RGE_READ_4(sc, 0xd04));
+			RGE_WRITE_4(sc, 0xd14, RGE_READ_4(sc, 0xd14));
+			RGE_WRITE_4(sc, RGE_ISR, RGE_READ_4(sc, RGE_ISR));
+		}
 		return;
+	}
 
 	RGE_LOCK(sc);
 
@@ -795,6 +838,11 @@ rge_encap(struct rge_softc *sc, struct rge_queues *q, struct mbuf **mp,
 	int nsegs;
 
 	RGE_ASSERT_LOCKED(sc);
+
+	if (rge_tx_pad(sc, mp)) {
+		sc->sc_drv_stats.tx_pad_err_nobufs++;
+		return (-1);
+	}
 
 	m = *mp;
 	txq = &q->q_tx.rge_txq[idx];
@@ -1165,7 +1213,8 @@ rge_init_locked(struct rge_softc *sc)
 	else
 		rxconf = RGE_RXCFG_CONFIG_8126;
 	RGE_WRITE_4(sc, RGE_RXCFG, rxconf);
-	RGE_WRITE_4(sc, RGE_TXCFG, RGE_TXCFG_CONFIG);
+	RGE_WRITE_4(sc, RGE_TXCFG, RGE_TYPE_R25CP(sc) ?
+	    RGE_TXCFG_CONFIG_8125CP : RGE_TXCFG_CONFIG);
 
 	val = rge_read_csi(sc, 0x70c) & ~0x3f000000;
 	rge_write_csi(sc, 0x70c, val | 0x27000000);
@@ -1189,7 +1238,11 @@ rge_init_locked(struct rge_softc *sc)
 
 	RGE_MAC_SETBIT(sc, 0xeb58, 0x0001);
 
-	if (RGE_TYPE_R26(sc) || sc->rge_type == MAC_R27) {
+	if (RGE_TYPE_R25CP(sc)) {
+		RGE_CLRBIT_1(sc, 0xd8, 0x02);
+		RGE_MAC_CLRBIT(sc, 0xe00c, 0x1000);
+		RGE_MAC_CLRBIT(sc, 0xc0c2, 0x0040);
+	} else if (RGE_TYPE_R26(sc) || sc->rge_type == MAC_R27) {
 		RGE_CLRBIT_1(sc, 0xd8, 0x02);
 		if (sc->rge_type == MAC_R27) {
 			RGE_CLRBIT_1(sc, 0x20e4, 0x04);
@@ -1257,7 +1310,7 @@ rge_init_locked(struct rge_softc *sc)
 		RGE_MAC_CLRBIT(sc, 0xe080, 0x0002);
 	}
 
-	if (RGE_TYPE_R26(sc) || sc->rge_type == MAC_R27)
+	if (RGE_TYPE_R26(sc) || sc->rge_type == MAC_R27 || RGE_TYPE_R25CP(sc))
 		RGE_MAC_CLRBIT(sc, 0xea1c, 0x0304);
 	else
 		RGE_MAC_CLRBIT(sc, 0xea1c, 0x0004);
@@ -1301,17 +1354,19 @@ rge_init_locked(struct rge_softc *sc)
 
 	RGE_MAC_SETBIT(sc, 0xc0ac, 0x1f80);
 
-	rge_write_mac_ocp(sc, 0xe098, 0xc302);
+	rge_write_mac_ocp(sc, 0xe098, RGE_TYPE_R25CP(sc) ? 0x09c2 : 0xc302);
 
 	RGE_MAC_CLRBIT(sc, 0xe032, 0x0003);
 	val = rge_read_csi(sc, 0x98) & ~0x0000ff00;
 	rge_write_csi(sc, 0x98, val);
 
-	if (RGE_TYPE_R25D(sc)) {
+	if (RGE_TYPE_R25D(sc) && !RGE_TYPE_R25CP(sc)) {
 		val = rge_read_mac_ocp(sc, 0xe092) & ~0x00ff;
 		rge_write_mac_ocp(sc, 0xe092, val | 0x0008);
 	} else
 		RGE_MAC_CLRBIT(sc, 0xe092, 0x00ff);
+	if (RGE_TYPE_R25CP(sc))
+		RGE_MAC_SETBIT(sc, 0xdc42, 0x0008);
 
 	/* Enable/disable HW VLAN tagging based on enabled capability */
 	if ((if_getcapabilities(sc->sc_ifp) & IFCAP_VLAN_HWTAGGING) != 0)
@@ -2584,12 +2639,162 @@ rge_tick(void *arg)
 		sc->sc_watchdog--;
 		if (sc->sc_watchdog == 0) {
 			RGE_PRINT_ERROR(sc, "TX timeout (watchdog)\n");
+			/*
+			 * rge_init_locked() returns early on a running
+			 * interface, so clear the flag or the reset is a
+			 * no-op and TX stays wedged until ifconfig down up.
+			 */
+			if_setdrvflagbits(sc->sc_ifp, 0, IFF_DRV_RUNNING);
 			rge_init_locked(sc);
 			sc->sc_drv_stats.tx_watchdog_timeout_cnt++;
 		}
 	}
 
 	callout_reset(&sc->sc_timeout, hz, rge_tick, sc);
+}
+
+/**
+ * @brief Apply mbuf padding to work around certain HW issues
+ *
+ * Called by rge_encap, it pads the frame if:
+ * 1. RTL8125/RTL8125B has a short UDP frame to port 319 or 320 with
+ *    fewer than 47 bytes of UDP header and payload
+ * 2. The frame is fewer than 60 bytes
+ *
+ * If cksum offloading was requested, *mp could be altered with
+ * the mbuf being unshared and cksum being calculated here.
+ *
+ * On error (ENOBUFS), *mp could be NULL (already freed)
+ * or still valid, making the caller responsible for freeing it.
+ */
+static int
+rge_tx_pad(struct rge_softc *sc, struct mbuf **mp)
+{
+	struct mbuf *m = *mp, *n;
+	struct ether_vlan_header evh;
+	struct ip ip;
+	struct ip6_hdr ip6;
+	uint16_t etype = 0, port;
+	uint8_t proto = 0;
+	int ehlen = ETHER_HDR_LEN, hdrlen = 0;
+	int udplen, totlen, padlen = 0;
+	bool is_ipv4 = false;
+
+	totlen = m->m_pkthdr.len;
+
+	/*
+	 * Copy the headers out, if anything is too short to parse,
+	 * proto stays 0 and only the 60-byte pad below can apply
+	 */
+	if (totlen >= ETHER_HDR_LEN) {
+		m_copydata(m, 0, MIN(totlen, (int)sizeof(evh)), &evh);
+		etype = ntohs(evh.evl_encap_proto);
+
+		/* We can't forget about VLAN's extra 4 Bytes */
+		if (etype == ETHERTYPE_VLAN) {
+			if (totlen >= (int)sizeof(evh)) {
+				etype = ntohs(evh.evl_proto);
+				ehlen += ETHER_VLAN_ENCAP_LEN;
+			} else
+				etype = 0;
+		}
+
+		switch (etype) {
+		case ETHERTYPE_IP:
+			if (totlen < ehlen + (int)sizeof(ip))
+				break;
+			m_copydata(m, ehlen, sizeof(ip), &ip);
+			hdrlen = ehlen + (ip.ip_hl << 2);
+			proto = ip.ip_p;
+			is_ipv4 = true;
+			break;
+		case ETHERTYPE_IPV6:
+			if (totlen < ehlen + (int)sizeof(ip6))
+				break;
+			m_copydata(m, ehlen, sizeof(ip6), &ip6);
+			hdrlen = ehlen + sizeof(ip6);
+			proto = ip6.ip6_nxt;
+			break;
+		}
+	}
+
+	/*
+	 * Workaround for a bug in RTL8125/RTL8125B.
+	 * The chip hangs when a short UDP frame reads port 319 or 320
+	 * with fewer than 47 bytes of data.
+	 */
+	if ((sc->rge_type == MAC_R25 || sc->rge_type == MAC_R25B) &&
+	    totlen < 128 + RGE_MIN_PATCHLEN && proto == IPPROTO_UDP) {
+		udplen = totlen - hdrlen;
+		if (udplen > 3 && udplen < RGE_MIN_PATCHLEN) {
+			m_copydata(m,
+				hdrlen + offsetof(struct udphdr, uh_dport),
+				sizeof(port), &port);
+			port = ntohs(port);
+			if (port == 319 || port == 320)
+				padlen = RGE_MIN_PATCHLEN - udplen;
+		}
+		if (udplen < (int)sizeof(struct udphdr))
+			padlen = MAX(padlen,
+			    (int)sizeof(struct udphdr) - udplen);
+	}
+
+	/*
+	 * MAC does not checksum transmit packets that are fewer than
+	 * 60 bytes correctly.
+	 */
+	if (totlen + padlen < RGE_MIN_FRAMELEN)
+		padlen = RGE_MIN_FRAMELEN - totlen;
+
+	if (padlen > 0) {
+		if (m->m_pkthdr.csum_flags & RGE_CSUM_FEATURES) {
+			/*
+			 * Unshare as we are going to write into the packet's cksum
+			 */
+			m = m_unshare(m, M_NOWAIT);
+			if (m == NULL) {
+				*mp = NULL;
+				return (ENOBUFS);
+			}
+			if (is_ipv4) {
+				m = m_pullup(m, hdrlen);
+				if (m == NULL) {
+					*mp = NULL;
+					return (ENOBUFS);
+				}
+			}
+			*mp = m;
+
+#ifdef INET
+			if (is_ipv4) {
+				struct ip *ipp = (struct ip *)mtodo(m, ehlen);
+
+				if (m->m_pkthdr.csum_flags & CSUM_IP) {
+					ipp->ip_sum = 0;
+					ipp->ip_sum = in_cksum_skip(m,
+							hdrlen, ehlen);
+				}
+				if (m->m_pkthdr.csum_flags &
+				    (CSUM_TCP | CSUM_UDP))
+					in_delayed_cksum_o(m, ehlen);
+			}
+#endif
+			/* No ipv6 logic as we only support offloading ipv4 */
+
+			m->m_pkthdr.csum_flags &= ~RGE_CSUM_FEATURES;
+		}
+
+		MGET(n, M_NOWAIT, MT_DATA);
+		if (n == NULL)
+			return (ENOBUFS);
+
+		memset(mtod(n, caddr_t), 0, padlen);
+		n->m_len = padlen;
+		m_cat(m, n);
+		m->m_pkthdr.len += padlen;
+	}
+
+	return (0);
 }
 
 /**

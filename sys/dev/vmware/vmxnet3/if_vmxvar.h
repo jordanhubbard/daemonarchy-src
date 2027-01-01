@@ -37,7 +37,7 @@ struct vmxnet3_softc;
  */
 #define VMXNET3_DEF_TX_NDESC		512
 #define VMXNET3_MAX_TX_NDESC		4096
-#define VMXNET3_MIN_TX_NDESC		32
+#define VMXNET3_MIN_TX_NDESC		128
 #define VMXNET3_MASK_TX_NDESC		0x1F
 #define VMXNET3_DEF_RX_NDESC		512
 #define VMXNET3_MAX_RX_NDESC		2048
@@ -71,8 +71,11 @@ struct vmxnet3_comp_ring {
 		struct vmxnet3_rxcompdesc *rxcd;
 	}			 vxcr_u;
 	/*
-	 * vxcr_next is used on the transmit side to track the next index to
-	 * begin cleaning at.  It is not used on the receive side.
+	 * vxcr_next is used only on the transmit side, vxcr_gen only on the
+	 * receive side.  vxcr_next counts the completions cleaned, wrapping
+	 * at 2^32: its low bits index the next one to clean and the bit above
+	 * them gives the generation it will carry, so one load yields a
+	 * matching index and generation.
 	 */
 	u_int			 vxcr_next;
 	u_int			 vxcr_ndesc;

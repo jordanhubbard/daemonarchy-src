@@ -287,7 +287,7 @@ msdosfs_getattr(struct vop_getattr_args *ap)
 	    (ap->a_vp->v_type == VDIR ? pmp->pm_dirmask : pmp->pm_mask);
 	vap->va_uid = pmp->pm_uid;
 	vap->va_gid = pmp->pm_gid;
-	vap->va_nlink = 1;
+	vap->va_nlink = dep->de_refcnt <= 0 ? 0 : 1;
 	vap->va_rdev = NODEV;
 	vap->va_size = dep->de_FileSize;
 	fattime2timespec(dep->de_MDate, dep->de_MTime, 0, 0, &vap->va_mtime);
@@ -837,7 +837,7 @@ msdosfs_fsync(struct vop_fsync_args *ap)
 	struct vnode *devvp;
 	int allerror, error;
 
-	vop_stdfsync(ap);
+	allerror = vop_stdfsync(ap);
 
 	/*
 	* If the syncing request comes from fsync(2), sync the entire
@@ -854,10 +854,11 @@ msdosfs_fsync(struct vop_fsync_args *ap)
 	if (ap->a_waitfor != MNT_NOWAIT) {
 		devvp = VTODE(ap->a_vp)->de_pmp->pm_devvp;
 		vn_lock(devvp, LK_EXCLUSIVE | LK_RETRY);
-		allerror = VOP_FSYNC(devvp, MNT_WAIT, ap->a_td);
+		error = VOP_FSYNC(devvp, MNT_WAIT, ap->a_td);
 		VOP_UNLOCK(devvp);
-	} else
-		allerror = 0;
+		if (allerror == 0)
+			allerror = error;
+	}
 
 	error = deupdat(VTODE(ap->a_vp), ap->a_waitfor != MNT_NOWAIT);
 	if (allerror == 0)
@@ -1018,7 +1019,13 @@ relock:
 		VOP_UNLOCK(tdvp);
 		if (error != EBUSY)
 			goto releout;
+		/*
+		 * Wait for the lock.  deget() fails with ENOENT if the
+		 * entry was removed meanwhile, look it up again then.
+		 */
 		error = deget(pmp, scn, blkoff, LK_EXCLUSIVE, &nip);
+		if (error == ENOENT)
+			goto relock;
 		if (error != 0)
 			goto releout;
 		vp = fvp;
@@ -1041,10 +1048,12 @@ relock:
 		vrele(tvp);
 		tvp = NULL;
 	}
-	if (error == 0 && tvp != NULL &&
-	    (ap->a_flags & AT_RENAME_NOREPLACE) != 0) {
+	if (error == 0 && (ap->a_flags & AT_RENAME_NOREPLACE) != 0) {
+		VOP_UNLOCK(fdvp);
+		VOP_UNLOCK(tdvp);
+		VOP_UNLOCK(fvp);
 		error = EEXIST;
-		goto unlock;
+		goto releout;
 	}
 	if (error == 0) {
 		nip = NULL;
@@ -1062,23 +1071,27 @@ relock:
 				goto releout;
 			error = deget(pmp, scn, blkoff, LK_EXCLUSIVE,
 			    &nip);
+			if (error == ENOENT)
+				goto relock;
 			if (error != 0)
 				goto releout;
 			vput(DETOV(nip));
 			goto relock;
 		}
 		tvp = DETOV(nip);
+
+		/*
+		 * With the original target gone, its name can match the
+		 * source by the 8.3 alias.  Nothing to do then.
+		 */
+		if (tvp == fvp)
+			goto unlock;
 	}
 
 	fdip = VTODE(fdvp);
 	fip = VTODE(fvp);
 	tdip = VTODE(tdvp);
 	tip = tvp != NULL ? VTODE(tvp) : NULL;
-
-	/*
-	 * Remember direntry place to use for destination
-	 */
-	to_diroffset = tdip->de_fndoffset;
 
 	/*
 	 * Be sure we are not renaming ".", "..", or an alias of ".". This
@@ -1125,10 +1138,12 @@ relock:
 				VOP_UNLOCK(tvp);
 			error = deget(pmp, wait_scn, 0, LK_EXCLUSIVE,
 			    &nip);
-			if (error == 0) {
-				vput(DETOV(nip));
+			if (error == ENOENT)
 				goto relock;
-			}
+			if (error != 0)
+				goto releout;
+			vput(DETOV(nip));
+			goto relock;
 		}
 		if (error != 0)
 			goto unlock;
@@ -1149,6 +1164,9 @@ relock:
 				error = ENOTDIR;
 				goto unlock;
 			}
+			error = removedot(tip);
+			if (error != 0)
+				goto unlock;
 			cache_purge(tdvp);
 		} else if (doingdirectory) {
 			error = EISDIR;
@@ -1184,10 +1202,21 @@ relock:
 	memcpy(oldname, fip->de_Name, 11);
 	memcpy(fip->de_Name, toname, 11);	/* update denode */
 	error = msdosfs_lookup_ino(tdvp, NULL, tcnp, &scn, &blkoff);
-	if (error == EJUSTRETURN) {
-		tdip->de_fndoffset = to_diroffset;
-		error = createde(fip, tdip, NULL, tcnp);
+	if (error == 0) {
+		/*
+		 * The volume is corrupted, one more entry has the target
+		 * name.  Start again to replace it as well.
+		 */
+		memcpy(fip->de_Name, oldname, 11);
+		VOP_UNLOCK(fdvp);
+		VOP_UNLOCK(tdvp);
+		VOP_UNLOCK(fvp);
+		goto relock;
 	}
+	/* createde() moves de_fndoffset to the first long name entry. */
+	to_diroffset = tdip->de_fndoffset;
+	if (error == EJUSTRETURN)
+		error = createde(fip, tdip, NULL, tcnp);
 	if (error != 0) {
 		memcpy(fip->de_Name, oldname, 11);
 		goto unlock;
@@ -1466,6 +1495,9 @@ msdosfs_rmdir(struct vop_rmdir_args *ap)
 		error = ENOTEMPTY;
 		goto out;
 	}
+	error = removedot(ip);
+	if (error)
+		goto out;
 	/*
 	 * Delete the entry from the directory.  For dos filesystems this
 	 * gets rid of the directory entry on disk, the in memory copy
@@ -1976,7 +2008,23 @@ msdosfs_vptofh(struct vop_vptofh_args *ap)
 	defhp->defid_len = sizeof(struct defid);
 	defhp->defid_dirclust = dep->de_dirclust;
 	defhp->defid_dirofs = dep->de_diroffset;
-	/* defhp->defid_gen = dep->de_gen; */
+	defhp->defid_gen = degen(dep);
+	return (0);
+}
+
+static int
+msdosfs_update_atime(struct vop_update_atime_args *ap)
+{
+	struct vnode *vp;
+	struct denode *dep;
+
+	vp = ap->a_vp;
+	/* msdosfs does not support shared vnode locks. */
+	ASSERT_VOP_ELOCKED(vp, "msdosfs_update_atime");
+	if ((vp->v_mount->mnt_flag & (MNT_NOATIME | MNT_RDONLY)) == 0) {
+		dep = VTODE(vp);
+		dep->de_flag |= DE_ACCESS;
+	}
 	return (0);
 }
 
@@ -2012,5 +2060,6 @@ struct vop_vector msdosfs_vnodeops = {
 	.vop_symlink =		msdosfs_symlink,
 	.vop_write =		msdosfs_write,
 	.vop_vptofh =		msdosfs_vptofh,
+	.vop_update_atime =	msdosfs_update_atime,
 };
 VFS_VOP_VECTOR_REGISTER(msdosfs_vnodeops);

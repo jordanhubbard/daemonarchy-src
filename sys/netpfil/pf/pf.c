@@ -1933,14 +1933,18 @@ pf_detach_state(struct pf_kstate *s)
 {
 	struct pf_state_key *sks = s->key[PF_SK_STACK];
 	struct pf_keyhash *kh;
+	pflow_export_state_t *export;
 
 	NET_EPOCH_ASSERT();
 	MPASS(s->timeout >= PFTM_MAX);
 
 	pf_sctp_multihome_detach_addr(s);
 
-	if ((s->state_flags & PFSTATE_PFLOW) && V_pflow_export_state_ptr)
-		V_pflow_export_state_ptr(s);
+	if ((s->state_flags & PFSTATE_PFLOW) != 0) {
+		export = atomic_load_ptr(&V_pflow_export_state_ptr);
+		if (export != NULL)
+			export(s);
+	}
 
 	if (sks != NULL) {
 		kh = &V_pf_keyhash[pf_hashkey(sks)];
@@ -2714,6 +2718,9 @@ pf_icmp_mapping(struct pf_pdesc *pd, u_int8_t type,
 
 		case MLD_LISTENER_QUERY:
 		case MLD_LISTENER_REPORT: {
+			struct mld_hdr *mld = &pd->hdr.mld;
+			u_int32_t h;
+
 			/*
 			 * Listener Report can be sent by clients
 			 * without an associated Listener Query.
@@ -2723,7 +2730,12 @@ pf_icmp_mapping(struct pf_pdesc *pd, u_int8_t type,
 			 */
 			*icmp_dir = PF_IN;
 			*virtual_type = MLD_LISTENER_QUERY;
-			*virtual_id = 0;
+			/* generate fake id for these messages */
+			h = mld->mld_addr.s6_addr32[0] ^
+			    mld->mld_addr.s6_addr32[1] ^
+			    mld->mld_addr.s6_addr32[2] ^
+			    mld->mld_addr.s6_addr32[3];
+			*virtual_id = (h >> 16) ^ (h & 0xffff);
 			break;
 		}
 		case MLD_MTRACE:
@@ -2738,8 +2750,16 @@ pf_icmp_mapping(struct pf_pdesc *pd, u_int8_t type,
 			*icmp_dir = PF_IN;
 			/* FALLTHROUGH */
 		case ND_NEIGHBOR_ADVERT: {
+			struct nd_neighbor_solicit *nd = &pd->hdr.nd_ns;
+			u_int32_t h;
+
 			*virtual_type = ND_NEIGHBOR_SOLICIT;
-			*virtual_id = 0;
+			/* generate fake id for these messages */
+			h = nd->nd_ns_target.s6_addr32[0] ^
+			    nd->nd_ns_target.s6_addr32[1] ^
+			    nd->nd_ns_target.s6_addr32[2] ^
+			    nd->nd_ns_target.s6_addr32[3];
+			*virtual_id = (h >> 16) ^ (h & 0xffff);
 			break;
 		}
 
@@ -3057,6 +3077,7 @@ pf_remove_state(struct pf_kstate *s)
 {
 	struct pf_idhash *ih = &V_pf_idhash[PF_IDHASH(s)];
 	struct pf_state_link *pfl;
+	pfsync_delete_state_t *delete_state;
 
 	NET_EPOCH_ASSERT();
 	PF_HASHROW_ASSERT(ih);
@@ -3086,8 +3107,9 @@ pf_remove_state(struct pf_kstate *s)
 	LIST_REMOVE(s, entry);
 	pf_src_tree_remove_state(s);
 
-	if (V_pfsync_delete_state_ptr != NULL)
-		V_pfsync_delete_state_ptr(s);
+	delete_state = atomic_load_ptr(&V_pfsync_delete_state_ptr);
+	if (delete_state != NULL)
+		delete_state(s);
 
 	STATE_DEC_COUNTERS(s);
 
@@ -6346,6 +6368,7 @@ pf_test_rule(struct pf_krule **rm, struct pf_kstate **sm,
 	struct pf_krule		*r = NULL;
 	struct pf_kruleset	*ruleset = NULL;
 	struct pf_test_ctx	 ctx;
+	pfsync_defer_t		*defer;
 	u_short			 transerror;
 	int			 action = PF_PASS;
 	u_int16_t		 bproto_sum = 0, bip_sum = 0;
@@ -6605,7 +6628,8 @@ pf_test_rule(struct pf_krule **rm, struct pf_kstate **sm,
 
 	if (*sm != NULL && !((*sm)->state_flags & PFSTATE_NOSYNC) &&
 	    pd->dir == PF_OUT &&
-	    V_pfsync_defer_ptr != NULL && V_pfsync_defer_ptr(*sm, pd->m)) {
+	    (defer = atomic_load_ptr(&V_pfsync_defer_ptr)) != NULL &&
+	    defer(*sm, pd->m)) {
 		/*
 		 * We want the state created, but we dont
 		 * want to send this in case a partner
@@ -11540,7 +11564,7 @@ pf_counters_inc(int action, struct pf_pdesc *pd, struct pf_kstate *s,
 		/* pd->tot_len is a problematic with af-to rules. Sure, we can
 		 * agree that it's the post-af-to packet length that was
 		 * forwarded through a state, but what about tables which match
-		 * on pre-af-to addresses? We don't have access the the original
+		 * on pre-af-to addresses? We don't have access to the original
 		 * packet length anymore.
 		 */
 		s->packets[s_dir_rev]++;

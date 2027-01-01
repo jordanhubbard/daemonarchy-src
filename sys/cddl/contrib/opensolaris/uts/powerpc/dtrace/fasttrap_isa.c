@@ -37,12 +37,13 @@
 #include <sys/sysent.h>
 
 #define OP(x)	((x) >> 26)
-#define OPX(x)	(((x) >> 2) & 0x3FF)
+#define OPX(x)	(((x) >> 1) & 0x3FF)
 #define OP_BO(x) (((x) & 0x03E00000) >> 21)
 #define OP_BI(x) (((x) & 0x001F0000) >> 16)
 #define OP_RS(x) (((x) & 0x03E00000) >> 21)
 #define OP_RA(x) (((x) & 0x001F0000) >> 16)
-#define OP_RB(x) (((x) & 0x0000F100) >> 11)
+#define OP_RB(x) (((x) & 0x0000F800) >> 11)
+#define BR_LK	0x00000001
 
 int
 fasttrap_tracepoint_install(proc_t *p, fasttrap_tracepoint_t *tp)
@@ -125,12 +126,14 @@ fasttrap_tracepoint_init(proc_t *p, fasttrap_tracepoint_t *tp, uintptr_t pc,
 		else if (OPX(instr) == 444 && OP_RS(instr) == OP_RA(instr) &&
 		    OP_RS(instr) == OP_RB(instr))
 			tp->ftt_type = FASTTRAP_T_NOP;
+		else if (OPX(instr) == 316 && OP_RS(instr) == OP_RB(instr) &&
+		    !(instr & 0x01))
+			tp->ftt_type = FASTTRAP_T_XOR;
 		break;
 	case 16:
 		tp->ftt_type = FASTTRAP_T_BC;
-		tp->ftt_dest = instr & 0x0000FFFC; /* Extract target address */
-		if (instr & 0x00008000)
-			tp->ftt_dest |= 0xFFFF0000;
+		/* Sign extend the 16-bit target field to the full width. */
+		tp->ftt_dest = (int16_t)(instr & 0x0000FFFC);
 		/* Use as offset if not absolute address. */
 		if (!(instr & 0x02))
 			tp->ftt_dest += pc;
@@ -139,9 +142,9 @@ fasttrap_tracepoint_init(proc_t *p, fasttrap_tracepoint_t *tp, uintptr_t pc,
 		break;
 	case 18:
 		tp->ftt_type = FASTTRAP_T_B;
-		tp->ftt_dest = instr & 0x03FFFFFC; /* Extract target address */
-		if (instr & 0x02000000)
-			tp->ftt_dest |= 0xFC000000;
+		/* Sign extend the 26-bit target field to the full width. */
+		tp->ftt_dest = (int32_t)((instr & 0x03FFFFFC) |
+		    ((instr & 0x02000000) ? 0xFC000000 : 0));
 		/* Use as offset if not absolute address. */
 		if (!(instr & 0x02))
 			tp->ftt_dest += pc;
@@ -154,7 +157,7 @@ fasttrap_tracepoint_init(proc_t *p, fasttrap_tracepoint_t *tp, uintptr_t pc,
 			tp->ftt_bi = OP_BI(instr);
 			break;
 		case 16:	/* bclr */
-			tp->ftt_type = FASTTRAP_T_BCTR;
+			tp->ftt_type = FASTTRAP_T_BLR;
 			tp->ftt_bo = OP_BO(instr);
 			tp->ftt_bi = OP_BI(instr);
 			break;
@@ -166,6 +169,10 @@ fasttrap_tracepoint_init(proc_t *p, fasttrap_tracepoint_t *tp, uintptr_t pc,
 			tp->ftt_type = FASTTRAP_T_NOP;
 		break;
 	};
+
+	/* There is no single step for the common case on powerpc. */
+	if (tp->ftt_type == FASTTRAP_T_COMMON)
+		return (-1);
 
 	/*
 	 * We don't know how this tracepoint is going to be used, but in case
@@ -312,7 +319,7 @@ fasttrap_return_common(struct reg *rp, uintptr_t pc, pid_t pid,
 static int
 fasttrap_branch_taken(int bo, int bi, struct reg *regs)
 {
-	int crzero = 0;
+	int ctr_ok = 1;
 
 	/* Branch always? */
 	if ((bo & 0x14) == 0x14)
@@ -321,13 +328,12 @@ fasttrap_branch_taken(int bo, int bi, struct reg *regs)
 	/* Handle decrementing ctr */
 	if (!(bo & 0x04)) {
 		--regs->ctr;
-		crzero = (regs->ctr == 0);
-		if (bo & 0x10) {
-			return (!(crzero ^ (bo >> 1)));
-		}
+		ctr_ok = (regs->ctr != 0) ^ ((bo >> 1) & 1);
+		if (bo & 0x10)
+			return (ctr_ok);
 	}
 
-	return (crzero | (((regs->cr >> (31 - bi)) ^ (bo >> 3)) ^ 1));
+	return (ctr_ok && ((regs->cr >> (31 - bi)) & 1) == ((bo >> 3) & 1));
 }
 
 
@@ -468,25 +474,40 @@ fasttrap_pid_probe(struct trapframe *frame)
 	case FASTTRAP_T_NOP:
 		new_pc = rp->pc + 4;
 		break;
+	case FASTTRAP_T_XOR:
+		/* xor rA,rS,rS, as in an is-enabled site. */
+		rp->fixreg[OP_RA(tp->ftt_instr)] = 0;
+		new_pc = rp->pc + 4;
+		break;
 	case FASTTRAP_T_BC:
-		if (!fasttrap_branch_taken(tp->ftt_bo, tp->ftt_bi, rp))
+		if (!fasttrap_branch_taken(tp->ftt_bo, tp->ftt_bi, rp)) {
+			/* LR is set whether or not the branch is taken. */
+			if (tp->ftt_instr & BR_LK)
+				rp->lr = rp->pc + 4;
+			new_pc = rp->pc + 4;
 			break;
+		}
 		/* FALLTHROUGH */
 	case FASTTRAP_T_B:
-		if (tp->ftt_instr & 0x01)
+		if (tp->ftt_instr & BR_LK)
 			rp->lr = rp->pc + 4;
 		new_pc = tp->ftt_dest;
 		break;
 	case FASTTRAP_T_BLR:
 	case FASTTRAP_T_BCTR:
-		if (!fasttrap_branch_taken(tp->ftt_bo, tp->ftt_bi, rp))
+		if (!fasttrap_branch_taken(tp->ftt_bo, tp->ftt_bi, rp)) {
+			/* See above. */
+			if (tp->ftt_instr & BR_LK)
+				rp->lr = rp->pc + 4;
+			new_pc = rp->pc + 4;
 			break;
+		}
 		/* FALLTHROUGH */
 		if (tp->ftt_type == FASTTRAP_T_BCTR)
 			new_pc = rp->ctr;
 		else
 			new_pc = rp->lr;
-		if (tp->ftt_instr & 0x01)
+		if (tp->ftt_instr & BR_LK)
 			rp->lr = rp->pc + 4;
 		break;
 	case FASTTRAP_T_COMMON:

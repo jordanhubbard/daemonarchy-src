@@ -120,6 +120,7 @@ struct tftp_handle {
 	int		id;
 	ino_t		ino;
 	int		port;
+	uint16_t	server_port;
 	int		currblock;	/* contents of lastdata */
 	unsigned int	islastblock:1;	/* flag */
 	unsigned int	tries:4;	/* number of read attempts */
@@ -385,7 +386,8 @@ tftp_makereq(struct tftp_handle *h)
 	wtail += 2;
 
 	h->iodesc->myport = htons(h->port +  (getsecs() & 0x3ff));
-	h->iodesc->destport = htons(tftp_server_port());
+	h->iodesc->destport = htons(h->server_port != 0 ? h->server_port :
+	    tftp_server_port());
 	h->iodesc->xid = 1;	/* expected block */
 
 	h->currblock = 0;
@@ -503,6 +505,7 @@ tftp_open(const char *path, struct open_file *f)
 	struct devdesc *dev;
 	struct tftp_handle *tftpfile;
 	struct iodesc	*io;
+	uint32_t	server;
 	static int	lx = 0;
 	int		i, x;
 	int		res;
@@ -545,7 +548,10 @@ tftp_open(const char *path, struct open_file *f)
 
 	memcpy(&tftpfile->io, io, sizeof(tftpfile->io));
 	io = tftpfile->iodesc = &tftpfile->io;
-	io->destip = rootip;
+	if (net_get_endpoint(dev, &server, &tftpfile->server_port))
+		io->destip.s_addr = server;
+	else
+		io->destip = rootip;
 	tftpfile->off = 0;
 	pathsize = (strlen(rootpath) + 1 + strlen(path) + 1) * sizeof(char);
 	tftpfile->path = malloc(pathsize);
@@ -763,17 +769,19 @@ tftp_preload(struct open_file *f)
 {
 	struct tftp_handle *tftpfile;
 	char *cache;
-	size_t offset = 0;
 	bool platform;
 	int rc;
+	unsigned long off, blockoff;
 #ifdef TFTP_DEBUG
 	time_t start, end;
 #endif
 
 	tftpfile = f->f_fsdata;
+	if (tftpfile->tftp_cache != NULL)
+		return (0);
 	/* Without a server-reported size the cache cannot be bounded. */
 	if (tftpfile->tftp_tsize == 0)
-		return (-1);
+		return (0);
 	platform = false;
 	cache = NULL;
 	if (tftp_cache_alloc != NULL && tftp_cache_free != NULL) {
@@ -793,35 +801,37 @@ tftp_preload(struct open_file *f)
 	start = getsecs();
 	printf("Preloading %s ", tftpfile->path);
 #endif
+	rc = 0;
 	/* Start from block 1, restarting the transfer if it has moved on. */
 	if (tftpfile->currblock != 1) {
 		tftp_senderr(tftpfile, 0, "No error: preload restart");
 		rc = tftp_makereq(tftpfile);
 		if (rc != 0)
-			goto failed;
+			goto bad;
 	}
-	for (;;) {
-		offset = (size_t)tftpfile->tftp_blksize *
-		    (tftpfile->currblock - 1);
-		/* Never write past the size the server announced. */
-		if (tftpfile->validsize < 0 || offset > tftpfile->tftp_tsize ||
-		    (size_t)tftpfile->validsize > tftpfile->tftp_tsize - offset) {
-			rc = EIO;
-			goto failed;
-		}
-		bcopy(tftpfile->tftp_hdr->th_data, cache + offset,
-		    tftpfile->validsize);
-		if (tftpfile->islastblock)
-			break;
+	if ((unsigned long)tftpfile->validsize > tftpfile->tftp_tsize)
+		goto bad;
+	bcopy(tftpfile->tftp_hdr->th_data, cache, tftpfile->validsize);
+	off = tftpfile->validsize;
+
+	while (tftpfile->islastblock == 0) {
 		twiddle(32);
 		rc = tftp_getnextblock(tftpfile);
 		if (rc)
-			goto failed;
+			goto bad;
+		blockoff = (unsigned long)tftpfile->tftp_blksize *
+		    (tftpfile->currblock - 1);
+		if (blockoff > tftpfile->tftp_tsize ||
+		    (unsigned long)tftpfile->validsize >
+		    tftpfile->tftp_tsize - blockoff)
+			goto bad;
+		bcopy(tftpfile->tftp_hdr->th_data,
+		    cache + blockoff,
+		    tftpfile->validsize);
+		off = blockoff + tftpfile->validsize;
 	}
-	if (offset + tftpfile->validsize != tftpfile->tftp_tsize) {
-		rc = EIO;
-		goto failed;
-	}
+	if (off != tftpfile->tftp_tsize)
+		goto bad;
 #ifdef TFTP_DEBUG
 	end = getsecs();
 	printf("\nPreloaded %s (%ju bytes) during %jd seconds\n",
@@ -832,13 +842,18 @@ tftp_preload(struct open_file *f)
 	tftpfile->tftp_cache = cache;
 	tftpfile->tftp_cache_platform = platform;
 	return (0);
-failed:
+
+bad:
 	if (platform)
 		tftp_cache_free(cache, tftpfile->tftp_tsize);
 	else
 		free(cache);
-	printf("Got TFTP error %d, disabling caching\n", rc);
-	return (rc);
+	if (rc != 0)
+		printf("Got TFTP error %d, disabling caching\n", rc);
+	else
+		printf("TFTP transfer does not match tsize"
+		    ", disabling caching\n");
+	return (rc != 0 ? rc : EIO);
 }
 
 static int

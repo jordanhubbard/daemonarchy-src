@@ -141,6 +141,13 @@ softdep_setup_sbupdate(struct ufsmount *ump,
 }
 
 void
+softdep_cancel_sbupdate(struct ufsmount *ump)
+{
+
+	panic("softdep_cancel_sbupdate called");
+}
+
+void
 softdep_setup_inomapdep(struct buf *bp,
 	struct inode *ip,
 	ino_t newinum,
@@ -2162,6 +2169,7 @@ retry_flush:
 			retry = 0;
 			MNT_ILOCK(oldmnt);
 			morework = oldmnt->mnt_nvnodelistsize > 0;
+			MNT_IUNLOCK(oldmnt);
 #ifdef QUOTA
 			UFS_LOCK(ump);
 			for (i = 0; i < MAXQUOTAS; i++) {
@@ -2177,7 +2185,6 @@ retry_flush:
 				} else
 					error = EBUSY;
 			}
-			MNT_IUNLOCK(oldmnt);
 			if (retry)
 				goto retry_flush;
 		}
@@ -3107,9 +3114,9 @@ journal_suspend(struct ufsmount *ump)
 		stat_journal_min++;
 		mp->mnt_kern_flag |= MNTK_SUSPEND;
 		mp->mnt_susp_owner = ump->softdep_flushtd;
+		jblocks->jb_suspended = 1;
 		set = true;
 	}
-	jblocks->jb_suspended = 1;
 	MNT_IUNLOCK(mp);
 	if (!set)
 		vfs_op_exit(mp);
@@ -9736,6 +9743,38 @@ softdep_setup_sbupdate(
 }
 
 /*
+ * Called when a failed superblock write is abandoned, just before
+ * softdep_unmount().  Drop the sbdep left on the superblock buf, and
+ * discard the buf.
+ */
+void
+softdep_cancel_sbupdate(struct ufsmount *ump)
+{
+	struct worklist *wk;
+	struct buf *bp;
+	struct fs *fs;
+
+	KASSERT(MOUNTEDSOFTDEP(UFSTOVFS(ump)) != 0,
+	    ("softdep_cancel_sbupdate called on non-softdep filesystem"));
+	fs = ump->um_fs;
+	bp = getblk(ump->um_devvp, btodb(fs->fs_sblockloc),
+	    (int)fs->fs_sbsize, 0, 0, GB_NOCREAT);
+	if (bp == NULL)
+		return;
+	ACQUIRE_LOCK(ump);
+	LIST_FOREACH(wk, &bp->b_dep, wk_list)
+		if (wk->wk_type == D_SBDEP)
+			break;
+	if (wk != NULL) {
+		WORKLIST_REMOVE(wk);
+		WORKITEM_FREE(wk, D_SBDEP);
+	}
+	FREE_LOCK(ump);
+	bp->b_flags |= B_INVAL | B_NOCACHE;
+	brelse(bp);
+}
+
+/*
  * Return the first unlinked inodedep which is ready to be the head of the
  * list.  The inodedep and all those after it must have valid next pointers.
  */
@@ -10077,12 +10116,6 @@ handle_workitem_remove(struct dirrem *dirrem, int flags)
 		    "%ju negative i_nlink %d", (intmax_t)ip->i_number,
 		    ip->i_nlink));
 		DIP_SET_NLINK(ip, ip->i_nlink);
-		/*
-		 * The effective link-count change already requested ctime in
-		 * ufs_dirremove() or ufs_dirrewrite().  Persist the deferred
-		 * disk count without timestamping the logical removal again.
-		 */
-		UFS_INODE_SET_FLAG(ip, IN_MODIFIED);
 		if (ip->i_nlink < ip->i_effnlink)
 			panic("handle_workitem_remove: bad file delta");
 		if (ip->i_nlink == 0) 
@@ -10105,7 +10138,6 @@ handle_workitem_remove(struct dirrem *dirrem, int flags)
 	KASSERT(ip->i_nlink >= 0, ("handle_workitem_remove: directory ino "
 	    "%ju negative i_nlink %d", (intmax_t)ip->i_number, ip->i_nlink));
 	DIP_SET_NLINK(ip, ip->i_nlink);
-	UFS_INODE_SET_FLAG(ip, IN_CHANGE);
 	if (ip->i_nlink < ip->i_effnlink)
 		panic("handle_workitem_remove: bad dir delta");
 	if (ip->i_nlink == 0)
@@ -10147,8 +10179,8 @@ handle_workitem_remove(struct dirrem *dirrem, int flags)
 	}
 	WORKLIST_INSERT(&inodedep->id_inowait, &dirrem->dm_list);
 	FREE_LOCK(ump);
-	UFS_INODE_SET_FLAG(ip, IN_CHANGE);
 out:
+	UFS_INODE_SET_FLAG(ip, IN_MODIFIED);
 	ffs_update(vp, 0);
 	vput(vp);
 	return (0);

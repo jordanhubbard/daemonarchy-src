@@ -33,7 +33,7 @@
 #include <poll.h>
 #include <stddef.h>
 #include <ssp/ssp.h>
-#include "libc_private.h"
+#include "libsys_private.h"
 
 ssize_t
 __ssp_real(recvmmsg)(int s, struct mmsghdr *__restrict msgvec, size_t vlen,
@@ -44,6 +44,9 @@ __ssp_real(recvmmsg)(int s, struct mmsghdr *__restrict msgvec, size_t vlen,
 	ssize_t ret;
 	int res;
 	short ev;
+
+	if (vlen == 0)
+		return (0);
 
 	if (timeout != NULL) {
 		pfd[0].fd = s;

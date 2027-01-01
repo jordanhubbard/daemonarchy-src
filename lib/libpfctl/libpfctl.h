@@ -156,7 +156,6 @@ TAILQ_HEAD(pfctl_palist, pfctl_pooladdr);
 
 struct pfctl_pool {
 	struct pfctl_palist	 list;
-	struct pfctl_pooladdr	*cur;
 	struct pf_poolhashkey	 key;
 	struct pf_addr		 counter;
 	struct pf_mape_portset	 mape;
@@ -451,8 +450,8 @@ int	pfctl_fd(struct pfctl_handle *);
 int	pfctl_nl_fd(struct pfctl_handle *);
 
 int	pfctl_startstop(struct pfctl_handle *h, int start);
-struct pfctl_status* pfctl_get_status_h(struct pfctl_handle *h);
-struct pfctl_status* pfctl_get_status(int dev);
+int	pfctl_get_status(struct pfctl_handle *h,
+	    struct pfctl_status **status);
 int	pfctl_clear_status(struct pfctl_handle *h);
 uint64_t pfctl_status_counter(struct pfctl_status *status, int id);
 uint64_t pfctl_status_lcounter(struct pfctl_status *status, int id);
@@ -494,6 +493,9 @@ int	pfctl_add_rule(int dev, const struct pfctl_rule *r,
 int	pfctl_add_rule_h(struct pfctl_handle *h, const struct pfctl_rule *r,
 	    const char *anchor, const char *anchor_call, uint32_t ticket,
 	    uint32_t pool_ticket);
+void	pfctl_clear_pool(struct pfctl_pool *pool);
+void	pfctl_rule_clear_pools(struct pfctl_rule *r);
+void	pfctl_free_rule(struct pfctl_rule *r);
 int	pfctl_set_keepcounters(int dev, bool keep);
 int	pfctl_get_creatorids(struct pfctl_handle *h, uint32_t *creators, size_t *len);
 
@@ -563,11 +565,24 @@ int	pfctl_get_timeout(struct pfctl_handle *h, uint32_t timeout, uint32_t *second
 int	pfctl_set_limit(struct pfctl_handle *h, const int index, const uint limit);
 int	pfctl_get_limit(struct pfctl_handle *h, const int index, uint *limit);
 int	pfctl_begin_addrs(struct pfctl_handle *h, uint32_t *ticket);
-int	pfctl_add_addr(struct pfctl_handle *h, const struct pfioc_pooladdr *pa, int which);
+
+struct pfctlioc_pooladdr {
+	uint32_t		 action;
+	uint32_t		 ticket;
+	uint32_t		 nr;
+	uint32_t		 r_num;
+	uint8_t			 r_action;
+	uint8_t			 r_last;
+	uint8_t			 af;
+	char			 anchor[MAXPATHLEN];
+	struct pfctl_pooladdr	 addr;
+};
+
+int	pfctl_add_addr(struct pfctl_handle *h, const struct pfctlioc_pooladdr *pa, int which);
 int	pfctl_get_addrs(struct pfctl_handle *h, uint32_t ticket, uint32_t r_num,
 	    uint8_t r_action, const char *anchor, uint32_t *nr, int which);
 int	pfctl_get_addr(struct pfctl_handle *h, uint32_t ticket, uint32_t r_num,
-	    uint8_t r_action, const char *anchor, uint32_t nr, struct pfioc_pooladdr *pa,
+	    uint8_t r_action, const char *anchor, uint32_t nr, struct pfctlioc_pooladdr *pa,
 	    int which);
 int	pfctl_get_rulesets(struct pfctl_handle *h, const char *path, uint32_t *nr);
 int	pfctl_get_ruleset(struct pfctl_handle *h, const char *path, uint32_t nr, struct pfioc_ruleset *rs);

@@ -59,6 +59,8 @@
 #define VTCON_TTY_ALIAS_PREFIX "vtcon"
 #define VTCON_BULK_BUFSZ 128
 #define VTCON_CTRL_BUFSZ 128
+#define VTCON_TX_TIMEOUT 100000	/* microseconds */
+#define VTCON_TX_NBUFS 2
 
 /*
  * The buffers cannot cross more than one page boundary due to the
@@ -68,6 +70,7 @@ CTASSERT(VTCON_BULK_BUFSZ <= PAGE_SIZE);
 CTASSERT(VTCON_CTRL_BUFSZ <= PAGE_SIZE);
 
 CTASSERT(sizeof(struct virtio_console_config) <= VTCON_CTRL_BUFSZ);
+CTASSERT(VTCON_TX_NBUFS <= sizeof(u_int) * NBBY);
 
 struct vtcon_softc;
 struct vtcon_softc_port;
@@ -94,11 +97,27 @@ struct vtcon_port {
 #define VTCON_PORT_UNLOCK(_port)	mtx_unlock(&(_port)->vtcport_mtx)
 
 struct vtcon_softc_port {
-	struct vtcon_softc	*vcsp_sc;
-	struct vtcon_port	*vcsp_port;
-	struct virtqueue	*vcsp_invq;
-	struct virtqueue	*vcsp_outvq;
+	struct vtcon_softc		*vcsp_sc;
+	struct vtcon_port		*vcsp_port;
+	struct virtqueue		*vcsp_invq;
+	struct virtqueue		*vcsp_outvq;
+	struct mtx			 vcsp_mtx;
+	int				 vcsp_flags;
+#define VTCON_SCPORT_FLAG_TXSTOP	 0x01
+#define VTCON_SCPORT_FLAG_TXWEDGED	 0x02
+#define VTCON_SCPORT_FLAG_CONSOLE	 0x04
+#define VTCON_SCPORT_FLAG_CNADDED	 0x08
+	u_int				 vcsp_txbusy;
+	char				 vcsp_txbuf[VTCON_TX_NBUFS][VTCON_BULK_BUFSZ];
+	struct consdev			 vcsp_consdev;
+	u_int				 vcsp_cn_grab;
+	char				*vcsp_cn_rxbuf;
+	uint32_t			 vcsp_cn_rxlen;
+	uint32_t			 vcsp_cn_rxpos;
 };
+
+#define VTCON_SCPORT_LOCK(_scport)	mtx_lock_spin(&(_scport)->vcsp_mtx)
+#define VTCON_SCPORT_UNLOCK(_scport)	mtx_unlock_spin(&(_scport)->vcsp_mtx)
 
 struct vtcon_softc {
 	device_t		 vtcon_dev;
@@ -109,6 +128,8 @@ struct vtcon_softc {
 #define VTCON_FLAG_DETACHED	0x01
 #define VTCON_FLAG_SIZE		0x02
 #define VTCON_FLAG_MULTIPORT	0x04
+#define VTCON_FLAG_READY	0x08
+#define VTCON_FLAG_EMERG_WRITE	0x10
 
 	/*
 	 * Ports can be added and removed during runtime, but we have
@@ -121,6 +142,7 @@ struct vtcon_softc {
 	struct virtqueue	*vtcon_ctrl_rxvq;
 	struct virtqueue	*vtcon_ctrl_txvq;
 	struct mtx		 vtcon_ctrl_tx_mtx;
+	bool			 vtcon_ctrl_txstop;
 };
 
 #define VTCON_LOCK(_sc)			mtx_lock(&(_sc)->vtcon_mtx)
@@ -139,7 +161,8 @@ struct vtcon_softc {
 
 #define VTCON_FEATURES \
     (VIRTIO_CONSOLE_F_SIZE		| \
-     VIRTIO_CONSOLE_F_MULTIPORT)
+     VIRTIO_CONSOLE_F_MULTIPORT		| \
+     VIRTIO_CONSOLE_F_EMERG_WRITE)
 
 static struct virtio_feature_desc vtcon_feature_desc[] = {
 	{ VIRTIO_CONSOLE_F_SIZE,	"ConsoleSize"	},
@@ -154,6 +177,8 @@ static void	 vtcon_drain_all(void);
 static int	 vtcon_probe(device_t);
 static int	 vtcon_attach(device_t);
 static int	 vtcon_detach(device_t);
+static int	 vtcon_shutdown(device_t);
+static int	 vtcon_attach_completed(device_t);
 static int	 vtcon_config_change(device_t);
 
 static int	 vtcon_setup_features(struct vtcon_softc *);
@@ -166,7 +191,21 @@ static void	 vtcon_read_config(struct vtcon_softc *,
 static void	 vtcon_determine_max_ports(struct vtcon_softc *,
 		     struct virtio_console_config *);
 static void	 vtcon_destroy_ports(struct vtcon_softc *);
+static void	 vtcon_stop_tx(struct vtcon_softc *);
 static void	 vtcon_stop(struct vtcon_softc *);
+
+static bool	 vtcon_scport_tx_reclaim(struct vtcon_softc_port *);
+static bool	 vtcon_scport_tx_wait(struct vtcon_softc_port *, u_int);
+static int	 vtcon_scport_tx(struct vtcon_softc_port *, const void *,
+		     int);
+
+static void	 vtcon_cn_register(struct vtcon_softc *, int);
+static void	 vtcon_cn_port_gone(struct vtcon_softc_port *);
+static void	 vtcon_cn_deregister(struct vtcon_softc *);
+static bool	 vtcon_cn_lock(struct vtcon_softc_port *);
+static void	 vtcon_cn_unlock(struct vtcon_softc_port *);
+static void	 vtcon_cn_rx_release(struct vtcon_softc_port *);
+static void	 vtcon_cn_emerg_putc(struct vtcon_softc *, int);
 
 static int	 vtcon_ctrl_event_enqueue(struct vtcon_softc *,
 		     struct virtio_console_control *);
@@ -194,7 +233,7 @@ static void	 vtcon_ctrl_poll(struct vtcon_softc *,
 static void	 vtcon_ctrl_send_control(struct vtcon_softc *, uint32_t,
 		     uint16_t, uint16_t);
 
-static int	 vtcon_port_enqueue_buf(struct vtcon_port *, void *, size_t);
+static int	 vtcon_port_enqueue_buf(struct virtqueue *, void *, size_t);
 static int	 vtcon_port_create_buf(struct vtcon_port *);
 static void	 vtcon_port_requeue_buf(struct vtcon_port *, void *);
 static int	 vtcon_port_populate(struct vtcon_port *);
@@ -237,6 +276,13 @@ static void	 vtcon_disable_interrupts(struct vtcon_softc *);
 
 static int	 vtcon_pending_free;
 
+static SYSCTL_NODE(_hw, OID_AUTO, vtcon, CTLFLAG_RD | CTLFLAG_MPSAFE, 0,
+    "VirtIO Console driver parameters");
+
+static int vtcon_console = 1;
+SYSCTL_INT(_hw_vtcon, OID_AUTO, console, CTLFLAG_RDTUN, &vtcon_console, 0,
+    "Use host-designated console ports as system consoles");
+
 static struct ttydevsw vtcon_tty_class = {
 	.tsw_flags	= 0,
 	.tsw_open	= vtcon_tty_open,
@@ -245,13 +291,33 @@ static struct ttydevsw vtcon_tty_class = {
 	.tsw_free	= vtcon_tty_free,
 };
 
+static cn_probe_t	vtcon_cnprobe;
+static cn_init_t	vtcon_cninit;
+static cn_term_t	vtcon_cnterm;
+static cn_getc_t	vtcon_cngetc;
+static cn_putc_t	vtcon_cnputc;
+static cn_grab_t	vtcon_cngrab;
+static cn_ungrab_t	vtcon_cnungrab;
+
+static const struct consdev_ops vtcon_cnops = {
+	.cn_probe	= vtcon_cnprobe,
+	.cn_init	= vtcon_cninit,
+	.cn_term	= vtcon_cnterm,
+	.cn_getc	= vtcon_cngetc,
+	.cn_putc	= vtcon_cnputc,
+	.cn_grab	= vtcon_cngrab,
+	.cn_ungrab	= vtcon_cnungrab,
+};
+
 static device_method_t vtcon_methods[] = {
 	/* Device methods. */
 	DEVMETHOD(device_probe,		vtcon_probe),
 	DEVMETHOD(device_attach,	vtcon_attach),
 	DEVMETHOD(device_detach,	vtcon_detach),
+	DEVMETHOD(device_shutdown,	vtcon_shutdown),
 
 	/* VirtIO methods. */
+	DEVMETHOD(virtio_attach_completed, vtcon_attach_completed),
 	DEVMETHOD(virtio_config_change,	vtcon_config_change),
 
 	DEVMETHOD_END
@@ -373,9 +439,6 @@ vtcon_attach(device_t dev)
 
 	vtcon_enable_interrupts(sc);
 
-	vtcon_ctrl_send_control(sc, VIRTIO_CONSOLE_BAD_ID,
-	    VIRTIO_CONSOLE_DEVICE_READY, 1);
-
 fail:
 	if (error)
 		vtcon_detach(dev);
@@ -401,9 +464,55 @@ vtcon_detach(device_t dev)
 		vtcon_ctrl_deinit(sc);
 	}
 
+	vtcon_cn_deregister(sc);
 	vtcon_destroy_ports(sc);
 	mtx_destroy(&sc->vtcon_mtx);
 	mtx_destroy(&sc->vtcon_ctrl_tx_mtx);
+
+	return (0);
+}
+
+static int
+vtcon_shutdown(device_t dev)
+{
+	vtcon_stop_tx(device_get_softc(dev));
+
+	return (0);
+}
+
+static int
+vtcon_attach_completed(device_t dev)
+{
+	struct vtcon_softc *sc;
+	struct vtcon_softc_port *scport;
+	struct vtcon_port *port;
+	int i;
+
+	sc = device_get_softc(dev);
+
+	VTCON_LOCK(sc);
+	sc->vtcon_flags |= VTCON_FLAG_READY;
+	if (sc->vtcon_flags & VTCON_FLAG_MULTIPORT)
+		virtqueue_notify(sc->vtcon_ctrl_rxvq);
+	scport = &sc->vtcon_ports[0];
+	port = scport->vcsp_port;
+	if (port != NULL) {
+		VTCON_PORT_LOCK(port);
+		/* Without multiport, the only port is the console. */
+		if ((sc->vtcon_flags & VTCON_FLAG_MULTIPORT) == 0)
+			port->vtcport_flags |= VTCON_PORT_FLAG_CONSOLE;
+		VTCON_SCPORT_LOCK(scport);
+		virtqueue_notify(port->vtcport_invq);
+		VTCON_SCPORT_UNLOCK(scport);
+		VTCON_PORT_UNLOCK(port);
+	}
+	VTCON_UNLOCK(sc);
+
+	vtcon_ctrl_send_control(sc, VIRTIO_CONSOLE_BAD_ID,
+	    VIRTIO_CONSOLE_DEVICE_READY, 1);
+
+	for (i = 0; i < sc->vtcon_max_ports; i++)
+		vtcon_cn_register(sc, i);
 
 	return (0);
 }
@@ -456,6 +565,8 @@ vtcon_setup_features(struct vtcon_softc *sc)
 		sc->vtcon_flags |= VTCON_FLAG_SIZE;
 	if (virtio_with_feature(dev, VIRTIO_CONSOLE_F_MULTIPORT))
 		sc->vtcon_flags |= VTCON_FLAG_MULTIPORT;
+	if (virtio_with_feature(dev, VIRTIO_CONSOLE_F_EMERG_WRITE))
+		sc->vtcon_flags |= VTCON_FLAG_EMERG_WRITE;
 
 	return (0);
 }
@@ -504,6 +615,7 @@ vtcon_alloc_scports(struct vtcon_softc *sc)
 	for (i = 0; i < max; i++) {
 		scport = &sc->vtcon_ports[i];
 		scport->vcsp_sc = sc;
+		mtx_init(&scport->vcsp_mtx, "vtconvqmtx", NULL, MTX_SPIN);
 	}
 
 	return (0);
@@ -598,19 +710,409 @@ vtcon_destroy_ports(struct vtcon_softc *sc)
 		vq = scport->vcsp_invq;
 		if (vq != NULL)
 			vtcon_port_drain_bufs(vq);
+
+		if ((vq = scport->vcsp_outvq) != NULL) {
+			for (int last = 0; virtqueue_drain(vq, &last) != NULL;)
+				;
+		}
 	}
 	VTCON_UNLOCK(sc);
 
+	for (i = 0; i < sc->vtcon_max_ports; i++)
+		mtx_destroy(&sc->vtcon_ports[i].vcsp_mtx);
 	free(sc->vtcon_ports, M_DEVBUF);
 	sc->vtcon_ports = NULL;
+}
+
+static void
+vtcon_stop_tx(struct vtcon_softc *sc)
+{
+	struct vtcon_softc_port *scport;
+	int i;
+
+	VTCON_CTRL_TX_LOCK(sc);
+	sc->vtcon_ctrl_txstop = true;
+	VTCON_CTRL_TX_UNLOCK(sc);
+
+	if (sc->vtcon_ports == NULL)
+		return;
+
+	for (i = 0; i < sc->vtcon_max_ports; i++) {
+		scport = &sc->vtcon_ports[i];
+
+		VTCON_SCPORT_LOCK(scport);
+		if (scport->vcsp_outvq != NULL)
+			(void)vtcon_scport_tx_wait(scport, VTCON_TX_TIMEOUT);
+		scport->vcsp_flags |= VTCON_SCPORT_FLAG_TXSTOP;
+		VTCON_SCPORT_UNLOCK(scport);
+	}
 }
 
 static void
 vtcon_stop(struct vtcon_softc *sc)
 {
 
+	vtcon_stop_tx(sc);
 	vtcon_disable_interrupts(sc);
 	virtio_stop(sc->vtcon_dev);
+}
+
+/* Returns true once the host holds no transmit buffer. */
+static bool
+vtcon_scport_tx_reclaim(struct vtcon_softc_port *scport)
+{
+	char *buf;
+	u_int i;
+
+	while ((buf = virtqueue_dequeue(scport->vcsp_outvq, NULL)) != NULL) {
+		for (i = 0; i < VTCON_TX_NBUFS; i++)
+			if (buf == scport->vcsp_txbuf[i])
+				break;
+		KASSERT(i < VTCON_TX_NBUFS,
+		    ("%s: unknown transmit buffer %p", __func__, buf));
+		scport->vcsp_txbusy &= ~(1u << i);
+	}
+
+	return (scport->vcsp_txbusy == 0);
+}
+
+static bool
+vtcon_scport_tx_wait(struct vtcon_softc_port *scport, u_int timeout)
+{
+	u_int us;
+
+	for (us = 0; !vtcon_scport_tx_reclaim(scport); us++) {
+		if (us >= timeout)
+			return (false);
+		DELAY(1);
+	}
+
+	return (true);
+}
+
+static int
+vtcon_scport_tx(struct vtcon_softc_port *scport, const void *buf, int len)
+{
+	struct sglist_seg segs[2];
+	struct sglist sg;
+	struct virtqueue *vq;
+	char *txbuf;
+	u_int i;
+	int error;
+
+	mtx_assert(&scport->vcsp_mtx, MA_OWNED);
+	KASSERT(len > 0 && len <= (int)sizeof(scport->vcsp_txbuf[0]),
+	    ("%s: bad length %d", __func__, len));
+
+	vq = scport->vcsp_outvq;
+
+	if (scport->vcsp_flags & VTCON_SCPORT_FLAG_TXSTOP)
+		return (ENXIO);
+
+	(void)vtcon_scport_tx_reclaim(scport);
+	for (i = 0; i < VTCON_TX_NBUFS; i++)
+		if ((scport->vcsp_txbusy & (1u << i)) == 0)
+			break;
+	if (i == VTCON_TX_NBUFS)
+		return (EBUSY);
+
+	txbuf = scport->vcsp_txbuf[i];
+	memcpy(txbuf, buf, len);
+
+	sglist_init(&sg, 2, segs);
+	error = sglist_append(&sg, txbuf, len);
+	KASSERT(error == 0, ("%s: error %d adding buffer to sglist",
+	    __func__, error));
+
+	error = virtqueue_enqueue(vq, txbuf, &sg, sg.sg_nseg, 0);
+	if (error)
+		return (scport->vcsp_txbusy != 0 ? EBUSY : error);
+
+	scport->vcsp_txbusy |= 1u << i;
+	virtqueue_notify(vq);
+
+	return (0);
+}
+
+static void
+vtcon_cn_register(struct vtcon_softc *sc, int id)
+{
+	struct vtcon_softc_port *scport;
+	struct vtcon_port *port;
+	struct consdev *cp;
+	bool add;
+
+	if (vtcon_console == 0)
+		return;
+
+	scport = &sc->vtcon_ports[id];
+	cp = &scport->vcsp_consdev;
+
+	VTCON_LOCK(sc);
+	port = scport->vcsp_port;
+	if (port == NULL ||
+	    (sc->vtcon_flags & (VTCON_FLAG_READY | VTCON_FLAG_DETACHED)) !=
+	    VTCON_FLAG_READY) {
+		VTCON_UNLOCK(sc);
+		return;
+	}
+	VTCON_PORT_LOCK(port);
+	VTCON_UNLOCK(sc);
+
+	if ((port->vtcport_flags & VTCON_PORT_FLAG_CONSOLE) == 0) {
+		VTCON_PORT_UNLOCK(port);
+		return;
+	}
+
+	if (cp->cn_ops == NULL) {
+		cp->cn_ops = &vtcon_cnops;
+		cp->cn_arg = scport;
+		cp->cn_pri = CN_NORMAL;
+		strlcpy(cp->cn_name, tty_devname(port->vtcport_tty),
+		    sizeof(cp->cn_name));
+	}
+
+	VTCON_SCPORT_LOCK(scport);
+	scport->vcsp_flags &= ~VTCON_SCPORT_FLAG_TXWEDGED;
+	scport->vcsp_flags |= VTCON_SCPORT_FLAG_CONSOLE;
+	add = (scport->vcsp_flags & VTCON_SCPORT_FLAG_CNADDED) == 0;
+	scport->vcsp_flags |= VTCON_SCPORT_FLAG_CNADDED;
+	VTCON_SCPORT_UNLOCK(scport);
+	VTCON_PORT_UNLOCK(port);
+
+	if (!add)
+		return;
+
+	if (cnadd(cp) != 0) {
+		device_printf(sc->vtcon_dev, "cannot add console %s\n",
+		    cp->cn_name);
+		VTCON_SCPORT_LOCK(scport);
+		scport->vcsp_flags &=
+		    ~(VTCON_SCPORT_FLAG_CONSOLE | VTCON_SCPORT_FLAG_CNADDED);
+		VTCON_SCPORT_UNLOCK(scport);
+	} else
+		device_printf(sc->vtcon_dev, "console %s\n", cp->cn_name);
+}
+
+static void
+vtcon_cn_port_gone(struct vtcon_softc_port *scport)
+{
+	char *buf;
+
+	VTCON_SCPORT_LOCK(scport);
+	scport->vcsp_flags &= ~VTCON_SCPORT_FLAG_CONSOLE;
+	buf = scport->vcsp_cn_rxbuf;
+	scport->vcsp_cn_rxbuf = NULL;
+	VTCON_SCPORT_UNLOCK(scport);
+
+	free(buf, M_DEVBUF);
+}
+
+static void
+vtcon_cn_deregister(struct vtcon_softc *sc)
+{
+	struct vtcon_softc_port *scport;
+	int i;
+
+	if (sc->vtcon_ports == NULL)
+		return;
+
+	for (i = 0; i < sc->vtcon_max_ports; i++) {
+		scport = &sc->vtcon_ports[i];
+		if ((scport->vcsp_flags & VTCON_SCPORT_FLAG_CNADDED) == 0)
+			continue;
+
+		cnremove(&scport->vcsp_consdev);
+		vtcon_cn_port_gone(scport);
+		VTCON_SCPORT_LOCK(scport);
+		scport->vcsp_flags &= ~VTCON_SCPORT_FLAG_CNADDED;
+		VTCON_SCPORT_UNLOCK(scport);
+	}
+}
+
+static bool
+vtcon_cn_lock(struct vtcon_softc_port *scport)
+{
+	struct mtx *m;
+
+	m = &scport->vcsp_mtx;
+
+	if (SCHEDULER_STOPPED())
+		return (mtx_owner(m) == NULL);
+	if (mtx_owned(m))
+		return (false);
+	if (kdb_active)
+		return (mtx_trylock_spin(m) != 0);
+	mtx_lock_spin(m);
+
+	return (true);
+}
+
+static void
+vtcon_cn_unlock(struct vtcon_softc_port *scport)
+{
+	if (!SCHEDULER_STOPPED())
+		mtx_unlock_spin(&scport->vcsp_mtx);
+}
+
+static void
+vtcon_cn_rx_release(struct vtcon_softc_port *scport)
+{
+	struct virtqueue *vq;
+	int error __diagused;
+
+	if (scport->vcsp_cn_rxbuf == NULL)
+		return;
+
+	vq = scport->vcsp_invq;
+	error = vtcon_port_enqueue_buf(vq, scport->vcsp_cn_rxbuf,
+	    VTCON_BULK_BUFSZ);
+	KASSERT(error == 0,
+	    ("%s: cannot requeue input buffer %d", __func__, error));
+	virtqueue_notify(vq);
+	scport->vcsp_cn_rxbuf = NULL;
+}
+
+static void
+vtcon_cn_emerg_putc(struct vtcon_softc *sc, int c)
+{
+	virtio_write_dev_config_4(sc->vtcon_dev,
+	    offsetof(struct virtio_console_config, emerg_wr), (uint8_t)c);
+}
+
+static void
+vtcon_cnprobe(struct consdev *cp)
+{
+}
+
+static void
+vtcon_cninit(struct consdev *cp)
+{
+}
+
+static void
+vtcon_cnterm(struct consdev *cp)
+{
+}
+
+static int
+vtcon_cngetc(struct consdev *cp)
+{
+	struct vtcon_softc_port *scport;
+	struct virtqueue *vq;
+	char *buf;
+	uint32_t len;
+	int c, error __diagused;
+
+	scport = cp->cn_arg;
+	vq = scport->vcsp_invq;
+	c = -1;
+
+	if (!vtcon_cn_lock(scport))
+		return (c);
+
+	if ((scport->vcsp_flags & (VTCON_SCPORT_FLAG_CONSOLE |
+	    VTCON_SCPORT_FLAG_TXSTOP)) != VTCON_SCPORT_FLAG_CONSOLE)
+		goto out;
+
+	while (scport->vcsp_cn_rxbuf == NULL) {
+		buf = virtqueue_dequeue(vq, &len);
+		if (buf == NULL)
+			goto out;
+		len = min(len, VTCON_BULK_BUFSZ);
+		if (len == 0) {
+			error = vtcon_port_enqueue_buf(vq, buf,
+			    VTCON_BULK_BUFSZ);
+			KASSERT(error == 0, ("%s: cannot requeue input "
+			    "buffer %d", __func__, error));
+			virtqueue_notify(vq);
+			continue;
+		}
+		scport->vcsp_cn_rxbuf = buf;
+		scport->vcsp_cn_rxlen = len;
+		scport->vcsp_cn_rxpos = 0;
+	}
+
+	c = (u_char)scport->vcsp_cn_rxbuf[scport->vcsp_cn_rxpos++];
+	if (scport->vcsp_cn_rxpos == scport->vcsp_cn_rxlen)
+		vtcon_cn_rx_release(scport);
+out:
+	vtcon_cn_unlock(scport);
+
+	return (c);
+}
+
+static void
+vtcon_cnputc(struct consdev *cp, int c)
+{
+	struct vtcon_softc_port *scport;
+	struct vtcon_softc *sc;
+	u_int timeout, us;
+	char ch;
+	int error;
+
+	scport = cp->cn_arg;
+	sc = scport->vcsp_sc;
+	ch = c;
+	error = ENXIO;
+
+	if (vtcon_cn_lock(scport)) {
+		if ((scport->vcsp_flags & (VTCON_SCPORT_FLAG_CONSOLE |
+		    VTCON_SCPORT_FLAG_TXSTOP)) == VTCON_SCPORT_FLAG_CONSOLE) {
+			timeout = (scport->vcsp_flags &
+			    VTCON_SCPORT_FLAG_TXWEDGED) != 0 ? 0 :
+			    VTCON_TX_TIMEOUT;
+			for (us = 0;; us++) {
+				error = vtcon_scport_tx(scport, &ch, 1);
+				if (error != EBUSY || us >= timeout)
+					break;
+				DELAY(1);
+			}
+			if (error == EBUSY)
+				scport->vcsp_flags |=
+				    VTCON_SCPORT_FLAG_TXWEDGED;
+			else
+				scport->vcsp_flags &=
+				    ~VTCON_SCPORT_FLAG_TXWEDGED;
+		}
+		vtcon_cn_unlock(scport);
+	}
+
+	if (error != 0 && (sc->vtcon_flags & VTCON_FLAG_EMERG_WRITE) != 0)
+		vtcon_cn_emerg_putc(sc, ch);
+}
+
+static void
+vtcon_cngrab(struct consdev *cp)
+{
+	struct vtcon_softc_port *scport;
+
+	scport = cp->cn_arg;
+
+	if (!vtcon_cn_lock(scport))
+		return;
+	if (scport->vcsp_cn_grab++ == 0 &&
+	    (scport->vcsp_flags & VTCON_SCPORT_FLAG_CONSOLE) != 0)
+		virtqueue_disable_intr(scport->vcsp_invq);
+	vtcon_cn_unlock(scport);
+}
+
+static void
+vtcon_cnungrab(struct consdev *cp)
+{
+	struct vtcon_softc_port *scport;
+
+	scport = cp->cn_arg;
+
+	if (!vtcon_cn_lock(scport))
+		return;
+	if (scport->vcsp_cn_grab > 0 && --scport->vcsp_cn_grab == 0 &&
+	    (scport->vcsp_flags & (VTCON_SCPORT_FLAG_CONSOLE |
+	    VTCON_SCPORT_FLAG_TXSTOP)) == VTCON_SCPORT_FLAG_CONSOLE) {
+		vtcon_cn_rx_release(scport);
+		(void)virtqueue_enable_intr(scport->vcsp_invq);
+	}
+	vtcon_cn_unlock(scport);
 }
 
 static int
@@ -678,7 +1180,8 @@ vtcon_ctrl_event_populate(struct vtcon_softc *sc)
 	}
 
 	if (nbufs > 0) {
-		virtqueue_notify(vq);
+		if (sc->vtcon_flags & VTCON_FLAG_READY)
+			virtqueue_notify(vq);
 		error = 0;
 	}
 
@@ -794,6 +1297,8 @@ vtcon_ctrl_port_console_event(struct vtcon_softc *sc, int id)
 	port->vtcport_flags |= VTCON_PORT_FLAG_CONSOLE;
 	vtcon_port_submit_event(port, VIRTIO_CONSOLE_PORT_OPEN, 1);
 	VTCON_PORT_UNLOCK(port);
+
+	vtcon_cn_register(sc, id);
 }
 
 static void
@@ -1023,6 +1528,10 @@ vtcon_ctrl_poll(struct vtcon_softc *sc,
 	 * ordering.
 	 */
 	VTCON_CTRL_TX_LOCK(sc);
+	if (sc->vtcon_ctrl_txstop) {
+		VTCON_CTRL_TX_UNLOCK(sc);
+		return;
+	}
 	KASSERT(virtqueue_empty(vq),
 	    ("%s: virtqueue is not empty", __func__));
 	error = virtqueue_enqueue(vq, control, &sg, sg.sg_nseg, 0);
@@ -1050,14 +1559,11 @@ vtcon_ctrl_send_control(struct vtcon_softc *sc, uint32_t portid,
 }
 
 static int
-vtcon_port_enqueue_buf(struct vtcon_port *port, void *buf, size_t len)
+vtcon_port_enqueue_buf(struct virtqueue *vq, void *buf, size_t len)
 {
 	struct sglist_seg segs[2];
 	struct sglist sg;
-	struct virtqueue *vq;
 	int error;
-
-	vq = port->vtcport_invq;
 
 	sglist_init(&sg, 2, segs);
 	error = sglist_append(&sg, buf, len);
@@ -1079,7 +1585,8 @@ vtcon_port_create_buf(struct vtcon_port *port)
 	if (buf == NULL)
 		return (ENOMEM);
 
-	error = vtcon_port_enqueue_buf(port, buf, VTCON_BULK_BUFSZ);
+	error = vtcon_port_enqueue_buf(port->vtcport_invq, buf,
+	    VTCON_BULK_BUFSZ);
 	if (error)
 		free(buf, M_DEVBUF);
 
@@ -1091,7 +1598,8 @@ vtcon_port_requeue_buf(struct vtcon_port *port, void *buf)
 {
 	int error __diagused;
 
-	error = vtcon_port_enqueue_buf(port, buf, VTCON_BULK_BUFSZ);
+	error = vtcon_port_enqueue_buf(port->vtcport_invq, buf,
+	    VTCON_BULK_BUFSZ);
 	KASSERT(error == 0,
 	    ("%s: cannot requeue input buffer %d", __func__, error));
 }
@@ -1112,7 +1620,8 @@ vtcon_port_populate(struct vtcon_port *port)
 	}
 
 	if (nbufs > 0) {
-		virtqueue_notify(vq);
+		if (port->vtcport_sc->vtcon_flags & VTCON_FLAG_READY)
+			virtqueue_notify(vq);
 		error = 0;
 	}
 
@@ -1147,13 +1656,15 @@ vtcon_port_init_vqs(struct vtcon_port *port)
 	 * Free any data left over from when this virtqueue was in use by a
 	 * prior port. We have not yet notified the host that the port is
 	 * ready, so assume nothing in the virtqueue can be for us.
+	 *
+	 * Also, a buffer the prior port handed to the host may still be the
+	 * host's, and the transmit state belongs to the softc port, so it
+	 * carries over to this one and the transmit virtqueue is left alone.
 	 */
 	vtcon_port_drain(port);
 
 	KASSERT(virtqueue_empty(port->vtcport_invq),
 	    ("%s: in virtqueue is not empty", __func__));
-	KASSERT(virtqueue_empty(port->vtcport_outvq),
-	    ("%s: out virtqueue is not empty", __func__));
 
 	error = vtcon_port_populate(port);
 	if (error)
@@ -1269,6 +1780,7 @@ vtcon_port_teardown(struct vtcon_port *port)
 	tp = port->vtcport_tty;
 
 	port->vtcport_flags |= VTCON_PORT_FLAG_GONE;
+	vtcon_cn_port_gone(port->vtcport_scport);
 
 	if (tp != NULL) {
 		atomic_add_int(&vtcon_pending_free, 1);
@@ -1346,19 +1858,29 @@ vtcon_port_disable_intr(struct vtcon_port *port)
 static void
 vtcon_port_in(struct vtcon_port *port)
 {
+	struct vtcon_softc_port *scport;
 	struct virtqueue *vq;
 	struct tty *tp;
 	char *buf;
 	uint32_t len;
-	int i, deq;
+	int i, deq, pending;
 
+	scport = port->vtcport_scport;
 	tp = port->vtcport_tty;
 	vq = port->vtcport_invq;
 
 again:
 	deq = 0;
 
-	while ((buf = virtqueue_dequeue(vq, &len)) != NULL) {
+	for (;;) {
+		VTCON_SCPORT_LOCK(scport);
+		buf = NULL;
+		if (scport->vcsp_cn_grab == 0)
+			buf = virtqueue_dequeue(vq, &len);
+		VTCON_SCPORT_UNLOCK(scport);
+		if (buf == NULL)
+			break;
+
 		len = min(len, VTCON_BULK_BUFSZ);
 		for (i = 0; i < len; i++) {
 #if defined(KDB)
@@ -1368,15 +1890,23 @@ again:
 #endif
 			ttydisc_rint(tp, buf[i], 0);
 		}
+
+		VTCON_SCPORT_LOCK(scport);
 		vtcon_port_requeue_buf(port, buf);
+		VTCON_SCPORT_UNLOCK(scport);
 		deq++;
 	}
 	ttydisc_rint_done(tp);
 
+	VTCON_SCPORT_LOCK(scport);
 	if (deq > 0)
 		virtqueue_notify(vq);
+	pending = 0;
+	if (scport->vcsp_cn_grab == 0)
+		pending = virtqueue_enable_intr(vq);
+	VTCON_SCPORT_UNLOCK(scport);
 
-	if (virtqueue_enable_intr(vq) != 0)
+	if (pending != 0)
 		goto again;
 }
 
@@ -1406,24 +1936,23 @@ vtcon_port_intr(void *scportx)
 static void
 vtcon_port_out(struct vtcon_port *port, void *buf, int bufsize)
 {
-	struct sglist_seg segs[2];
-	struct sglist sg;
-	struct virtqueue *vq;
+	struct vtcon_softc_port *scport;
 	int error;
 
-	vq = port->vtcport_outvq;
-	KASSERT(virtqueue_empty(vq),
-	    ("%s: port %p out virtqueue not empty", __func__, port));
+	scport = port->vtcport_scport;
 
-	sglist_init(&sg, 2, segs);
-	error = sglist_append(&sg, buf, bufsize);
-	KASSERT(error == 0, ("%s: error %d adding buffer to sglist",
-	    __func__, error));
-
-	error = virtqueue_enqueue(vq, buf, &sg, sg.sg_nseg, 0);
-	if (error == 0) {
-		virtqueue_notify(vq);
-		virtqueue_poll(vq, NULL);
+	/*
+	 * Wait for the host to return a transmit buffer with the spin mutex
+	 * dropped. A host that never returns one stalls the writer, but only
+	 * until the device is stopped.
+	 */
+	for (;;) {
+		VTCON_SCPORT_LOCK(scport);
+		error = vtcon_scport_tx(scport, buf, bufsize);
+		VTCON_SCPORT_UNLOCK(scport);
+		if (error != EBUSY)
+			break;
+		DELAY(1);
 	}
 }
 

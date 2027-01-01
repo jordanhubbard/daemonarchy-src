@@ -67,12 +67,9 @@ uint32_t	nfscl_attrcache_load_done_id;
 #endif /* !KDTRACE_HOOKS */
 
 extern u_int32_t newnfs_true, newnfs_false, newnfs_xdrneg1;
-extern struct vop_vector newnfs_vnodeops;
 extern struct vop_vector newnfs_fifoops;
 extern uma_zone_t newnfsnode_zone;
 extern uma_zone_t ncl_pbuf_zone;
-extern short nfsv4_cbport;
-extern int nfscl_enablecallb;
 extern int nfs_numnfscbd;
 extern int nfscl_inited;
 struct mtx ncl_iod_mutex;
@@ -226,6 +223,7 @@ nfscl_nget(struct mount *mntp, struct vnode *dvp, struct nfsfh *nfhp,
 		return (error);
 	}
 	vp = nvp;
+	vp->v_bufobj.bo_ops = &buf_ops_nfs;
 	KASSERT(vp->v_bufobj.bo_bsize != 0, ("nfscl_nget: bo_bsize == 0"));
 	vp->v_data = np;
 	np->n_vnode = vp;
@@ -1119,7 +1117,8 @@ nfscl_checksattr(struct vattr *vap, struct nfsvattr *nvap)
 }
 
 /*
- * Map nfsv4 errors to errno.h errors.
+ * Map NFS errors to errno.h errors.  Any other value outside of the
+ * errno.h range is mapped to EIO.
  * The uid and gid arguments are only used for NFSERR_BADOWNER and that
  * error should only be returned for the Open, Create and Setattr Ops.
  * As such, most calls can just pass in 0 for those arguments.
@@ -1129,7 +1128,7 @@ nfscl_maperr(struct thread *td, int error, uid_t uid, gid_t gid)
 {
 	struct proc *p;
 
-	if (error < 10000 || error >= NFSERR_STALEWRITEVERF)
+	if (error >= 0 && error <= ELAST)
 		return (error);
 	if (td != NULL)
 		p = td->td_proc;
@@ -1165,7 +1164,7 @@ nfscl_maperr(struct thread *td, int error, uid_t uid, gid_t gid)
 	case NFSERR_RECLAIMBAD:
 	case NFSERR_BADXDR:
 	case NFSERR_OPILLEGAL:
-		printf("nfsv4 client/server protocol prob err=%d\n",
+		printf("nfs client/server protocol prob err=%d\n",
 		    error);
 		return (EIO);
 	case NFSERR_NOFILEHANDLE:
@@ -1177,7 +1176,7 @@ nfscl_maperr(struct thread *td, int error, uid_t uid, gid_t gid)
 		    " Kerberos TGT\n");
 		return (EIO);
 	default:
-		tprintf(p, LOG_INFO, "nfsv4 err=%d\n", error);
+		tprintf(p, LOG_INFO, "nfs err=%d\n", error);
 		return (EIO);
 	};
 }
@@ -1243,12 +1242,9 @@ nfscl_procdoesntexist(u_int8_t *own)
 static int
 nfssvc_nfscl(struct thread *td, struct nfssvc_args *uap)
 {
-	struct file *fp;
-	struct nfscbd_args nfscbdarg;
 	struct nfsd_nfscbd_args nfscbdarg2;
 	struct nameidata nd;
 	struct nfscl_dumpmntopts dumpmntopts;
-	cap_rights_t rights;
 	char *buf;
 	int error;
 	struct mount *mp;
@@ -1256,29 +1252,7 @@ nfssvc_nfscl(struct thread *td, struct nfssvc_args *uap)
 
 	CURVNET_SET(TD_TO_VNET(td));
 	if (uap->flag & NFSSVC_CBADDSOCK) {
-		error = copyin(uap->argp, (caddr_t)&nfscbdarg, sizeof(nfscbdarg));
-		if (error)
-			goto out;
-		/*
-		 * Since we don't know what rights might be required,
-		 * pretend that we need them all. It is better to be too
-		 * careful than too reckless.
-		 */
-		error = fget(td, nfscbdarg.sock,
-		    cap_rights_init_one(&rights, CAP_SOCK_CLIENT), &fp);
-		if (error)
-			goto out;
-		if (fp->f_type != DTYPE_SOCKET) {
-			fdrop(fp, td);
-			error = EPERM;
-			goto out;
-		}
-		error = nfscbd_addsock(fp);
-		fdrop(fp, td);
-		if (!error && nfscl_enablecallb == 0) {
-			nfsv4_cbport = nfscbdarg.port;
-			nfscl_enablecallb = 1;
-		}
+		error = 0;
 	} else if (uap->flag & NFSSVC_NFSCBD) {
 		if (uap->argp == NULL) {
 			error = EINVAL;

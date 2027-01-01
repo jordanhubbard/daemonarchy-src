@@ -96,7 +96,7 @@ vm_ctl_open(void)
 {
 	if (modfind("vmm") < 0)
 		(void)kldload("vmm");
-	return (open("/dev/vmmctl", O_RDWR, 0));
+	return (open("/dev/vmmctl", O_RDWR | O_CLOEXEC, 0));
 }
 
 static int
@@ -570,6 +570,14 @@ vm_setup_memory_domains(struct vmctx *ctx, enum vm_mmap_style vms,
 			if (error)
 				return (error);
 		}
+
+		/*
+		 * If the domains so far end exactly at VM_LOWMEM_LIMIT, the
+		 * split below would map a zero-length range below the limit,
+		 * which fails.  Start this domain at VM_HIGHMEM_BASE instead.
+		 */
+		if (gpa == VM_LOWMEM_LIMIT)
+			gpa = VM_HIGHMEM_BASE;
 
 		/*
 		 * If a domain is split by VM_LOWMEM_LIMIT then break

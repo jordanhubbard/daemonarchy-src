@@ -240,7 +240,6 @@ device		kue		# Kawasaki LSI USB Ethernet
 
 # Wireless NIC cards
 device		wlan		# 802.11 support
-options 	IEEE80211_SUPPORT_MESH	# enable 802.11s draft support
 options 	IEEE80211_DEBUG	# enable debug msgs
 device		wlan_wep	# 802.11 WEP support
 device		wlan_tkip	# 802.11 TKIP support
@@ -255,7 +254,6 @@ device		ath_rate_sample	# SampleRate tx rate control for ath
 # FireWire support
 device		firewire	# FireWire bus code
 device		sbp		# SCSI over FireWire (Requires scbus and da)
-device		fwe		# Ethernet over FireWire (non-standard!)
 
 # Misc
 device		iicbus		# I2C bus code

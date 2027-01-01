@@ -3248,7 +3248,7 @@ zfs_rename_check(znode_t *szp, znode_t *sdzp, znode_t *tdzp)
 static int
 zfs_do_rename_impl(vnode_t *sdvp, vnode_t **svpp, struct componentname *scnp,
     vnode_t *tdvp, vnode_t **tvpp, struct componentname *tcnp,
-    cred_t *cr, u_int at_flags);
+    cred_t *cr, uint_t at_flags);
 
 /*
  * Move an entry from the provided source directory to the target
@@ -3271,7 +3271,7 @@ zfs_do_rename_impl(vnode_t *sdvp, vnode_t **svpp, struct componentname *scnp,
 static int
 zfs_do_rename(vnode_t *sdvp, vnode_t **svpp, struct componentname *scnp,
     vnode_t *tdvp, vnode_t **tvpp, struct componentname *tcnp,
-    cred_t *cr, u_int at_flags)
+    cred_t *cr, uint_t at_flags)
 {
 	int	error;
 
@@ -3316,7 +3316,7 @@ out:
 static int
 zfs_do_rename_impl(vnode_t *sdvp, vnode_t **svpp, struct componentname *scnp,
     vnode_t *tdvp, vnode_t **tvpp, struct componentname *tcnp,
-    cred_t *cr, u_int at_flags)
+    cred_t *cr, uint_t at_flags)
 {
 	dmu_tx_t	*tx;
 	zfsvfs_t	*zfsvfs;
@@ -3433,10 +3433,12 @@ zfs_do_rename_impl(vnode_t *sdvp, vnode_t **svpp, struct componentname *scnp,
 	 * Does target exist?
 	 */
 	if (tzp) {
+#ifdef AT_RENAME_NOREPLACE
 		if ((at_flags & AT_RENAME_NOREPLACE) != 0) {
 			error = SET_ERROR(EEXIST);
 			goto out;
 		}
+#endif
 
 		/*
 		 * Source and target must be the same type.
@@ -3546,7 +3548,7 @@ out:
 
 int
 zfs_rename(znode_t *sdzp, const char *sname, znode_t *tdzp, const char *tname,
-    cred_t *cr, int flags, uint64_t rflags, u_int at_flags, vattr_t *wo_vap)
+    cred_t *cr, int flags, uint64_t rflags, uint_t at_flags, vattr_t *wo_vap)
 {
 	struct componentname scn, tcn;
 	vnode_t *sdvp, *tdvp;
@@ -4758,14 +4760,14 @@ zfs_freebsd_fplookup_vexec(struct vop_fplookup_vexec_args *v)
 	vp = v->a_vp;
 	zp = VTOZ_SMR(vp);
 	if (__predict_false(zp == NULL))
-		return (EAGAIN);
+		return (EFAILEDINSMR);
 	pflags = atomic_load_64(&zp->z_pflags);
 	if (pflags & ZFS_AV_QUARANTINED)
-		return (EAGAIN);
+		return (EFAILEDINSMR);
 	if (pflags & ZFS_XATTR)
-		return (EAGAIN);
+		return (EFAILEDINSMR);
 	if ((pflags & ZFS_NO_EXECS_DENIED) == 0)
-		return (EAGAIN);
+		return (EFAILEDINSMR);
 	return (0);
 }
 
@@ -4779,12 +4781,12 @@ zfs_freebsd_fplookup_symlink(struct vop_fplookup_symlink_args *v)
 	vp = v->a_vp;
 	zp = VTOZ_SMR(vp);
 	if (__predict_false(zp == NULL)) {
-		return (EAGAIN);
+		return (EFAILEDINSMR);
 	}
 
 	target = atomic_load_consume_ptr(&zp->z_cached_symlink);
 	if (target == NULL) {
-		return (EAGAIN);
+		return (EFAILEDINSMR);
 	}
 	return (cache_symlink_resolve(v->a_fpl, target, strlen(target)));
 }
@@ -5525,12 +5527,19 @@ zfs_freebsd_rename(struct vop_rename_args *ap)
 	}
 #endif
 
+#ifdef AT_RENAME_NOREPLACE
 	if (error == 0 && (ap->a_flags & ~(AT_RENAME_NOREPLACE)) != 0)
 		error = EOPNOTSUPP;
+#endif
 
 	if (error == 0) {
+#ifdef AT_RENAME_NOREPLACE
 		error = zfs_do_rename(fdvp, &fvp, ap->a_fcnp, tdvp, &tvp,
 		    ap->a_tcnp, ap->a_fcnp->cn_cred, ap->a_flags);
+#else
+		error = zfs_do_rename(fdvp, &fvp, ap->a_fcnp, tdvp, &tvp,
+		    ap->a_tcnp, ap->a_fcnp->cn_cred, 0);
+#endif
 		vrele(fdvp);
 		vrele(fvp);
 		vrele(tdvp);
@@ -7017,7 +7026,7 @@ struct vop_vector zfs_vnodeops = {
 	.vop_inactive =		zfs_freebsd_inactive,
 	.vop_need_inactive =	zfs_freebsd_need_inactive,
 	.vop_reclaim =		zfs_freebsd_reclaim,
-	.vop_fplookup_vexec = zfs_freebsd_fplookup_vexec,
+	.vop_fplookup_vexec =	zfs_freebsd_fplookup_vexec,
 	.vop_fplookup_symlink = zfs_freebsd_fplookup_symlink,
 	.vop_access =		zfs_freebsd_access,
 	.vop_allocate =		VOP_EOPNOTSUPP,
@@ -7096,8 +7105,8 @@ VFS_VOP_VECTOR_REGISTER(zfs_fifoops);
  */
 struct vop_vector zfs_shareops = {
 	.vop_default =		&default_vnodeops,
-	.vop_fplookup_vexec =	VOP_EAGAIN,
-	.vop_fplookup_symlink =	VOP_EAGAIN,
+	.vop_fplookup_vexec =	VOP_EFAILEDINSMR,
+	.vop_fplookup_symlink =	VOP_EFAILEDINSMR,
 	.vop_access =		zfs_freebsd_access,
 	.vop_inactive =		zfs_freebsd_inactive,
 	.vop_reclaim =		zfs_freebsd_reclaim,

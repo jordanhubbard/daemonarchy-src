@@ -27,7 +27,7 @@
 .\" OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 .\" SUCH DAMAGE.
 .\"
-.Dd May 2, 2023
+.Dd November 24, 2026
 .Dt RTSOLD 8
 .Os
 .\"
@@ -253,8 +253,8 @@ must be the absolute path from root to the script file, be a regular
 file, and be created by the same owner who runs
 .Nm .
 .It Fl A Ar script-name
-Specifies a supplement script file to always be called for the router
-advertisement.
+Specifies a supplement script file to be called for the first router
+advertisement with a non-zero router lifetime received on an interface.
 .Nm
 will invoke
 .Ar script-name
@@ -294,6 +294,10 @@ is specified, the interface name in the script parameters will be
 .Pp
 Otherwise it will be
 .Ql ifname:slaac .
+.Pp
+When a Router Advertisement carries a Captive Portal option (option 37,
+RFC 8910), the advertised API URL is written to
+.Pa /var/run/captive-portal6. Ns Ar interface
 .El
 .Sh FILES
 .Bl -tag -width /var/run/rtsold.dump -compact
@@ -302,6 +306,11 @@ The PID of the currently running
 .Nm .
 .It Pa /var/run/rtsold.dump
 Internal state dump file.
+.It Pa /var/run/captive-portal6. Ns Ar interface
+The Captive Portal API URL received in a Router Advertisement,
+terminated by a newline.
+The file is removed when a subsequent Router Advertisement from the
+same router no longer carries the Captive Portal option.
 .El
 .\"
 .Sh EXIT STATUS

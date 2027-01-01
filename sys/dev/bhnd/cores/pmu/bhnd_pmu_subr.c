@@ -160,8 +160,10 @@ bhnd_pmu_ind_read(const struct bhnd_pmu_io *io, void *io_ctx, bus_size_t addr,
  * @param reg Indirect register to be written.
  * @param val Value to be written to @p reg.
  * @param mask Only the bits defined by @p mask will be updated from @p val.
+ *
+ * @retval EIO	@p reg could not be read; it is left unwritten.
  */
-void
+int
 bhnd_pmu_ind_write(const struct bhnd_pmu_io *io, void *io_ctx, bus_size_t addr,
     bus_size_t data, uint32_t reg, uint32_t val, uint32_t mask)
 {
@@ -171,12 +173,18 @@ bhnd_pmu_ind_write(const struct bhnd_pmu_io *io, void *io_ctx, bus_size_t addr,
 
 	if (mask != UINT32_MAX) {
 		rval = io->rd4(data, io_ctx);
-		rval &= ~mask | (val & mask);
+		if (rval == UINT32_MAX) {
+			if (io->rd4(BHND_PMU_CAP, io_ctx) == UINT32_MAX)
+				return (EIO);
+			rval = io->rd4(data, io_ctx);
+		}
+		rval = (rval & ~mask) | (val & mask);
 	} else {
 		rval = val;
 	}
 
 	io->wr4(data, rval, io_ctx);
+	return (0);
 }
 
 /* Setup switcher voltage */
@@ -1572,7 +1580,8 @@ bhnd_pmu0_pllinit0(struct bhnd_pmu_softc *sc, uint32_t xtal)
 
 	pll_mask = 
 	    BHND_PMU0_PLL0_PC1_WILD_INT_MASK |
-	    BHND_PMU0_PLL0_PC1_WILD_FRAC_MASK;
+	    BHND_PMU0_PLL0_PC1_WILD_FRAC_MASK |
+	    BHND_PMU0_PLL0_PC1_STOP_MOD;
 
 	BHND_PMU_PLL_WRITE(sc, BHND_PMU0_PLL0_PLLCTL1, pll_data, pll_mask);
 
@@ -3032,7 +3041,7 @@ bhnd_pmu_spuravoid_pllupdate(struct bhnd_pmu_softc *sc,
 		/* RMW only the int feedback divider */
 		tmp = BHND_PMU_SET_BITS(ndiv, BHND_PMU1_PLL0_PC2_NDIV_INT);
 		BHND_PMU_PLL_WRITE(sc, BHND_PMU1_PLL0_PLLCTL2 + phypll_offset,
-		    tmp, BHND_PMU1_PLL0_PC0_P1DIV_MASK);
+		    tmp, BHND_PMU1_PLL0_PC2_NDIV_INT_MASK);
 
 		pmuctrl = BHND_PMU_CTRL_PLL_PLLCTL_UPD;
 		break;

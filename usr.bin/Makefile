@@ -17,6 +17,7 @@ SUBDIR=	apply \
 	chat \
 	chpass \
 	cksum \
+	cmb \
 	cmp \
 	col \
 	colrm \
@@ -113,6 +114,7 @@ SUBDIR=	apply \
 	printenv \
 	printf \
 	proccontrol \
+	procfdcat \
 	procstat \
 	protect \
 	rctl \

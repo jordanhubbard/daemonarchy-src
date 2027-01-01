@@ -57,8 +57,6 @@
 #endif
 #include "clock_if.h"
 #ifdef DEV_ACPI
-#include <contrib/dev/acpica/include/acpi.h>
-#include <contrib/dev/acpica/include/accommon.h>
 #include <dev/acpica/acpivar.h>
 #include <machine/md_var.h>
 #endif
@@ -238,6 +236,21 @@ atrtc_restore(void)
 	rtcout_locked(RTC_STATUSB, RTCSB_24HR);
 	rtcout_locked(RTC_STATUSA, rtc_statusa);
 	rtcout_locked(RTC_STATUSB, rtc_statusb);
+	rtcin_locked(RTC_INTR);
+	mtx_unlock_spin(&atrtc_lock);
+}
+
+void
+atrtc_ack_alarm(void)
+{
+	mtx_assert(&atrtc_time_lock, MA_OWNED);
+	mtx_lock_spin(&atrtc_lock);
+	/*
+	 * Firmware, such as EFI runtime services, may have changed the CMOS
+	 * index, so invalidate the cached index.
+	 */
+	rtc_reg = -1;
+	/* Status register C (0x0C) is read-to-clear. */
 	rtcin_locked(RTC_INTR);
 	mtx_unlock_spin(&atrtc_lock);
 }

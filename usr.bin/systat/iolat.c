@@ -325,10 +325,23 @@ doublecmd(const char *cmd, double *v)
 	*v = tv;
 }
 
-int
-cmdiolat(const char *cmd __unused, const char *args __unused)
+/*
+ * Unlike prefix(), match only the command name so that
+ * "high=200" can be abbreviated to "hi=200".
+ */
+static int
+thresh_prefix(const char *cmd, const char *name)
 {
-	fprintf(stderr, "CMD IS '%s'\n\n", cmd);
+	size_t len;
+
+	len = strcspn(cmd, "=");
+	return (len > 0 && cmd[len] == '=' &&
+	    strncmp(cmd, name, len) == 0);
+}
+
+int
+cmdiolat(const char *cmd, const char *args __unused)
+{
 	if (prefix(cmd, "trim"))
 		flags ^= OP_TRIM_MASK;
 	else if (prefix(cmd, "read"))
@@ -337,9 +350,9 @@ cmdiolat(const char *cmd __unused, const char *args __unused)
 		flags ^= OP_WRITE_MASK;
 	else if (prefix(cmd, "color"))
 		docolor = !docolor;
-	else if (prefix("high", cmd))
+	else if (thresh_prefix(cmd, "high"))
 		doublecmd(cmd, &high_thresh);
-	else if (prefix("med", cmd))
+	else if (thresh_prefix(cmd, "med"))
 		doublecmd(cmd, &med_thresh);
 	else
 		return (0);

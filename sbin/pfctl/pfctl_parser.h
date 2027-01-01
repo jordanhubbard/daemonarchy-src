@@ -104,7 +104,7 @@ struct pfctl {
 	int tdirty;			/* kernel dirty */
 #define PFCTL_ANCHOR_STACK_DEPTH 64
 	struct pfctl_anchor *astack[PFCTL_ANCHOR_STACK_DEPTH];
-	struct pfioc_pooladdr paddr;
+	struct pfctlioc_pooladdr paddr;
 	struct pfioc_altq *paltq;
 	struct pfioc_queue *pqueue;
 	struct pfctl_trans *trans;
@@ -316,7 +316,6 @@ int	pfctl_append_eth_rule(struct pfctl *, struct pfctl_eth_rule *,
 int	pfctl_add_altq(struct pfctl *, struct pf_altq *);
 int	pfctl_add_pool(struct pfctl *, struct pfctl_pool *, int);
 void	pfctl_move_pool(struct pfctl_pool *, struct pfctl_pool *);
-void	pfctl_clear_pool(struct pfctl_pool *);
 
 int	pfctl_add_statelim(struct pfctl *, struct pfctl_statelim *);
 struct pfctl_statelim *

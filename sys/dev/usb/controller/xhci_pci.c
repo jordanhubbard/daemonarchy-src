@@ -313,6 +313,10 @@ xhci_pci_attach(device_t self)
 	sc->sc_io_size = rman_get_size(sc->sc_io_res);
 
 	switch (pci_get_devid(self)) {
+	case 0x34831106:	/* VIA VL805/806 */
+		/* AC64 is set, but addresses at or above 64 GiB fail. */
+		sc->sc_quirks |= XHCI_QUIRK_DMA_36B;
+		break;
 	case 0x10091b73:	/* Fresco Logic FL1009 USB3.0 xHCI Controller */
 	case 0x8241104c:	/* TUSB73x0 USB3.0 xHCI Controller */
 		sc->sc_no_deconfigure = 1;
@@ -428,6 +432,7 @@ xhci_pci_attach(device_t self)
 		break;
 	}
 
+	sc->sc_msi = 0;
 	if (sc->sc_irq_res != NULL && xhci_use_polling() == 0) {
 		err = bus_setup_intr(self, sc->sc_irq_res, INTR_TYPE_BIO | INTR_MPSAFE,
 		    NULL, (driver_intr_t *)xhci_interrupt, sc, &sc->sc_intr_hdl);
@@ -438,6 +443,9 @@ xhci_pci_attach(device_t self)
 			pci_release_msi(self);
 			device_printf(self, "Could not setup IRQ, err=%d\n", err);
 			sc->sc_intr_hdl = NULL;
+		} else if (rman_get_rid(sc->sc_irq_res) != 0) {
+			/* MSI or MSI-X */
+			sc->sc_msi = 1;
 		}
 	}
 	if (sc->sc_irq_res == NULL || sc->sc_intr_hdl == NULL) {

@@ -57,17 +57,19 @@ JID=0
 CPUSET="/bin/cpuset"
 SETAUDIT="/usr/sbin/setaudit"
 
-# Cache the services that we loaded with load_rc_config.
-_loaded_services=""
-
 # rc_service provides the path to the service script that we are executing.
+# svcname is its final component, the rc.d script filename, which can
+# differ from $name.
+#
 # This is not being set here in an execution context, necessarily, so it's
 # really just a reasonable guess, and it will get overwritten later if
 # we are executing from some other means than direct execution by service(8)
 # or manual invocation of the service script.  The prime example of this is
 # during system startup, all rc scripts will be invoked via /etc/rc, so
-# run_rc_script will overwrite rc_service with the file being sourced.
+# run_rc_script will overwrite rc_service with the file being sourced
+# and set svcname from that path.
 rc_service="$0"
+svcname="${rc_service##*/}"
 
 #
 #	functions
@@ -1076,6 +1078,9 @@ startmsg()
 #	rc_service	Path to the service being executed, in case the service
 #			needs to re-invoke itself.
 #
+#	svcname		Final component of rc_service (the rc.d script
+#			filename). This can differ from $name.
+#
 #	rc_pid		PID of command (if appropriate)
 #
 #	rc_fast		Not empty if "fast" was provided (q.v.)
@@ -1415,8 +1420,8 @@ run_rc_command()
 						fi
 						if [ ${_do_jailing} -eq 1 ]; then
 							$JAIL_CMD -c $_svcj_generic_params $_svcj_cmd_options \
-							    exec.start="${SERVICE} -E _rc_svcj=jailing ${rc_service##*/} ${_rc_prefix}start $rc_extra_args" \
-							    exec.stop="${SERVICE} -E _rc_svcj=jailing ${rc_service##*/} ${_rc_prefix}stop $rc_extra_args" \
+							    exec.start="${SERVICE} -E _rc_svcj=jailing $svcname ${_rc_prefix}start $rc_extra_args" \
+							    exec.stop="${SERVICE} -E _rc_svcj=jailing $svcname ${_rc_prefix}stop $rc_extra_args" \
 							    exec.consolelog="/var/log/svcj_${name}_console.log" \
 							    name=svcj-${name} && _return=0
 						fi
@@ -1426,7 +1431,7 @@ run_rc_command()
 					;;
 				stop)
 					if [ "${_rc_svcj}" != jailing ]; then
-						$SERVICE -E _rc_svcj=jailing -j svcj-${name} ${rc_service##*/} ${_rc_prefix}stop $rc_extra_args || _return=1
+						$SERVICE -E _rc_svcj=jailing -j svcj-${name} $svcname ${_rc_prefix}stop $rc_extra_args || _return=1
 						$JAIL_CMD -r svcj-${name} 2>/dev/null
 					else
 						_run_rc_doit "$_cmd $rc_extra_args" || _return=1
@@ -1436,7 +1441,7 @@ run_rc_command()
 					if [ "${_rc_svcj}" = jailing ]; then
 						_run_rc_doit "$_cmd $rc_extra_args" || _return=1
 					elif /usr/sbin/jls -j svcj-${name} jid >/dev/null 2>&1; then
-						$SERVICE -E _rc_svcj=jailing -j svcj-${name} ${rc_service##*/} ${_rc_prefix}restart $rc_extra_args || _return=1
+						$SERVICE -E _rc_svcj=jailing -j svcj-${name} $svcname ${_rc_prefix}restart $rc_extra_args || _return=1
 					else
 						# nothing to restart, so start it
 						( run_rc_command ${_rc_prefix}start $rc_extra_args ) || _return=1
@@ -1444,7 +1449,7 @@ run_rc_command()
 					;;
 				status)
 					if [ "${_rc_svcj}" != jailing ]; then
-						$SERVICE -E _rc_svcj=jailing -j svcj-${name} ${rc_service##*/} ${_rc_prefix}status $rc_extra_args || _return=1
+						$SERVICE -E _rc_svcj=jailing -j svcj-${name} $svcname ${_rc_prefix}status $rc_extra_args || _return=1
 					else
 						_run_rc_doit "$_cmd $rc_extra_args" || _return=1
 					fi
@@ -1453,7 +1458,7 @@ run_rc_command()
 					eval _rc_svcj_extra_cmd=\$${name}_${rc_arg}_svcj_enable
 					: ${_rc_svcj_extra_cmd:=NO}
 					if checkyesno _rc_svcj_extra_cmd && [ "${_rc_svcj}" != jailing ]; then
-						$SERVICE -v -E _rc_svcj=jailing -j svcj-${name} ${rc_service##*/} ${_rc_prefix}${rc_arg} $rc_extra_args || _return=1
+						$SERVICE -v -E _rc_svcj=jailing -j svcj-${name} $svcname ${_rc_prefix}${rc_arg} $rc_extra_args || _return=1
 					else
 						_run_rc_doit "$_cmd $rc_extra_args" || _return=1
 					fi
@@ -1479,17 +1484,31 @@ run_rc_command()
 			;;
 
 		enable)
-			_out=$(write_rcvar "$rcvar" "YES") &&
-				echo "$name enabled in $_out"
+			_out=$(/usr/sbin/sysrc -vs "$svcname" "$rcvar=YES") &&
+				echo "$name enabled in ${_out%%:*}"
 			;;
 
 		disable)
-			_out=$(write_rcvar "$rcvar" "NO") &&
-				echo "$name disabled in $_out"
+			_out=$(/usr/sbin/sysrc -vs "$svcname" "$rcvar=NO") &&
+				echo "$name disabled in ${_out%%:*}"
 			;;
 
 		delete)
-			delete_rcvar "$rcvar"
+			_files=
+			for _file in $(/usr/sbin/sysrc -lEs "$svcname"); do
+				_out=$(/usr/sbin/sysrc -nFif $_file "$rcvar")
+				[ "$_out" = "$_file" ] && _files="$_files $_file"
+			done
+			[ -n "$_files" ] || return 0
+			/usr/sbin/sysrc -xs "$svcname" "$rcvar" &&
+				echo "$rcvar deleted in ${_files# }"
+				# delete file in rc.conf.d if desired and empty.
+			checkyesno service_delete_empty || _files=
+			for _file in $_files; do
+				[ "$_file" = "${_file#*/rc.conf.d/}" ] && continue
+				[ $(/usr/bin/stat -f%z $_file) -gt 0 ] && continue
+				/bin/rm "$_file" && echo "Empty file $_file removed"
+			done
 			;;
 
 		status)
@@ -1533,8 +1552,8 @@ run_rc_command()
 						fi
 					fi
 					$JAIL_CMD -c $_svcj_generic_params $_svcj_cmd_options\
-					    exec.start="${SERVICE} -E _rc_svcj=jailing ${rc_service##*/} ${_rc_prefix}start $rc_extra_args" \
-					    exec.stop="${SERVICE} -E _rc_svcj=jailing ${rc_service##*/} ${_rc_prefix}stop $rc_extra_args" \
+					    exec.start="${SERVICE} -E _rc_svcj=jailing $svcname ${_rc_prefix}start $rc_extra_args" \
+					    exec.stop="${SERVICE} -E _rc_svcj=jailing $svcname ${_rc_prefix}stop $rc_extra_args" \
 					    exec.consolelog="/var/log/svcj_${name}_console.log" \
 					    name=svcj-${name} || return 1
 				fi
@@ -1900,6 +1919,7 @@ run_rc_script()
 	is_verified $_file || return
 
 	rc_service="$_file"
+	svcname="${rc_service##*/}"
 	case "$_file" in
 	/etc/rc.d/*.sh)			# no longer allowed in the base
 		warn "Ignoring old-style startup script $_file"
@@ -2039,7 +2059,6 @@ load_rc_config()
 	# If a service name was specified, attempt to load
 	# service-specific configuration
 	if [ -n "$_name" ] ; then
-		_loaded_services="${_loaded_services} ${_name}"
 		for _d in /etc ${local_startup}; do
 			_d=${_d%/rc.d}
 			if [ -f ${_d}/rc.conf.d/"$_name" ]; then
@@ -2484,9 +2503,11 @@ load_kld()
 		_loaded=true
 	fi
 	if ! $_loaded; then
-		if ! kldload "$1"; then
+		if ! kldload -n "$1"; then
 			warn "Unable to load kernel module $1"
 			return 1
+		elif ! kldstat -q -n "$1"; then
+			debug "load_kld: $1 kernel module already loaded."
 		else
 			info "$1 kernel module loaded."
 			if [ -f "/etc/sysctl.kld.d/$1.conf" ]; then
@@ -2792,83 +2813,6 @@ _echoonce()
 	1)	[ -n "$_var" ] && echo "$_msg" ;;
 	*)	[ -z "$_var" ] && echo -n "$_msg" && eval "$1=finished" ;;
 	esac
-}
-
-# _find_rcvar var
-#	Find the rc.conf file (other than /etc/defaults/rc.conf) that sets $var.
-_find_rcvar()
-{
-	local _var _dir _files
-
-	[ -n "$1" ] || return 1
-	_var="$1"; shift
-
-	_files="/etc/rc.conf"
-	for _dir in /etc ${local_startup}; do
-		for _name in $_loaded_services; do
-			_files="${_dir%/rc.d}/rc.conf.d/${_name} ${_files}"
-		done
-	done
-
-	/usr/bin/grep 2>/dev/null -rl "^${_var}=" $_files | /usr/bin/head -1
-}
-
-# write_rcvar var value
-#	Add or replace the rc var $var with the value $value.
-#	Look for a current setting of $var in /etc/rc.conf or /etc/rc.conf.d/$name,
-#	and if found, modify it there; otherwise, append to /etc/rc.conf.
-write_rcvar()
-{
-	local _var _value _file _dir
-
-	[ -n "$1" ] || return 1
-	_var="$1"; shift
-	[ -n "$1" ] || return 1
-	_value="$1"; shift
-
-	_file="$(_find_rcvar "$_var")"
-	if [ -n "$_file" ]; then
-		local _=$'\01'
-		/usr/bin/sed -i '' "s${_}^${_var}=.*${_}${_var}=\"$_value\"${_}" "$_file"
-		echo $_file
-		return
-	fi
-
-	for _dir in /etc ${local_startup}; do
-		_file="${_dir%/rc.d}/rc.conf.d/${name}"
-		if [ -f "$_file" ]; then
-			echo "${_var}=\"${_value}\"" >>"$_file"
-			echo "$_file"
-			return
-		fi
-	done
-
-	echo "${_var}=\"${_value}\"" >>/etc/rc.conf
-	echo "/etc/rc.conf"
-}
-
-# delete_rcvar var
-#	Remove the rc var $var.
-#	Look for a current setting of $var in /etc/rc.conf or /etc/rc.conf.d/$name,
-#	and if found, remove it.  If service_delete_empty is enabled, and the
-#	resulting file is empty, also delete the file.
-delete_rcvar()
-{
-	local _var _files
-
-	[ -n "$1" ] || return 1
-	_var="$1"; shift
-
-	_file="$(_find_rcvar "$_var")"
-	if [ -n "$_file" ]; then
-		/usr/bin/sed -i '' "/^${_var}=/d" "$_file"
-		echo "$_var deleted in $_file"
-
-		if checkyesno service_delete_empty && [ ! -s "$_file" ]; then
-			/bin/rm -f "$_file"
-			echo "Empty file $_file removed"
-		fi
-	fi
 }
 
 # If the loader env variable rc.debug is set, turn on debugging. rc.conf will

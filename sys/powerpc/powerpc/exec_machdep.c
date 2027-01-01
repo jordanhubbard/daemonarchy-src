@@ -179,8 +179,8 @@ sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)
 	 */
 	ksi->ksi_info.si_signo = ksi->ksi_signo;
 	ksi->ksi_info.si_addr =
-	    (void *)((tf->exc == EXC_DSI || tf->exc == EXC_DSE) ? 
-	    tf->dar : tf->srr0);
+	    (void *)((tf->exc == EXC_DSI || tf->exc == EXC_DSE ||
+	    tf->exc == EXC_ALI) ? tf->dar : tf->srr0);
 
 	#ifdef COMPAT_FREEBSD32
 	if (SV_PROC_FLAG(p, SV_ILP32)) {
@@ -266,6 +266,15 @@ sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *mask)
 	 */
 	if (td->td_pcb->pcb_flags & PCB_FPU)
 		tf->srr1 = tf->srr1 & ~(PSL_FE0 | PSL_FE1);
+
+#ifdef AIM
+	/*
+	 * The debugger asked to step the interrupted instruction stream, not
+	 * the handler: run the handler at full speed.  The context saved
+	 * above still has MSR[SE], so sigreturn(2) resumes stepping.
+	 */
+	tf->srr1 &= ~PSL_SE;
+#endif
 
 	/*
 	 * Set up the registers to return to sigcode.
@@ -406,6 +415,7 @@ grab_mcontext(struct thread *td, mcontext_t *mcp, int flags)
 	if (flags & GET_MC_CLEAR_RET) {
 		mcp->mc_gpr[3] = 0;
 		mcp->mc_gpr[4] = 0;
+		mcp->mc_cr &= ~0x10000000;	/* Unset summary overflow */
 	}
 
 	/*
@@ -617,6 +627,24 @@ cleanup_power_extras(struct thread *td)
 }
 
 /*
+ * Forget the facility state a thread inherited with a copy of another
+ * thread's PCB.  cpu_switch() reloads FSCR and DSCR from the PCB whenever
+ * the old or the new thread has changed them and relies on the fields of
+ * a thread that has not being zero.
+ */
+static void
+reset_power_extras(struct pcb *pcb)
+{
+
+	pcb->pcb_flags = 0;
+	pcb->pcb_dscr = 0;
+	pcb->pcb_fscr = 0;
+	pcb->pcb_tar = 0;
+	memset(&pcb->pcb_ebb, 0, sizeof(pcb->pcb_ebb));
+	memset(&pcb->pcb_lm, 0, sizeof(pcb->pcb_lm));
+}
+
+/*
  * Ensure the PCB has been updated in preparation for copying a thread.
  *
  * This is needed because normally this only happens during switching tasks,
@@ -675,7 +703,7 @@ cpu_update_pcb(struct thread *td)
 /*
  * Set set up registers on exec.
  */
-void
+int
 exec_setregs(struct thread *td, struct image_params *imgp, uintptr_t stack)
 {
 	struct trapframe	*tf;
@@ -717,11 +745,12 @@ exec_setregs(struct thread *td, struct image_params *imgp, uintptr_t stack)
 	#endif
 	tf->srr1 = psl_userset | PSL_FE_DFLT;
 	cleanup_power_extras(td);
-	td->td_pcb->pcb_flags = 0;
+	reset_power_extras(td->td_pcb);
+	return (0);
 }
 
 #ifdef COMPAT_FREEBSD32
-void
+int
 ppc32_setregs(struct thread *td, struct image_params *imgp, uintptr_t stack)
 {
 	struct trapframe	*tf;
@@ -743,7 +772,8 @@ ppc32_setregs(struct thread *td, struct image_params *imgp, uintptr_t stack)
 	tf->srr0 = imgp->entry_addr;
 	tf->srr1 = psl_userset32 | PSL_FE_DFLT;
 	cleanup_power_extras(td);
-	td->td_pcb->pcb_flags = 0;
+	reset_power_extras(td->td_pcb);
+	return (0);
 }
 #endif
 
@@ -810,7 +840,10 @@ set_fpregs(struct thread *td, struct fpreg *fpregs)
 	int i;
 
 	pcb = td->td_pcb;
-	pcb->pcb_flags |= PCB_FPREGS;
+	if ((pcb->pcb_flags & PCB_FPREGS) == 0) {
+		memset(&pcb->pcb_fpu, 0, sizeof(pcb->pcb_fpu));
+		pcb->pcb_flags |= PCB_FPREGS;
+	}
 	memcpy(&pcb->pcb_fpu.fpscr, &fpregs->fpscr, sizeof(double));
 	for (i = 0; i < 32; i++) {
 		memcpy(&pcb->pcb_fpu.fpr[i].fpr, &fpregs->fpreg[i],
@@ -870,7 +903,7 @@ grab_mcontext32(struct thread *td, mcontext32_t *mcp, int flags)
 	mcp->mc_vers = mcp64.mc_vers;
 	mcp->mc_flags = mcp64.mc_flags;
 	mcp->mc_onstack = mcp64.mc_onstack;
-	mcp->mc_len = mcp64.mc_len;
+	mcp->mc_len = sizeof(*mcp);
 	memcpy(mcp->mc_avec,mcp64.mc_avec,sizeof(mcp64.mc_avec));
 	memcpy(mcp->mc_av,mcp64.mc_av,sizeof(mcp64.mc_av));
 	for (i = 0; i < 42; i++)
@@ -889,7 +922,7 @@ get_mcontext32(struct thread *td, mcontext32_t *mcp, int flags)
 	error = grab_mcontext32(td, mcp, flags);
 	if (error == 0) {
 		PROC_LOCK(curthread->td_proc);
-		mcp->mc_onstack = sigonstack(td->td_frame->fixreg[1]);
+		mcp->mc_onstack = sigonstack(cpu_getstack(td));
 		PROC_UNLOCK(curthread->td_proc);
 	}
 
@@ -902,10 +935,13 @@ set_mcontext32(struct thread *td, mcontext32_t *mcp)
 	mcontext_t mcp64;
 	int i, error;
 
+	if (mcp->mc_len != sizeof(*mcp))
+		return (EINVAL);
+
 	mcp64.mc_vers = mcp->mc_vers;
 	mcp64.mc_flags = mcp->mc_flags;
 	mcp64.mc_onstack = mcp->mc_onstack;
-	mcp64.mc_len = mcp->mc_len;
+	mcp64.mc_len = sizeof(mcp64);
 	memcpy(mcp64.mc_avec,mcp->mc_avec,sizeof(mcp64.mc_avec));
 	memcpy(mcp64.mc_av,mcp->mc_av,sizeof(mcp64.mc_av));
 	for (i = 0; i < 42; i++)
@@ -1144,6 +1180,11 @@ cpu_copy_thread(struct thread *td, struct thread *td0)
 	tf->fixreg[FIRSTARG + 1] = 0;
 	tf->cr &= ~0x10000000;
 
+#ifdef AIM
+	/* Don't single step the new thread, see cpu_fork(). */
+	tf->srr1 &= ~PSL_SE;
+#endif
+
 	/* Set registers for trampoline to user mode. */
 	cf = (struct callframe *)tf - 1;
 	memset(cf, 0, sizeof(struct callframe));
@@ -1217,7 +1258,7 @@ cpu_set_upcall(struct thread *td, void (*entry)(void *), void *arg,
 	    #endif
 	}
 
-	td->td_pcb->pcb_flags = 0;
+	reset_power_extras(td->td_pcb);
 
 	td->td_retval[0] = (register_t)entry;
 	td->td_retval[1] = 0;
@@ -1281,11 +1322,11 @@ ppc_instr_emulate(struct trapframe *frame, struct thread *td)
 		return (0);
 	} else if ((instr & XFX) == 0x7c0002a6) {	/* mfspr */
 		rs = (instr &  0x3e00000) >> 21;
-		spr = (instr & 0x1ff800) >> 16;
+		spr = (((instr >> 11) & 0x1f) << 5) | ((instr >> 16) & 0x1f);
 		return emulate_mfspr(spr, rs, frame);
 	} else if ((instr & XFX) == 0x7c0003a6) {	/* mtspr */
 		rs = (instr &  0x3e00000) >> 21;
-		spr = (instr & 0x1ff800) >> 16;
+		spr = (((instr >> 11) & 0x1f) << 5) | ((instr >> 16) & 0x1f);
 		return emulate_mtspr(spr, rs, frame);
 	} else if ((instr & 0xfc000ffe) == 0x7c0004ac) {	/* various sync */
 		powerpc_sync(); /* Do a heavy-weight sync */

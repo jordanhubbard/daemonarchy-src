@@ -1238,7 +1238,7 @@ openflags(int *flagsp)
 	return (0);
 }
 
-static void
+void
 finit_open(struct file *fp, struct vnode *vp, int flags)
 {
 	/*
@@ -3812,10 +3812,12 @@ kern_renameat_mac(struct thread *td, int fromfd, const char *from, int tofd,
 	    ndflags, pathseg, from, fromfd, &cap_renameat_source_rights);
 	if ((error = namei(fromnd)) != 0)
 		return (error);
-	error = mac_vnode_check_rename_from(td->td_ucred, fromnd->ni_dvp,
-	    fromnd->ni_vp, &fromnd->ni_cnd);
+	if (fromnd->ni_vp != NULL) {
+		error = mac_vnode_check_rename_from(td->td_ucred,
+		    fromnd->ni_dvp, fromnd->ni_vp, &fromnd->ni_cnd);
+	}
 	VOP_UNLOCK(fromnd->ni_dvp);
-	if (fromnd->ni_dvp != fromnd->ni_vp)
+	if (fromnd->ni_dvp != fromnd->ni_vp && fromnd->ni_vp != NULL)
 		VOP_UNLOCK(fromnd->ni_vp);
 	if (error != 0) {
 		NDFREE_PNBUF(fromnd);
@@ -3845,12 +3847,13 @@ kern_renameat(struct thread *td, int fromfd, const char *from, int tofd,
 		return (EINVAL);
 	if ((flags & AT_RENAME_EXCHANGE) != 0) {
 		op = RENAME;
+		fndflags = LOCKPARENT | LOCKLEAF;
 		exchange = true;
 	} else {
 		op = DELETE;
+		fndflags = WANTPARENT;
 		exchange = false;
 	}
-	fndflags = 0;
 again:
 	tmp = mp = NULL;
 	bwillwrite();
@@ -3862,10 +3865,15 @@ again:
 			return (error);
 	} else {
 #endif
-	NDINIT_ATRIGHTS(&fromnd, op, WANTPARENT | AUDITVNODE1 | fndflags,
+	NDINIT_ATRIGHTS(&fromnd, op, AUDITVNODE1 | fndflags,
 	    pathseg, from, fromfd, &cap_renameat_source_rights);
 	if ((error = namei(&fromnd)) != 0)
 		return (error);
+	if (exchange) {
+		VOP_UNLOCK(fromnd.ni_dvp);
+		if (fromnd.ni_vp != NULL)
+			VOP_UNLOCK(fromnd.ni_vp);
+	}
 #ifdef MAC
 	}
 #endif
@@ -3934,8 +3942,8 @@ again:
 			error = ENOENT;
 			goto out;
 		}
-		if (tvp->v_type == VDIR && fndflags == 0) {
-			fndflags = WILLBEDIR;
+		if (tvp->v_type == VDIR && (fndflags & WILLBEDIR) == 0) {
+			fndflags |= WILLBEDIR;
 again2:
 			NDFREE_PNBUF(&fromnd);
 			vrele(fromnd.ni_dvp);
@@ -3947,8 +3955,8 @@ again2:
 				goto out1;
 			goto again;
 		}
-		if (tvp->v_type != VDIR && fndflags != 0) {
-			fndflags = 0;
+		if (tvp->v_type != VDIR && (fndflags & WILLBEDIR) != 0) {
+			fndflags &= ~WILLBEDIR;
 			goto again2;
 		}
 	}
@@ -4023,17 +4031,16 @@ again1:
 	}
 	/*
 	 * If the source is the same as the destination (that is, if they
-	 * are links to the same vnode), then there is nothing to do.
+	 * are links to the same vnode), then there is nothing to do:
+	 * skip VOP_RENAME() below and return success.
 	 */
-	if (fvp == tvp)
-		error = ERESTART;
 #ifdef MAC
-	else
+	if (fvp != tvp)
 		error = mac_vnode_check_rename_to(td->td_ucred, tdvp,
 		    tond.ni_vp, fromnd.ni_dvp == tdvp, &tond.ni_cnd);
 #endif
 out:
-	if (error == 0) {
+	if (error == 0 && fvp != tvp) {
 		error = VOP_RENAME(fromnd.ni_dvp, fromnd.ni_vp, &fromnd.ni_cnd,
 		    tond.ni_dvp, tond.ni_vp, &tond.ni_cnd, flags);
 		NDFREE_PNBUF(&fromnd);
@@ -4057,8 +4064,6 @@ out:
 	if (mp != NULL)
 		vn_finished_write(mp);
 out1:
-	if (error == ERESTART)
-		return (0);
 	if (error == ERELOOKUP) {
 		error = sig_intr();
 		if (error == 0)
@@ -5465,6 +5470,12 @@ change_altdir(struct thread *td, struct vnode *vp)
 int
 sys_chaltroot(struct thread *td, struct chaltroot_args *uap)
 {
+	return (kern_chaltroot(td, uap->path));
+}
+
+int
+kern_chaltroot(struct thread *td, const char *path)
+{
 	struct nameidata nd;
 	int error;
 
@@ -5472,11 +5483,11 @@ sys_chaltroot(struct thread *td, struct chaltroot_args *uap)
 	if (error != 0)
 		return (error);
 
-	if (uap->path == NULL)
+	if (path == NULL)
 		return (disable_altdir(td));
 
 	NDINIT(&nd, LOOKUP, FOLLOW | LOCKLEAF | LOCKSHARED | AUDITVNODE1,
-	    UIO_USERSPACE, uap->path);
+	    UIO_USERSPACE, path);
 	error = namei(&nd);
 	if (error != 0)
 		return (error);

@@ -194,10 +194,10 @@ vop_enoent(struct vop_generic_args *ap)
 }
 
 int
-vop_eagain(struct vop_generic_args *ap)
+vop_efailedinsmr(struct vop_generic_args *ap)
 {
 
-	return (EAGAIN);
+	return (EFAILEDINSMR);
 }
 
 int
@@ -458,6 +458,7 @@ vop_stdpathconf(struct vop_pathconf_args *ap)
 		case _PC_HAS_HIDDENSYSTEM:
 		case _PC_CLONE_BLKSIZE:
 		case _PC_CASE_INSENSITIVE:
+		case _PC_HAS_NOCACHE:
 			*ap->a_retval = 0;
 			return (0);
 		default:

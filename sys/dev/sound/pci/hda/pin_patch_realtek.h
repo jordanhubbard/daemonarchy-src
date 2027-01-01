@@ -235,6 +235,16 @@ static struct hdaa_model_pin_patch_t realtek_model_pin_patches[] = {
 					PIN_PATCH_STRING(25, "as=2 misc=1 color=Black ctype=1/8 device=Mic loc=Right"),
 					{ }
 				}
+			}, {
+				.models = (struct pin_machine_model_t[]){
+					PIN_SUBVENDOR(ASUS_FA507XI_SUBVENDOR),
+					{ }
+				},
+				.pin_patches = (struct pin_patch_t[]){
+					PIN_PATCH_STRING(25, "as=3 seq=15 misc=0 color=Black ctype=1/8 device=Mic loc=Left conn=Jack"),
+					PIN_PATCH_STRING(33, "as=1 seq=15"),
+					{ }
+				}
 			}, { }
 		}
 	}, { /**** CODEC: HDA_CODEC_ALC260 ****/
@@ -663,6 +673,22 @@ static struct hdaa_model_pin_patch_t realtek_model_pin_patches[] = {
 				.pin_patches = (struct pin_patch_t[]){
 					PIN_PATCH_HPMIC_WO_DETECT(24),
 					PIN_PATCH_JACK_WO_DETECT(26),
+					{ }
+				}
+			}, { }
+		}
+	}, { /**** CODEC: HDA_CODEC_ALC295 ****/
+		.id = HDA_CODEC_ALC295,
+		.patches = (struct model_pin_patch_t[]){
+			{
+				.models = (struct pin_machine_model_t[]){
+					PIN_SUBVENDOR(HP_AF006UR_SUBVENDOR),
+					{ }
+				},
+				.pin_patches = (struct pin_patch_t[]){
+					PIN_PATCH_STRING(18, "as=2"),
+					PIN_PATCH_STRING(25, "as=2 seq=15"),
+					PIN_PATCH_STRING(33, "as=1 seq=15"),
 					{ }
 				}
 			}, { }

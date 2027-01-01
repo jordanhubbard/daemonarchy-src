@@ -6,6 +6,8 @@
 struct in_addr myip, rootip, gateip, servip;
 n_long netmask;
 u_int intf_mtu;
+struct bootp *bootp_response;
+size_t bootp_response_size;
 int netproto, rootport, errno;
 char rootpath[FNAME_SIZE];
 struct netif_driver *netif_drivers[] = { NULL };
@@ -79,11 +81,15 @@ main(void)
 	assert(configurations == 1);
 	assert(net_open(&other, &b) == EBUSY);
 	assert(net_configure(&b) == EBUSY);
+	/* A refused switch keeps the open interface's cached lease. */
+	bootp_response_size = 1;
 	assert(net_close(&first) == 0 && netdev_opens == 1);
 	assert(net_open(&other, &b) == EBUSY);
 	assert(net_close(&second) == 0 && netdev_opens == 0);
+	assert(bootp_response_size == 1);
 	assert(net_open(&other, &b) == 0);
 	assert(opens == 2 && closes == 1 && netdev_unit == 1);
+	assert(bootp_response == NULL && bootp_response_size == 0);
 	assert(net_close(&other) == 0 && netdev_opens == 0);
 	assert(net_configure(&a) == 0);
 	assert(opens == 3 && closes == 2 && netdev_unit == 0);

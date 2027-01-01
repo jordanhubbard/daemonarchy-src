@@ -340,6 +340,7 @@ ktr_getrequest_entered(struct thread *td, int type)
 		    sizeof(req->ktr_header.ktr_comm));
 		req->ktr_buffer = NULL;
 		req->ktr_header.ktr_len = 0;
+		memset(&req->ktr_data, 0, data_lengths[type]);
 	} else {
 		p->p_traceflag |= KTRFAC_DROP;
 		pm = print_message;
@@ -855,8 +856,10 @@ ktrcsw_impl(int out, int user, const char *wmesg, const struct timespec *tv)
 	kc = &req->ktr_data.ktr_csw;
 	kc->out = out;
 	kc->user = user;
-	if (tv != NULL)
-		req->ktr_header.ktr_time = *tv;
+	if (tv != NULL) {
+		req->ktr_header.ktr_time.tv_sec = tv->tv_sec;
+		req->ktr_header.ktr_time.tv_nsec = tv->tv_nsec;
+	}
 	if (wmesg != NULL)
 		strlcpy(kc->wmesg, wmesg, sizeof(kc->wmesg));
 	else
@@ -1323,8 +1326,14 @@ ktrops(struct thread *td, struct proc *p, int ops, int facs,
 			p->p_traceflag |= KTRFAC_ROOT;
 	} else {
 		/* KTROP_CLEAR */
-		if (((p->p_traceflag &= ~facs) & KTRFAC_MASK) == 0)
-			/* no more tracing */
+		p->p_traceflag &= ~facs;
+
+		/*
+		 * No more tracing if at most the ctor and dtor points are
+		 * left, their records only help to decode the others.
+		 */
+		if ((p->p_traceflag & KTRFAC_MASK &
+		    ~(KTRFAC_PROCCTOR | KTRFAC_PROCDTOR)) == 0)
 			old_kiop = ktr_freeproc(p);
 	}
 	mtx_unlock(&ktrace_mtx);

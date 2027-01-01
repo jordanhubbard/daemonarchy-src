@@ -399,37 +399,10 @@ struct thread0_storage {
 	uint64_t t0st_sched[10];
 };
 
-struct mtx *thread_lock_block(struct thread *);
-void thread_lock_unblock(struct thread *, struct mtx *);
-void thread_lock_block_wait(struct thread *);
-void thread_lock_set(struct thread *, struct mtx *);
-#define	THREAD_LOCK_ASSERT(td, type)					\
-	mtx_assert((td)->td_lock, (type))
-
-#define	THREAD_LOCK_BLOCKED_ASSERT(td, type)				\
-do {									\
-	struct mtx *__m = (td)->td_lock;				\
-	if (__m != &blocked_lock)					\
-		mtx_assert(__m, (type));				\
-} while (0)
-
+/*
+ * Count of sleep locks held by a thread.
+ */
 #ifdef INVARIANTS
-#define	THREAD_LOCKPTR_ASSERT(td, lock)					\
-do {									\
-	struct mtx *__m;						\
-	__m = (td)->td_lock;						\
-	KASSERT(__m == (lock),						\
-	    ("Thread %p lock %p does not match %p", td, __m, (lock)));	\
-} while (0)
-
-#define	THREAD_LOCKPTR_BLOCKED_ASSERT(td, lock)				\
-do {									\
-	struct mtx *__m;						\
-	__m = (td)->td_lock;						\
-	KASSERT(__m == (lock) || __m == &blocked_lock,			\
-	    ("Thread %p lock %p does not match %p", td, __m, (lock)));	\
-} while (0)
-
 #define	TD_LOCKS_INC(td)	((td)->td_locks++)
 #define	TD_LOCKS_DEC(td) do {						\
 	KASSERT(SCHEDULER_STOPPED() || (td)->td_locks > 0,		\
@@ -437,12 +410,9 @@ do {									\
 	(td)->td_locks--;						\
 } while (0)
 #else
-#define	THREAD_LOCKPTR_ASSERT(td, lock)
-#define	THREAD_LOCKPTR_BLOCKED_ASSERT(td, lock)
-
 #define	TD_LOCKS_INC(td)
 #define	TD_LOCKS_DEC(td)
-#endif
+#endif /* INVARIANTS */
 
 /*
  * Flags kept in td_flags:
@@ -532,6 +502,8 @@ enum {
 #define	TDB_COREDUMPREQ	0x00010000 /* Coredump request */
 #define	TDB_SCREMOTEREQ	0x00020000 /* Remote syscall request */
 #define	TDB_SET_SC_RET	0x00040000 /* PT_SET_SC_RET applied */
+#define	TDB_REMOTEREQ	(TDB_COREDUMPREQ | TDB_SCREMOTEREQ)
+#define	TDB_INREMOTEREQ	0x00080000 /* Remote request is running */
 
 /*
  * "Private" flags kept in td_pflags:
@@ -961,6 +933,14 @@ struct proc {
 #define	SINGLE_BOUNDARY	2
 #define	SINGLE_ALLPROC	3
 
+/*
+ * 'how' values for thread_suspend_check() and
+ * thread_suspend_check_transient().
+ */
+#define	TSC_BOUNDARY	0	/* At the user boundary */
+#define	TSC_NOSUSPEND	1	/* Never suspend */
+#define	TSC_SLEEPQ	2	/* Suspend in place, caller can back out */
+
 #define	FOREACH_PROC_IN_SYSTEM(p)					\
 	LIST_FOREACH((p), &allproc, p_list)
 #define	FOREACH_THREAD_IN_PROC(p, td)					\
@@ -1047,18 +1027,24 @@ extern pid_t pid_max;
 	KASSERT((p)->p_lock == 0, ("process %p held", p));		\
 } while (0)
 
+/*
+ * COW generation numbers can't be reused, as a sleeping thread may hold one
+ * indefinitely.  Thus, the counter is saturating, and once saturated, threads
+ * will always take the slow path.
+ */
+#define	PROC_COW_MAX	UINT_MAX
+
 #define	PROC_UPDATE_COW(p) do {						\
 	struct proc *_p = (p);						\
 	PROC_LOCK_ASSERT((_p), MA_OWNED);				\
-	atomic_store_int(&_p->p_cowgen, _p->p_cowgen + 1);		\
+	if (_p->p_cowgen != PROC_COW_MAX)				\
+		atomic_store_int(&_p->p_cowgen, _p->p_cowgen + 1);	\
 } while (0)
 
-#define	PROC_COW_CHANGECOUNT(td, p) ({					\
-	struct thread *_td = (td);					\
+#define	PROC_COW_GET(p) ({						\
 	struct proc *_p = (p);						\
-	MPASS(_td == curthread);					\
 	PROC_LOCK_ASSERT(_p, MA_OWNED);					\
-	_p->p_cowgen - _td->td_cowgen;					\
+	_p->p_cowgen == PROC_COW_MAX ? 0 : _p->p_cowgen;		\
 })
 
 /* Control whether or not it is safe for curthread to sleep. */
@@ -1226,6 +1212,7 @@ void	pstats_fork(struct pstats *src, struct pstats *dst);
 void	pstats_free(struct pstats *ps);
 void	proc_clear_orphan(struct proc *p);
 void	reaper_abandon_children(struct proc *p, bool exiting);
+void	reaper_adopt(struct proc *p);
 int	securelevel_ge(struct ucred *cr, int level);
 int	securelevel_gt(struct ucred *cr, int level);
 void	sess_hold(struct session *);
@@ -1258,8 +1245,6 @@ bool	cpu_exec_vmspace_reuse(struct proc *p, struct vm_map *map);
 int	cpu_fetch_syscall_args(struct thread *td);
 void	cpu_fork(struct thread *, struct proc *, struct thread *, int);
 void	cpu_fork_kthread_handler(struct thread *, void (*)(void *), void *);
-int	cpu_procctl(struct thread *td, int idtype, id_t id, int com,
-	    void *data);
 void	cpu_set_syscall_retval(struct thread *, int);
 int	cpu_set_upcall(struct thread *, void (*)(void *), void *,
 	    stack_t *);
@@ -1270,7 +1255,6 @@ void	cpu_thread_exit(struct thread *);
 void	cpu_thread_free(struct thread *);
 void	cpu_thread_new_kstack(struct thread *);
 struct	thread *thread_alloc(int pages);
-int	thread_check_susp(struct thread *td, bool sleep);
 void	thread_cow_get_proc(struct thread *newtd, struct proc *p);
 void	thread_cow_get(struct thread *newtd, struct thread *td);
 void	thread_cow_free(struct thread *td);
@@ -1293,6 +1277,7 @@ void	childproc_exited(struct proc *child);
 void	thread_run_flash(struct thread *td);
 int	thread_suspend_check(int how);
 bool	thread_suspend_check_needed(void);
+int	thread_suspend_check_transient(struct thread *td, int how);
 void	thread_suspend_switch(struct thread *, struct proc *p);
 void	thread_suspend_one(struct thread *td);
 void	thread_unlink(struct thread *td);

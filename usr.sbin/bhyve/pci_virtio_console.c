@@ -60,6 +60,7 @@
 #include "config.h"
 #include "debug.h"
 #include "pci_emul.h"
+#include "pci_virtio_console.h"
 #include "virtio.h"
 #include "mevent.h"
 #include "sockstream.h"
@@ -77,11 +78,111 @@
 #define	VTCON_PORT_OPEN		6
 #define	VTCON_PORT_NAME		7
 
-#define	VTCON_F_SIZE		0
-#define	VTCON_F_MULTIPORT	1
-#define	VTCON_F_EMERG_WRITE	2
+#define	VTCON_F_SIZE		(1 << 0)
+#define	VTCON_F_MULTIPORT	(1 << 1)
+#define	VTCON_F_EMERG_WRITE	(1 << 2)
 #define	VTCON_S_HOSTCAPS	\
-    (VTCON_F_SIZE | VTCON_F_MULTIPORT | VTCON_F_EMERG_WRITE)
+    (VTCON_F_SIZE | VTCON_F_MULTIPORT)
+
+struct pci_vtcon_cleanup {
+	struct pci_vtcon_cleanup *next;
+	char *path;
+	int dirfd;
+	int pathfd;
+};
+
+static int pci_vtcon_cleanup_fd = -1;
+static struct pci_vtcon_cleanup *pci_vtcon_cleanup_paths;
+
+void
+pci_vtcon_set_cleanup_fd(int fd)
+{
+	if (pci_vtcon_cleanup_fd != -1)
+		close(pci_vtcon_cleanup_fd);
+	pci_vtcon_cleanup_fd = fd;
+}
+
+int
+pci_vtcon_monitor_collect(int fd)
+{
+	struct pci_vtcon_cleanup *entry;
+	nvlist_t *nvl;
+	int error;
+
+	error = 0;
+	while ((nvl = nvlist_recv(fd, 0)) != NULL) {
+		if (!nvlist_exists_string(nvl, "path") ||
+		    !nvlist_exists_descriptor(nvl, "dirfd") ||
+		    !nvlist_exists_descriptor(nvl, "pathfd")) {
+			nvlist_destroy(nvl);
+			error = EINVAL;
+			break;
+		}
+		entry = calloc(1, sizeof(*entry));
+		if (entry == NULL) {
+			nvlist_destroy(nvl);
+			error = ENOMEM;
+			break;
+		}
+		entry->path = nvlist_take_string(nvl, "path");
+		entry->dirfd = nvlist_take_descriptor(nvl, "dirfd");
+		entry->pathfd = nvlist_take_descriptor(nvl, "pathfd");
+		entry->next = pci_vtcon_cleanup_paths;
+		pci_vtcon_cleanup_paths = entry;
+		nvlist_destroy(nvl);
+	}
+	if (error == 0 && errno != ENOTCONN)
+		error = errno;
+	close(fd);
+	return (error);
+}
+
+void
+pci_vtcon_monitor_cleanup(void)
+{
+	struct pci_vtcon_cleanup *entry;
+
+	while ((entry = pci_vtcon_cleanup_paths) != NULL) {
+		pci_vtcon_cleanup_paths = entry->next;
+		if (funlinkat(entry->dirfd, entry->path, entry->pathfd, 0) == -1 &&
+		    errno != ENOENT && errno != EDEADLK)
+			warn("virtio-console: unlink %s", entry->path);
+		close(entry->pathfd);
+		close(entry->dirfd);
+		free(entry->path);
+		free(entry);
+	}
+}
+
+static int
+pci_vtcon_register_cleanup(int dirfd, const char *path)
+{
+	nvlist_t *nvl;
+	int error, pathfd;
+
+	if (pci_vtcon_cleanup_fd == -1)
+		return (0);
+
+	pathfd = openat(dirfd, path, O_PATH | O_NOFOLLOW | O_CLOEXEC);
+	if (pathfd == -1)
+		return (-1);
+	nvl = nvlist_create(0);
+	if (nvl == NULL) {
+		error = errno;
+		goto out;
+	}
+	nvlist_add_string(nvl, "path", path);
+	nvlist_add_descriptor(nvl, "dirfd", dirfd);
+	nvlist_add_descriptor(nvl, "pathfd", pathfd);
+	error = nvlist_send(pci_vtcon_cleanup_fd, nvl) == -1 ? errno : 0;
+out:
+	if (error != 0)
+		(void)funlinkat(dirfd, path, pathfd, 0);
+	nvlist_destroy(nvl);
+	close(pathfd);
+	errno = error;
+	return (error == 0 ? 0 : -1);
+}
 
 static int pci_vtcon_debug;
 #define DPRINTF(params) if (pci_vtcon_debug) PRINTLN params
@@ -306,6 +407,12 @@ pci_vtcon_sock_add(struct pci_vtcon_softc *sc, const char *port_name,
 		goto out;
 	}
 
+	if (setsockopt(s, SOL_SOCKET, SO_NOSIGPIPE, &(int){1},
+	    sizeof(int)) != 0) {
+		error = -1;
+		goto out;
+	}
+
 	pathcopy = strdup(path);
 	if (pathcopy == NULL) {
 		error = -1;
@@ -326,6 +433,11 @@ pci_vtcon_sock_add(struct pci_vtcon_softc *sc, const char *port_name,
 	free(pathcopy);
 
 	if (bindat(fd, s, (struct sockaddr *)&sun, sun.sun_len) < 0) {
+		error = -1;
+		goto out;
+	}
+
+	if (pci_vtcon_register_cleanup(fd, sun.sun_path) < 0) {
 		error = -1;
 		goto out;
 	}
@@ -413,14 +525,14 @@ pci_vtcon_sock_rx(int fd __unused, enum ev_type t __unused, void *arg)
 	struct vi_req req;
 	struct iovec iov;
 	static char dummybuf[2048];
-	int len, n;
+	int error, len, n;
 
 	port = sock->vss_port;
 	vq = pci_vtcon_port_to_vq(port, true);
 
 	if (!sock->vss_open || !port->vsp_rx_ready) {
 		len = read(sock->vss_conn_fd, dummybuf, sizeof(dummybuf));
-		if (len == 0)
+		if (len == 0 || (len < 0 && errno != EWOULDBLOCK))
 			goto close;
 
 		return;
@@ -428,8 +540,9 @@ pci_vtcon_sock_rx(int fd __unused, enum ev_type t __unused, void *arg)
 
 	if (!vq_has_descs(vq)) {
 		len = read(sock->vss_conn_fd, dummybuf, sizeof(dummybuf));
+		error = errno;
 		vq_endchains(vq, 1);
-		if (len == 0)
+		if (len == 0 || (len < 0 && error != EWOULDBLOCK))
 			goto close;
 
 		return;
@@ -440,10 +553,11 @@ pci_vtcon_sock_rx(int fd __unused, enum ev_type t __unused, void *arg)
 		assert(n == 1);
 		len = readv(sock->vss_conn_fd, &iov, n);
 
-		if (len == 0 || (len < 0 && errno == EWOULDBLOCK)) {
+		if (len <= 0) {
+			error = errno;
 			vq_retchains(vq, 1);
 			vq_endchains(vq, 0);
-			if (len == 0)
+			if (len == 0 || error != EWOULDBLOCK)
 				goto close;
 
 			return;
@@ -453,6 +567,7 @@ pci_vtcon_sock_rx(int fd __unused, enum ev_type t __unused, void *arg)
 	} while (vq_has_descs(vq));
 
 	vq_endchains(vq, 1);
+	return;
 
 close:
 	mevent_delete_close(sock->vss_conn_evp);

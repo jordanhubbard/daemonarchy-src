@@ -206,7 +206,7 @@ huge_sectors_high_bit_body()
 atf_test_case missing_reserved_entries
 missing_reserved_entries_head()
 {
-	atf_set "descr" "Reject FATs missing one or both reserved cluster entries"
+	atf_set "descr" "Ignore data clusters which have no FAT entry"
 	atf_set "require.progs" "newfs_msdos fsck_msdosfs truncate"
 }
 missing_reserved_entries_body()
@@ -221,19 +221,14 @@ missing_reserved_entries_body()
 	entries=$(($(bpb_read ${IMG} 36 4) * bps / 4))
 
 	# First check the exact capacity, then advertise one and two extra
-	# data clusters without enlarging the FAT.  Neither malformed image
-	# may reach the later FAT traversal or crash the checker.
+	# data clusters without enlarging the FAT.  The checker ignores the
+	# extra clusters, as the kernel does, and must not crash.
 	for missing in 0 1 2; do
 		total=$((first + (entries - 2 + missing) * spc))
 		poke32 ${IMG} 32 ${total}
 		truncate -s $((total * bps)) ${IMG}
-		if [ ${missing} -eq 0 ]; then
-			atf_check -s exit:0 -o ignore -e empty \
-			    fsck_msdosfs -n ./${IMG}
-		else
-			atf_check -s exit:8 -o match:'FAT size too small' \
-			    -e empty fsck_msdosfs -n ./${IMG}
-		fi
+		atf_check -s exit:0 -o ignore -e empty \
+		    fsck_msdosfs -n ./${IMG}
 	done
 }
 

@@ -19,6 +19,7 @@ MAN=	aac.4 \
 	${_acpi_asus_wmi.4} \
 	${_acpi_dock.4} \
 	acpi_einj.4 \
+	acpi_fan.4 \
 	${_acpi_fujitsu.4} \
 	${_acpi_hp.4} \
 	${_acpi_ibm.4} \
@@ -58,6 +59,7 @@ MAN=	aac.4 \
 	${_bxe.4} \
 	${_aout.4} \
 	${_apic.4} \
+	apex.4 \
 	${_apm.4} \
 	aq.4 \
 	arcmsr.4 \
@@ -185,14 +187,15 @@ MAN=	aac.4 \
 	fwcam.4 \
 	fwdv.4 \
 	fwisound.4 \
+	${_ftcam.4} \
 	${_ftgpio.4} \
 	${_ftwd.4} \
 	full.4 \
 	fusefs.4 \
-	fwe.4 \
 	fwip.4 \
 	fwohci.4 \
 	fxp.4 \
+	gasket.4 \
 	gdb.4 \
 	gem.4 \
 	genet.4 \
@@ -266,6 +269,7 @@ MAN=	aac.4 \
 	${_imcsmb.4} \
 	inet.4 \
 	inet6.4 \
+	${_intel_cpu_cstate.4} \
 	intel_pmc.4 \
 	intpm.4 \
 	intro.4 \
@@ -480,7 +484,6 @@ MAN=	aac.4 \
 	pass.4 \
 	pca954x.4 \
 	pccbb.4 \
-	pcf.4 \
 	pcf8574.4 \
 	pcf8591.4 \
 	${_pchtherm.4} \
@@ -503,7 +506,6 @@ MAN=	aac.4 \
 	ps4dshock.4 \
 	ps5dsense.4 \
 	psm.4 \
-	pst.4 \
 	pt.4 \
 	ptnet.4 \
 	pts.4 \
@@ -567,9 +569,11 @@ MAN=	aac.4 \
 	smbus.4 \
 	smp.4 \
 	smsc.4 \
+	snd_acp.4 \
 	snd_als4000.4 \
 	snd_atiixp.4 \
 	snd_cmi.4 \
+	snd_cs35l54.4 \
 	snd_cs4281.4 \
 	snd_csa.4 \
 	snd_dummy.4 \
@@ -614,7 +618,6 @@ MAN=	aac.4 \
 	tcp_bblog.4 \
 	tcp_bbr.4 \
 	tcp_rack.4 \
-	tdfx.4 \
 	termios.4 \
 	textdump.4 \
 	thunderbolt.4 \
@@ -658,7 +661,6 @@ MAN=	aac.4 \
 	${_vmx.4} \
 	vr.4 \
 	vt.4 \
-	vte.4 \
 	vtnet.4 \
 	watchdog.4 \
 	${_wbwd.4} \
@@ -751,7 +753,6 @@ MLINKS+=fd.4 stderr.4 \
 MLINKS+=ffs.4 ufs.4
 MLINKS+=fdt.4 FDT.4
 MLINKS+=firewire.4 ieee1394.4
-MLINKS+=fwe.4 if_fwe.4
 MLINKS+=fwip.4 if_fwip.4
 MLINKS+=fxp.4 if_fxp.4
 MLINKS+=gem.4 if_gem.4
@@ -813,6 +814,7 @@ MLINKS+=netintro.4 net.4 \
 	netintro.4 networking.4
 MLINKS+=${_nfe.4} ${_if_nfe.4}
 MLINKS+=nge.4 if_nge.4
+MLINKS+=oce.4 if_oce.4
 MLINKS+=openfirm.4 openfirmware.4
 MLINKS+=ow.4 onewire.4
 MLINKS+=p9fs.4 virtio_p9fs.4
@@ -847,7 +849,6 @@ MLINKS+=syscons.4 sc.4
 MLINKS+=tap.4 if_tap.4 \
 	tap.4 vmnet.4 \
 	tap.4 if_vmnet.4
-MLINKS+=tdfx.4 tdfx_linux.4
 MLINKS+=ti.4 if_ti.4
 MLINKS+=tty.4 cua.4
 MLINKS+=tun.4 if_tun.4
@@ -857,7 +858,6 @@ MLINKS+=vlan.4 if_vlan.4
 MLINKS+=vxlan.4 if_vxlan.4
 MLINKS+=${_vmx.4} ${_if_vmx.4}
 MLINKS+=vr.4 if_vr.4
-MLINKS+=vte.4 if_vte.4
 MLINKS+=vtnet.4 if_vtnet.4
 MLINKS+=watchdog.4 SW_WATCHDOG.4
 MLINKS+=wg.4 if_wg.4
@@ -958,6 +958,8 @@ _xnb.4=		xnb.4
 
 .if ${MACHINE_CPUARCH} == "amd64"
 _acpi_apple.4=	acpi_apple.4
+_ftcam.4=	ftcam.4
+_intel_cpu_cstate.4=	intel_cpu_cstate.4
 _ioat.4=	ioat.4
 _iwx.4=		iwx.4
 _nvdimm.4=	nvdimm.4
@@ -1011,6 +1013,13 @@ _linux.4=	linux.4
 _ossl.4=	ossl.4
 _pvscsi.4=	pvscsi.4
 _vmx.4=		vmx.4
+.endif
+
+.if ${MACHINE_ARCH:Mpowerpc64*}
+_ipmi.4=	ipmi.4
+_linux.4=	linux.4
+_nda.4=		nda.4
+_ossl.4=	ossl.4
 .endif
 
 .if ${MACHINE_CPUARCH} == "arm" || ${MACHINE_CPUARCH} == "aarch64" || \

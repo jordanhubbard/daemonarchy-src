@@ -29,6 +29,8 @@
 #ifndef _HDAC_H_
 #define _HDAC_H_
 
+#include <sys/_eventhandler.h>
+
 #include "hdac_if.h"
 
 /****************************************************************************
@@ -336,6 +338,7 @@
 #define ASUS_G2K_SUBVENDOR	HDA_MODEL_CONSTRUCT(ASUS, 0x1339)
 #define ASUS_Z550SA_SUBVENDOR	HDA_MODEL_CONSTRUCT(ASUS, 0x13b0)
 #define ASUS_A7T_SUBVENDOR	HDA_MODEL_CONSTRUCT(ASUS, 0x13c2)
+#define ASUS_FA507XI_SUBVENDOR	HDA_MODEL_CONSTRUCT(ASUS, 0x14b3)
 #define ASUS_UX331_SUBVENDOR	HDA_MODEL_CONSTRUCT(ASUS, 0x14de)
 #define ASUS_UX31A_SUBVENDOR	HDA_MODEL_CONSTRUCT(ASUS, 0x1517)
 #define ASUS_GL553VE_SUBVENDOR	HDA_MODEL_CONSTRUCT(ASUS, 0x15e0)
@@ -539,6 +542,7 @@
 #define FRAMEWORK_LAPTOP_0003_SUBVENDOR HDA_MODEL_CONSTRUCT(FRAMEWORK, 0x0003)
 #define FRAMEWORK_LAPTOP_0005_SUBVENDOR HDA_MODEL_CONSTRUCT(FRAMEWORK, 0x0005)
 #define FRAMEWORK_LAPTOP_0006_SUBVENDOR HDA_MODEL_CONSTRUCT(FRAMEWORK, 0x0006)
+#define FRAMEWORK_LAPTOP_000B_SUBVENDOR HDA_MODEL_CONSTRUCT(FRAMEWORK, 0x000b)
 #define FRAMEWORK_LAPTOP_000D_SUBVENDOR HDA_MODEL_CONSTRUCT(FRAMEWORK, 0x000d)
 
 /* All codecs you can eat... */
@@ -1012,6 +1016,16 @@ HDA_ACCESSOR(subsystem_id,	SUBSYSTEM_ID,	uint32_t);
 HDA_ACCESSOR(node_type,		NODE_TYPE,	uint8_t);
 HDA_ACCESSOR(dma_nocache,	DMA_NOCACHE,	uint8_t);
 HDA_ACCESSOR(stripes_mask,	STRIPES_MASK,	uint8_t);
+
+/*
+ * Fired by hdaa(4) when a playback stream to a fixed internal speaker pin
+ * starts or stops, outside of any hdaa lock.  Drivers of external speaker
+ * amplifiers (side codecs) match the codec subsystem id and must not sleep
+ * in the handler.
+ */
+typedef void (*hdaa_speaker_fn)(void *arg, device_t hdaa, uint32_t subsystem,
+    bool active);
+EVENTHANDLER_DECLARE(hdaa_speaker, hdaa_speaker_fn);
 
 #define PCIS_MULTIMEDIA_HDA    0x03
 

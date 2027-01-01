@@ -380,6 +380,7 @@ sigallowstop(int prev)
 }
 
 int	cursig(struct thread *td);
+int	cursig_ast(struct thread *td);
 void	execsigs(struct proc *p);
 void	killproc(struct proc *p, const char *why);
 ksiginfo_t *ksiginfo_alloc(int mwait);
@@ -390,13 +391,14 @@ void	pgsignal(struct pgrp *pgrp, int sig, int checkctty, ksiginfo_t *ksi);
 int	postsig(int sig);
 void	kern_psignal(struct proc *p, int sig);
 int	ptracestop(struct thread *td, int sig, ksiginfo_t *si);
+int	ptracestop_boundary(struct thread *td, int sig, ksiginfo_t *si);
 void	sendsig(sig_t catcher, ksiginfo_t *ksi, sigset_t *retmask);
 struct sigacts *sigacts_alloc(void);
 void	sigacts_copy(struct sigacts *dest, struct sigacts *src);
 void	sigacts_free(struct sigacts *ps);
 struct sigacts *sigacts_hold(struct sigacts *ps);
 int	sigacts_shared(struct sigacts *ps);
-int	sig_ast_checksusp(struct thread *td);
+int	sig_ast_checksusp(struct thread *td, int how);
 int	sig_ast_needsigchk(struct thread *td);
 void	sig_drop_caught(struct proc *p);
 void	sigexit(struct thread *td, int sig);

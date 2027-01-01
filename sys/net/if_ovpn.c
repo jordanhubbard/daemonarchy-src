@@ -99,6 +99,8 @@ struct ovpn_kkey_dir {
 
 	/* Seen packets, relative to rx_seq. bit(0) will always be 0. */
 	uint64_t		rx_window;
+
+	struct epoch_context	epoch_ctx;
 };
 
 struct ovpn_kkey {
@@ -191,6 +193,7 @@ struct ovpn_softc {
 	struct rmlock		 lock;
 	struct ifnet		*ifp;
 	struct socket		*so;
+	int			 fibnum;
 	int			 peercount;
 	struct ovpn_kpeers	 peers;
 
@@ -637,6 +640,7 @@ ovpn_new_peer(struct ifnet *ifp, const nvlist_t *nvl)
 	struct thread *td = curthread;
 	struct socket *so = NULL;
 	int fd;
+	int fibnum;
 	uint32_t peerid;
 	int ret = 0;
 	bool setcb = false;
@@ -704,6 +708,7 @@ ovpn_new_peer(struct ifnet *ifp, const nvlist_t *nvl)
 	ret = sosockaddr(so, (struct sockaddr *)&local);
 	if (ret != 0)
 		goto error;
+	fibnum = sotoinpcb(so)->inp_inc.inc_fibnum;
 	if (nvlist_exists_nvlist(nvl, "local")) {
 		struct sockaddr_storage local1;
 
@@ -743,7 +748,7 @@ ovpn_new_peer(struct ifnet *ifp, const nvlist_t *nvl)
 	if (peer->local.ss_family == AF_INET6 &&
 	    IN6_IS_ADDR_UNSPECIFIED(&TO_IN6(&peer->local)->sin6_addr)) {
 		NET_EPOCH_ENTER(et);
-		ret = in6_selectsrc_addr(curthread->td_proc->p_fibnum,
+		ret = in6_selectsrc_addr(fibnum,
 		    &TO_IN6(&peer->remote)->sin6_addr,
 		    TO_IN6(&peer->remote)->sin6_scope_id, NULL,
 		    &TO_IN6(&peer->local)->sin6_addr, NULL);
@@ -791,6 +796,7 @@ ovpn_new_peer(struct ifnet *ifp, const nvlist_t *nvl)
 		 * we're destroying the ifp.
 		 */
 		soref(sc->so);
+		sc->fibnum = fibnum;
 		setcb = true;
 	}
 
@@ -952,15 +958,25 @@ ovpn_create_kkey_dir(struct ovpn_kkey_dir **kdirp,
 }
 
 static void
-ovpn_free_kkey_dir(struct ovpn_kkey_dir *kdir)
+ovpn_free_kkey_dir_cb(struct epoch_context *ctx)
 {
-	if (kdir == NULL)
-		return;
+	struct ovpn_kkey_dir *kdir;
+
+	kdir = __containerof(ctx, struct ovpn_kkey_dir, epoch_ctx);
 
 	mtx_destroy(&kdir->replay_mtx);
 
 	crypto_freesession(kdir->cryptoid);
 	free(kdir, M_OVPN);
+}
+
+static void
+ovpn_free_kkey_dir(struct ovpn_kkey_dir *kdir)
+{
+	if (kdir == NULL)
+		return;
+
+	NET_EPOCH_CALL(ovpn_free_kkey_dir_cb, &kdir->epoch_ctx);
 }
 
 static int
@@ -1388,9 +1404,9 @@ ovpn_get_stats(struct ovpn_softc *sc, nvlist_t **onvl)
 	OVPN_COUNTER_OUT("data", received_data_pkts, sent_data_pkts);
 	OVPN_COUNTER_OUT("ctrl", received_ctrl_pkts, sent_ctrl_pkts);
 	OVPN_COUNTER_OUT("tunnel", tunnel_bytes_received,
-	    tunnel_bytes_received);
+	    tunnel_bytes_sent);
 	OVPN_COUNTER_OUT("transport", transport_bytes_received,
-	    transport_bytes_received);
+	    transport_bytes_sent);
 #undef OVPN_COUNTER_OUT
 
 	*onvl = nvl;
@@ -1447,6 +1463,7 @@ ovpn_get_peer_stats(struct ovpn_softc *sc, nvlist_t **nvl)
 	return (0);
 
 error:
+	OVPN_RUNLOCK(sc);
 	nvlist_destroy(nvpeer);
 	nvlist_destroy(*nvl);
 	*nvl = NULL;
@@ -1758,8 +1775,9 @@ skip_float:
 	OVPN_PEER_COUNTER_ADD(peer, pkt_in, 1);
 	OVPN_PEER_COUNTER_ADD(peer, bytes_in, m->m_pkthdr.len);
 
-	/* Receive the packet on our interface. */
+	/* Receive the packet on our interface and FIB. */
 	m->m_pkthdr.rcvif = sc->ifp;
+	M_SETFIB(m, sc->ifp->if_fib);
 
 	/* Clear checksum flags in case the real hardware set them. */
 	m->m_pkthdr.csum_flags = 0;
@@ -2236,6 +2254,8 @@ ovpn_encap(struct ovpn_softc *sc, uint32_t peerid, struct mbuf *m)
 		return (ENOBUFS);
 	}
 	udp = mtod(m, struct udphdr *);
+
+	M_SETFIB(m, sc->fibnum);
 
 	MPASS(peer->local.ss_family == peer->remote.ss_family);
 

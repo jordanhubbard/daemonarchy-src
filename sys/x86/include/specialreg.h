@@ -494,6 +494,39 @@
 #define	AMDID_RDPRU_ID		0xffff0000
 
 /*
+ * AMD extended function 8000_0021h eax info (amd_extended_feature2)
+ */
+#define	AMDFE2_NO_NESTED_DATA_BP 0x00000001
+#define	AMDFE2_FSGSKGSBASE_NS	0x00000002
+#define	AMDFE2_LFENCE_SERIALIZE	0x00000004
+#define	AMDFE2_SMM_PGCFG_LOCK	0x00000008
+#define	AMDFE2_TLBSYNC_SFW_NO	0x00000010
+#define	AMDFE2_VERW_CLEAR	0x00000020
+#define	AMDFE2_NULL_SEL_CLR_BASE 0x00000040
+#define	AMDFE2_UAI		0x00000080
+#define	AMDFE2_AUTOIBRS		0x00000100
+#define	AMDFE2_NO_SMM_CTL_MSR	0x00000200
+#define	AMDFE2_L2TLB_SIZE_X32	0x00004000
+#define	AMDFE2_CPUID_USER_DIS	0x00020000
+#define	AMDFE2_PREFETCHI	0x00100000
+#define	AMDFE2_WORKLOAD_CLASS	0x00400000
+#define	AMDFE2_AVX512_BMM	0x00800000
+#define	AMDFE2_ERAPS		0x01000000
+#define	AMDFE2_SBPB		0x08000000
+#define	AMDFE2_IBPB_BRTYPE	0x10000000
+#define	AMDFE2_SRSO_NO		0x20000000
+#define	AMDFE2_SRSO_USER_KERNEL_NO 0x40000000
+#define	AMDFE2_SRSO_BP_SPEC_REDUCE 0x80000000
+
+/*
+ * AMD extended function 8000_0021h ecx info (amd_extended_feature2_ecx)
+ */
+#define	AMDFE2_ECX_TSA_SQ_NO	0x00000002
+#define	AMDFE2_ECX_TSA_L1_NO	0x00000004
+#define	AMDFE2_ECX_TSA_FILL_NO	0x00000080
+#define	AMDFE2_ECX_BTB_CTX_ISOLATION 0x00000100
+
+/*
  * CPUID instruction 7 Structured Extended Features, leaf 0 ebx info
  */
 #define	CPUID_STDEXT_FSGSBASE	0x00000001
@@ -755,6 +788,41 @@
 #define	MSR_IA32_HWP_STATUS	0x777
 
 /*
+ * C-state MSRs
+ *
+ * Grouped by applicable scope and ordered by C-states, the common value being
+ * listed first in the case of differing MSR indexes for different CPUs.  Only
+ * a single name is not suffixed with a particular CPU model for a given MSR
+ * index.
+ */
+/* Core scope. */
+#define	MSR_CORE_C1_RESIDENCY		0x660
+#define	MSR_CORE_C3_RESIDENCY		0x3fc
+#define	MSR_CORE_C6_RESIDENCY		0x3fd
+#define	MSR_CORE_C6_RESIDENCY_PHI	0x3ff
+#define	MSR_CORE_C7_RESIDENCY		0x3fe
+
+/* Module (cores sharing cache) scope. */
+#define	MSR_MC0_RESIDENCY_PHI		0x3fc
+/* Atom Silvermont, Airmont, and Gen12 and Gen13: 1MHz frequency, else TSC. */
+#define	MSR_MC6_RESIDENCY		0x664
+#define	MSR_MC6_RESIDENCY_PHI		0x3fd
+
+/* Package scope. */
+#define	MSR_PKG_CST_CONFIG_CONTROL	0x0e2
+#define	MSR_PKG_C2_RESIDENCY		0x60d
+#define	MSR_PKG_C2_RESIDENCY_ATOM	0x3f8	/* Atom 06_27h */
+#define	MSR_PKG_C3_RESIDENCY		0x3f8
+#define	MSR_PKG_C4_RESIDENCY_ATOM	0x3f9	/* Atom 06_27h */
+#define	MSR_PKG_C6_RESIDENCY		0x3f9
+/* Atom 06_27h, Silvermont, Airmont */
+#define	MSR_PKG_C6_RESIDENCY_ATOM	0x3fa
+#define	MSR_PKG_C7_RESIDENCY		0x3fa
+#define	MSR_PKG_C8_RESIDENCY		0x630
+#define	MSR_PKG_C9_RESIDENCY		0x631
+#define	MSR_PKG_C10_RESIDENCY		0x632
+
+/*
  * VMX MSRs
  */
 #define	MSR_VMX_BASIC		0x480
@@ -987,7 +1055,7 @@
 /* MSR IA32_FRED_CONFIG */
 #define	IA32_FRED_CONFIG_CSL_MASK			0x00000003
 #define	IA32_FRED_CONFIG_DECR_SSP			0x00000008
-#define	IA32_FRED_CONFIG_REDZONESZ_MASK			0x000000e0
+#define	IA32_FRED_CONFIG_REDZONESZ_MASK			0x000001c0
 #define	IA32_FRED_CONFIG_REDZONESZ_SHIFT		6
 #define	IA32_FRED_CONFIG_REDZONESZ_MULT			64
 #define	IA32_FRED_CONFIG_EXTINT_SLC_MASK		0x00000600

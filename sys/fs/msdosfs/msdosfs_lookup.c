@@ -75,7 +75,7 @@ msdosfs_lookup_checker(struct msdosfsmount *pmp, struct vnode *dvp,
 	 * Corrupted msdosfs filesystem could break this assumption.
 	 */
 	if (vp == dvp) {
-		vput(vp);
+		vput(vp);	/* deget() recursed on the lock of dvp */
 		msdosfs_integrity_error(pmp);
 		*vpp = NULL;
 		return (EBADF);
@@ -573,7 +573,28 @@ foundroot:
 		    &dd_arg, cnp->cn_lkflags, vpp);
 		if (error != 0) {
 			*vpp = NULL;
-			return (error);
+			if (error != ENOENT || VN_IS_DOOMED(pdp))
+				return (error);
+			/*
+			 * The parent was removed while pdp was unlocked.
+			 * Retry if pdp was moved to another parent.
+			 */
+			if (msdosfs_lookup_ino(pdp, NULL, cnp, &scn,
+			    &blkoff) == 0 && (scn != dd_arg.cluster ||
+			    blkoff != dd_arg.blkoff))
+				goto restart;
+			return (ENOENT);
+		}
+		/*
+		 * A corrupted ".." entry can point back at vdp itself.
+		 * vn_vget_ino_gen() then returns vdp locked only once,
+		 * so drop the reference and keep the lock.
+		 */
+		if (*vpp == vdp) {
+			vunref(vdp);
+			*vpp = NULL;
+			msdosfs_integrity_error(pmp);
+			return (EBADF);
 		}
 		/*
 		 * Recheck that ".." still points to the inode we
@@ -592,9 +613,6 @@ foundroot:
 			vput(*vpp);
 			goto restart;
 		}
-		error = msdosfs_lookup_checker(pmp, vdp, VTODE(*vpp), vpp);
-		if (error != 0)
-			return (error);
 	} else if (dp->de_StartCluster == scn && isadir) {
 		if (cnp->cn_namelen != 1 || cnp->cn_nameptr[0] != '.') {
 			/* fs is corrupted, non-dot lookup returned dvp */
@@ -841,6 +859,7 @@ doscheckpath(struct denode *source, struct denode *target, daddr_t *wait_scn)
 	struct direntry *ep;
 	struct denode *dep;
 	struct buf *bp = NULL;
+	u_long n;
 	int error = 0;
 
 	*wait_scn = 0;
@@ -862,7 +881,7 @@ doscheckpath(struct denode *source, struct denode *target, daddr_t *wait_scn)
 
 	dep = target;
 	vget(DETOV(dep), LK_EXCLUSIVE);
-	for (;;) {
+	for (n = 0;; n++) {
 		if ((dep->de_Attributes & ATTR_DIRECTORY) == 0) {
 			error = ENOTDIR;
 			break;
@@ -899,13 +918,25 @@ doscheckpath(struct denode *source, struct denode *target, daddr_t *wait_scn)
 			 */
 			break;
 		}
+		/*
+		 * Every directory on the way up starts in a cluster of its
+		 * own.  A ".." entry that points at its own directory, or
+		 * a walk longer than the number of clusters, means that
+		 * the ".." entries form a loop.
+		 */
+		if (scn == dep->de_StartCluster || n >= pmp->pm_maxcluster) {
+			msdosfs_integrity_error(pmp);
+			error = EBADF;
+			break;
+		}
 
 		vput(DETOV(dep));
 		dep = NULL;
 		/* NOTE: deget() clears dep on error */
 		error = deget(pmp, scn, 0, LK_EXCLUSIVE | LK_NOWAIT, &dep);
 		if (error != 0) {
-			*wait_scn = scn;
+			if (error == EBUSY)
+				*wait_scn = scn;
 			break;
 		}
 	}
@@ -1032,6 +1063,29 @@ removede(struct denode *pdep, struct denode *dep)
 	    && !(offset & pmp->pm_crbomask)
 	    && offset);
 	return 0;
+}
+
+/*
+ * Mark the "." entry of the directory dep deleted.  The directory is
+ * located by its "." entry, and deget() refuses a deleted entry, so a
+ * stale location cannot instantiate the removed directory from its freed
+ * cluster.  Call before removede() hides the denode from deget().
+ *
+ * Write synchronously, a delayed write could land after the cluster is
+ * reused for file data.
+ */
+int
+removedot(struct denode *dep)
+{
+	struct direntry *ep;
+	struct buf *bp;
+	int error;
+
+	error = readde(dep, &bp, &ep);
+	if (error != 0)
+		return (error);
+	ep->deName[0] = SLOT_DELETED;
+	return (bwrite(bp));
 }
 
 /*

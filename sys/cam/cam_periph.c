@@ -184,10 +184,61 @@ periphdriver_unregister(void *data)
 	    ("Periph driver '%s' was not registered", drv->driver_name));
 	for (; n + 1 < nperiph_drivers; n++)
 		periph_drivers[n] = periph_drivers[n + 1];
-	periph_drivers[n + 1] = NULL;
 	nperiph_drivers--;
+	periph_drivers[nperiph_drivers] = NULL;
 	xpt_unlock_buses();
 	return (0);
+}
+
+/*
+ * The following three accessors exist because periph_drivers is replaced
+ * wholesale by periphdriver_register(), so a caller must not keep a pointer
+ * into the array across a window where the topology lock is dropped.
+ */
+struct periph_driver *
+periphdriver_get(int n)
+{
+	struct periph_driver *drv;
+
+	xpt_lock_buses();
+	drv = n < nperiph_drivers ? periph_drivers[n] : NULL;
+	xpt_unlock_buses();
+	return (drv);
+}
+
+struct periph_driver *
+periphdriver_find(const char *name)
+{
+	struct periph_driver *drv;
+	int n;
+
+	drv = NULL;
+	xpt_lock_buses();
+	for (n = 0; n < nperiph_drivers; n++) {
+		if (strcmp(periph_drivers[n]->driver_name, name) == 0) {
+			drv = periph_drivers[n];
+			break;
+		}
+	}
+	xpt_unlock_buses();
+	return (drv);
+}
+
+int
+periphdriver_index(struct periph_driver *drv)
+{
+	int n, ret;
+
+	ret = -1;
+	xpt_lock_buses();
+	for (n = 0; n < nperiph_drivers; n++) {
+		if (periph_drivers[n] == drv) {
+			ret = n;
+			break;
+		}
+	}
+	xpt_unlock_buses();
+	return (ret);
 }
 
 void
@@ -211,7 +262,9 @@ cam_periph_alloc(periph_ctor_t *periph_ctor,
 		 ac_callback_t *ac_callback, ac_code code, void *arg)
 {
 	struct		periph_driver **p_drv;
+	struct		periph_driver *drv;
 	struct		cam_sim *sim;
+	struct		cam_eb *bus;
 	struct		cam_periph *periph;
 	struct		cam_periph *cur_periph;
 	path_id_t	path_id;
@@ -221,6 +274,7 @@ cam_periph_alloc(periph_ctor_t *periph_ctor,
 	u_int		init_level;
 
 	init_level = 0;
+	drv = NULL;
 	/*
 	 * Handle Hot-Plug scenarios.  If there is already a peripheral
 	 * of our type assigned to this path, we are likely waiting for
@@ -284,9 +338,21 @@ cam_periph_alloc(periph_ctor_t *periph_ctor,
 		free(periph, M_CAMPERIPH);
 		return (CAM_REQ_INVALID);
 	}
-	periph->unit_number = camperiphunit(*p_drv, path_id, target_id, lun_id,
+	/*
+	 * The array can be reallocated or shifted once the lock is dropped,
+	 * so keep the driver itself for the failure path below.
+	 */
+	drv = *p_drv;
+	periph->unit_number = camperiphunit(drv, path_id, target_id, lun_id,
 	    path->device->serial_num);
-	cur_periph = TAILQ_FIRST(&(*p_drv)->units);
+	/*
+	 * Keep the XPT_DEV_MATCH walkers away from the periph until the
+	 * constructor succeeds.  They take a reference and then sleep on the
+	 * periph lock, which we hold, and the failure path below frees the
+	 * periph without regard to the reference count.
+	 */
+	periph->flags |= CAM_PERIPH_FREE;
+	cur_periph = TAILQ_FIRST(&drv->units);
 	while (cur_periph != NULL
 	    && cur_periph->unit_number < periph->unit_number)
 		cur_periph = TAILQ_NEXT(cur_periph, unit_links);
@@ -294,10 +360,9 @@ cam_periph_alloc(periph_ctor_t *periph_ctor,
 		KASSERT(cur_periph->unit_number != periph->unit_number,
 		    ("duplicate units on periph list"));
 		TAILQ_INSERT_BEFORE(cur_periph, periph, unit_links);
-	} else {
-		TAILQ_INSERT_TAIL(&(*p_drv)->units, periph, unit_links);
-		(*p_drv)->generation++;
-	}
+	} else
+		TAILQ_INSERT_TAIL(&drv->units, periph, unit_links);
+	drv->generation++;
 	xpt_unlock_buses();
 
 	init_level++;
@@ -311,8 +376,22 @@ cam_periph_alloc(periph_ctor_t *periph_ctor,
 
 	status = periph_ctor(periph, arg);
 
-	if (status == CAM_REQ_CMP)
+	if (status == CAM_REQ_CMP) {
+		/*
+		 * The XPT_DEV_MATCH walkers can see the periph from here on.
+		 * Bump the generations so that a paged listing that skipped
+		 * it while it was hidden starts over.
+		 */
+		bus = periph->path->bus;
+		xpt_lock_buses();
+		mtx_lock(&bus->eb_mtx);
+		periph->flags &= ~CAM_PERIPH_FREE;
+		periph->path->device->generation++;
+		drv->generation++;
+		mtx_unlock(&bus->eb_mtx);
+		xpt_unlock_buses();
 		init_level++;
+	}
 
 failure:
 	switch (init_level) {
@@ -325,7 +404,8 @@ failure:
 		/* FALLTHROUGH */
 	case 2:
 		xpt_lock_buses();
-		TAILQ_REMOVE(&(*p_drv)->units, periph, unit_links);
+		TAILQ_REMOVE(&drv->units, periph, unit_links);
+		drv->generation++;
 		xpt_unlock_buses();
 		xpt_free_path(periph->path);
 		/* FALLTHROUGH */

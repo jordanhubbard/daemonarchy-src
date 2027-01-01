@@ -294,7 +294,7 @@ nvme_sim_action(struct cam_sim *sim, union ccb *ccb)
 		nvme_sim_nvmeio(sim, ccb);
 		return;			/* no done */
 	case XPT_NVME_ADMIN:		/* or Admin operation */
-		if (ctrlr->is_failed_admin) {
+		if (ctrlr->is_failed_admin && !ctrlr->is_resetting) {
 			/*
 			 * Admin request came in when we can't send admin
 			 * commands, so drop it. Once falure is complete, we'll
@@ -401,7 +401,13 @@ nvme_sim_fail_all_ns(device_t dev)
 static int
 nvme_sim_detach(device_t dev)
 {
-	return (nvme_sim_fail_all_ns(dev));
+	struct nvme_sim_softc *sc = device_get_softc(dev);
+
+	nvme_sim_fail_all_ns(dev);
+	xpt_free_path(sc->s_path);
+	xpt_bus_deregister(cam_sim_path(sc->s_sim));
+	cam_sim_free(sc->s_sim, /*free_devq*/TRUE);
+	return (0);
 }
 
 static int

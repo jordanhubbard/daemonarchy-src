@@ -44,10 +44,6 @@
 #include <sys/bus.h>
 #include <machine/cpufunc.h>
 
-#include <contrib/dev/acpica/include/acpi.h>
-#include <contrib/dev/acpica/include/accommon.h>
-
-#include "acpi_if.h"
 #include <sys/module.h>
 #include <dev/acpica/acpivar.h>
 #include <dev/led/led.h>
@@ -154,6 +150,13 @@ ACPI_MODULE_NAME("IBM")
 #define IBM_EVENT_MUTE			0x17
 #define IBM_EVENT_ACCESS_IBM_BUTTON	0x18
 #define IBM_EVENT_MICMUTE		0x1b
+#define IBM_EVENT_SETTINGS		0x1d
+/* Extended HKEY events (0x13xx). */
+#define IBM_EVENT_FAVORITES		0x311
+#define IBM_EVENT_CLIPPING_TOOL		0x312
+#define IBM_EVENT_CALCULATOR		0x313
+#define IBM_EVENT_BLUETOOTH_EXT		0x314
+#define IBM_EVENT_KBD_SETTINGS		0x315
 
 /* Device-specific register flags */
 #define IBM_FLAG_PRIVACYGUARD_DEVICE_PRESENT	0x10000
@@ -505,6 +508,15 @@ acpi_ibm_attach(device_t dev)
 	evdev_support_key(sc->evdev, KEY_BRIGHTNESSUP);
 	evdev_support_key(sc->evdev, KEY_BRIGHTNESSDOWN);
 	evdev_support_key(sc->evdev, KEY_MICMUTE);
+	evdev_support_key(sc->evdev, KEY_BOOKMARKS);
+	evdev_support_key(sc->evdev, KEY_SLEEP);
+	evdev_support_key(sc->evdev, KEY_WLAN);
+	evdev_support_key(sc->evdev, KEY_SWITCHVIDEOMODE);
+	evdev_support_key(sc->evdev, KEY_CONFIG);
+	evdev_support_key(sc->evdev, KEY_SELECTIVE_SCREENSHOT);
+	evdev_support_key(sc->evdev, KEY_CALC);
+	evdev_support_key(sc->evdev, KEY_BLUETOOTH);
+	evdev_support_key(sc->evdev, KEY_KEYBOARD);
 
 	if (evdev_register(sc->evdev) != 0)
 		return (ENXIO);
@@ -1468,7 +1480,7 @@ acpi_ibm_eventhandler(struct acpi_ibm_softc *sc, int arg)
 		status = ACPI_EC_READ(sc->ec_dev, IBM_EC_BRIGHTNESS,
 				      &val_ec, 1);
 		if (ACPI_FAILURE(status))
-			return;
+			break;
 
 		val = val_ec & IBM_EC_MASK_BRI;
 		val = (arg == IBM_EVENT_BRIGHTNESS_UP) ? val + 1 : val - 1;
@@ -1484,7 +1496,7 @@ acpi_ibm_eventhandler(struct acpi_ibm_softc *sc, int arg)
 		/* Read the current volume */
 		status = ACPI_EC_READ(sc->ec_dev, IBM_EC_VOLUME, &val_ec, 1);
 		if (ACPI_FAILURE(status))
-			return;
+			break;
 
 		val = val_ec & IBM_EC_MASK_VOL;
 		val = (arg == IBM_EVENT_VOLUME_UP) ? val + 1 : val - 1;
@@ -1495,7 +1507,7 @@ acpi_ibm_eventhandler(struct acpi_ibm_softc *sc, int arg)
 		/* Read the current value */
 		status = ACPI_EC_READ(sc->ec_dev, IBM_EC_VOLUME, &val_ec, 1);
 		if (ACPI_FAILURE(status))
-			return;
+			break;
 
 		val = ((val_ec & IBM_EC_MASK_MUTE) == IBM_EC_MASK_MUTE);
 		acpi_ibm_mute_set(sc, (val == 0));
@@ -1506,6 +1518,51 @@ acpi_ibm_eventhandler(struct acpi_ibm_softc *sc, int arg)
 	}
 	ACPI_SERIAL_END(ibm);
 }
+
+#ifdef EVDEV_SUPPORT
+static void
+acpi_ibm_evdev_key(struct acpi_ibm_softc *sc, uint16_t key)
+{
+
+	evdev_push_key(sc->evdev, key, 1);
+	evdev_sync(sc->evdev);
+	evdev_push_key(sc->evdev, key, 0);
+	evdev_sync(sc->evdev);
+}
+
+static int
+acpi_ibm_event_to_key(int arg)
+{
+	switch (arg) {
+	case IBM_EVENT_BRIGHTNESS_UP:
+		return (KEY_BRIGHTNESSUP);
+	case IBM_EVENT_BRIGHTNESS_DOWN:
+		return (KEY_BRIGHTNESSDOWN);
+	case IBM_EVENT_MICMUTE:
+		return (KEY_MICMUTE);
+	case IBM_EVENT_FAVORITES:
+		return (KEY_BOOKMARKS);
+	case IBM_EVENT_SUSPEND_TO_RAM:
+		return (KEY_SLEEP);
+	case IBM_EVENT_BLUETOOTH:
+		return (KEY_WLAN);
+	case IBM_EVENT_SCREEN_EXPAND:
+		return (KEY_SWITCHVIDEOMODE);
+	case IBM_EVENT_SETTINGS:
+		return (KEY_CONFIG);
+	case IBM_EVENT_CLIPPING_TOOL:
+		return (KEY_SELECTIVE_SCREENSHOT);
+	case IBM_EVENT_CALCULATOR:
+		return (KEY_CALC);
+	case IBM_EVENT_BLUETOOTH_EXT:
+		return (KEY_BLUETOOTH);
+	case IBM_EVENT_KBD_SETTINGS:
+		return (KEY_KEYBOARD);
+	default:
+		return (-1);
+	}
+}
+#endif
 
 static void
 acpi_ibm_notify(ACPI_HANDLE h, UINT32 notify, void *context)
@@ -1528,35 +1585,33 @@ acpi_ibm_notify(ACPI_HANDLE h, UINT32 notify, void *context)
 		arg = event & 0xfff;
 		switch (type) {
 		case 1:
-			if (!(sc->events_availmask & (1 << (arg - 1)))) {
+			/* Extended events are not legacy mask indices. */
+			if (arg > 32) {
+#ifdef EVDEV_SUPPORT
+				int key = acpi_ibm_event_to_key(arg);
+
+				if (key >= 0)
+					acpi_ibm_evdev_key(sc, key);
+#endif
+				/* Preserve the full argument for devd. */
+				acpi_UserNotify("IBM", h, arg);
+				break;
+			}
+			if (arg == 0 ||
+			    !(sc->events_availmask & (1u << (arg - 1)))) {
 				device_printf(dev, "Unknown key %d\n", arg);
 				break;
 			}
 
 			/* Execute event handler */
-			if (sc->handler_events & (1 << (arg - 1)))
+			if (sc->handler_events & (1u << (arg - 1)))
 				acpi_ibm_eventhandler(sc, (arg & 0xff));
 #ifdef EVDEV_SUPPORT
 			else {
-				int key = -1;
+				int key = acpi_ibm_event_to_key(arg);
 
-				switch (arg & 0xff) {
-				case IBM_EVENT_BRIGHTNESS_UP:
-					key = KEY_BRIGHTNESSUP;
-					break;
-				case IBM_EVENT_BRIGHTNESS_DOWN:
-					key = KEY_BRIGHTNESSDOWN;
-					break;
-				case IBM_EVENT_MICMUTE:
-					key = KEY_MICMUTE;
-					break;
-				}
-				if (key >= 0) {
-					evdev_push_key(sc->evdev, key, 1);
-					evdev_sync(sc->evdev);
-					evdev_push_key(sc->evdev, key, 0);
-					evdev_sync(sc->evdev);
-				}
+				if (key >= 0)
+					acpi_ibm_evdev_key(sc, key);
 			}
 #endif
 

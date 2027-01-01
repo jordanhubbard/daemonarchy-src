@@ -1048,8 +1048,16 @@ nd6_timer(void *arg)
 			    ((ifp->if_flags & IFF_UP) == 0 ||
 			    (ifp->if_drv_flags & IFF_DRV_RUNNING) == 0 ||
 			    (ifp->if_inet6->nd_flags & ND6_IFF_IFDISABLED))){
+				nd6_dad_stop(&ia6->ia_ifa);
 				ia6->ia6_flags &= ~IN6_IFF_DUPLICATED;
 				ia6->ia6_flags |= IN6_IFF_TENTATIVE;
+			}
+			if ((ia6->ia6_flags & IN6_IFF_DUPLICATED) != 0) {
+				/*
+				 * Retry DAD to recover in the case the other
+				 * client is no longer using this address
+				 */
+				nd6_dad_restart(ia6);
 			}
 
 			/*
@@ -1187,7 +1195,7 @@ regen_tmpaddr(struct in6_ifaddr *ia6)
 
 /*
  * Remove prefix and default router list entries corresponding to ifp. Neighbor
- * cache entries are freed in in6_domifdetach().
+ * cache entries are freed in in6_ifdeparture().
  */
 void
 nd6_purge(struct ifnet *ifp)
@@ -1382,19 +1390,25 @@ nd6_is_addr_neighbor(const struct sockaddr_in6 *addr, struct ifnet *ifp)
 	return (rc);
 }
 
-static __noinline void
-nd6_free_children(struct llentry *lle)
+/*
+ * Build the child header for its payload family using the parent's MAC.
+ * The parent and child are both write-locked.
+ */
+static bool
+nd6_set_child_addr(struct ifnet *ifp, struct llentry *child, char *lladdr)
 {
-	struct llentry *child_lle;
+	char buf[LLE_MAX_LINKHDR];
+	size_t sz;
+	int off;
 
-	NET_EPOCH_ASSERT();
-	LLE_WLOCK_ASSERT(lle);
-
-	while ((child_lle = CK_SLIST_FIRST(&lle->lle_children)) != NULL) {
-		LLE_WLOCK(child_lle);
-		lltable_unlink_child_entry(child_lle);
-		llentry_free(child_lle);
-	}
+	LLE_WLOCK_ASSERT(child);
+	sz = sizeof(buf);
+	if (lltable_calc_llheader(ifp, child->r_family, lladdr, buf, &sz,
+	    &off) != 0)
+		return (false);
+	lltable_set_entry_addr(ifp, child, buf, sz, off);
+	child->ln_state = ND6_LLINFO_REACHABLE;
+	return (true);
 }
 
 /*
@@ -1406,28 +1420,20 @@ nd6_free_children(struct llentry *lle)
 static __noinline bool
 nd6_try_set_entry_addr_locked(struct ifnet *ifp, struct llentry *lle, char *lladdr)
 {
-	u_char buf[LLE_MAX_LINKHDR];
-	int fam, off;
+	struct llentry *child;
+	char buf[LLE_MAX_LINKHDR];
 	size_t sz;
+	int off;
 
 	sz = sizeof(buf);
 	if (lltable_calc_llheader(ifp, AF_INET6, lladdr, buf, &sz, &off) != 0)
 		return (false);
-
-	/* Update data */
 	lltable_set_entry_addr(ifp, lle, buf, sz, off);
 
-	struct llentry *child_lle;
-	CK_SLIST_FOREACH(child_lle, &lle->lle_children, lle_child_next) {
-		LLE_WLOCK(child_lle);
-		fam = child_lle->r_family;
-		sz = sizeof(buf);
-		if (lltable_calc_llheader(ifp, fam, lladdr, buf, &sz, &off) == 0) {
-			/* success */
-			lltable_set_entry_addr(ifp, child_lle, buf, sz, off);
-			child_lle->ln_state = ND6_LLINFO_REACHABLE;
-		}
-		LLE_WUNLOCK(child_lle);
+	CK_SLIST_FOREACH(child, &lle->lle_children, lle_child_next) {
+		LLE_WLOCK(child);
+		nd6_set_child_addr(ifp, child, lladdr);
+		LLE_WUNLOCK(child);
 	}
 
 	return (true);
@@ -1590,8 +1596,6 @@ nd6_free(struct llentry **lnp, int gc)
 		lltable_unlink_entry(ln->lle_tbl, ln);
 	}
 	LLTABLE_UNLOCK(ln->lle_tbl);
-
-	nd6_free_children(ln);
 
 	llentry_free(ln);
 	if (dr != NULL)
@@ -2025,6 +2029,7 @@ nd6_cache_lladdr(struct ifnet *ifp, struct in6_addr *from, char *lladdr,
 			linkhdrsize = sizeof(linkhdr);
 			if (lltable_calc_llheader(ifp, AF_INET6, lladdr,
 			    linkhdr, &linkhdrsize, &lladdr_off) != 0) {
+				LLE_WLOCK(ln);
 				lltable_free_entry(LLTABLE6(ifp), ln);
 				return;
 			}
@@ -2036,8 +2041,12 @@ nd6_cache_lladdr(struct ifnet *ifp, struct in6_addr *from, char *lladdr,
 		LLE_WLOCK(ln);
 		/* Prefer any existing lle over newly-created one */
 		ln_tmp = nd6_lookup(from, LLE_SF(AF_INET6, LLE_EXCLUSIVE), ifp);
-		if (ln_tmp == NULL)
-			lltable_link_entry(LLTABLE6(ifp), ln);
+		if (ln_tmp == NULL &&
+		    lltable_link_entry(LLTABLE6(ifp), ln) < 0) {
+			LLTABLE_UNLOCK(LLTABLE6(ifp));
+			lltable_free_entry(LLTABLE6(ifp), ln);
+			return;
+		}
 		LLTABLE_UNLOCK(LLTABLE6(ifp));
 		if (ln_tmp == NULL) {
 			/* No existing lle, mark as new entry (6,7) */
@@ -2329,7 +2338,7 @@ nd6_resolve(struct ifnet *ifp, int gw_flags, struct mbuf *m,
  * Do not have their own state machine (gets marked as static)
  *  settimer bails out for child LLEs just in case.
  *
- * Locking order: parent lle gets locked first, chen goes the child.
+ * Locking order: parent first, then child.
  */
 static __noinline struct llentry *
 nd6_get_llentry(struct ifnet *ifp, const struct in6_addr *addr, int family)
@@ -2341,6 +2350,7 @@ nd6_get_llentry(struct ifnet *ifp, const struct in6_addr *addr, int family)
 	if (lle != NULL && family != AF_INET6) {
 		child_lle = nd6_alloc(addr, 0, ifp);
 		if (child_lle == NULL) {
+			LLE_WLOCK(lle);
 			lltable_free_entry(LLTABLE6(ifp), lle);
 			return (NULL);
 		}
@@ -2362,19 +2372,34 @@ nd6_get_llentry(struct ifnet *ifp, const struct in6_addr *addr, int family)
 	LLE_WLOCK(lle);
 	/* Prefer any existing entry over newly-created one */
 	lle_tmp = nd6_lookup(addr, LLE_SF(AF_INET6, LLE_EXCLUSIVE), ifp);
-	if (lle_tmp == NULL)
-		lltable_link_entry(LLTABLE6(ifp), lle);
-	else {
+	if (lle_tmp != NULL) {
 		lltable_free_entry(LLTABLE6(ifp), lle);
 		lle = lle_tmp;
+	} else if (lltable_link_entry(LLTABLE6(ifp), lle) < 0) {
+		LLTABLE_UNLOCK(LLTABLE6(ifp));
+		lltable_free_entry(LLTABLE6(ifp), lle);
+		if (child_lle != NULL) {
+			LLE_WLOCK(child_lle);
+			lltable_free_entry(LLTABLE6(ifp), child_lle);
+		}
+		return (NULL);
 	}
 	if (child_lle != NULL) {
 		/* Check if child lle for the same family exists */
 		lle_tmp = llentry_lookup_family(lle, child_lle->r_family);
 		LLE_WLOCK(child_lle);
 		if (lle_tmp == NULL) {
-			/* Attach */
+			/* A resolved parent may never receive another NA. */
+			if ((lle->la_flags & LLE_VALID) != 0 &&
+			    !nd6_set_child_addr(ifp, child_lle, lle->ll_addr)) {
+				LLE_WUNLOCK(lle);
+				LLTABLE_UNLOCK(LLTABLE6(ifp));
+				lltable_free_entry(LLTABLE6(ifp), child_lle);
+				return (NULL);
+			}
 			lltable_link_child_entry(lle, child_lle);
+			if (lle->ln_state == ND6_LLINFO_STALE)
+				nd6_llinfo_setstate(lle, ND6_LLINFO_DELAY);
 		} else {
 			/* child lle already exists, free newly-created one */
 			lltable_free_entry(LLTABLE6(ifp), child_lle);
@@ -2497,6 +2522,11 @@ nd6_resolve_slow(struct ifnet *ifp, int family, int flags, struct mbuf *m,
 		LLE_WUNLOCK(lle);
 		lle = lle_parent;
 		LLE_WLOCK(lle);
+		/* Replacement or resolution may have consumed the queue. */
+		if ((lle->la_flags & (LLE_LINKED | LLE_VALID)) != LLE_LINKED) {
+			LLE_WUNLOCK(lle);
+			return (EWOULDBLOCK);
+		}
 	}
 	if (lle->la_asked == 0) {
 		lle->la_asked++;
@@ -2575,6 +2605,11 @@ nd6_flush_children_holdchain(struct ifnet *ifp, struct llentry *lle)
 
 	CK_SLIST_FOREACH(child_lle, &lle->lle_children, lle_child_next) {
 		LLE_WLOCK(child_lle);
+		if ((child_lle->la_flags & (LLE_LINKED | LLE_VALID)) !=
+		    (LLE_LINKED | LLE_VALID)) {
+			LLE_WUNLOCK(child_lle);
+			continue;
+		}
 		chain = nd6_grab_holdchain(child_lle);
 		LLE_WUNLOCK(child_lle);
 		nd6_flush_holdchain(ifp, child_lle, chain);

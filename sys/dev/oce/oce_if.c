@@ -221,18 +221,23 @@ TUNABLE_INT("hw.oce.max_rsp_handled", &oce_max_rsp_handled);
 TUNABLE_INT("hw.oce.enable_rss", &oce_enable_rss);
 
 /* Supported devices table */
-static uint32_t supportedDevices[] =  {
-	(PCI_VENDOR_SERVERENGINES << 16) | PCI_PRODUCT_BE2,
-	(PCI_VENDOR_SERVERENGINES << 16) | PCI_PRODUCT_BE3,
-	(PCI_VENDOR_EMULEX << 16) | PCI_PRODUCT_BE3,
-	(PCI_VENDOR_EMULEX << 16) | PCI_PRODUCT_XE201,
-	(PCI_VENDOR_EMULEX << 16) | PCI_PRODUCT_XE201_VF,
-	(PCI_VENDOR_EMULEX << 16) | PCI_PRODUCT_SH
+static const struct pci_device_table supported_devices[] = {
+	{ PCI_DEV(PCI_VENDOR_SERVERENGINES, PCI_PRODUCT_BE2),
+	    .driver_data = OCE_FLAGS_BE2 },
+	{ PCI_DEV(PCI_VENDOR_SERVERENGINES, PCI_PRODUCT_BE3),
+	    .driver_data = OCE_FLAGS_BE3 },
+	{ PCI_DEV(PCI_VENDOR_EMULEX, PCI_PRODUCT_BE3),
+	    .driver_data = OCE_FLAGS_BE3 },
+	{ PCI_DEV(PCI_VENDOR_EMULEX, PCI_PRODUCT_XE201),
+	    .driver_data = OCE_FLAGS_XE201 },
+	{ PCI_DEV(PCI_VENDOR_EMULEX, PCI_PRODUCT_XE201_VF),
+	    .driver_data = OCE_FLAGS_XE201 },
+	{ PCI_DEV(PCI_VENDOR_EMULEX, PCI_PRODUCT_SH),
+	    .driver_data = OCE_FLAGS_SH },
 };
 
 DRIVER_MODULE(oce, pci, oce_driver, 0, 0);
-MODULE_PNP_INFO("W32:vendor/device", pci, oce, supportedDevices,
-    nitems(supportedDevices));
+PCI_PNP_INFO(supported_devices);
 MODULE_DEPEND(oce, pci, 1, 1, 1);
 MODULE_DEPEND(oce, ether, 1, 1, 1);
 MODULE_VERSION(oce, 1);
@@ -249,48 +254,22 @@ struct oce_rdma_if *oce_rdma_if = NULL;
 static int
 oce_probe(device_t dev)
 {
-	uint16_t vendor = 0;
-	uint16_t device = 0;
-	int i = 0;
+	const struct pci_device_table *tbl;
 	POCE_SOFTC sc;
+
+	tbl = PCI_MATCH(dev, supported_devices);
+	if (tbl == NULL)
+		return (ENXIO);
 
 	sc = device_get_softc(dev);
 	bzero(sc, sizeof(OCE_SOFTC));
 	sc->dev = dev;
+	sc->flags = tbl->driver_data;
 
-	vendor = pci_get_vendor(dev);
-	device = pci_get_device(dev);
+	device_set_descf(dev, "%s:%s", "Emulex CNA NIC function",
+	    component_revision);
 
-	for (i = 0; i < (sizeof(supportedDevices) / sizeof(uint32_t)); i++) {
-		if (vendor == ((supportedDevices[i] >> 16) & 0xffff)) {
-			if (device == (supportedDevices[i] & 0xffff)) {
-				device_set_descf(dev,
-				    "%s:%s", "Emulex CNA NIC function",
-				    component_revision);
-
-				switch (device) {
-				case PCI_PRODUCT_BE2:
-					sc->flags |= OCE_FLAGS_BE2;
-					break;
-				case PCI_PRODUCT_BE3:
-					sc->flags |= OCE_FLAGS_BE3;
-					break;
-				case PCI_PRODUCT_XE201:
-				case PCI_PRODUCT_XE201_VF:
-					sc->flags |= OCE_FLAGS_XE201;
-					break;
-				case PCI_PRODUCT_SH:
-					sc->flags |= OCE_FLAGS_SH;
-					break;
-				default:
-					return ENXIO;
-				}
-				return BUS_PROBE_DEFAULT;
-			}
-		}
-	}
-
-	return ENXIO;
+	return (BUS_PROBE_DEFAULT);
 }
 
 static int
@@ -641,8 +620,10 @@ oce_multiq_start(if_t ifp, struct mbuf *m)
 	int queue_index = 0;
 	int status = 0;
 
-	if (!sc->link_status)
+	if (!sc->link_status) {
+		m_freem(m);
 		return ENXIO;
+	}
 
 	if (M_HASHTYPE_GET(m) != M_HASHTYPE_NONE)
 		queue_index = m->m_pkthdr.flowid % sc->nwqs;
@@ -662,11 +643,14 @@ oce_multiq_flush(if_t ifp)
 {
 	POCE_SOFTC sc = if_getsoftc(ifp);
 	struct mbuf     *m;
+	struct oce_wq *wq;
 	int i = 0;
 
-	for (i = 0; i < sc->nwqs; i++) {
-		while ((m = buf_ring_dequeue_sc(sc->wq[i]->br)) != NULL)
+	for_all_wq_queues(sc, wq, i) {
+		LOCK(&wq->tx_lock);
+		while ((m = buf_ring_dequeue_sc(wq->br)) != NULL)
 			m_freem(m);
+		UNLOCK(&wq->tx_lock);
 	}
 	if_qflush(ifp);
 }
@@ -1395,7 +1379,7 @@ oce_wq_handler(void *arg)
 	bus_dmamap_sync(cq->ring->dma.tag,
 			cq->ring->dma.map, BUS_DMASYNC_POSTWRITE);
 	cqe = RING_GET_CONSUMER_ITEM_VA(cq->ring, struct oce_nic_tx_cqe);
-	while (cqe->u0.dw[3]) {
+	while (oce_cqe_valid(cq, WQ_CQE_VALID(cqe))) {
 		DW_SWAP((uint32_t *) cqe, sizeof(oce_wq_cqe));
 
 		wq->ring->cidx = cqe->u0.s.wqe_index + 1;
@@ -1404,7 +1388,7 @@ oce_wq_handler(void *arg)
 
 		oce_process_tx_completion(wq);
 		wq->tx_stats.tx_compl++;
-		cqe->u0.dw[3] = 0;
+		WQ_CQE_INVALIDATE(cqe);
 		RING_GET(cq->ring, 1);
 		bus_dmamap_sync(cq->ring->dma.tag,
 				cq->ring->dma.map, BUS_DMASYNC_POSTWRITE);
@@ -1910,6 +1894,7 @@ oce_alloc_rx_bufs(struct oce_rq *rq, int count)
 	}
 	oce_max_rq_posts = sc->enable_hwlro ? OCE_HWLRO_MAX_RQ_POSTS : OCE_MAX_RQ_POSTS;
 	if (added != 0) {
+		oce_dma_sync(&rq->ring->dma, BUS_DMASYNC_PREWRITE);
 		for (i = added / oce_max_rq_posts; i > 0; i--) {
 			rxdb_reg.bits.num_posted = oce_max_rq_posts;
 			rxdb_reg.bits.qid = rq->rq_id;
@@ -1968,7 +1953,7 @@ oce_rq_handler_lro(void *arg)
 	LOCK(&rq->rx_lock);
         bus_dmamap_sync(cq->ring->dma.tag,cq->ring->dma.map, BUS_DMASYNC_POSTWRITE);
         cqe = RING_GET_CONSUMER_ITEM_VA(cq->ring, struct nic_hwlro_singleton_cqe);
-        while (cqe->valid) {
+        while (oce_cqe_valid(cq, cqe->valid)) {
                 if(cqe->cqe_type == 0) { /* singleton cqe */
 			/* we should not get singleton cqe after cqe1 on same rq */
 			if(rq->cqe_firstpart != NULL) {
@@ -2048,7 +2033,7 @@ oce_rq_handler(void *arg)
 	bus_dmamap_sync(cq->ring->dma.tag,
 			cq->ring->dma.map, BUS_DMASYNC_POSTWRITE);
 	cqe = RING_GET_CONSUMER_ITEM_VA(cq->ring, struct oce_nic_rx_cqe);
-	while (cqe->u0.dw[2]) {
+	while (oce_cqe_valid(cq, RQ_CQE_VALID(cqe))) {
 		DW_SWAP((uint32_t *) cqe, sizeof(oce_rq_cqe));
 
 		if (cqe->u0.s.error == 0) {
@@ -2060,7 +2045,7 @@ oce_rq_handler(void *arg)
 			oce_rx(rq, cqe);
 		}
 		rq->rx_stats.rx_compl++;
-		cqe->u0.dw[2] = 0;
+		RQ_CQE_INVALIDATE(cqe);
 
 #if defined(INET6) || defined(INET)
 		if (IF_LRO_ENABLED(sc) && rq->lro_pkts_queued >= 16) {
@@ -2658,7 +2643,7 @@ oce_mq_handler(void *arg)
 			cq->ring->dma.map, BUS_DMASYNC_POSTWRITE);
 	cqe = RING_GET_CONSUMER_ITEM_VA(cq->ring, struct oce_mq_cqe);
 
-	while (cqe->u0.dw[3]) {
+	while (oce_cqe_valid(cq, MQ_CQE_VALID(cqe))) {
 		DW_SWAP((uint32_t *) cqe, sizeof(oce_mq_cqe));
 		if (cqe->u0.s.async_event) {
 			evt_type = cqe->u0.s.event_type;
@@ -2677,7 +2662,7 @@ oce_mq_handler(void *arg)
 				sc->qnq_debug_event = TRUE;
 			}
 		}
-		cqe->u0.dw[3] = 0;
+		MQ_CQE_INVALIDATE(cqe);
 		RING_GET(cq->ring, 1);
 		bus_dmamap_sync(cq->ring->dma.tag,
 				cq->ring->dma.map, BUS_DMASYNC_POSTWRITE);

@@ -74,7 +74,7 @@
 #include <netinet/in.h>
 #include <netinet/in_fib.h>
 #include <netinet/in_pcb.h>
-#include <netinet6/in6_fib.h>
+#include <netinet6/ip6_var.h>
 #include <netinet6/scope6_var.h>
 
 #include "opt_inet.h"
@@ -248,6 +248,8 @@ rpcrdma_cm_event_handler(struct rdma_cm_id *id, struct rdma_cm_event *event)
 		complete(&ep->re_done);
 		return (0);
 	case RDMA_CM_EVENT_DISCONNECTED:
+	case RDMA_CM_EVENT_DEVICE_REMOVAL:
+	case RDMA_CM_EVENT_ADDR_CHANGE:
 		mtx_lock(&ep->re_xp->mtx);
 		ep->re_connect_status = -ECONNABORTED;
 		wakeup(&ep->re_busy);
@@ -397,7 +399,7 @@ rpcrdma_post_recv(struct rpcrdma_ep *ep, int ind)
 	const struct ib_recv_wr *bad_rwr;
 	int ret;
 
-	KASSERT(ind >= 0 && ind <= RPCRDMA_IO_NUMBUFS,
+	KASSERT(ind >= 0 && ind < RPCRDMA_IO_NUMBUFS,
 	    ("rpcrdma_post_recv: bogus ind: %d", ind));
 	ib_dma_sync_single_for_device(ep->re_id->device,
 	    ep->re_recv[ind].sge.addr, RPCRDMA_MAX_INLINE, DMA_FROM_DEVICE);
@@ -454,7 +456,7 @@ rpcrdma_recv_done(struct ib_cq *cq, struct ib_wc *wc)
 		return;
 	}
 
-	KASSERT(rs->ind >= 0 && rs->ind <= RPCRDMA_IO_NUMBUFS,
+	KASSERT(rs->ind >= 0 && rs->ind < RPCRDMA_IO_NUMBUFS,
 	    ("rpcrdma_recv_done: Bogus ind: %d", rs->ind));
 	if (wc->byte_len > ep->re_buflen) {
 		printf("rpcrdma_recv_done: byte_len=%d too large\n",
@@ -508,16 +510,17 @@ static int
 _rpcrdma_get_srcaddr(struct sockaddr *saddr, struct sockaddr_storage *srcaddr)
 {
 #if defined(INET) || defined(INET6)
-	struct nhop_object *nh = NULL;
 	struct epoch_tracker et;
 #endif
 #ifdef INET
+	struct nhop_object *nh;
 	struct sockaddr_in *sin;
 #endif
 #ifdef INET6
-	struct sockaddr_in6 *sin6;
+	struct sockaddr_in6 *sin6, *src6;
 	struct in6_addr kdst;
 	uint32_t scopeid;
+	int error;
 #endif
 
 	CURVNET_SET_QUIET(TD_TO_VNET(curthread));
@@ -526,8 +529,7 @@ _rpcrdma_get_srcaddr(struct sockaddr *saddr, struct sockaddr_storage *srcaddr)
 	case AF_INET:
 		sin = (struct sockaddr_in *)saddr;
 		NET_EPOCH_ENTER(et);
-		nh = fib4_lookup(curthread->td_proc->p_fibnum, sin->sin_addr, 0,
-		    NHR_NONE, 0);
+		nh = fib4_lookup(RT_DEFAULT_FIB, sin->sin_addr, 0, NHR_NONE, 0);
 		if (nh == NULL || nh->nh_ifa == NULL ||
 		    nh->nh_ifa->ifa_addr == NULL) {
 			NET_EPOCH_EXIT(et);
@@ -539,7 +541,7 @@ _rpcrdma_get_srcaddr(struct sockaddr *saddr, struct sockaddr_storage *srcaddr)
 		    nh->nh_ifp->if_xname);
 		NET_EPOCH_EXIT(et);
 		CURVNET_RESTORE();
-		return (0);
+		return (1);
 #endif
 #ifdef INET6
 	case AF_INET6:
@@ -549,21 +551,14 @@ _rpcrdma_get_srcaddr(struct sockaddr *saddr, struct sockaddr_storage *srcaddr)
 			return (0);
 		}
 		in6_splitscope(&sin6->sin6_addr, &kdst, &scopeid);
+		src6 = (struct sockaddr_in6 *)srcaddr;
+		*src6 = sa6_any;
 		NET_EPOCH_ENTER(et);
-		nh = fib6_lookup(curthread->td_proc->p_fibnum, &kdst, scopeid,
-		    NHR_NONE, 0);
-		if (nh == NULL || nh->nh_ifa == NULL ||
-		    nh->nh_ifa->ifa_addr == NULL) {
-			NET_EPOCH_EXIT(et);
-			CURVNET_RESTORE();
-			return (-1);
-		}
-		memcpy(srcaddr, nh->nh_ifa->ifa_addr, sizeof(*sin6));
-		RPCRDMA_DEBUG(3, "_rpcrdma_get_srcaddr: NIC to be used %s\n",
-		    nh->nh_ifp->if_xname);
+		error = in6_selectsrc_addr(RT_DEFAULT_FIB, &kdst, scopeid, NULL,
+		    &src6->sin6_addr, NULL);
 		NET_EPOCH_EXIT(et);
 		CURVNET_RESTORE();
-		return (0);
+		return (error == 0 ? 1 : -1);
 #endif
 	default:
 		CURVNET_RESTORE();
@@ -911,7 +906,7 @@ xprt_rdma_check_route(struct vnet *net, struct sockaddr *saddr,
 
 int
 xprt_rdma_connect(struct vnet *net, struct sockaddr *saddr,
-    struct rpcrdma_xprt *xp, size_t buflen, uint32_t cbslots)
+    struct rpcrdma_xprt *xp, size_t buflen, uint32_t cbslots, int intrflag)
 {
 	struct rpcrdma_ep *ep;
 	struct ib_device *device;
@@ -955,7 +950,10 @@ xprt_rdma_connect(struct vnet *net, struct sockaddr *saddr,
 	rc = rdma_connect(ep->re_id, &ep->re_remote_cma);
 	if (rc)
 		goto out_destroy;
-	rc = wait_for_completion(&ep->re_done);
+	if (intrflag != 0)
+		rc = wait_for_completion_interruptible(&ep->re_done);
+	else
+		rc = wait_for_completion(&ep->re_done);
 	if (rc < 0)
 		goto out_destroy;
 	rc = ep->re_async_rc;
@@ -1086,13 +1084,14 @@ rpcrdma_unmap(struct rpcrdma_ep *ep, struct _rpcrdma_chunk_priv *chp,
 	int i, j;
 	uint32_t plen;
 
-	KASSERT(chp->ch.ind >= 0 && chp->ch.ind <= RPCRDMA_IO_NUMBUFS,
+	KASSERT(chp->ch.ind >= 0 && chp->ch.ind < RPCRDMA_IO_NUMBUFS,
 	    ("rpcrdma_unmap: Bogus ind: %d", chp->ch.ind));
 	dma_dir = (chp->ch.into_mem) ? DMA_FROM_DEVICE : DMA_TO_DEVICE;
 	plen = PAGE_SIZE;
 	RPCRDMA_DEBUG(4, "rpcrdma_unmap: Unmapping nseg=%d\n",
 	    chp->ch.num_segment);
-	if (stat == RPC_SUCCESS)
+	if (stat == RPC_SUCCESS || stat == RPC_AUTHERROR || stat == RPC_INTR ||
+	    stat == RPC_TIMEDOUT)
 		rpcrdma_free_mr(ep, chp);
 	else
 		rpcrdma_drain_ep(ep);
@@ -1131,7 +1130,7 @@ xprt_rdma_release_send(struct rpcrdma_xprt *xp, int ind,
 	struct _rpcrdma_chunk_priv *chp;
 
 	ep = rpcrdma_acquire_ep(xp, false);
-	KASSERT(ind >= 0 && ind <= xp->maxrpc + xp->maxbck,
+	KASSERT(ind >= 0 && ind < xp->maxrpc + xp->maxbck,
 	    ("xprt_rdma_release_send: ind out of range"));
 	RPCRDMA_DEBUG(4, "xprt_rdma_release_send: ind=%d rwlist_chp=%p "
 	    "reply_chp=%p request_chp=%p\n", ind, extern_chp, extern_reply_chp,

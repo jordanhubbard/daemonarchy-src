@@ -1893,6 +1893,29 @@ in6_localip_fib(struct in6_addr *in6, uint16_t fib)
 }
 
 /*
+ * Return true if the address is configured on an interface in the given FIB.
+ * Unlike in6_localip_fib(), count carp(4) addresses in every state: a BACKUP
+ * address keeps its loopback route, so a packet for it is still for this host.
+ */
+bool
+in6_fibhasaddr(uint32_t fibnum, const struct in6_addr *in6)
+{
+	struct rm_priotracker in6_ifa_tracker;
+	struct in6_ifaddr *ia;
+
+	IN6_IFADDR_RLOCK(&in6_ifa_tracker);
+	CK_LIST_FOREACH(ia, IN6ADDR_HASH(in6), ia6_hash) {
+		if (IN6_ARE_ADDR_EQUAL(in6, &ia->ia_addr.sin6_addr) &&
+		    ia->ia_ifa.ifa_ifp->if_fib == fibnum) {
+			IN6_IFADDR_RUNLOCK(&in6_ifa_tracker);
+			return (true);
+		}
+	}
+	IN6_IFADDR_RUNLOCK(&in6_ifa_tracker);
+	return (false);
+}
+
+/*
  * Return 1 if an internet address is configured on an interface.
  */
 int
@@ -2158,10 +2181,11 @@ in6_ifa_need_dad(struct in6_ifaddr *ia)
 	struct ifnet *ifp;
 
 	ifp = ia->ia_ifp;
-	/* Keep it tentative until the interface is ready. */
+	/* Keep deferred DAD and automatic retries tentative */
 	if ((ifp->if_flags & IFF_UP) == 0 ||
 	    (ifp->if_drv_flags & IFF_DRV_RUNNING) == 0 ||
-	    (ifp->if_inet6->nd_flags & ND6_IFF_IFDISABLED) != 0) {
+	    (ifp->if_inet6->nd_flags & ND6_IFF_IFDISABLED) != 0 ||
+	    ia->ia6_dad_restarts != 0) {
 		ia->ia6_flags |= IN6_IFF_TENTATIVE;
 		return;
 	}
@@ -2466,6 +2490,7 @@ in6_lltable_alloc(struct lltable *llt, u_int flags,
 		linkhdrsize = LLE_MAX_LINKHDR;
 		if (lltable_calc_llheader(ifp, AF_INET6, IF_LLADDR(ifp),
 		    linkhdr, &linkhdrsize, &lladdr_off) != 0) {
+			LLE_WLOCK(lle);
 			in6_lltable_free_entry(llt, lle);
 			return (NULL);
 		}
@@ -2491,38 +2516,12 @@ in6_lltable_lookup(struct lltable *llt, u_int flags,
 	LLTABLE_RLOCK_ASSERT(llt);
 	KASSERT(l3addr->sa_family == AF_INET6,
 	    ("sin_family %d", l3addr->sa_family));
-	KASSERT((flags & (LLE_UNLOCKED | LLE_EXCLUSIVE)) !=
-	    (LLE_UNLOCKED | LLE_EXCLUSIVE),
-	    ("wrong lle request flags: %#x", flags));
 
 	lle = in6_lltable_find_dst(llt, &sin6->sin6_addr);
 
 	if (__predict_false(family != AF_INET6))
 		lle = llentry_lookup_family(lle, family);
-
-	if (lle == NULL)
-		return (NULL);
-
-	if (flags & LLE_UNLOCKED)
-		return (lle);
-
-	if (flags & LLE_EXCLUSIVE)
-		LLE_WLOCK(lle);
-	else
-		LLE_RLOCK(lle);
-
-	/*
-	 * If the lltable lock is not held, the LLE may have been unlinked while
-	 * we were blocked on the LLE lock.  Check for this case.
-	 */
-	if (__predict_false((lle->la_flags & LLE_LINKED) == 0)) {
-		if (flags & LLE_EXCLUSIVE)
-			LLE_WUNLOCK(lle);
-		else
-			LLE_RUNLOCK(lle);
-		return (NULL);
-	}
-	return (lle);
+	return (llentry_lookup_finish(lle, flags));
 }
 
 static int

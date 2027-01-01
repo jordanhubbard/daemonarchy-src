@@ -934,9 +934,13 @@ scan_done(struct ieee80211_scan_state *ss, int scandone)
 			ic->ic_flags_ext &= ~IEEE80211_FEXT_BGSCAN;
 		}
 
-		/* send 'scan done' event if not interrupted due to traffic. */
+		/*
+		 * Send 'scan done' unless a background scan was interrupted
+		 * by traffic; only a background scan resumes.
+		 */
 		if (!(ss_priv->ss_iflags & ISCAN_INTERRUPT) ||
-		    (ss->ss_next >= ss->ss_last))
+		    (ss->ss_next >= ss->ss_last) ||
+		    (ss->ss_flags & IEEE80211_SCAN_BGSCAN) == 0)
 			ieee80211_notify_scan_done(vap);
 	}
 	ss_priv->ss_iflags &= ~(ISCAN_PAUSE | ISCAN_ABORT);
@@ -1029,11 +1033,7 @@ ieee80211_swscan_attach(struct ieee80211com *ic)
 
 	/* Allocate initial scan state */
 	ss = (struct scan_state *) IEEE80211_MALLOC(sizeof(struct scan_state),
-		M_80211_SCAN, IEEE80211_M_NOWAIT | IEEE80211_M_ZERO);
-	if (ss == NULL) {
-		ic->ic_scan = NULL;
-		return;
-	}
+		M_80211_SCAN, IEEE80211_M_WAITOK | IEEE80211_M_ZERO);
 	TASK_INIT(&ss->ss_scan_start, 0, scan_start, ss);
 	TIMEOUT_TASK_INIT(ic->ic_tq, &ss->ss_scan_curchan, 0,
 	    scan_curchan_task, ss);

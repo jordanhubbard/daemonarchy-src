@@ -597,18 +597,22 @@ pf_free_rule(struct pf_krule *rule)
 #endif
 	switch (rule->src.addr.type) {
 	case PF_ADDR_DYNIFTL:
-		pfi_dynaddr_remove(rule->src.addr.p.dyn);
+		if (rule->src.addr.p.dyn)
+			pfi_dynaddr_remove(rule->src.addr.p.dyn);
 		break;
 	case PF_ADDR_TABLE:
-		pfr_detach_table(rule->src.addr.p.tbl);
+		if (rule->src.addr.p.tbl)
+			pfr_detach_table(rule->src.addr.p.tbl);
 		break;
 	}
 	switch (rule->dst.addr.type) {
 	case PF_ADDR_DYNIFTL:
-		pfi_dynaddr_remove(rule->dst.addr.p.dyn);
+		if (rule->dst.addr.p.dyn)
+			pfi_dynaddr_remove(rule->dst.addr.p.dyn);
 		break;
 	case PF_ADDR_TABLE:
-		pfr_detach_table(rule->dst.addr.p.tbl);
+		if (rule->dst.addr.p.tbl)
+			pfr_detach_table(rule->dst.addr.p.tbl);
 		break;
 	}
 	if (rule->overload_tbl)
@@ -2863,8 +2867,6 @@ pf_rule_to_krule(const struct pf_rule *rule, struct pf_krule *krule)
 	krule->max_src_conn = rule->max_src_conn;
 	krule->max_src_conn_rate.limit = rule->max_src_conn_rate.limit;
 	krule->max_src_conn_rate.seconds = rule->max_src_conn_rate.seconds;
-	krule->qid = rule->qid;
-	krule->pqid = rule->pqid;
 	krule->nr = rule->nr;
 	krule->prob = rule->prob;
 	krule->cuid = rule->cuid;
@@ -2873,8 +2875,6 @@ pf_rule_to_krule(const struct pf_rule *rule, struct pf_krule *krule)
 	krule->return_icmp = rule->return_icmp;
 	krule->return_icmp6 = rule->return_icmp6;
 	krule->max_mss = rule->max_mss;
-	krule->tag = rule->tag;
-	krule->match_tag = rule->match_tag;
 	krule->scrub_flags = rule->scrub_flags;
 
 	bcopy(&rule->uid, &krule->uid, sizeof(krule->uid));
@@ -3189,6 +3189,14 @@ pf_ioctl_addrule(struct pf_krule *rule, uint32_t ticket,
 
 	if (rule->action == PF_PASS && (rule->rdr.opts & PF_POOL_STICKYADDR ||
 	    rule->nat.opts & PF_POOL_STICKYADDR) && !rule->keep_state) {
+		ERROUT(EINVAL);
+	}
+
+	if ((rule->rule_flag & PFRULE_AFTO) && TAILQ_EMPTY(&rule->nat.list)) {
+		ERROUT(EINVAL);
+	}
+
+	if ((rule->rule_flag & PFRULE_AFTO) && rule->action == PF_MATCH) {
 		ERROUT(EINVAL);
 	}
 
@@ -5047,14 +5055,27 @@ DIOCGETRULENV_error:
 			}
 
 			pf_mv_kpool(&V_pf_pabuf[0], &newrule->nat.list);
-			pf_mv_kpool(&V_pf_pabuf[1], &newrule->rdr.list);
-			pf_mv_kpool(&V_pf_pabuf[2], &newrule->route.list);
+
+			/*
+			 * Old version of pfctl provide route redirection pools in
+			 * single common redirection pool rdr. New versions use rdr
+			 * only for rdr-to rules.
+			 */
+			if (newrule->rt > PF_NOPFROUTE &&
+			    TAILQ_EMPTY(&V_pf_pabuf[2])) {
+				pf_mv_kpool(&V_pf_pabuf[1], &newrule->route.list);
+			} else {
+				pf_mv_kpool(&V_pf_pabuf[1], &newrule->rdr.list);
+				pf_mv_kpool(&V_pf_pabuf[2], &newrule->route.list);
+			}
 			if (((((newrule->action == PF_NAT) ||
 			    (newrule->action == PF_RDR) ||
-			    (newrule->action == PF_BINAT) ||
-			    (newrule->rt > PF_NOPFROUTE)) &&
+			    (newrule->action == PF_BINAT)) &&
 			    !newrule->anchor)) &&
 			    (TAILQ_FIRST(&newrule->rdr.list) == NULL))
+				error = EINVAL;
+			if (newrule->rt > PF_NOPFROUTE &&
+			    (TAILQ_FIRST(&newrule->route.list) == NULL))
 				error = EINVAL;
 
 			if (error) {
@@ -5066,6 +5087,8 @@ DIOCGETRULENV_error:
 
 			newrule->nat.cur = TAILQ_FIRST(&newrule->nat.list);
 			newrule->rdr.cur = TAILQ_FIRST(&newrule->rdr.list);
+			newrule->route.cur = TAILQ_FIRST(&newrule->route.list);
+			newrule->route.ipv6_nexthop_af = AF_INET6;
 		}
 		pf_empty_kpool(&V_pf_pabuf[0]);
 		pf_empty_kpool(&V_pf_pabuf[1]);
@@ -5158,14 +5181,14 @@ DIOCCHANGERULE_error:
 			error = EINVAL;
 			goto fail;
 		}
-		if (V_pfsync_state_import_ptr != NULL) {
-			PF_RULES_RLOCK();
+		PF_RULES_RLOCK();
+		if (V_pfsync_state_import_ptr != NULL)
 			error = V_pfsync_state_import_ptr(
 			    (union pfsync_state_union *)sp, PFSYNC_SI_IOCTL,
 			    PFSYNC_MSG_VERSION_1301);
-			PF_RULES_RUNLOCK();
-		} else
+		else
 			error = EOPNOTSUPP;
+		PF_RULES_RUNLOCK();
 		break;
 	}
 
@@ -7000,6 +7023,7 @@ pf_clear_states(const struct pf_kstate_kill *kill)
 	struct pf_state_key_cmp	 match_key;
 	struct pf_kstate	*s;
 	struct pfi_kkif	*kif;
+	pfsync_clear_states_t *clear_states;
 	int		 idx;
 	unsigned int	 killed = 0, dir;
 
@@ -7057,8 +7081,9 @@ relock_DIOCCLRSTATES:
 		PF_HASHROW_UNLOCK(ih);
 	}
 
-	if (V_pfsync_clear_states_ptr != NULL)
-		V_pfsync_clear_states_ptr(V_pf_status.hostid, kill->psk_ifname);
+	clear_states = atomic_load_ptr(&V_pfsync_clear_states_ptr);
+	if (clear_states != NULL)
+		clear_states(V_pf_status.hostid, kill->psk_ifname);
 
 	return (killed);
 }

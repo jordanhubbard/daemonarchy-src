@@ -289,7 +289,7 @@ typedef struct { unsigned Type;struct { ACPI_RESOURCE_GPIO Gpio; } Data; } ACPI_
 #define __predict_false(x) (x)
 #define __containerof(p,t,m) ((t *)((char *)(p)-offsetof(t,m)))
 #define ACPI_FREE(p) kfree(p)
-static int handler_owners,install_fail,remove_fail,handle_missing,enumerations,aeis,buffer_reads;
+static int handler_owners,install_fail,remove_fail,handle_missing,aeis,buffer_reads;
 static ACPI_HANDLE acpi_get_handle(device_t d) { assert(d==&parent);return handle_missing?NULL:&parent; }
 static int AcpiBufferToResource(void *p,unsigned n,ACPI_RESOURCE **out) {
  (void)p;(void)n;(void)out;buffer_reads++;return AE_BAD_PARAMETER;
@@ -308,11 +308,6 @@ static int AcpiRemoveAddressSpaceHandler(ACPI_HANDLE h,int type,
  if(remove_fail)return 1;
  handler_owners--;return AE_OK;
 }
-static void acpi_gpiobus_enumerate(void) {}
-static int AcpiWalkNamespace(int t,void *root,unsigned max,void (*callback)(void),
- void *post,void *ctx,void *ret) {
- (void)t;(void)root;(void)max;(void)callback;(void)post;(void)ctx;(void)ret;enumerations++;return AE_OK;
-}
 '''
 ACPI_TEST=r'''
 static struct acpi_gpiobus_softc wrapper;
@@ -325,7 +320,7 @@ static void reset(void) {
  memset(&wrapper,0,sizeof(wrapper));memset(&parent,0,sizeof(parent));memset(&bus,0,sizeof(bus));memset(&child,0,sizeof(child));
  bus.softc=&wrapper;bus.parent=&parent;bus.enabled=true;parent.enabled=true;
  fail_alloc=pinmax_error=pinlist_error=child_busy=delete_error=rman_busy=0;
- install_fail=remove_fail=handle_missing=enumerations=aeis=buffer_reads=0;
+ install_fail=remove_fail=handle_missing=aeis=buffer_reads=0;
 }
 int main(void) {
  for(int failure=0;failure<3;failure++) {
@@ -334,13 +329,13 @@ int main(void) {
   if(failure==1)handle_missing=1;
   if(failure==2)install_fail=1;
   assert(acpi_gpiobus_attach(&bus)==0 && !gpiobus_ready(&bus));
-  assert(child_live && owners==3 && handler_owners==0 && !enumerations && !aeis);
+  assert(child_live && owners==3 && handler_owners==0 && !aeis);
   assert(acpi_gpiobus_space_handler(ACPI_READ,0,1,NULL,&wrapper.handler_info,NULL)==AE_NOT_EXIST && !buffer_reads);
   handle_missing=0;delete_error=0;
   assert(acpi_gpiobus_detach(&bus)==0 && owners==0 && lock_owners==0 && rman_owners==0);
  }
  reset();assert(acpi_gpiobus_attach(&bus)==0 && gpiobus_ready(&bus));
- assert(handler_owners==1 && wrapper.handler_installed && enumerations==1 && aeis==1);
+ assert(handler_owners==1 && wrapper.handler_installed && aeis==1);
  remove_fail=1;
  assert(acpi_gpiobus_detach(&bus)==EBUSY && handler_owners==1 && wrapper.handler_installed);
  assert(owners==3 && lock_owners==1 && rman_owners==1 && !gpiobus_ready(&bus));
@@ -348,7 +343,7 @@ int main(void) {
  remove_fail=0;child_busy=1;
  assert(acpi_gpiobus_detach(&bus)==EBUSY && handler_owners==0 && !wrapper.handler_installed && owners==3);
  child_busy=0;assert(acpi_gpiobus_detach(&bus)==0 && owners==0 && lock_owners==0 && rman_owners==0);
- puts("PASS: production ACPI wrapper retains common/handler owners on faults, stops enumeration/raw handler access while quarantined and retries teardown once");
+ puts("PASS: production ACPI wrapper retains common/handler owners on faults, stops raw handler access while quarantined and retries teardown once");
 }
 '''
 
@@ -370,7 +365,7 @@ def main():
         # Preserve production macro precedence and the void* Newbus API.
         constants+=re.search(r'^#define\s+GPIOBUS_SOFTC\(d\).+$',header,re.M).group(0)+'\n'
         acpi=(ROOT/'sys/dev/gpio/acpi_gpiobus.c').read_text()
-        acpitypes='\n'.join(block(acpi,r'^struct '+name+r'\s*\n?\{') for name in ['acpi_gpiobus_softc','acpi_gpiobus_ctx'])
+        acpitypes='\n'.join(block(acpi,r'^struct '+name+r'\s*\n?\{') for name in ['acpi_gpiobus_softc'])
         acpifuncs='\n'.join(block(acpi,r'^static (?:int|ACPI_STATUS)\s+'+name+r'\([^;]*?\n\{') for name in ['acpi_gpiobus_space_handler','acpi_gpiobus_attach','acpi_gpiobus_detach'])
         acpistub='\nstatic void acpi_gpiobus_attach_aei(struct acpi_gpiobus_softc *sc,ACPI_HANDLE h) { assert(sc && h);aeis++; }\n'
         common='#define FDT 1\n'+PREFIX+constants+types+prototypes+functions

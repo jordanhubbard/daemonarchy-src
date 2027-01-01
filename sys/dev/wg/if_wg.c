@@ -320,7 +320,7 @@ static int wg_aip_del(struct wg_softc *, struct wg_peer *, sa_family_t,
 static struct wg_peer *wg_aip_lookup(struct wg_softc *, sa_family_t, void *);
 static void wg_aip_remove_all(struct wg_softc *, struct wg_peer *);
 static struct wg_peer *wg_peer_create(struct wg_softc *,
-    const uint8_t [WG_KEY_SIZE], int *);
+    const uint8_t [WG_KEY_SIZE]);
 static void wg_peer_free_deferred(struct noise_remote *);
 static void wg_peer_destroy(struct wg_peer *);
 static void wg_peer_destroy_all(struct wg_softc *);
@@ -354,7 +354,8 @@ static void wg_queue_push_staged(struct wg_queue *, struct wg_packet *);
 static void wg_queue_enlist_staged(struct wg_queue *, struct wg_packet_list *);
 static void wg_queue_delist_staged(struct wg_queue *, struct wg_packet_list *);
 static void wg_queue_purge(struct wg_queue *);
-static int wg_queue_both(struct wg_queue *, struct wg_queue *, struct wg_packet *);
+static int wg_queue_both(struct wg_queue *, struct wg_queue *,
+    struct wg_packet *, bool *);
 static struct wg_packet *wg_queue_dequeue_serial(struct wg_queue *);
 static struct wg_packet *wg_queue_dequeue_parallel(struct wg_queue *);
 static bool wg_input(struct mbuf *, int, struct inpcb *, const struct sockaddr *, void *);
@@ -383,8 +384,7 @@ static void wg_module_deinit(void);
 
 /* TODO Peer */
 static struct wg_peer *
-wg_peer_create(struct wg_softc *sc, const uint8_t pub_key[WG_KEY_SIZE],
-    int *errp)
+wg_peer_create(struct wg_softc *sc, const uint8_t pub_key[WG_KEY_SIZE])
 {
 	struct wg_peer *peer;
 
@@ -393,12 +393,6 @@ wg_peer_create(struct wg_softc *sc, const uint8_t pub_key[WG_KEY_SIZE],
 	peer = malloc(sizeof(*peer), M_WG, M_WAITOK | M_ZERO);
 
 	peer->p_remote = noise_remote_alloc(sc->sc_local, peer, pub_key);
-	if ((*errp = noise_remote_enable(peer->p_remote)) != 0) {
-		noise_remote_free(peer->p_remote, NULL);
-		free(peer, M_WG);
-		return (NULL);
-	}
-
 	peer->p_id = peer_counter++;
 	peer->p_sc = sc;
 	peer->p_tx_bytes = counter_u64_alloc(M_WAITOK);
@@ -968,9 +962,9 @@ wg_send(struct wg_softc *sc, struct wg_endpoint *e, struct mbuf *m)
 	so4 = atomic_load_ptr(&so->so_so4);
 	so6 = atomic_load_ptr(&so->so_so6);
 	if (e->e_remote.r_sa.sa_family == AF_INET && so4 != NULL)
-		ret = sosend(so4, sa, NULL, m, control, 0, curthread);
+		ret = sosend(so4, sa, m, control, 0, curthread);
 	else if (e->e_remote.r_sa.sa_family == AF_INET6 && so6 != NULL)
-		ret = sosend(so6, sa, NULL, m, control, 0, curthread);
+		ret = sosend(so6, sa, m, control, 0, curthread);
 	else {
 		ret = ENOTCONN;
 		m_freem(control);
@@ -1034,7 +1028,7 @@ wg_timers_disable(struct wg_peer *peer)
 	 * NET_EPOCH_{ENTER,EXIT}.
 	 *
 	 * However, as new callouts may be scheduled during NET_EPOCH_WAIT (but
-	 * not after), we stop all callouts leaving no callouts active.
+	 * not after), we drain all callouts leaving no callouts active.
 	 *
 	 * We should also pull NET_EPOCH_WAIT out of the FOREACH(peer) loops, but the
 	 * performance impact is acceptable for the time being. */
@@ -1042,11 +1036,11 @@ wg_timers_disable(struct wg_peer *peer)
 	NET_EPOCH_WAIT();
 	atomic_store_bool(&peer->p_need_another_keepalive, false);
 
-	callout_stop(&peer->p_new_handshake);
-	callout_stop(&peer->p_send_keepalive);
-	callout_stop(&peer->p_retry_handshake);
-	callout_stop(&peer->p_persistent_keepalive);
-	callout_stop(&peer->p_zero_key_material);
+	callout_drain(&peer->p_new_handshake);
+	callout_drain(&peer->p_send_keepalive);
+	callout_drain(&peer->p_retry_handshake);
+	callout_drain(&peer->p_persistent_keepalive);
+	callout_drain(&peer->p_zero_key_material);
 }
 
 static void
@@ -1979,7 +1973,8 @@ wg_queue_purge(struct wg_queue *staged)
 }
 
 static int
-wg_queue_both(struct wg_queue *parallel, struct wg_queue *serial, struct wg_packet *pkt)
+wg_queue_both(struct wg_queue *parallel, struct wg_queue *serial,
+    struct wg_packet *pkt, bool *deliver)
 {
 	pkt->p_state = WG_PACKET_UNCRYPTED;
 
@@ -2001,6 +1996,8 @@ wg_queue_both(struct wg_queue *parallel, struct wg_queue *serial, struct wg_pack
 	} else {
 		mtx_unlock(&parallel->q_mtx);
 		pkt->p_state = WG_PACKET_DEAD;
+		/* Still on the serial queue for the delivery task to free. */
+		*deliver = true;
 		return (ENOBUFS);
 	}
 	mtx_unlock(&parallel->q_mtx);
@@ -2052,6 +2049,7 @@ wg_input(struct mbuf *m, int offset, struct inpcb *inpcb,
 	struct wg_peer			*peer;
 	struct wg_softc			*sc = _sc;
 	struct mbuf			*defragged;
+	bool				 deliver = false;
 
 	defragged = m_defrag(m, M_NOWAIT);
 	if (defragged)
@@ -2122,8 +2120,11 @@ wg_input(struct mbuf *m, int offset, struct inpcb *inpcb,
 
 		remote = noise_keypair_remote(pkt->p_keypair);
 		peer = noise_remote_arg(remote);
-		if (wg_queue_both(&sc->sc_decrypt_parallel, &peer->p_decrypt_serial, pkt) != 0)
+		if (wg_queue_both(&sc->sc_decrypt_parallel,
+		    &peer->p_decrypt_serial, pkt, &deliver) != 0)
 			if_inc_counter(sc->sc_ifp, IFCOUNTER_IQDROPS, 1);
+		if (deliver)
+			GROUPTASK_ENQUEUE(&peer->p_recv);
 		wg_decrypt_dispatch(sc);
 		noise_remote_put(remote);
 	} else {
@@ -2143,6 +2144,7 @@ wg_peer_send_staged(struct wg_peer *peer)
 	struct noise_keypair	*keypair;
 	struct wg_packet	*pkt, *tpkt;
 	struct wg_softc		*sc = peer->p_sc;
+	bool			 deliver = false;
 
 	wg_queue_delist_staged(&peer->p_stage_queue, &list);
 
@@ -2158,10 +2160,13 @@ wg_peer_send_staged(struct wg_peer *peer)
 	}
 	STAILQ_FOREACH_SAFE(pkt, &list, p_parallel, tpkt) {
 		pkt->p_keypair = noise_keypair_ref(keypair);
-		if (wg_queue_both(&sc->sc_encrypt_parallel, &peer->p_encrypt_serial, pkt) != 0)
+		if (wg_queue_both(&sc->sc_encrypt_parallel,
+		    &peer->p_encrypt_serial, pkt, &deliver) != 0)
 			if_inc_counter(sc->sc_ifp, IFCOUNTER_OQDROPS, 1);
 	}
 	wg_encrypt_dispatch(sc);
+	if (deliver)
+		GROUPTASK_ENQUEUE(&peer->p_send);
 	noise_keypair_put(keypair);
 	return;
 
@@ -2239,7 +2244,7 @@ wg_xmit(if_t ifp, struct mbuf *m, sa_family_t af, uint32_t mtu)
 	}
 
 	if (__predict_false(if_tunnel_check_nesting(ifp, m, MTAG_WGLOOP, MAX_LOOPS))) {
-		DPRINTF(sc, "Packet looped");
+		DPRINTF(sc, "Packet looped\n");
 		rc = ELOOP;
 		goto err_peer;
 	}
@@ -2327,21 +2332,23 @@ wg_transmit(if_t ifp, struct mbuf *m)
 	ret = determine_ethertype_and_pullup(&m, &et);
 	if (ret) {
 		xmit_err(ifp, m, NULL, AF_UNSPEC);
-		return (ret);
+		goto out;
 	}
 	m_adj(m, sizeof(struct ether_header));
 
 	ret = determine_af_and_pullup(&m, &af);
 	if (ret) {
 		xmit_err(ifp, m, NULL, AF_UNSPEC);
-		return (ret);
+		goto out;
 	}
 
+	ret = wg_xmit(ifp, m, af, if_getmtu(ifp));
+
+out:
 	/*
 	 * netmap only gets to see transient errors, since it handles errors by
 	 * refusing to advance the transmit ring and retrying later.
 	 */
-	ret = wg_xmit(ifp, m, af, if_getmtu(ifp));
 	if (ret == ENOBUFS)
 		return (ret);
 	return (0);
@@ -2349,16 +2356,20 @@ wg_transmit(if_t ifp, struct mbuf *m)
 
 #ifdef DEV_NETMAP
 /*
- * This should only be invoked by netmap, via nm_os_send_up(), to process
- * packets from the host TX ring.
+ * Process packets from the netmap host TX ring, via nm_os_send_up().
+ *
+ * This is also called for bpf(4) writes with BIOCFEEDBACK enabled.  Like other
+ * tunnel interfaces, we don't support that, so discard the packet.
  */
 static void
 wg_if_input(if_t ifp, struct mbuf *m)
 {
 	int et;
 
-	KASSERT((if_getcapenable(ifp) & IFCAP_NETMAP) != 0,
-	    ("%s: ifp %p is not in netmap mode", __func__, ifp));
+	if ((if_getcapenable(ifp) & IFCAP_NETMAP) == 0) {
+		m_freem(m);
+		return;
+	}
 
 	if (determine_ethertype_and_pullup(&m, &et) != 0) {
 		if_inc_counter(ifp, IFCOUNTER_IERRORS, 1);
@@ -2392,15 +2403,14 @@ wg_xmit_netmap(if_t ifp, struct mbuf *m, int af)
 
 	if (__predict_false(if_tunnel_check_nesting(ifp, m, MTAG_WGLOOP,
 	    MAX_LOOPS))) {
-		printf("%s:%d\n", __func__, __LINE__);
-		if_inc_counter(ifp, IFCOUNTER_IERRORS, 1);
+		if_inc_counter(ifp, IFCOUNTER_OERRORS, 1);
 		m_freem(m);
 		return (ELOOP);
 	}
 
 	M_PREPEND(m, ETHER_HDR_LEN, M_NOWAIT);
 	if (__predict_false(m == NULL)) {
-		if_inc_counter(ifp, IFCOUNTER_IQDROPS, 1);
+		if_inc_counter(ifp, IFCOUNTER_OQDROPS, 1);
 		return (ENOBUFS);
 	}
 
@@ -2451,9 +2461,34 @@ wg_output(if_t ifp, struct mbuf *m, const struct sockaddr *dst, struct route *ro
 		return (ret);
 	}
 
+	/* For BPF writes, the address family is provided by the user. */
+	if (parsed_af != af && (dst->sa_family == AF_UNSPEC ||
+	    dst->sa_family == pseudo_AF_HDRCMPLT)) {
+		xmit_err(ifp, m, NULL, AF_UNSPEC);
+		return (EAFNOSUPPORT);
+	}
+
 	MPASS(parsed_af == af);
 	mtu = (ro != NULL && ro->ro_mtu > 0) ? ro->ro_mtu : if_getmtu(ifp);
 	return (wg_xmit(ifp, m, parsed_af, mtu));
+}
+
+static bool
+wg_endpoint_valid(const struct sockaddr *sa, size_t size)
+{
+	/*
+	 * Check the size first, since a short address could be too small to
+	 * include sa_family.
+	 */
+#ifdef INET
+	if (size == sizeof(struct sockaddr_in))
+		return (sa->sa_family == AF_INET);
+#endif
+#ifdef INET6
+	if (size == sizeof(struct sockaddr_in6))
+		return (sa->sa_family == AF_INET6);
+#endif
+	return (false);
 }
 
 static int
@@ -2466,7 +2501,7 @@ wg_peer_add(struct wg_softc *sc, const nvlist_t *nvl)
 	size_t size;
 	struct noise_remote *remote;
 	struct wg_peer *peer = NULL;
-	bool need_cleanup = false;
+	bool peer_created = false;
 
 	sx_assert(&sc->sc_lock, SX_XLOCKED);
 
@@ -2498,18 +2533,21 @@ wg_peer_add(struct wg_softc *sc, const nvlist_t *nvl)
 		wg_aip_remove_all(sc, peer);
 	}
 	if (peer == NULL) {
-		peer = wg_peer_create(sc, pub_key, &err);
-		if (peer == NULL)
-			goto out;
-		need_cleanup = true;
+		peer = wg_peer_create(sc, pub_key);
+		peer_created = true;
 	}
 	if (nvlist_exists_binary(nvl, "endpoint")) {
 		endpoint = nvlist_get_binary(nvl, "endpoint", &size);
-		if (size > sizeof(peer->p_endpoint.e_remote)) {
+		if (!wg_endpoint_valid(endpoint, size)) {
 			err = EINVAL;
 			goto out;
 		}
+		rw_wlock(&peer->p_endpoint_lock);
 		memcpy(&peer->p_endpoint.e_remote, endpoint, size);
+		/* The cached source address may be wrong for the new endpoint. */
+		bzero(&peer->p_endpoint.e_local,
+		    sizeof(peer->p_endpoint.e_local));
+		rw_wunlock(&peer->p_endpoint_lock);
 	}
 	if (nvlist_exists_binary(nvl, "preshared-key")) {
 		preshared_key = nvlist_get_binary(nvl, "preshared-key", &size);
@@ -2581,11 +2619,14 @@ wg_peer_add(struct wg_softc *sc, const nvlist_t *nvl)
 				goto out;
 		}
 	}
+	if (peer_created &&
+	    (err = noise_remote_enable(peer->p_remote)) != 0)
+		goto out;
 	if (remote != NULL)
 		noise_remote_put(remote);
 	return (0);
 out:
-	if (need_cleanup) /* If we fail, only destroy if it was new. */
+	if (peer_created) /* If we fail, only destroy if it was new. */
 		wg_peer_destroy(peer);
 	if (remote != NULL)
 		noise_remote_put(remote);
@@ -2672,6 +2713,7 @@ wgc_set(struct wg_softc *sc, struct wg_data_io *wgd)
 			else
 				cookie_checker_update(&sc->sc_cookie, NULL);
 		}
+		explicit_bzero(private, sizeof(private));
 	}
 	if (nvlist_exists_number(nvl, "user-cookie")) {
 		uint64_t user_cookie = nvlist_get_number(nvl, "user-cookie");
@@ -2712,6 +2754,7 @@ wgc_get(struct wg_softc *sc, struct wg_data_io *wgd)
 	nvlist_t *nvl, *nvl_peer, *nvl_aip, **nvl_peers, **nvl_aips;
 	size_t size, peer_count, aip_count, i, j;
 	struct wg_timespec64 ts64;
+	struct wg_endpoint endpoint;
 	struct wg_peer *peer;
 	struct wg_aip *aip;
 	void *packed;
@@ -2752,10 +2795,11 @@ wgc_get(struct wg_softc *sc, struct wg_data_io *wgd)
 			if (wgc_privileged(sc))
 				nvlist_add_binary(nvl_peer, "preshared-key", preshared_key, sizeof(preshared_key));
 			explicit_bzero(preshared_key, sizeof(preshared_key));
-			if (peer->p_endpoint.e_remote.r_sa.sa_family == AF_INET)
-				nvlist_add_binary(nvl_peer, "endpoint", &peer->p_endpoint.e_remote, sizeof(struct sockaddr_in));
-			else if (peer->p_endpoint.e_remote.r_sa.sa_family == AF_INET6)
-				nvlist_add_binary(nvl_peer, "endpoint", &peer->p_endpoint.e_remote, sizeof(struct sockaddr_in6));
+			wg_peer_get_endpoint(peer, &endpoint);
+			if (endpoint.e_remote.r_sa.sa_family == AF_INET)
+				nvlist_add_binary(nvl_peer, "endpoint", &endpoint.e_remote, sizeof(struct sockaddr_in));
+			else if (endpoint.e_remote.r_sa.sa_family == AF_INET6)
+				nvlist_add_binary(nvl_peer, "endpoint", &endpoint.e_remote, sizeof(struct sockaddr_in6));
 			wg_timers_get_last_handshake(peer, &ts64);
 			nvlist_add_binary(nvl_peer, "last-handshake-time", &ts64, sizeof(ts64));
 			nvlist_add_number(nvl_peer, "persistent-keepalive-interval", peer->p_persistent_keepalive_interval);

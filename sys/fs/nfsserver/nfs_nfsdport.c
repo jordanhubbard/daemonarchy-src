@@ -2457,6 +2457,7 @@ nfsvno_pnfsusenumfile(struct nameidata *ndp, struct vattr *vap)
 
 	if (nep->ne_pnfsnumfile == NULL ||
 	    nep->ne_pnfsnumfile == PNFSD_START ||
+	    nep->ne_pnfsnumfile == PNFSD_STOPPED ||
 	    nep->ne_pnfsnumfile == PNFSD_STOP) {
 		MNTEXP_UNLOCK(nep);
 		error = ENOENT;
@@ -2685,6 +2686,8 @@ nfsvno_open(struct nfsrv_descript *nd, struct nameidata *ndp,
 						     NFSATTRBIT_HIDDEN) ||
 						     NFSISSET_ATTRBIT(attrbitp,
 						     NFSATTRBIT_SYSTEM) ||
+						     NFSISSET_ATTRBIT(attrbitp,
+						     NFSATTRBIT_UNCACHEABLEFD)||
 						     aclp != NULL ||
 						     daclp != NULL))
 							nfsrv_fixattr(nd,
@@ -2788,7 +2791,7 @@ nfsvno_fillattr(struct nfsrv_descript *nd, struct mount *mp, struct vnode *vp,
     struct ucred *cred, struct thread *p, int isdgram, int reterr,
     int supports_nfsv4acls, int at_root, uint64_t mounted_on_fileno,
     bool xattrsupp, bool has_hiddensystem, bool has_namedattr,
-    uint32_t clone_blksize, bool has_caseinsensitive)
+    uint32_t clone_blksize, bool has_caseinsensitive, bool has_nocache)
 {
 	struct statfs *sf;
 	int error;
@@ -2809,7 +2812,7 @@ nfsvno_fillattr(struct nfsrv_descript *nd, struct mount *mp, struct vnode *vp,
 	error = nfsv4_fillattr(nd, mp, vp, NULL, &nvap->na_vattr, fhp, rderror,
 	    attrbitp, cred, p, isdgram, reterr, supports_nfsv4acls, at_root,
 	    mounted_on_fileno, sf, xattrsupp, has_hiddensystem, has_namedattr,
-	    clone_blksize, NULL, has_caseinsensitive);
+	    clone_blksize, NULL, has_caseinsensitive, has_nocache);
 	free(sf, M_TEMP);
 	NFSEXITCODE2(0, nd);
 	return (error);
@@ -3144,6 +3147,7 @@ nfsrvd_readdirplus(struct nfsrv_descript *nd, int isdgram,
 	size_t atsiz;
 	long pathval;
 	bool has_caseinsensitive, has_hiddensystem, has_namedattr, xattrsupp;
+	bool has_nocache;
 
 	NFSZERO_ATTRBIT(&savbits);			/* Shut up gcc. */
 	if (nd->nd_repstat) {
@@ -3628,6 +3632,7 @@ ateof:
 				has_hiddensystem = false;
 				has_namedattr = false;
 				has_caseinsensitive = false;
+				has_nocache = false;
 				clone_blksize = 0;
 				if (nvp != NULL) {
 					supports_nfsv4acls =
@@ -3652,7 +3657,6 @@ ateof:
 					    &pathval) != 0)
 						pathval = 0;
 					has_namedattr = pathval > 0;
-					pathval = 0;
 					if (VOP_PATHCONF(nvp, _PC_CLONE_BLKSIZE,
 					    &pathval) != 0)
 						pathval = 0;
@@ -3662,6 +3666,10 @@ ateof:
 					    &pathval) != 0)
 						pathval = 0;
 					has_caseinsensitive = pathval > 0;
+					if (VOP_PATHCONF(nvp, _PC_HAS_NOCACHE,
+					    &pathval) != 0)
+						pathval = 0;
+					has_nocache = pathval > 0;
 					NFSVOPUNLOCK(nvp);
 				} else
 					supports_nfsv4acls = 0;
@@ -3683,7 +3691,8 @@ ateof:
 					    supports_nfsv4acls, at_root,
 					    mounted_on_fileno, xattrsupp,
 					    has_hiddensystem, has_namedattr,
-					    clone_blksize, has_caseinsensitive);
+					    clone_blksize, has_caseinsensitive,
+					    has_nocache);
 				} else {
 					dirlen += nfsvno_fillattr(nd, new_mp,
 					    nvp, nvap, &nfh, r, &attrbits,
@@ -3691,7 +3700,8 @@ ateof:
 					    supports_nfsv4acls, at_root,
 					    mounted_on_fileno, xattrsupp,
 					    has_hiddensystem, has_namedattr,
-					    clone_blksize, has_caseinsensitive);
+					    clone_blksize, has_caseinsensitive,
+					    has_nocache);
 				}
 				if (nvp != NULL)
 					vrele(nvp);
@@ -3879,7 +3889,8 @@ nfsv4_sattr(struct nfsrv_descript *nd, vnode_t vp, struct nfsvattr *nvap,
 		bitpos = 0;
 		if (NFSISSET_ATTRBIT(attrbitp, NFSATTRBIT_ARCHIVE) ||
 		    NFSISSET_ATTRBIT(attrbitp, NFSATTRBIT_HIDDEN) ||
-		    NFSISSET_ATTRBIT(attrbitp, NFSATTRBIT_SYSTEM))
+		    NFSISSET_ATTRBIT(attrbitp, NFSATTRBIT_SYSTEM) ||
+		    NFSISSET_ATTRBIT(attrbitp, NFSATTRBIT_UNCACHEABLEFD))
 			nvap->na_flags = 0;
 		if (NFSISSET_ATTRBIT(attrbitp, NFSATTRBIT_ACL) &&
 		    (NFSISSET_ATTRBIT(attrbitp, NFSATTRBIT_POSIXDEFAULTACL) ||
@@ -4098,6 +4109,14 @@ nfsv4_sattr(struct nfsrv_descript *nd, vnode_t vp, struct nfsvattr *nvap,
 			}
 			attrsum += 2 * NFSX_UNSIGNED;
 			break;
+		case NFSATTRBIT_UNCACHEABLEFD:
+			NFSM_DISSECT(tl, uint32_t *, NFSX_UNSIGNED);
+			if (nd->nd_repstat == 0) {
+				if (*tl == newnfs_true)
+					nvap->na_flags |= UF_NOCACHE;
+			}
+			attrsum += NFSX_UNSIGNED;
+			break;
 		case NFSATTRBIT_POSIXACCESSACL:
 			error = nfsrv_dissectacl(nd, aclp, true, true, &aceerr,
 			    &aclsize);
@@ -4256,46 +4275,18 @@ nfsvno_checkexp(struct mount *mp, struct sockaddr *nam, struct nfsexstuff *exp,
 }
 
 /*
- * Get a vnode for a file handle and export stuff.
+ * Get a vnode for a file handle.
  */
 int
-nfsvno_fhtovp(struct mount *mp, fhandle_t *fhp, struct sockaddr *nam,
-    int lktype, struct vnode **vpp, struct nfsexstuff *exp,
-    struct ucred **credp)
+nfsvno_fhtovp(struct mount *mp, fhandle_t *fhp, int lktype,
+    struct vnode **vpp)
 {
 	int error;
 
-	*credp = NULL;
-	exp->nes_numsecflavor = 0;
 	error = VFS_FHTOVP(mp, &fhp->fh_fid, lktype, vpp);
 	if (error != 0)
 		/* Make sure the server replies ESTALE to the client. */
 		error = ESTALE;
-	if (nam && !error) {
-		MNT_ILOCK(mp);
-		if (mp->mnt_exjail == NULL ||
-		    mp->mnt_exjail->cr_prison != curthread->td_ucred->cr_prison)
-			error = EACCES;
-		MNT_IUNLOCK(mp);
-		if (error == 0)
-			error = VFS_CHECKEXP(mp, nam, &exp->nes_exflag, credp,
-			    &exp->nes_numsecflavor, exp->nes_secflavors);
-		if (error) {
-			if (VNET(nfs_rootfhset)) {
-				exp->nes_exflag = 0;
-				exp->nes_numsecflavor = 0;
-				error = 0;
-			} else {
-				vput(*vpp);
-			}
-		} else if (exp->nes_numsecflavor < 1 || exp->nes_numsecflavor >
-		    MAXSECFLAVORS) {
-			printf("nfsvno_fhtovp: numsecflavors out of range\n");
-			exp->nes_numsecflavor = 0;
-			error = EACCES;
-			vput(*vpp);
-		}
-	}
 	NFSEXITCODE(error);
 	return (error);
 }
@@ -4303,7 +4294,8 @@ nfsvno_fhtovp(struct mount *mp, fhandle_t *fhp, struct sockaddr *nam,
 /*
  * nfsd_fhtovp() - convert a fh to a vnode ptr
  * 	- look up fsid in mount list (if not found ret error)
- *	- get vp and export rights by calling nfsvno_fhtovp()
+ *	- check export rights by calling nfsvno_checkexp()
+ *	- get vp by calling nfsvno_fhtovp()
  *	- if cred->cr_uid == 0 or MNT_EXPORTANON set it to credanon
  *	  for AUTH_SYS
  *	- if mpp != NULL, return the mount point so that it can
@@ -4343,8 +4335,19 @@ nfsd_fhtovp(struct nfsrv_descript *nd, struct nfsrvfh *nfp, int lktype,
 	} else
 		mpw = NULL;
 
-	nd->nd_repstat = nfsvno_fhtovp(mp, fhp, nd->nd_nam, lktype, vpp, exp,
-	    &credanon);
+	/*
+	 * Check the exports first.  A client that has no access to the file
+	 * system must not be able to pass arbitrary handles to it.
+	 *
+	 * For NFSv4 without a pseudo root fs, unexported file handles
+	 * can be returned, so that Lookup works everywhere.
+	 */
+	nd->nd_repstat = nfsvno_checkexp(mp, nd->nd_nam, exp, &credanon);
+	if (nd->nd_repstat == 0 && exp->nes_exflag == 0 &&
+	    (nd->nd_flag & ND_NFSV4) == 0)
+		nd->nd_repstat = EACCES;
+	if (nd->nd_repstat == 0)
+		nd->nd_repstat = nfsvno_fhtovp(mp, fhp, lktype, vpp);
 	vfs_unbusy(mp);
 
 	if (nd->nd_repstat == 0 &&
@@ -4354,17 +4357,6 @@ nfsd_fhtovp(struct nfsrv_descript *nd, struct nfsrvfh *nfp, int lktype,
 			vn_irflag_set_cond(*vpp, VIRF_NAMEDDIR);
 		else
 			vn_irflag_set_cond(*vpp, VIRF_NAMEDATTR);
-	}
-
-	/*
-	 * For NFSv4 without a pseudo root fs, unexported file handles
-	 * can be returned, so that Lookup works everywhere.
-	 */
-	if (!nd->nd_repstat && exp->nes_exflag == 0 &&
-	    !(nd->nd_flag & ND_NFSV4)) {
-		vput(*vpp);
-		*vpp = NULL;
-		nd->nd_repstat = EACCES;
 	}
 
 	/*
@@ -7503,7 +7495,8 @@ nfsrv_setacldsdorpc(fhandle_t *fhp, struct ucred *cred, NFSPROC_T *p,
 	 * the same type (VREG).
 	 */
 	nfsv4_fillattr(nd, NULL, vp, aclp, NULL, NULL, 0, &attrbits, NULL,
-	    NULL, 0, 0, 0, 0, 0, NULL, false, false, false, 0, NULL, false);
+	    NULL, 0, 0, 0, 0, 0, NULL, false, false, false, 0, NULL, false,
+	    false);
 	error = newnfs_request(nd, nmp, NULL, &nmp->nm_sockreq, NULL, p, cred,
 	    NFS_PROG, NFS_VER4, NULL, 1, NULL, NULL);
 	if (error != 0) {

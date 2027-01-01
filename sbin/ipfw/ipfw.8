@@ -1,5 +1,5 @@
 .\"
-.Dd November 24, 2026
+.Dd December 3, 2026
 .Dt IPFW 8
 .Os
 .Sh NAME
@@ -772,6 +772,7 @@ where XXXXX is the rule number.
 Logs a packet to the
 .Xr route 4
 socket.
+The message carries at most the first 63 characters of the rule comment.
 See the comments of
 .Fn ipfw_log_rtsock
 in ipfw source code for more
@@ -1769,10 +1770,18 @@ Matches all TCP or UDP packets sent by or received for a
 A
 .Ar group
 may be specified by name or number.
+.Pp
+See
+.Cm uid
+for the TCP packets that never match.
 .It Cm jail Ar jail
 Matches all TCP or UDP packets sent by or received for the
 jail whose ID or name is
 .Ar jail .
+.Pp
+See
+.Cm uid
+for the TCP packets that never match.
 .It Cm icmptypes Ar types
 Matches ICMP packets whose ICMP type is in the list
 .Ar types .
@@ -2228,11 +2237,16 @@ See the
 .Cm frag
 option for details on matching fragmented packets.
 .It Cm tcpmss Ar tcpmss-list
-Matches TCP packets whose MSS (maximum segment size) value is set to
+Matches TCP packets with the SYN flag set whose MSS (maximum segment size)
+option is set to
 .Ar tcpmss-list ,
 which is either a single value or a list of values or ranges
 specified in the same way as
 .Ar ports .
+A rule which contains a
+.Cm tcpmss
+specification can never match a fragmented packet which has
+a non-zero offset.
 .It Cm tcpseq Ar seq
 TCP packets only.
 Match if the TCP header sequence number field is set to
@@ -2269,6 +2283,27 @@ Match all TCP or UDP packets sent by or received for a
 A
 .Ar user
 may be matched by name or identification number.
+.Pp
+Only packets that can be associated with a local socket have a user.
+For TCP, that socket is looked up among connections only,
+not among listening sockets.
+So the three packets that set up an incoming connection,
+the SYN, the SYN-ACK and the final ACK,
+never match, while the later packets of the connection do.
+A rule such as
+.Pp
+.Dl deny tcp from any to me uid 1001 in
+.Pp
+does not stop a client from connecting to a server of that user,
+it only drops what the client sends after the handshake.
+The same holds for the
+.Cm gid
+and
+.Cm jail
+options and for
+.Cm lookup uid
+and
+.Cm lookup jail .
 .It Cm verrevpath
 For incoming packets,
 a routing table lookup is done on the packet's source address.
@@ -2576,6 +2611,11 @@ When used with the
 .Cm skipto
 action, the user should be aware that the code will walk the ruleset
 up to a rule equal to, or past, the given number.
+With the
+.Cm skipto
+and
+.Cm call
+actions, a table value above 65535 is treated as 65535.
 .Pp
 See the
 .Sx EXAMPLES
@@ -4446,6 +4486,10 @@ Optional
 .Ar filter-comment
 can be specified to show only those messages, that were logged
 by rules with specific rule comment.
+Messages carry at most the first 63 characters of the rule comment,
+so only the first 63 characters of a longer
+.Ar filter-comment
+are compared.
 .It Cm talist
 List all table lookup algorithms currently available.
 .El

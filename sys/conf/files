@@ -769,11 +769,13 @@ dev/acpica/acpi_button.c	optional acpi
 dev/acpica/acpi_cmbat.c		optional acpi
 dev/acpica/acpi_cpu.c		optional acpi
 dev/acpica/acpi_ec.c		optional acpi
+dev/acpica/acpi_fan.c		optional acpi
 dev/acpica/acpi_ged.c		optional acpi_ged acpi
 dev/acpica/acpi_isab.c		optional acpi isa
 dev/acpica/acpi_lid.c		optional acpi
 dev/acpica/acpi_package.c	optional acpi
 dev/acpica/acpi_perf.c		optional acpi
+dev/acpica/acpi_pld.c		optional acpi
 dev/acpica/acpi_powerres.c	optional acpi
 dev/acpica/acpi_quirk.c		optional acpi
 dev/acpica/acpi_resource.c	optional acpi
@@ -1758,7 +1760,6 @@ dev/firewire/fwisound_pcm.c	optional fwisound sound
 dev/firewire/fwmem.c		optional firewire
 dev/firewire/fwohci.c		optional firewire
 dev/firewire/fwohci_pci.c	optional firewire pci
-dev/firewire/if_fwe.c		optional fwe
 dev/firewire/if_fwip.c		optional fwip
 dev/firewire/sbp.c		optional sbp
 dev/firewire/sbp_targ.c		optional sbp_targ
@@ -1807,7 +1808,7 @@ dev/gpio/gpio_if.m		optional gpio
 dev/gpio/gpiobus_if.m		optional gpio
 dev/gpio/gpiopps.c		optional gpiopps fdt
 dev/gpio/ofw_gpiobus.c		optional fdt gpio
-dev/hid/appleir.c		optional appleir
+dev/hid/appleir.c		optional appleir ir
 dev/hid/bcm5974.c		optional bcm5974
 dev/hid/hconf.c			optional hconf
 dev/hid/hcons.c			optional hcons
@@ -1965,6 +1966,9 @@ ipw_monitor.fw			optional ipwmonitorfw | ipwfw		\
 	compile-with	"${NORMAL_FW}"					\
 	no-obj no-implicit-rule						\
 	clean		"ipw_monitor.fw"
+dev/ir/ir.c			optional ir evdev
+dev/ir/ir_decode.c		optional ir
+dev/ir/ir_keymap.c		optional ir
 dev/iscsi/icl.c			optional iscsi
 dev/iscsi/icl_conn_if.m		optional cfiscsi | iscsi
 dev/iscsi/icl_soft.c		optional iscsi
@@ -2488,7 +2492,6 @@ dev/mii/nsphy.c			optional miibus | nsphy
 dev/mii/nsphyter.c		optional miibus | nsphyter
 dev/mii/pnaphy.c		optional miibus | pnaphy
 dev/mii/qsphy.c			optional miibus | qsphy
-dev/mii/rdcphy.c		optional miibus | rdcphy
 dev/mii/rgephy.c		optional miibus | rgephy
 dev/mii/rlphy.c			optional miibus | rlphy
 dev/mii/rlswitch.c		optional rlswitch
@@ -2512,6 +2515,7 @@ dev/mlx/mlx_pci.c		optional mlx pci
 dev/mmc/host/dwmmc.c		optional dwmmc fdt
 dev/mmc/mmc_subr.c		optional mmc | mmcsd !mmccam
 dev/mmc/mmc.c			optional mmc !mmccam
+dev/mmc/mmc_decode.c		optional mmc !mmccam | scbus mmccam da
 dev/mmc/mmcbr_if.m		standard
 dev/mmc/mmcbus_if.m		standard
 dev/mmc/mmcsd.c			optional mmcsd !mmccam
@@ -2689,10 +2693,8 @@ dev/ow/owll_if.m		optional ow
 dev/ow/own_if.m			optional ow
 dev/ow/ow_temp.c		optional ow_temp
 dev/ow/owc_gpiobus.c		optional owc gpio
-dev/pbio/pbio.c			optional pbio isa
 dev/pccbb/pccbb.c		optional cbb
 dev/pccbb/pccbb_pci.c		optional cbb pci
-dev/pcf/pcf.c			optional pcf
 dev/pci/fixup_pci.c		optional pci
 dev/pci/hostb_pci.c		optional pci
 dev/pci/ignore_pci.c		optional pci
@@ -2829,9 +2831,6 @@ dev/proto/proto_bus_isa.c	optional proto acpi | proto isa
 dev/proto/proto_bus_pci.c	optional proto pci
 dev/proto/proto_busdma.c	optional proto
 dev/proto/proto_core.c		optional proto
-dev/pst/pst-iop.c		optional pst
-dev/pst/pst-pci.c		optional pst pci
-dev/pst/pst-raid.c		optional pst
 dev/pty/pty.c			optional pty
 dev/puc/puc.c			optional puc
 dev/puc/puc_cfg.c		optional puc
@@ -3012,6 +3011,21 @@ dev/rtwn/rtl8192e/r92e_rom.c	optional rtwn
 dev/rtwn/rtl8192e/r92e_rx.c	optional rtwn
 dev/rtwn/rtl8192e/usb/r92eu_attach.c	optional rtwn_usb
 dev/rtwn/rtl8192e/usb/r92eu_init.c	optional rtwn_usb
+
+# RTL8192F
+dev/rtwn/rtl8192f/r92f_beacon.c optional rtwn
+dev/rtwn/rtl8192f/r92f_calib.c  optional rtwn
+dev/rtwn/rtl8192f/r92f_chan.c   optional rtwn
+dev/rtwn/rtl8192f/r92f_fw.c optional rtwn
+dev/rtwn/rtl8192f/r92f_init.c   optional rtwn
+dev/rtwn/rtl8192f/r92f_led.c    optional rtwn
+dev/rtwn/rtl8192f/r92f_rom.c    optional rtwn
+dev/rtwn/rtl8192f/r92f_rx.c optional rtwn
+dev/rtwn/rtl8192f/r92f_tx.c optional rtwn
+dev/rtwn/rtl8192f/usb/r92fu_attach.c    optional rtwn_usb
+dev/rtwn/rtl8192f/usb/r92fu_init.c  optional rtwn_usb
+dev/rtwn/rtl8192f/usb/r92fu_tx.c  optional rtwn_usb
+
 # RTL8723B
 dev/rtwn/rtl8723b/r23b_calib.c	optional rtwn
 dev/rtwn/rtl8723b/r23b_fw.c	optional rtwn
@@ -3020,9 +3034,15 @@ dev/rtwn/rtl8723b/r23b_led.c	optional rtwn
 dev/rtwn/rtl8723b/r23b_rf.c	optional rtwn
 dev/rtwn/rtl8723b/r23b_rom.c	optional rtwn
 dev/rtwn/rtl8723b/r23b_rx.c	optional rtwn
+dev/rtwn/rtl8723b/pci/r23be_attach.c	optional rtwn_pci pci
+dev/rtwn/rtl8723b/pci/r23be_init.c	optional rtwn_pci pci
+dev/rtwn/rtl8723b/pci/r23be_rom.c	optional rtwn_pci pci
+dev/rtwn/rtl8723b/pci/r23be_rx.c	optional rtwn_pci pci
+dev/rtwn/rtl8723b/pci/r23be_tx.c	optional rtwn_pci pci
 dev/rtwn/rtl8723b/usb/r23bu_attach.c	optional rtwn_usb
 dev/rtwn/rtl8723b/usb/r23bu_init.c	optional rtwn_usb
 dev/rtwn/rtl8723b/usb/r23bu_rom.c	optional rtwn_usb
+
 # RTL8812A
 dev/rtwn/rtl8812a/r12a_beacon.c	optional rtwn
 dev/rtwn/rtl8812a/r12a_calib.c	optional rtwn
@@ -3209,6 +3229,9 @@ dev/smc/if_smc.c		optional smc
 dev/smc/if_smc_acpi.c		optional smc acpi
 dev/smc/if_smc_fdt.c		optional smc fdt
 dev/snp/snp.c			optional snp
+dev/sound/i2c/cs35l54.c		optional snd_cs35l54 acpi efirt gpio iicbus snd_hda
+dev/sound/pci/acp/acp-pdm.c	optional snd_acp acpi pci
+dev/sound/pci/acp/acp.c		optional snd_acp acpi pci
 dev/sound/pci/als4000.c		optional snd_als4000 pci
 dev/sound/pci/atiixp.c		optional snd_atiixp pci
 dev/sound/pci/cmi.c		optional snd_cmi pci
@@ -3314,7 +3337,6 @@ dev/syscons/syscons.c		optional sc
 dev/syscons/sysmouse.c		optional sc
 dev/syscons/warp/warp_saver.c	optional warp_saver
 dev/tcp_log/tcp_log_dev.c	optional tcp_blackbox inet | tcp_blackbox inet6
-dev/tdfx/tdfx_pci.c		optional tdfx pci
 dev/ti/if_ti.c			optional ti pci
 dev/tpm/tpm20.c			optional	tpm
 dev/tpm/tpm_acpi_subr.c		optional tpm acpi
@@ -3359,6 +3381,7 @@ dev/ufshci/ufshci_ctrlr_cmd.c	optional ufshci
 dev/ufshci/ufshci_dev.c		optional ufshci
 dev/ufshci/ufshci_ioctl.c	optional ufshci
 dev/ufshci/ufshci_pci.c		optional ufshci pci
+dev/ufshci/ufshci_req_mcq.c	optional ufshci
 dev/ufshci/ufshci_req_queue.c	optional ufshci
 dev/ufshci/ufshci_req_sdb.c	optional ufshci
 dev/ufshci/ufshci_sim.c		optional ufshci
@@ -3615,7 +3638,6 @@ dev/vt/vt_core.c		optional vt
 dev/vt/vt_cpulogos.c		optional vt splash
 dev/vt/vt_font.c		optional vt
 dev/vt/vt_sysmouse.c		optional vt
-dev/vte/if_vte.c		optional vte pci
 dev/watchdog/watchdog.c		standard
 dev/wg/if_wg.c			optional wg inet | wg inet6		\
 	compile-with "${NORMAL_C} -include $S/dev/wg/compat.h"
@@ -3878,8 +3900,6 @@ fs/ext2fs/ext2_vnops.c		optional ext2fs
 isa/isa_if.m			standard
 isa/isa_common.c		optional isa
 isa/isahint.c			optional isa
-isa/pnp.c			optional isa isapnp
-isa/pnpparse.c			optional isa isapnp
 fs/cd9660/cd9660_bmap.c	optional cd9660
 fs/cd9660/cd9660_lookup.c	optional cd9660
 fs/cd9660/cd9660_node.c	optional cd9660
@@ -4309,7 +4329,6 @@ net/if_vxlan.c			optional vxlan inet | vxlan inet6
 net/if_geneve.c			optional geneve inet | geneve inet6
 net/ifdi_if.m			optional ether pci iflib
 net/iflib.c			optional ether pci iflib
-net/mp_ring.c			optional ether iflib
 net/mppcc.c			optional netgraph_mppc_compression
 net/mppcd.c			optional netgraph_mppc_compression
 net/netisr.c			standard
@@ -4742,11 +4761,11 @@ sched_ule_ns.h			optional sched_ule \
 kern/sched_shim.c		standard
 
 # Linux Kernel Programming Interface
-compat/linuxkpi/common/src/linux_80211.c	optional compat_linuxkpi wlan \
+compat/linuxkpi/common/src/80211/linuxkpi_80211.c	optional compat_linuxkpi wlan \
 	compile-with "${LINUXKPI_C}"
-compat/linuxkpi/common/src/linux_80211_macops.c	optional compat_linuxkpi wlan \
+compat/linuxkpi/common/src/80211/linuxkpi_80211_macops.c	optional compat_linuxkpi wlan \
 	compile-with "${LINUXKPI_C}"
-compat/linuxkpi/common/src/linuxkpi_80211_pm.c	optional compat_linuxkpi wlan \
+compat/linuxkpi/common/src/80211/linuxkpi_80211_pm.c	optional compat_linuxkpi wlan \
 	compile-with "${LINUXKPI_C}"
 compat/linuxkpi/common/src/linux_kmod.c		optional compat_linuxkpi \
 	compile-with "${LINUXKPI_C}"

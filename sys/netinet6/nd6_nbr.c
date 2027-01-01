@@ -116,6 +116,19 @@ VNET_DEFINE_STATIC(int, dad_maxtry) = 15;	/* max # of *tries* to
 						   transmit DAD packet */
 #define	V_dad_maxtry			VNET(dad_maxtry)
 
+#define MAX_DAD_RESTARTS	    10 /* Maximum restarts */
+#define DAD_RESTART_INTERVAL	30 /* In seconds */
+
+/*
+ * Maximum DAD restarts per address: 1 to 10 (default 10).  A value of 0
+ * disables restarts.
+ */
+VNET_DEFINE_STATIC(u_int, max_dad_restarts) = MAX_DAD_RESTARTS;
+#define V_max_dad_restarts		VNET(max_dad_restarts)
+
+SYSCTL_UINT(_net_inet6_ip6, OID_AUTO, dad_restart, CTLFLAG_VNET | CTLFLAG_RW,
+    &VNET_NAME(max_dad_restarts), 0, "Maximum DAD restart attempts per address");
+
 VNET_DEFINE_STATIC(int, nd6_onlink_ns_rfc4861) = 0;
 #define	V_nd6_onlink_ns_rfc4861		VNET(nd6_onlink_ns_rfc4861)
 SYSCTL_INT(_net_inet6_icmp6, ICMPV6CTL_ND6_ONLINKNSRFC4861,
@@ -703,17 +716,17 @@ nd6_na_input(struct mbuf *m, int off, int icmp6len)
 	struct nd_neighbor_advert *nd_na;
 	struct in6_addr daddr6, taddr6;
 	union nd_opts ndopts;
-	u_char linkhdr[LLE_MAX_LINKHDR];
 	char ip6bufs[INET6_ADDRSTRLEN], ip6bufd[INET6_ADDRSTRLEN];
 	char *lladdr;
-	size_t linkhdrsize;
 	int flags, is_override, is_router, is_solicited;
-	int lladdr_off, checklink;
+	int checklink;
 	u_int lladdr_pad, lladdrlen;
-	bool flush_holdchain = false;
+	bool drop_router, flush_holdchain;
 
 	NET_EPOCH_ASSERT();
 
+	drop_router = false;
+	flush_holdchain = false;
 	chain = NULL;
 	ln = NULL;
 	checklink = 0;
@@ -921,53 +934,36 @@ nd6_na_input(struct mbuf *m, int off, int icmp6len)
 			|| (!is_override && (lladdr != NULL && !llchange)) /* (2b) */
 			|| lladdr == NULL) {			   /* (2c) */
 			/*
-			 * Update link-local address, if any.
+			 * Update link-layer address, if any.  Children may
+			 * have packets waiting for it.
 			 */
 			if (lladdr != NULL) {
-				linkhdrsize = sizeof(linkhdr);
-				if (lltable_calc_llheader(ifp, AF_INET6, lladdr,
-				    linkhdr, &linkhdrsize, &lladdr_off) != 0)
+				if (!nd6_try_set_entry_addr(ifp, ln, lladdr))
 					goto freeit;
-				if (lltable_try_set_entry_addr(ifp, ln, linkhdr,
-				    linkhdrsize, lladdr_off) == 0)
-					goto freeit;
+				flush_holdchain = true;
 				EVENTHANDLER_INVOKE(lle_event, ln,
 				    LLENTRY_RESOLVED);
 			}
 
 			/*
-			 * If solicited, make the state REACHABLE.
+			 * If solicited, make the state REACHABLE, unless we
+			 * still have no link-layer address to send to.
 			 * If not solicited and the link-layer address was
 			 * changed, make it STALE.
 			 */
-			if (is_solicited)
-				nd6_llinfo_setstate(ln, ND6_LLINFO_REACHABLE);
-			else {
+			if (is_solicited) {
+				if (ifp->if_addrlen == 0 ||
+				    (ln->la_flags & LLE_VALID) != 0)
+					nd6_llinfo_setstate(ln,
+					    ND6_LLINFO_REACHABLE);
+			} else {
 				if (lladdr != NULL && llchange)
 					nd6_llinfo_setstate(ln, ND6_LLINFO_STALE);
 			}
 		}
 
-		if (ln->ln_router && !is_router) {
-			/*
-			 * The peer dropped the router flag.
-			 * Remove the sender from the Default Router List and
-			 * update the Destination Cache entries.
-			 */
-			struct ifnet *nd6_ifp;
-
-			nd6_ifp = lltable_get_ifp(ln->lle_tbl);
-			if (!defrouter_remove(&ln->r_l3addr.addr6, nd6_ifp) &&
-			    (nd6_ifp->if_inet6->nd_flags &
-			     ND6_IFF_ACCEPT_RTADV) != 0)
-				/*
-				 * Even if the neighbor is not in the default
-				 * router list, the neighbor may be used as a
-				 * next hop for some destinations (e.g. redirect
-				 * case). So we must call rt6_flush explicitly.
-				 */
-				rt6_flush(&ip6->ip6_src, ifp);
-		}
+		if (ln->ln_router && !is_router)
+			drop_router = true;
 		ln->ln_router = is_router;
 	}
         /* XXX - QL
@@ -980,6 +976,20 @@ nd6_na_input(struct mbuf *m, int off, int icmp6len)
  freeit:
 	if (ln != NULL)
 		LLE_WUNLOCK(ln);
+
+	/*
+	 * The peer dropped the router flag.  Remove the sender from the Default
+	 * Router List and update the Destination Cache entries.
+	 */
+	if (drop_router && !defrouter_remove(&taddr6, ifp) &&
+	    (ifp->if_inet6->nd_flags & ND6_IFF_ACCEPT_RTADV) != 0) {
+		/*
+		 * Even if the neighbor is not in the default router list, the
+		 * neighbor may be used as a next hop for some destinations
+		 * (e.g., redirect case). So we must call rt6_flush() explicitly.
+		 */
+		rt6_flush(&ip6->ip6_src, ifp);
+	}
 
 	if (chain != NULL)
 		nd6_flush_holdchain(ifp, ln, chain);
@@ -1401,6 +1411,33 @@ nd6_dad_start(struct ifaddr *ifa, int delay)
 }
 
 /*
+ * Restarts the Duplicate Address Detection (DAD) process for an IPv6 interface address.
+ *
+ * This function reinitializes the DAD process for the specified IPv6 interface
+ * address (`ia6`). It is typically invoked when a DAD failure occurs or when
+ * the DAD process needs to be retried due to changes in the network state or
+ * configuration.
+ */
+void
+nd6_dad_restart(struct in6_ifaddr *ia6)
+{
+	if (((ia6->ia6_flags & IN6_IFF_DUPLICATED) == 0) ||
+	    (ia6->ia6_dad_lastattempt == 0) ||
+	    (ia6->ia6_dad_restarts >= V_max_dad_restarts)) {
+		return;
+	}
+
+	if (((time_uptime - ia6->ia6_dad_lastattempt) >= DAD_RESTART_INTERVAL) &&
+	    ((ia6->ia6_flags & IN6_IFF_DETACHED) == 0)) {
+		ia6->ia6_dad_lastattempt = 0;
+		ia6->ia6_dad_restarts++;
+		ia6->ia6_flags &= ~IN6_IFF_DUPLICATED;
+		ia6->ia6_flags |= IN6_IFF_TENTATIVE;
+		nd6_dad_start(&ia6->ia_ifa, arc4random() % (MAX_RTR_SOLICITATION_DELAY * hz));
+	}
+}
+
+/*
  * terminate DAD unconditionally.  used for address removals.
  */
 void
@@ -1520,10 +1557,12 @@ nd6_dad_timer(void *arg)
 			 * again in case that it is changed between the
 			 * beginning of this function and here.
 			 *
-			 * Reset DAD failures counter if using stable addresses.
+			 * Reset the DAD restart counter, and the DAD failures
+			 * counter if using stable addresses.
 			 */
 			if ((ifp->if_inet6->nd_flags & ND6_IFF_IFDISABLED) == 0) {
 				ia->ia6_flags &= ~IN6_IFF_NEED_DAD;
+				ia->ia6_dad_restarts = 0;
 				if ((ifp->if_inet6->nd_flags & ND6_IFF_STABLEADDR) && !(ia->ia6_flags & IN6_IFF_TEMPORARY))
 					atomic_store_int(&DAD_FAILURES(ifp), 0);
 				/*
@@ -1571,6 +1610,7 @@ nd6_dad_duplicated(struct ifaddr *ifa, struct dadq *dp)
 
 	ia->ia6_flags &= ~IN6_IFF_NEED_DAD;
 	ia->ia6_flags |= IN6_IFF_DUPLICATED;
+	ia->ia6_dad_lastattempt = time_uptime;
 
 	log(LOG_ERR, "%s: DAD complete for %s - duplicate found\n",
 	    if_name(ifp), ip6_sprintf(ip6buf, &ia->ia_addr.sin6_addr));
@@ -1582,13 +1622,18 @@ nd6_dad_duplicated(struct ifaddr *ifa, struct dadq *dp)
 	if ((ifp->if_inet6->nd_flags & ND6_IFF_STABLEADDR) && !(ia->ia6_flags & IN6_IFF_TEMPORARY)) {
 		u_int dad_failures = atomic_load_int(&DAD_FAILURES(ifp));
 
-		if (dad_failures <= V_ip6_stableaddr_maxretries) {
+		if (ia->ia6_dad_restarts == 0 &&
+		    dad_failures <= V_ip6_stableaddr_maxretries) {
 			atomic_add_int(&DAD_FAILURES(ifp), 1);
 			/* if retries exhausted, output an informative error message */
 			if (dad_failures == V_ip6_stableaddr_maxretries)
 				log(LOG_ERR, "%s: manual intervention required, consider disabling \"stableaddr\" on the interface"
 				    " or checking hostuuid for uniqueness\n",
 				    if_name(ifp));
+			else if ((ia->ia6_flags & IN6_IFF_AUTOCONF) != 0) {
+				/* Disable periodic DAD while SLAAC can regenerate. */
+				ia->ia6_dad_lastattempt = 0;
+			}
 		}
 	} else {
 		log(LOG_ERR, "%s: manual intervention required\n",
